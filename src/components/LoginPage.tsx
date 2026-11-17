@@ -2,60 +2,27 @@ import React, { useState, useEffect } from 'react';
 import {
   Lock, Mail, ArrowRight, Eye, EyeOff, ShieldCheck, HelpCircle,
   AlertCircle, Shield, X, AlertTriangle, CheckCircle2, ExternalLink,
-  Store, Users, Key, Clock, Headphones
+  Key, Clock, Headphones
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { AppUser } from '../types';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { AppUser, Division } from '../types';
 import { db } from '../lib/storage';
-import { getSupabase } from '../lib/supabase';
+import {
+  signInWithSupabaseAuth,
+  changePasswordWithSupabaseAuth,
+} from '../lib/supabase';
 import { HaraLogo } from './HaraLogo';
 import { GeometricBackdrop } from './ui/GeometricBackdrop';
 
 interface LoginPageProps {
   onLoginSuccess: (user: AppUser) => void;
   onOpenPublicExam?: () => void;
-  onlineCount?: number;
-  onOpenPresenceModal?: () => void;
+  onStartDirectKruExam?: (params: {
+    outletCode: string;
+    namaKru: string;
+    divisi: 'Semua' | Division;
+  }) => void;
 }
-
-// Master credential registry for registered system roles
-const REGISTERED_STAFF_REGISTRY = [
-  {
-    nama: 'Haikal Abi',
-    email: 'haikal@harachicken.com',
-    username: 'haikal',
-    defaultPass: 'hara123',
-    role: 'Trainer',
-  },
-  {
-    nama: 'Administrator HQ',
-    email: 'admin@harachicken.com',
-    username: 'admin',
-    defaultPass: 'hara123',
-    role: 'Admin',
-  },
-  {
-    nama: 'Jihan',
-    email: 'jihan@harachicken.com',
-    username: 'jihan',
-    defaultPass: 'hara123',
-    role: 'RnD',
-  },
-  {
-    nama: 'Feri',
-    email: 'feri@harachicken.com',
-    username: 'feri',
-    defaultPass: 'hara123',
-    role: 'RnD',
-  },
-  {
-    nama: 'Ari',
-    email: 'ari@harachicken.com',
-    username: 'ari',
-    defaultPass: 'hara123',
-    role: 'Trainer',
-  },
-];
 
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOCKOUT_DURATION_SECONDS = 300; // 5 Menit proteksi anti-brute force
@@ -64,6 +31,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onLoginSuccess,
   onOpenPublicExam,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -71,6 +40,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [rememberMe, setRememberMe] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Track which decorative mascots loaded cleanly (Zero-Broken-Image fallback)
+  const [brokenMascots, setBrokenMascots] = useState<Record<string, boolean>>({});
+  const [activeSpeechMascot, setActiveSpeechMascot] = useState<string | null>(null);
+
+  const triggerSpeech = (key: string) => {
+    setActiveSpeechMascot((prev) => (prev === key ? null : key));
+  };
 
   // Security Lockout Tracking
   const [failedAttempts, setFailedAttempts] = useState(() => {
@@ -88,13 +65,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     newPass: '',
     confirmPass: '',
   });
-  const [changePassStatus, setChangePassStatus] = useState<{ type: 'idle' | 'success' | 'error'; message: string }>({
+  const [changePassStatus, setChangePassStatus] = useState<{
+    type: 'idle' | 'success' | 'error';
+    message: string;
+  }>({
     type: 'idle',
     message: '',
   });
-
-  const users = db.getTable<AppUser>('app_users');
-  const outlets = db.getTable<any>('outlets');
 
   // Check existing lockout timestamp on mount
   useEffect(() => {
@@ -147,6 +124,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setIsCapsLockOn(e.getModifierState && e.getModifierState('CapsLock'));
   };
 
+  const handleMascotError = (key: string) => {
+    setBrokenMascots((prev) => ({ ...prev, [key]: true }));
+  };
+
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -158,15 +139,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       return;
     }
 
-    setIsSubmitting(true);
     const inputEmail = email.trim().toLowerCase();
     const inputPass = password.trim();
 
     if (!inputEmail || !inputPass) {
       setErrorMsg('Mohon masukkan email/username dan kata sandi Anda.');
-      setIsSubmitting(false);
       return;
     }
+
+    setIsSubmitting(true);
 
     if (rememberMe) {
       localStorage.setItem('hara_saved_login_email', inputEmail);
@@ -197,411 +178,369 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       setIsSubmitting(false);
     };
 
-    // 1. Cek langsung ke database Supabase Cloud
-    const supabase = getSupabase();
-    if (supabase) {
-      try {
-        const { data: cloudUsers, error: cloudErr } = await supabase
-          .from('app_users')
-          .select('*');
-
-        if (!cloudErr && Array.isArray(cloudUsers) && cloudUsers.length > 0) {
-          const matchedUser = cloudUsers.find(
-            (u: any) =>
-              String(u.email || '').trim().toLowerCase() === inputEmail ||
-              String(u.username || '').trim().toLowerCase() === inputEmail ||
-              String(u.id || '').trim().toLowerCase() === `usr-${inputEmail}`
-          );
-
-          if (!matchedUser) {
-            recordFailedAttempt('Akun tidak ditemukan di database Supabase.');
-            return;
-          }
-
-          const dbPass = String(matchedUser.password_hash ?? matchedUser.password ?? '').trim();
-          if (inputPass !== dbPass) {
-            recordFailedAttempt('Kata sandi salah! Tidak sesuai dengan password di database Supabase.');
-            return;
-          }
-
-          // Hapus cache password lokal lama agar tidak pernah menimpa Supabase
-          localStorage.removeItem(`hara_user_pass_${matchedUser.id}`);
-
-          const nowIso = new Date().toISOString();
-          supabase
-            .from('app_store')
-            .upsert({
-              key: 'app_users',
-              value: db.getTable('app_users'),
-              updated_at: nowIso,
-            }, { onConflict: 'key' })
-            .then(() => {}, () => {});
-
-          supabase.from('log_aktivitas').insert({
-            id: 'log-' + Date.now(),
-            user_nama: matchedUser.nama,
-            tipe: 'LOGIN',
-            modul: 'Autentikasi',
-            deskripsi: `Login berhasil oleh ${matchedUser.nama} (${matchedUser.role})`,
-            created_at: nowIso,
-          }).then(() => {});
-
-          const loggedInUser: AppUser = {
-            id: matchedUser.id,
-            nama: matchedUser.nama,
-            email: matchedUser.email,
-            role: matchedUser.role as any,
-            kode_outlet: matchedUser.kode_outlet || 'Kantor Lempongsari',
-            status_aktif: 'Aktif',
-            created_at: matchedUser.created_at || nowIso,
-          };
-
-          db.setCurrentUser(loggedInUser);
-          onLoginSuccess(loggedInUser);
-          setIsSubmitting(false);
-          return;
-        }
-      } catch (err) {
-        console.warn('[Direct Supabase Login Error]:', err);
-      }
-    }
-
-    // 2. Hubungi endpoint backend resmi jika direct Supabase mengalami kendala jaringan
     try {
-      const authRes = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: inputEmail, password: inputPass }),
-      });
-
-      if (authRes.ok) {
-        const authData = await authRes.json();
-        if (authData.success && authData.user) {
-          const userObj: AppUser = {
-            id: authData.user.id,
-            nama: authData.user.nama,
-            email: authData.user.email,
-            role: authData.user.role as any,
-            kode_outlet: authData.user.kode_outlet || 'Kantor Lempongsari',
-            status_aktif: 'Aktif',
-            created_at: authData.user.created_at || new Date().toISOString(),
-          };
-
-          db.insertRow('app_users', userObj);
-          db.setCurrentUser(userObj);
-
-          localStorage.removeItem(`hara_user_pass_${userObj.id}`);
-          setFailedAttempts(0);
-          localStorage.removeItem('hara_auth_failed_attempts');
-          localStorage.removeItem('hara_auth_lockout_until');
-          db.addLog('UBAH', 'Autentikasi', `Pengguna ${userObj.nama} (${userObj.role}) berhasil masuk melalui Supabase.`);
-          onLoginSuccess(userObj);
-          setIsSubmitting(false);
-          return;
-        }
-      } else if (authRes.status === 401) {
-        const errData = await authRes.json().catch(() => ({}));
-        recordFailedAttempt(errData.message || 'Kata sandi atau email yang Anda masukkan tidak sesuai dengan database Supabase.');
-        return;
-      }
-    } catch (apiErr) {
-      console.warn('[Backend Auth] Server API offline/unreachable:', apiErr);
-    }
-
-    // 3. Cek akun master terdaftar (Offline / Fallback registry)
-    const targetStaff = REGISTERED_STAFF_REGISTRY.find(
-      (a) => a.email.toLowerCase() === inputEmail || a.username.toLowerCase() === inputEmail
-    );
-
-    if (targetStaff) {
-      const matchedInDb = users.find(
-        (u) => u.email.toLowerCase() === targetStaff.email.toLowerCase()
-      );
-      const customPass = matchedInDb ? localStorage.getItem(`hara_user_pass_${matchedInDb.id}`) : null;
-      const expectedPass = customPass || targetStaff.defaultPass;
-
-      if (inputPass !== expectedPass) {
-        recordFailedAttempt('Kata sandi yang Anda masukkan tidak cocok.');
-        return;
-      }
-
-      let matched = matchedInDb;
-      if (!matched) {
-        matched = {
-          id: 'usr-' + targetStaff.username,
-          nama: targetStaff.nama,
-          email: targetStaff.email,
-          role: targetStaff.role as any,
-          status_aktif: 'Aktif',
-          created_at: new Date().toISOString(),
+      const result = await signInWithSupabaseAuth(inputEmail, inputPass);
+      if (result.success && result.user) {
+        const loggedInUser: AppUser = {
+          id: result.user.id,
+          nama: result.user.nama,
+          email: result.user.email,
+          role: result.user.role as any,
+          kode_outlet: result.user.kode_outlet || 'Kantor Lempongsari',
+          status_aktif: result.user.status_aktif || 'Aktif',
+          created_at: result.user.created_at,
         };
-        db.insertRow('app_users', matched);
-      }
 
-      // Sinkronkan login ke Supabase jika terhubung
-      if (supabase) {
-        const nowIso = new Date().toISOString();
-        const currentUsers = db.getTable('app_users');
-        supabase.from('app_store').upsert({
-          key: 'app_users',
-          value: currentUsers,
-          updated_at: nowIso,
-        }, { onConflict: 'key' }).then(() => {}, () => {});
+        localStorage.removeItem(`hara_user_pass_${loggedInUser.id}`);
+        const existingUsers = db.getTable<AppUser>('app_users');
+        if (!existingUsers.some((u) => u.id === loggedInUser.id || u.email.toLowerCase() === loggedInUser.email.toLowerCase())) {
+          db.insertRow('app_users', loggedInUser);
+        }
 
-        supabase.from('log_aktivitas').insert({
-          id: 'log-' + Date.now(),
-          tipe: 'LOGIN',
-          modul: 'Autentikasi',
-          deskripsi: `Pengguna ${matched.nama} (${matched.role}) berhasil masuk.`,
-          user_nama: matched.nama,
-          created_at: nowIso,
-        }).then(() => {}, () => {});
-      }
-
-      setFailedAttempts(0);
-      localStorage.removeItem('hara_auth_failed_attempts');
-      localStorage.removeItem('hara_auth_lockout_until');
-      db.setCurrentUser(matched);
-      db.addLog('UBAH', 'Autentikasi', `Pengguna ${matched.nama} (${matched.role}) berhasil masuk.`);
-      onLoginSuccess(matched);
-      setIsSubmitting(false);
-      return;
-    }
-
-    // 3. Cek database user tambahan lokal
-    const customUser = users.find((u) => u.email.toLowerCase() === inputEmail);
-    if (customUser) {
-      const customPass = localStorage.getItem(`hara_user_pass_${customUser.id}`);
-      if (!customPass || inputPass !== customPass) {
-        recordFailedAttempt('Kata sandi yang Anda masukkan tidak cocok.');
+        setFailedAttempts(0);
+        localStorage.removeItem('hara_auth_failed_attempts');
+        localStorage.removeItem('hara_auth_lockout_until');
+        db.setCurrentUser(loggedInUser);
+        db.addLog('UBAH', 'Autentikasi', `Pengguna ${loggedInUser.nama} (${loggedInUser.role}) masuk via ${result.authProvider || 'Supabase'}.`);
+        onLoginSuccess(loggedInUser);
+        setIsSubmitting(false);
         return;
       }
 
-      if (supabase) {
-        const nowIso = new Date().toISOString();
-        const currentUsers = db.getTable('app_users');
-        supabase.from('app_store').upsert({
-          key: 'app_users',
-          value: currentUsers,
-          updated_at: nowIso,
-        }, { onConflict: 'key' }).then(() => {}, () => {});
-      }
-
-      setFailedAttempts(0);
-      localStorage.removeItem('hara_auth_failed_attempts');
-      localStorage.removeItem('hara_auth_lockout_until');
-      db.setCurrentUser(customUser);
-      db.addLog('UBAH', 'Autentikasi', `Pengguna ${customUser.nama} (${customUser.role}) berhasil masuk.`);
-      onLoginSuccess(customUser);
-      setIsSubmitting(false);
-      return;
+      recordFailedAttempt(result.message || 'Email/username atau kata sandi tidak sesuai.');
+    } catch {
+      recordFailedAttempt('Terjadi kendala saat menghubungi server autentikasi.');
     }
-
-    recordFailedAttempt('Akun dengan email atau username tersebut tidak terdaftar.');
   };
 
   return (
-    <div className="min-h-screen relative flex flex-col justify-between p-4 sm:p-6 lg:p-8 bg-[#F8FAFC] text-[#0F172A] selection:bg-[#96171B] selection:text-white overflow-hidden select-none">
-      {/* Outer Margin Geometric Backdrop - Never overlaps content */}
+    <div className="min-h-screen relative flex flex-col justify-between p-4 sm:p-6 lg:p-8 bg-[#F8FAFC] text-[#0F172A] selection:bg-[#96171B] selection:text-white overflow-x-clip">
+      {/* Calm architectural backdrop */}
       <GeometricBackdrop variant="login" />
 
-      {/* Floating Island Header */}
-      <header className="w-full max-w-6xl mx-auto flex items-center justify-between py-2 z-10">
-        <div className="flex items-center gap-3">
+      {/* =================================================================== */}
+      {/* FOCUSED 2-MASCOT COMPOSITION (UNCLUTTERED & PURPOSEFUL)             */}
+      {/* =================================================================== */}
+
+      {/* 1. Pointing Web-Hero Hanging from Top-Right Edge -> Pointing to Portal Ujian Kru */}
+      {!brokenMascots.webhero && (
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: -36 }}
+          animate={
+            prefersReducedMotion
+              ? { opacity: 1 }
+              : { opacity: 1, y: 0, rotate: [-2, 2, -2] }
+          }
+          transition={{
+            opacity: { duration: 0.4 },
+            y: { type: 'spring', stiffness: 120, damping: 15 },
+            rotate: { repeat: Infinity, duration: 5.4, ease: 'easeInOut' },
+          }}
+          whileHover={prefersReducedMotion ? undefined : { scale: 1.04, rotate: 3 }}
+          onClick={() => triggerSpeech('webhero')}
+          style={{ transformOrigin: 'top center' }}
+          className="hidden sm:block absolute top-0 right-2 md:right-6 lg:right-12 xl:right-20 z-30 pointer-events-auto cursor-pointer"
+          title="Klik untuk sapaan dari Web-Hero HARA!"
+        >
+          <img
+            src="/assets/mascot/hara_web_hero.png"
+            alt="Maskot HARA cosplay superhero bergelantungan menunjuk ke Portal Ujian Kru"
+            referrerPolicy="no-referrer"
+            onError={() => handleMascotError('webhero')}
+            className="h-52 md:h-64 lg:h-76 xl:h-84 w-auto object-contain select-none drop-shadow-[0_14px_24px_rgba(15,23,42,0.14)]"
+            draggable={false}
+          />
+          <AnimatePresence>
+            {activeSpeechMascot === 'webhero' && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9, y: -6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                className="absolute bottom-6 -left-44 bg-white border border-slate-200 shadow-lg rounded-2xl px-3.5 py-2 text-xs font-bold text-slate-800 whitespace-nowrap"
+              >
+                Kru baru? Klik Portal Ujian Kru di sebelah!
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      )}
+
+      {/* Clean Top Bar (Portal Ujian Kru positioned right beside the pointing Web-Hero) */}
+      <header className="w-full max-w-6xl mx-auto flex items-center justify-between gap-4 py-1 sm:pr-36 md:pr-44 lg:pr-52 xl:pr-60 z-30 relative">
+        <div className="flex items-center gap-3 shrink-0">
           <HaraLogo size="md" variant="full" />
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>{outlets.length} Outlet Terhubung</span>
-          </div>
-
-          {onOpenPublicExam && (
-            <button
-              onClick={onOpenPublicExam}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-red-50 text-[#96171B] border border-red-200/80 text-xs font-bold transition-all shadow-2xs hover:shadow-xs cursor-pointer"
-            >
-              <span>Portal Ujian Kru Mandiri</span>
-              <ExternalLink size={13} />
-            </button>
-          )}
-        </div>
+        {onOpenPublicExam && (
+          <button
+            type="button"
+            onClick={onOpenPublicExam}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-red-50 text-[#96171B] border border-red-200 text-xs font-bold transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <span>Portal Ujian Kru Mandiri</span>
+            <ExternalLink size={13} />
+          </button>
+        )}
       </header>
 
-      {/* Main Container: Focused & Seamless White Form (No nested cards or split panes) */}
-      <main className="flex-1 w-full mx-auto my-auto py-8 sm:py-12 flex items-center justify-center z-10 px-4">
-        <div className="max-w-md w-full bg-white rounded-3xl p-8 sm:p-10 shadow-xl border border-slate-200/90 relative">
-          
-          {/* Header Branding */}
-          <div className="text-center space-y-3 mb-6">
-            <div className="flex justify-center">
-              <HaraLogo size="lg" variant="badge" />
-            </div>
-            <div>
-              <h1 className="font-['Outfit'] font-black text-2xl sm:text-3xl text-[#0F172A] tracking-tight">
-                HARA CHICKEN
-              </h1>
-              <p className="text-xs text-slate-500 mt-1 font-medium">
-                Sistem Operasional & Evaluasi Kompetensi Outlet
-              </p>
-            </div>
-          </div>
+      {/* Main Centered Login Card Stage */}
+      <main className="flex-1 w-full max-w-6xl mx-auto my-auto py-8 sm:py-16 flex flex-col items-center justify-center relative z-20">
+        {/* Mobile Header Mascots (Clean compact duo on small phones) */}
+        <div className="sm:hidden flex items-end justify-center gap-4 mb-2">
+          {!brokenMascots.sitting && (
+            <motion.img
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              src="/assets/mascot/hara_sitting.png"
+              alt="Maskot Duo HARA"
+              referrerPolicy="no-referrer"
+              onError={() => handleMascotError('sitting')}
+              className="h-28 w-auto object-contain select-none drop-shadow-md"
+              draggable={false}
+            />
+          )}
+          {!brokenMascots.webhero && (
+            <motion.img
+              initial={prefersReducedMotion ? false : { opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              src="/assets/mascot/hara_web_hero.png"
+              alt="Web-Hero HARA menunjuk"
+              referrerPolicy="no-referrer"
+              onError={() => handleMascotError('webhero')}
+              className="h-32 w-auto object-contain select-none drop-shadow-md"
+              draggable={false}
+            />
+          )}
+        </div>
 
-          {/* Lockout Warning Banner */}
-          {lockoutRemaining > 0 && (
-            <div className="mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs space-y-1.5 animate-in fade-in">
-              <div className="flex items-center gap-2 font-bold">
-                <Clock size={16} className="text-amber-700 animate-spin" />
-                <span>Akses Dibekukan Sementara</span>
-              </div>
-              <p className="text-amber-800 text-[11px] leading-relaxed">
-                Terlalu banyak percobaan gagal. Silakan tunggu jeda keamanan:
-              </p>
-              <div className="text-sm font-black font-mono text-amber-900 pt-0.5">
-                Sisa Waktu: {Math.floor(lockoutRemaining / 60)}m {lockoutRemaining % 60}s
-              </div>
-            </div>
+        <div className="relative w-full max-w-[460px] mx-auto sm:mt-16">
+          {/* 2. Sitting Duo Perched Cleanly on Top Rim of the Login Card */}
+          {!brokenMascots.sitting && (
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.94 }}
+              animate={
+                prefersReducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: 1, y: [0, -5, 0], scale: 1 }
+              }
+              transition={{
+                opacity: { duration: 0.35 },
+                scale: { duration: 0.35 },
+                y: { repeat: Infinity, duration: 4.4, ease: 'easeInOut' },
+              }}
+              whileHover={prefersReducedMotion ? undefined : { y: -10, rotate: -2 }}
+              onClick={() => triggerSpeech('sitting')}
+              className="hidden sm:block absolute -top-32 lg:-top-36 left-4 z-30 pointer-events-auto cursor-pointer"
+              title="Maskot Duo HARA duduk santai di atas kartu login"
+            >
+              <img
+                src="/assets/mascot/hara_sitting.png"
+                alt="Maskot Duo HARA duduk santai"
+                referrerPolicy="no-referrer"
+                onError={() => handleMascotError('sitting')}
+                className="h-40 lg:h-44 w-auto object-contain select-none drop-shadow-[0_12px_20px_rgba(15,23,42,0.14)]"
+                draggable={false}
+              />
+              <AnimatePresence>
+                {activeSpeechMascot === 'sitting' && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.9, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    className="absolute top-4 -right-40 bg-white border border-slate-200 shadow-lg rounded-2xl px-3.5 py-2 text-xs font-bold text-[#96171B] whitespace-nowrap"
+                  >
+                    Selamat datang di Portal HARA!
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
           )}
 
-          {/* Login Form */}
-          <form onSubmit={handleLoginSubmit} className="space-y-4">
-            {/* Username / Email Field */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
-                <Mail size={13} className="text-slate-400" />
-                <span>Email atau Username Resmi</span>
-              </label>
-              <input
-                type="text"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="Contoh: haikal@harachicken.com"
-                disabled={isSubmitting || lockoutRemaining > 0}
-                className="w-full bg-slate-50/70 border border-slate-200 rounded-full px-4.5 py-3 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:bg-white transition-all font-medium shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
-                autoComplete="username"
-                required
-              />
-            </div>
+          {/* Elevated Architectural Login Card */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full bg-white rounded-3xl border border-slate-200/90 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.10)] overflow-hidden relative z-20"
+          >
+            {/* Top Brand Accent Bar */}
+            <div className="h-1.5 w-full bg-[#96171B]" />
 
-            {/* Password Field */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                  <Lock size={13} className="text-slate-400" />
-                  <span>Kata Sandi</span>
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setShowChangePasswordModal(true)}
-                  className="text-[11px] text-slate-500 hover:text-[#96171B] font-medium transition-colors cursor-pointer"
-                >
-                  Ubah sandi?
-                </button>
-              </div>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Masukkan kata sandi..."
-                  disabled={isSubmitting || lockoutRemaining > 0}
-                  className="w-full bg-slate-50/70 border border-slate-200 rounded-full px-4.5 py-3 pr-11 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:bg-white transition-all font-medium shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
-                  autoComplete="current-password"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
-                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
+            <div className="p-6 sm:p-8 sm:pt-10 space-y-6">
+              {/* Heading */}
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center gap-2 text-[11px] font-bold text-[#96171B] uppercase tracking-wider">
+                  <ShieldCheck size={14} />
+                  <span>Supabase Auth & Cloud Sync</span>
+                </div>
+                <h1 className="font-['Outfit'] font-black text-2xl sm:text-3xl text-[#0F172A] tracking-tight text-balance">
+                  Masuk ke Sistem HARA
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                  Platform Operasional, Kurikulum Onboarding & Evaluasi Kompetensi Outlet
+                </p>
               </div>
 
-              {isCapsLockOn && (
-                <div className="text-[11px] text-amber-600 mt-1 flex items-center gap-1">
-                  <AlertTriangle size={12} />
-                  <span>Caps Lock sedang aktif</span>
+              {/* Lockout Warning Banner */}
+              {lockoutRemaining > 0 && (
+                <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs space-y-1.5">
+                  <div className="flex items-center gap-2 font-bold">
+                    <Clock size={15} className="text-amber-700" />
+                    <span>Akses Dibekukan Sementara</span>
+                  </div>
+                  <p className="text-amber-800 text-[11px] leading-relaxed">
+                    Terlalu banyak percobaan gagal. Silakan tunggu jeda keamanan:
+                  </p>
+                  <div className="text-sm font-black font-mono tabular-nums text-amber-900">
+                    Sisa Waktu: {Math.floor(lockoutRemaining / 60)}m {lockoutRemaining % 60}s
+                  </div>
                 </div>
               )}
-            </div>
 
-            {/* Remember Me & Help Link */}
-            <div className="flex items-center justify-between text-xs pt-1">
-              <label className="flex items-center gap-2 cursor-pointer text-slate-600 select-none">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="rounded border-slate-300 text-[#96171B] focus:ring-[#96171B]"
-                />
-                <span>Ingat akun</span>
-              </label>
+              {/* Login Form */}
+              <form onSubmit={handleLoginSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                    <Mail size={13} className="text-slate-400" />
+                    <span>Email atau Username Resmi</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Contoh: haikal@harachicken.com"
+                    disabled={isSubmitting || lockoutRemaining > 0}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:bg-white transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                    autoComplete="username"
+                    required
+                  />
+                </div>
 
-              <button
-                type="button"
-                onClick={() => setShowHelpModal(true)}
-                className="text-slate-500 hover:text-[#96171B] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
-              >
-                <HelpCircle size={13} className="text-[#96171B]" />
-                <span>Pusat Bantuan</span>
-              </button>
-            </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                      <Lock size={13} className="text-slate-400" />
+                      <span>Kata Sandi</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setShowChangePasswordModal(true)}
+                      className="text-[11px] text-slate-500 hover:text-[#96171B] font-semibold transition-colors cursor-pointer"
+                    >
+                      Ubah kata sandi?
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                      placeholder="Masukkan kata sandi..."
+                      disabled={isSubmitting || lockoutRemaining > 0}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 pr-11 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:bg-white transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                      autoComplete="current-password"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+                      aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                    >
+                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
 
-            {/* Error Banner */}
-            {errorMsg && (
-              <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5 animate-in fade-in">
-                <AlertCircle size={15} className="text-rose-600 shrink-0 mt-0.5" />
-                <span className="leading-relaxed">{errorMsg}</span>
+                  {isCapsLockOn && (
+                    <div className="text-[11px] text-amber-600 mt-1 flex items-center gap-1">
+                      <AlertTriangle size={12} />
+                      <span>Caps Lock sedang aktif</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Remember Me & Help Link */}
+                <div className="flex items-center justify-between text-xs pt-0.5">
+                  <label className="flex items-center gap-2 cursor-pointer text-slate-600 select-none">
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      className="rounded border-slate-300 text-[#96171B] focus:ring-[#96171B]"
+                    />
+                    <span>Ingat akun ini</span>
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowHelpModal(true)}
+                    className="text-slate-500 hover:text-[#96171B] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                  >
+                    <HelpCircle size={13} className="text-[#96171B]" />
+                    <span>Pusat Bantuan</span>
+                  </button>
+                </div>
+
+                {/* Error Banner */}
+                {errorMsg && (
+                  <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5">
+                    <AlertCircle size={15} className="text-rose-600 shrink-0 mt-0.5" />
+                    <span className="leading-relaxed">{errorMsg}</span>
+                  </div>
+                )}
+
+                {/* Submit Button */}
+                <button
+                  type="submit"
+                  disabled={isSubmitting || lockoutRemaining > 0}
+                  className="w-full py-3 rounded-xl bg-[#96171B] hover:bg-[#7A1216] active:bg-[#600E12] disabled:opacity-50 text-white font-bold text-sm tracking-wide shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:cursor-not-allowed"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <span>Memverifikasi Sesi Supabase...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Masuk ke Dashboard</span>
+                      <ArrowRight size={15} />
+                    </>
+                  )}
+                </button>
+              </form>
+
+              {/* Footer Protection Note */}
+              <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                <span className="flex items-center gap-1.5">
+                  <Shield size={12} className="text-[#96171B]" />
+                  <span>Proteksi login aktif</span>
+                </span>
+                <span className="font-medium text-slate-500 tabular-nums">
+                  Maks {MAX_LOGIN_ATTEMPTS}x percobaan
+                </span>
               </div>
-            )}
-
-            {/* Submit Pill Button */}
-            <button
-              type="submit"
-              disabled={isSubmitting || lockoutRemaining > 0}
-              className="w-full py-3.5 rounded-full bg-[#96171B] hover:bg-[#7A1216] active:bg-[#600E12] disabled:opacity-50 text-white font-bold text-sm tracking-wide shadow-md shadow-red-950/15 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:cursor-not-allowed mt-2"
-            >
-              {isSubmitting ? (
-                <span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              ) : (
-                <>
-                  <span>Masuk ke Dashboard</span>
-                  <ArrowRight size={15} />
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Security & Outlet Status Bar */}
-          <div className="pt-5 mt-5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-            <span className="flex items-center gap-1.5">
-              <Shield size={12} className="text-[#96171B]" />
-              <span>Proteksi brute-force ({MAX_LOGIN_ATTEMPTS}x batas)</span>
-            </span>
-            <span className="font-medium text-slate-500">11 Outlet Aktif</span>
-          </div>
+            </div>
+          </motion.div>
         </div>
       </main>
 
       {/* Footer copyright */}
       <footer className="w-full max-w-6xl mx-auto py-2 text-center text-xs text-slate-400 z-10">
-        © 2026 HARA Chicken Indonesia · Operational Competency System Pro
+        © 2026 HARA Chicken Indonesia · Trainer & Operational Competency System
       </footer>
 
-      {/* Official IT Help Modal (Zero Credential Leak) */}
+      {/* Official IT Help Modal */}
       <AnimatePresence>
         {showHelpModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
             <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
+              initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 max-w-md w-full text-[#0F172A] space-y-4 shadow-2xl"
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.16 }}
+              className="bg-white border border-slate-200 rounded-2xl p-6 max-w-md w-full text-[#0F172A] space-y-4 shadow-xl"
             >
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
@@ -612,7 +551,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </div>
                 <button
                   onClick={() => setShowHelpModal(false)}
-                  className="text-slate-400 hover:text-slate-700 p-1.5 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
                   aria-label="Tutup modal"
                 >
                   <X size={16} />
@@ -624,34 +563,34 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   Sistem ini merupakan platform internal resmi untuk <strong>Trainer, Area Supervisor, Kepala Outlet, R&D, dan Manajemen HQ</strong> HARA Chicken.
                 </p>
 
-                <div className="bg-slate-50 border border-slate-200/80 p-3.5 rounded-2xl space-y-2">
+                <div className="bg-slate-50 border border-slate-200 p-3.5 rounded-xl space-y-2">
                   <div className="font-bold text-slate-900 flex items-center gap-1.5">
                     <ShieldCheck size={14} className="text-[#96171B]" />
                     <span>Kebijakan Kredensial Resmi:</span>
                   </div>
                   <ul className="list-disc pl-4 space-y-1 text-slate-600">
-                    <li>Kredensial diberikan secara personal kepada staf terdaftar saat penugasan.</li>
-                    <li>Dilarang membagikan atau memindahtangankan akun login staf kepada pihak lain.</li>
-                    <li>Sistem membatasi maksimal 5 kali percobaan gagal sebelum akses dibekukan otomatis.</li>
+                    <li>Autentikasi terhubung ke Supabase Auth & database cloud HARA.</li>
+                    <li>Dilarang membagikan akun login staf kepada pihak lain.</li>
+                    <li>Sistem membatasi maksimal 5 kali percobaan gagal sebelum akses dibekukan 5 menit.</li>
                   </ul>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-red-50/60 border border-red-200/70 space-y-1.5">
+                <div className="p-3.5 rounded-xl bg-red-50/70 border border-red-200 space-y-1">
                   <div className="font-bold text-[#96171B]">Lupa Sandi atau Butuh Akun Baru?</div>
                   <p className="text-slate-700 text-[11px] leading-relaxed">
-                    Silakan hubungi <strong>Kepala Outlet</strong> Anda atau kontak tim <strong>IT Support & HRD HARA HQ</strong> di outlet terdekat untuk verifikasi identitas resmi.
+                    Hubungi <strong>Kepala Outlet</strong> atau tim <strong>IT Support & HRD HARA HQ</strong> untuk verifikasi akun Anda.
                   </p>
                 </div>
 
-                <div className="text-[11px] text-slate-500 pt-1">
-                  * Peserta ujian kru dapat langsung mengerjakan asesmen tanpa login staf melalui tombol <strong>Portal Ujian Kru Mandiri</strong> di pojok kanan atas.
+                <div className="text-[11px] text-slate-500">
+                  * Peserta ujian kru dapat mengerjakan asesmen mandiri tanpa login staf melalui tombol <strong>Portal Ujian Kru Mandiri</strong> di kanan atas.
                 </div>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-1">
                 <button
                   onClick={() => setShowHelpModal(false)}
-                  className="w-full py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors cursor-pointer"
                 >
                   Mengerti & Tutup
                 </button>
@@ -661,15 +600,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Change Password Modal (Clean White Theme) */}
+      {/* Change Password Modal */}
       <AnimatePresence>
         {showChangePasswordModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
             <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
+              initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 max-w-md w-full text-[#0F172A] space-y-4 shadow-2xl"
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.16 }}
+              className="bg-white border border-slate-200 rounded-2xl p-6 max-w-md w-full text-[#0F172A] space-y-4 shadow-xl"
             >
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
@@ -683,7 +623,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     setShowChangePasswordModal(false);
                     setChangePassStatus({ type: 'idle', message: '' });
                   }}
-                  className="text-slate-400 hover:text-slate-700 p-1.5 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
                   aria-label="Tutup modal"
                 >
                   <X size={16} />
@@ -709,104 +649,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     return;
                   }
 
-                  // 1. Verifikasi dan perbarui langsung ke database Supabase Cloud
-                  const supabase = getSupabase();
-                  if (supabase) {
-                    try {
-                      const { data: cloudUsers, error: fetchErr } = await supabase
-                        .from('app_users')
-                        .select('*');
-
-                      if (!fetchErr && Array.isArray(cloudUsers) && cloudUsers.length > 0) {
-                        const matchedUser = cloudUsers.find(
-                          (u: any) =>
-                            String(u.email || '').trim().toLowerCase() === targetIdClean ||
-                            String(u.username || '').trim().toLowerCase() === targetIdClean ||
-                            String(u.id || '').trim().toLowerCase() === `usr-${targetIdClean}`
-                        );
-
-                        if (!matchedUser) {
-                          setChangePassStatus({ type: 'error', message: 'Akun dengan email/username tersebut tidak ditemukan di Supabase.' });
-                          return;
-                        }
-
-                        const currentCloudPass = String(matchedUser.password_hash ?? matchedUser.password ?? 'hara123').trim();
-                        if (oldPass !== currentCloudPass) {
-                          setChangePassStatus({ type: 'error', message: 'Kata sandi lama salah! Tidak sesuai dengan database Supabase.' });
-                          return;
-                        }
-
-                        const nowIso = new Date().toISOString();
-                        const { error: updateErr } = await supabase
-                          .from('app_users')
-                          .update({ password_hash: newPass, updated_at: nowIso })
-                          .eq('id', matchedUser.id);
-
-                        if (updateErr) {
-                          setChangePassStatus({ type: 'error', message: `Gagal memperbarui di Supabase: ${updateErr.message}` });
-                          return;
-                        }
-
-                        localStorage.removeItem(`hara_user_pass_${matchedUser.id}`);
-                        db.addLog('UBAH', 'Keamanan', `Pengguna ${targetIdClean} berhasil memperbarui kata sandi di Supabase.`);
-
-                        // Catat log aktivitas ke Supabase
-                        supabase.from('log_aktivitas').insert({
-                          id: 'log-' + Date.now(),
-                          tipe: 'UBAH',
-                          modul: 'Keamanan',
-                          deskripsi: `Kata sandi akun ${targetIdClean} berhasil diperbarui di Supabase.`,
-                          user_nama: targetIdClean,
-                          created_at: nowIso,
-                        }).then(() => {});
-
-                        // Sinkronkan juga ke backend server
-                        fetch('/api/auth/change-password', {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({ identifier: targetIdClean, oldPass, newPass }),
-                        }).catch(() => {});
-
-                        setChangePassStatus({ type: 'success', message: 'Kata sandi berhasil diperbarui di Supabase! Silakan masuk kembali.' });
-                        setTimeout(() => {
-                          setShowChangePasswordModal(false);
-                          setPassword(newPass);
-                          setChangePassForm({ identifier: '', oldPass: '', newPass: '', confirmPass: '' });
-                          setChangePassStatus({ type: 'idle', message: '' });
-                        }, 1400);
-                        return;
-                      }
-                    } catch (cloudErr) {
-                      console.warn('[Change Pass Supabase Error]:', cloudErr);
-                    }
-                  }
-
-                  // 2. Fallback panggil backend API resmi
-                  try {
-                    const apiRes = await fetch('/api/auth/change-password', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ identifier: targetIdClean, oldPass, newPass }),
-                    });
-                    if (apiRes.ok) {
-                      const resData = await apiRes.json();
-                      if (resData.success) {
-                        setChangePassStatus({ type: 'success', message: 'Kata sandi berhasil diperbarui! Silakan masuk kembali.' });
-                        setTimeout(() => {
-                          setShowChangePasswordModal(false);
-                          setPassword(newPass);
-                          setChangePassForm({ identifier: '', oldPass: '', newPass: '', confirmPass: '' });
-                          setChangePassStatus({ type: 'idle', message: '' });
-                        }, 1400);
-                        return;
-                      }
-                    } else if (apiRes.status === 401 || apiRes.status === 404) {
-                      const errData = await apiRes.json().catch(() => ({}));
-                      setChangePassStatus({ type: 'error', message: errData.message || 'Kata sandi lama yang Anda masukkan tidak sesuai.' });
-                      return;
-                    }
-                  } catch (apiErr) {
-                    console.warn('[Change Pass API] Offline or unreachable, fallback local:', apiErr);
+                  const res = await changePasswordWithSupabaseAuth(targetIdClean, oldPass, newPass);
+                  if (res.success) {
+                    db.addLog('UBAH', 'Keamanan', `Pengguna ${targetIdClean} memperbarui kata sandi melalui Supabase.`);
+                    setChangePassStatus({ type: 'success', message: res.message });
+                    setTimeout(() => {
+                      setShowChangePasswordModal(false);
+                      setPassword(newPass);
+                      setChangePassForm({ identifier: '', oldPass: '', newPass: '', confirmPass: '' });
+                      setChangePassStatus({ type: 'idle', message: '' });
+                    }, 1300);
+                  } else {
+                    setChangePassStatus({ type: 'error', message: res.message });
                   }
                 }}
                 className="space-y-3.5"
@@ -876,13 +730,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       setShowChangePasswordModal(false);
                       setChangePassStatus({ type: 'idle', message: '' });
                     }}
-                    className="px-4 py-2.5 rounded-full text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold rounded-full shadow-md shadow-red-950/15 transition-all cursor-pointer"
+                    className="px-5 py-2 bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer"
                   >
                     Simpan Sandi Baru
                   </button>

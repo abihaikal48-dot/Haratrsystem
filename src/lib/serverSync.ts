@@ -9,7 +9,23 @@ import { getSupabaseConfig, saveSupabaseCredentials, getSupabase } from './supab
 
 let isSyncing = false;
 let lastSyncTimestamp: string | null = null;
-let lastDataSignature = '';
+let hasAutoBootstrappedSession = false;
+
+const BOOTSTRAP_TABLES = [
+  'app_users',
+  'settings',
+  'outlets',
+  'kru',
+  'bank_sop',
+  'bank_soal',
+  'onboarding_batches',
+  'penilaian_praktik_onboarding_produk',
+  'penilaian_sikap_kebersihan_kru',
+  'penilaian_jobdesk_stasiun',
+  'attitude_hara',
+  'hasil_ujian_mingguan',
+  'tna',
+];
 
 export interface ServerDbStatus {
   online: boolean;
@@ -145,11 +161,13 @@ export async function initClientDataFromServer(): Promise<boolean> {
       // 2. Daftar tabel yang harus disinkronkan secara otomatis antar-HP
       const tablesToSync = [
         'app_users',
+        'settings',
         'penilaian_praktik_onboarding_produk',
         'onboarding_batches',
         'kru',
         'outlets',
         'bank_sop',
+        'bank_soal',
         'penilaian_sikap_kebersihan_kru',
         'penilaian_jobdesk_stasiun',
         'penilaian_tim_stasiun',
@@ -173,6 +191,21 @@ export async function initClientDataFromServer(): Promise<boolean> {
             db.setDirectLocalOnly('app_users', remoteTable);
             db.notify('app_users');
             anyTableChanged = true;
+            continue;
+          }
+
+          if (tableKey === 'settings' && remoteTable.length > 0) {
+            const localSettings = db.getTable<any>('settings');
+            const remoteSetting = remoteTable[0];
+            if (!localSettings.length) {
+              db.setDirectLocalOnly('settings', remoteTable);
+              db.notify('settings');
+              anyTableChanged = true;
+            } else if (remoteSetting?.google_sheets_webhook_url && !localSettings[0]?.google_sheets_webhook_url) {
+              db.setDirectLocalOnly('settings', [{ ...localSettings[0], google_sheets_webhook_url: remoteSetting.google_sheets_webhook_url }]);
+              db.notify('settings');
+              anyTableChanged = true;
+            }
             continue;
           }
 
@@ -200,6 +233,22 @@ export async function initClientDataFromServer(): Promise<boolean> {
             db.notify(key);
             anyTableChanged = true;
           }
+        }
+      }
+
+      // 3. Auto-bootstrap sekali per sesi bila ada tabel master/operasional yang kosong di server tetapi ada di klien
+      if (!hasAutoBootstrappedSession) {
+        hasAutoBootstrappedSession = true;
+        const missingOnServer: Record<string, any[]> = {};
+        for (const tKey of BOOTSTRAP_TABLES) {
+          const serverArr = data[tKey];
+          const localArr = db.getTable<any>(tKey);
+          if ((!Array.isArray(serverArr) || serverArr.length === 0) && Array.isArray(localArr) && localArr.length > 0) {
+            missingOnServer[tKey] = localArr;
+          }
+        }
+        if (Object.keys(missingOnServer).length > 0) {
+          bootstrapBackendFromLocal(missingOnServer).catch(() => {});
         }
       }
 
@@ -328,3 +377,109 @@ export async function proxyGoogleSheetSync(
     };
   }
 }
+
+export function collectLocalManagedTables(): Record<string, any[]> {
+  const tables: Record<string, any[]> = {};
+  for (const tKey of BOOTSTRAP_TABLES) {
+    const arr = db.getTable<any>(tKey);
+    if (Array.isArray(arr) && arr.length > 0) {
+      tables[tKey] = arr;
+    }
+  }
+  return tables;
+}
+
+/**
+ * Seed otomatis tabel backend/Supabase yang masih kosong dari data master lokal
+ */
+export async function bootstrapBackendFromLocal(
+  customTables?: Record<string, any[]>,
+  force = false
+): Promise<{ success: boolean; seededTables: string[] }> {
+  try {
+    const tables = customTables || collectLocalManagedTables();
+    const res = await fetch('/api/db/bootstrap', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tables, force }),
+    });
+    const data = await res.json().catch(() => ({}));
+    return {
+      success: res.ok && !!data.success,
+      seededTables: Array.isArray(data.seededTables) ? data.seededTables : [],
+    };
+  } catch {
+    return { success: false, seededTables: [] };
+  }
+}
+
+/**
+ * Jalankan Auto-Provision penuh: verifikasi & sinkronkan semua tabel ke server + Supabase app_store
+ */
+export async function runAutoProvisionBackend(
+  customTables?: Record<string, any[]>
+): Promise<{
+  success: boolean;
+  supabaseConnected: boolean;
+  tableResults?: Record<string, { count: number; cloudSynced: boolean }>;
+  message: string;
+}> {
+  try {
+    const tables = customTables || collectLocalManagedTables();
+    const res = await fetch('/api/db/auto-provision', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tables }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) {
+      lastSyncTimestamp = new Date().toISOString();
+      return {
+        success: true,
+        supabaseConnected: !!data.supabaseConnected,
+        tableResults: data.tableResults,
+        message: data.message || 'Backend & database otomatis terprovision.',
+      };
+    }
+    return {
+      success: false,
+      supabaseConnected: false,
+      message: data.message || 'Gagal menjalankan auto-provision backend.',
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      supabaseConnected: false,
+      message: `Error auto-provision: ${err?.message || 'Koneksi gagal'}`,
+    };
+  }
+}
+
+/**
+ * Trigger sinkronisasi penuh multi-sheet ke Google Apps Script Webhook melalui backend proxy
+ */
+export async function triggerAutoWebhookBulkSync(
+  customTables?: Record<string, any[]>,
+  webhookUrl?: string
+): Promise<{ success: boolean; syncedCount?: number; message: string }> {
+  try {
+    const tables = customTables || collectLocalManagedTables();
+    const res = await fetch('/api/webhook/auto-sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tables, webhookUrl }),
+    });
+    const data = await res.json().catch(() => ({}));
+    return {
+      success: res.ok && !!data.success,
+      syncedCount: data.syncedCount,
+      message: data.message || (res.ok ? 'Webhook auto-sync selesai.' : 'Webhook auto-sync gagal.'),
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      message: `Gagal memicu webhook auto-sync: ${err?.message || 'Koneksi terputus'}`,
+    };
+  }
+}
+

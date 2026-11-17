@@ -122,7 +122,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
     const payload: Record<string, any> = {};
     for (const f of fields) {
       if (f.required && !form[f.name]) {
-        alert(`Harap lengkapi kolom "${f.label}"`);
+        showToast(`Harap lengkapi kolom "${f.label}"`);
         return;
       }
       if (f.type === 'arrayLines') {
@@ -211,7 +211,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
 
   const exportCSV = () => {
     if (!rows.length) {
-      alert('Tidak ada data untuk diekspor.');
+      showToast('Tidak ada data untuk diekspor.');
       return;
     }
     const keys = columns.map((c) => c.key);

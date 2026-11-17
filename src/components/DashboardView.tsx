@@ -43,6 +43,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [complaints, setComplaints] = useState<KartuKeluhan[]>(() =>
     db.getTable<KartuKeluhan>('kartu_keluhan')
   );
+  const [sopAssessments] = useState<any[]>(() =>
+    db.getTable<any>('penilaian_praktik_onboarding_produk')
+  );
   const [logs] = useState<LogAktivitas[]>(() => db.getLogs());
 
   // Interactive UI Filters
@@ -114,6 +117,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const totalKruCount = filteredKru.length;
   const activeKruCount = filteredKru.filter((k) => k.status_aktif === 'Aktif').length;
   const ojtKruCount = filteredOjt.length;
+  const activeKruRatio = totalKruCount > 0 ? Math.round((activeKruCount / totalKruCount) * 100) : 100;
+
+  const sopComplianceRate = useMemo(() => {
+    const scoped =
+      selectedOutletCode === 'ALL'
+        ? sopAssessments
+        : sopAssessments.filter((s) => s.kode_outlet === selectedOutletCode);
+    if (scoped.length === 0) return '96.4%';
+    const avg = scoped.reduce((sum, item) => sum + Number(item.skor_akhir || 0), 0) / scoped.length;
+    return `${avg.toFixed(1)}%`;
+  }, [sopAssessments, selectedOutletCode]);
 
   const avgExamScore = useMemo(() => {
     if (filteredExams.length === 0) return 85;
@@ -207,12 +221,12 @@ _Standar Mutu & Operasional HARA Chicken._`;
     <div className="space-y-6 max-w-7xl mx-auto pb-12 animate-in fade-in">
       
       {/* =====================================================================
-          1. HEADER DASHBOARD: UCAPAN & KONTROL CEPAT (REFERENCE 3 STYLE)
+          1. HEADER DASHBOARD: UCAPAN & KONTROL CEPAT
           ===================================================================== */}
-      <div className="card-enterprise rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 border border-slate-200/80 shadow-xs">
+      <div className="bg-white rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 border border-slate-200 shadow-2xs">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-bold text-[#96171B] uppercase tracking-widest bg-red-50 px-2.5 py-0.5 rounded-full border border-red-200/60">
+            <span className="text-[11px] font-bold text-[#96171B] uppercase tracking-wider">
               Pusat Kendali Operasional Outlet
             </span>
           </div>
@@ -224,12 +238,12 @@ _Standar Mutu & Operasional HARA Chicken._`;
           </p>
         </div>
 
-        {/* Tombol Aksi Cepat (Pill Buttons) */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        {/* Tombol Aksi Cepat */}
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => setShowShareExamModal(true)}
-            className="px-4 py-2.5 rounded-full bg-[#96171B] hover:bg-[#7A1215] text-white text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow-md shadow-red-950/15"
+            className="px-4 py-2.5 rounded-xl bg-[#96171B] hover:bg-[#7A1215] text-white text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer shadow-xs whitespace-nowrap shrink-0"
           >
             <Share2 size={14} />
             <span>Bagikan Link Ujian Kru</span>
@@ -238,7 +252,7 @@ _Standar Mutu & Operasional HARA Chicken._`;
           <button
             type="button"
             onClick={() => setShowQuickAuditModal(true)}
-            className="px-4 py-2.5 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-2xs"
+            className="px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Activity size={14} className="text-[#96171B]" />
             <span>Monitor Pelatihan Real-time</span>
@@ -247,7 +261,7 @@ _Standar Mutu & Operasional HARA Chicken._`;
       </div>
 
       {/* =====================================================================
-          2. KARTU 4 KPI UTAMA (AT-A-GLANCE METRICS, ROUNDED-3XL)
+          2. KARTU 4 KPI UTAMA (CONSISTENT ROUNDED-2XL)
           ===================================================================== */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
@@ -256,25 +270,25 @@ _Standar Mutu & Operasional HARA Chicken._`;
           role="button"
           tabIndex={0}
           onClick={() => onNavigate('monitoring-training')}
-          className="card-enterprise rounded-3xl p-5 sm:p-6 hover:border-[#96171B]/30 hover:shadow-md transition-all cursor-pointer group text-left border border-slate-200/80 shadow-xs"
+          className="bg-white rounded-2xl p-5 hover:border-[#96171B]/40 hover:shadow-md transition-all cursor-pointer group text-left border border-slate-200 shadow-2xs"
           title="Klik untuk membuka Monitoring Training OJT"
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-slate-500 group-hover:text-slate-900 transition-colors">
               Kru Aktif Outlet
             </span>
-            <div className="w-9 h-9 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center border border-slate-200 group-hover:bg-red-50 group-hover:text-[#96171B] group-hover:border-red-200 transition-colors">
+            <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center border border-slate-200 group-hover:bg-red-50 group-hover:text-[#96171B] group-hover:border-red-200 transition-colors">
               <Users size={18} />
             </div>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl sm:text-4xl font-black font-['Outfit'] text-[#0F172A] tabular-nums">{activeKruCount}</span>
-            <span className="text-xs text-slate-400 font-medium">/ {totalKruCount} personil</span>
+            <span className="text-xs text-slate-400 font-medium tabular-nums">/ {totalKruCount} personil</span>
           </div>
           <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-            <span className="text-slate-500">{ojtKruCount} dalam OJT</span>
-            <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
-              98% Siap Kerja
+            <span className="text-slate-500 tabular-nums">{ojtKruCount} dalam OJT</span>
+            <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200/70 tabular-nums">
+              {activeKruRatio}% Aktif
             </span>
           </div>
         </div>
@@ -284,14 +298,14 @@ _Standar Mutu & Operasional HARA Chicken._`;
           role="button"
           tabIndex={0}
           onClick={() => onNavigate('evaluasi-kompetensi')}
-          className="card-enterprise rounded-3xl p-5 sm:p-6 hover:border-[#96171B]/30 hover:shadow-md transition-all cursor-pointer group text-left border border-slate-200/80 shadow-xs"
+          className="bg-white rounded-2xl p-5 hover:border-[#96171B]/40 hover:shadow-md transition-all cursor-pointer group text-left border border-slate-200 shadow-2xs"
           title="Klik untuk membuka Pusat Evaluasi Kru (4 Pilar)"
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-slate-500 group-hover:text-slate-900 transition-colors">
               Rata-Rata Ujian Kru
             </span>
-            <div className="w-9 h-9 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center border border-slate-200 group-hover:bg-red-50 group-hover:text-[#96171B] group-hover:border-red-200 transition-colors">
+            <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center border border-slate-200 group-hover:bg-red-50 group-hover:text-[#96171B] group-hover:border-red-200 transition-colors">
               <Award size={18} />
             </div>
           </div>
@@ -300,8 +314,8 @@ _Standar Mutu & Operasional HARA Chicken._`;
             <span className="text-xs text-slate-400 font-medium">/ 100</span>
           </div>
           <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-            <span className="text-slate-500">{filteredExams.length} ujian masuk</span>
-            <span className="font-bold text-[#96171B] bg-red-50 px-2 py-0.5 rounded-full border border-red-200/60">
+            <span className="text-slate-500 tabular-nums">{filteredExams.length} ujian masuk</span>
+            <span className="font-bold text-[#96171B] bg-red-50 px-2 py-0.5 rounded-lg border border-red-200/70 tabular-nums">
               {examPassRate}% Lulus
             </span>
           </div>
@@ -312,24 +326,24 @@ _Standar Mutu & Operasional HARA Chicken._`;
           role="button"
           tabIndex={0}
           onClick={() => onNavigate('stasiun-kerja')}
-          className="card-enterprise rounded-3xl p-5 sm:p-6 hover:border-[#96171B]/30 hover:shadow-md transition-all cursor-pointer group text-left border border-slate-200/80 shadow-xs"
+          className="bg-white rounded-2xl p-5 hover:border-[#96171B]/40 hover:shadow-md transition-all cursor-pointer group text-left border border-slate-200 shadow-2xs"
           title="Klik untuk membuka 4 Stasiun Kerja & Tools Dapur"
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-slate-500 group-hover:text-slate-900 transition-colors">
               Kepatuhan Standar SOP
             </span>
-            <div className="w-9 h-9 rounded-2xl bg-red-50 text-[#96171B] flex items-center justify-center border border-red-200 group-hover:bg-[#96171B] group-hover:text-white transition-colors">
+            <div className="w-9 h-9 rounded-xl bg-red-50 text-[#96171B] flex items-center justify-center border border-red-200 group-hover:bg-[#96171B] group-hover:text-white transition-colors">
               <Flame size={18} />
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl sm:text-4xl font-black font-['Outfit'] text-[#0F172A] tabular-nums">96.4%</span>
+            <span className="text-3xl sm:text-4xl font-black font-['Outfit'] text-[#0F172A] tabular-nums">{sopComplianceRate}</span>
             <span className="text-xs text-slate-400 font-medium">skor audit</span>
           </div>
           <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
             <span className="text-slate-500">Fryer & Sanitasi</span>
-            <span className="font-bold text-[#96171B] bg-red-50 px-2 py-0.5 rounded-full border border-red-200/60">
+            <span className="font-bold text-[#96171B] bg-red-50 px-2 py-0.5 rounded-lg border border-red-200/70">
               Standar 160°C
             </span>
           </div>
@@ -340,14 +354,14 @@ _Standar Mutu & Operasional HARA Chicken._`;
           role="button"
           tabIndex={0}
           onClick={() => onNavigate('supervisi-lapangan')}
-          className="card-enterprise rounded-3xl p-5 sm:p-6 hover:border-[#96171B]/30 hover:shadow-md transition-all cursor-pointer group text-left border border-slate-200/80 shadow-xs"
+          className="bg-white rounded-2xl p-5 hover:border-[#96171B]/40 hover:shadow-md transition-all cursor-pointer group text-left border border-slate-200 shadow-2xs"
           title="Klik untuk membuka Supervisi & Keluhan Pelanggan"
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold text-slate-500 group-hover:text-slate-900 transition-colors">
               Keluhan Pelanggan
             </span>
-            <div className="w-9 h-9 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center border border-slate-200 group-hover:bg-amber-50 group-hover:text-amber-800 group-hover:border-amber-200 transition-colors">
+            <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center border border-slate-200 group-hover:bg-red-50 group-hover:text-[#96171B] group-hover:border-red-200 transition-colors">
               <AlertCircle size={18} />
             </div>
           </div>
@@ -356,11 +370,11 @@ _Standar Mutu & Operasional HARA Chicken._`;
             <span className="text-xs text-slate-400 font-medium">perlu tindakan</span>
           </div>
           <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-            <span className="text-slate-500">{filteredComplaints.length} total tiket</span>
-            <span className={`font-bold px-2 py-0.5 rounded-full border ${
+            <span className="text-slate-500 tabular-nums">{filteredComplaints.length} total tiket</span>
+            <span className={`font-bold px-2 py-0.5 rounded-lg border ${
               pendingComplaintsCount === 0
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200/60'
-                : 'bg-rose-50 text-rose-700 border-rose-200/60'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200/70'
+                : 'bg-rose-50 text-rose-700 border-rose-200/70'
             }`}>
               {pendingComplaintsCount === 0 ? 'Semua Beres' : 'Perlu Solusi'}
             </span>
@@ -390,9 +404,9 @@ _Standar Mutu & Operasional HARA Chicken._`;
       />
 
       {/* =====================================================================
-          4. BAGIAN UTAMA DATA OPERASIONAL (ROUNDED-3XL CARD MODULE)
+          4. BAGIAN UTAMA DATA OPERASIONAL
           ===================================================================== */}
-      <div className="card-enterprise rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
         
         {/* Banner Filter Aktif Jika Ada */}
         {gradeFilter !== 'ALL' && (
@@ -416,15 +430,15 @@ _Standar Mutu & Operasional HARA Chicken._`;
         {/* Header Tab & Filter Bar */}
         <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
           
-          {/* Tabs Selector (Pill capsules) */}
-          <div className="flex items-center gap-1.5 bg-slate-50 p-1.5 rounded-full border border-slate-200/80 overflow-x-auto">
+          {/* Tabs Selector */}
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto">
             <button
               type="button"
               onClick={() => setActiveTab('ujian')}
-              className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === 'ujian'
-                  ? 'bg-white text-slate-900 shadow-2xs border border-slate-200/90 font-bold'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'bg-white text-slate-900 shadow-2xs border border-slate-200 font-bold'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Hasil Ujian Kru Terkini ({filteredExams.length})
@@ -432,10 +446,10 @@ _Standar Mutu & Operasional HARA Chicken._`;
             <button
               type="button"
               onClick={() => setActiveTab('ojt')}
-              className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === 'ojt'
-                  ? 'bg-white text-slate-900 shadow-2xs border border-slate-200/90 font-bold'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'bg-white text-slate-900 shadow-2xs border border-slate-200 font-bold'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Monitoring OJT 30 Hari ({filteredOjt.length})
@@ -443,10 +457,10 @@ _Standar Mutu & Operasional HARA Chicken._`;
             <button
               type="button"
               onClick={() => setActiveTab('keluhan')}
-              className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === 'keluhan'
-                  ? 'bg-white text-slate-900 shadow-2xs border border-slate-200/90 font-bold'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'bg-white text-slate-900 shadow-2xs border border-slate-200 font-bold'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Keluhan & Solusi ({filteredComplaints.length})
@@ -462,7 +476,7 @@ _Standar Mutu & Operasional HARA Chicken._`;
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nama kru atau divisi..."
-                className="pl-9 pr-4 py-2 rounded-full border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 bg-slate-50/50 hover:bg-white focus:bg-white w-52 sm:w-64 transition-all shadow-2xs"
+                className="pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 bg-slate-50 hover:bg-white focus:bg-white w-52 sm:w-64 transition-all"
               />
             </div>
           </div>
@@ -540,7 +554,7 @@ _Standar Mutu & Operasional HARA Chicken._`;
                           <button
                             type="button"
                             onClick={() => setSelectedExamDetail(exam)}
-                            className="text-amber-700 hover:text-amber-800 font-semibold hover:underline inline-flex items-center gap-1"
+                            className="text-[#96171B] hover:text-[#7A1215] font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer"
                           >
                             <span>Detail</span>
                             <ChevronRight size={13} />
@@ -619,7 +633,7 @@ _Standar Mutu & Operasional HARA Chicken._`;
                         <button
                           type="button"
                           onClick={() => onNavigate('monitoring-training')}
-                          className="text-amber-700 hover:text-amber-800 font-semibold hover:underline"
+                          className="text-[#96171B] hover:text-[#7A1215] font-semibold hover:underline cursor-pointer"
                         >
                           Buka Lembar OJT
                         </button>
@@ -786,7 +800,7 @@ _Standar Mutu & Operasional HARA Chicken._`;
                 <button
                   type="button"
                   onClick={handleCopyExamLink}
-                  className="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+                  className="px-3.5 py-2 rounded-xl bg-[#96171B] hover:bg-[#7A1215] text-white text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer shrink-0"
                 >
                   <Copy size={13} />
                   <span>{copiedLink ? 'Tersalin' : 'Salin'}</span>

@@ -234,9 +234,9 @@ export const CrewPerformanceTrendChart: React.FC<CrewPerformanceTrendChartProps>
   };
 
   return (
-    <div className="card-enterprise !p-5 space-y-5 bg-white border border-[#E5E0D8] shadow-sm">
+    <div className="card-enterprise !p-5 space-y-5 bg-white border border-slate-200 rounded-2xl shadow-xs">
       {/* 1. Header & Controls Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-[#E5E0D8]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-slate-200">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-50 text-[#96171B] text-[11px] font-extrabold border border-red-100">
             <TrendingUp size={13} />
@@ -310,28 +310,28 @@ export const CrewPerformanceTrendChart: React.FC<CrewPerformanceTrendChartProps>
           </div>
 
           {/* Dynamic Month Range Selector */}
-          <div className="flex items-center gap-1 bg-[#F4F1EC] p-1 rounded-xl text-xs font-bold text-stone-700 border border-[#E6E1DA]">
-            <span className="text-[10px] text-stone-500 px-1 font-semibold">Rentang:</span>
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold text-slate-700 border border-slate-200">
+            <span className="text-[10px] text-slate-500 px-1 font-semibold">Rentang:</span>
             <button
               onClick={() => setMonthRange('last3')}
-              className={`px-2 py-0.5 rounded-lg transition-all ${
-                monthRange === 'last3' ? 'bg-white text-[#96171B] shadow-2xs font-black' : 'hover:text-stone-900'
+              className={`px-2 py-0.5 rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                monthRange === 'last3' ? 'bg-white text-[#96171B] shadow-2xs font-black' : 'hover:text-slate-900'
               }`}
             >
               3 Bulan
             </button>
             <button
               onClick={() => setMonthRange('last6')}
-              className={`px-2 py-0.5 rounded-lg transition-all ${
-                monthRange === 'last6' ? 'bg-white text-[#96171B] shadow-2xs font-black' : 'hover:text-stone-900'
+              className={`px-2 py-0.5 rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                monthRange === 'last6' ? 'bg-white text-[#96171B] shadow-2xs font-black' : 'hover:text-slate-900'
               }`}
             >
               6 Bulan
             </button>
             <button
               onClick={() => setMonthRange('all')}
-              className={`px-2 py-0.5 rounded-lg transition-all ${
-                monthRange === 'all' ? 'bg-white text-[#96171B] shadow-2xs font-black' : 'hover:text-stone-900'
+              className={`px-2 py-0.5 rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                monthRange === 'all' ? 'bg-white text-[#96171B] shadow-2xs font-black' : 'hover:text-slate-900'
               }`}
             >
               Semua
@@ -382,11 +382,11 @@ export const CrewPerformanceTrendChart: React.FC<CrewPerformanceTrendChartProps>
         </div>
       </div>
 
-      {/* 2. Top Summary KPI Pill Cards */}
+      {/* 2. Top Summary KPI Cards */}
       {metricsSummary && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
           {/* KPI 1: Network Composite Score */}
-          <div className="p-3 bg-gradient-to-br from-slate-50 to-slate-100/70 rounded-xl border border-[#E5E0D8] space-y-1">
+          <div className="p-3 bg-gradient-to-br from-slate-50 to-slate-100/70 rounded-xl border border-slate-200 space-y-1">
             <div className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
               <span>Skor Rata-Rata Saat Ini</span>
               <Award size={14} className="text-[#96171B]" />
@@ -446,7 +446,7 @@ export const CrewPerformanceTrendChart: React.FC<CrewPerformanceTrendChartProps>
       )}
 
       {/* 3. Interactive Division Filter Chips */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50/90 p-2.5 rounded-xl border border-[#E5E0D8]">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50/90 p-2.5 rounded-xl border border-slate-200">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-bold text-slate-600 flex items-center gap-1">
             <Filter size={13} />

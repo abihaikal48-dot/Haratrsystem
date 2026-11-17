@@ -6,8 +6,9 @@ import {
   ExternalLink, Printer, Layers, Activity, Lock, ArrowRight,
   Sliders, Shield, Mail, Phone, Building2, User, Award,
   CheckCheck, Search, Filter, HelpCircle, Flame, Clock, CheckSquare,
-  Globe, Key, Terminal, UploadCloud, DownloadCloud, Zap
+  Globe, Key, Terminal, UploadCloud, DownloadCloud, Zap, Eye, EyeOff
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { db } from '../lib/storage';
 import {
@@ -21,6 +22,13 @@ import {
   subscribeSupabaseStatus,
   SupabaseStatus
 } from '../lib/supabase';
+import {
+  HARA_APPS_SCRIPT_TEMPLATE,
+  getSavedGoogleSheetWebhook,
+  saveGoogleSheetWebhook,
+  syncAllDataToGoogleSheets,
+} from '../lib/googleSheetSync';
+import { runAutoProvisionBackend, collectLocalManagedTables } from '../lib/serverSync';
 import { SystemSettings, LogAktivitas, Outlet, Kru, TNA,
   RencanaTraining, ObservasiLapangan, CoachingLog,
   BankSOP, BankSoal, PenilaianTeori, PenilaianPraktik,
@@ -37,10 +45,18 @@ interface SistemDanEksporViewProps {
 }
 
 export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
-  initialSubTab = 'export',
+  initialSubTab = 'settings',
   onNavigateToTab,
 }) => {
   const [activeTab, setActiveTab] = useState<SistemSubTab>(initialSubTab);
+
+  // PIN Security Gate State (Required before exposing Supabase, System & Export controls)
+  const [isPinUnlocked, setIsPinUnlocked] = useState<boolean>(false);
+  const [pinInput, setPinInput] = useState<string>('');
+  const [showPinInput, setShowPinInput] = useState<boolean>(false);
+  const [pinError, setPinError] = useState<string>('');
+  const [newPinForm, setNewPinForm] = useState({ currentPin: '', nextPin: '', confirmPin: '' });
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
 
   // System Settings State
   const [settings, setSettings] = useState<SystemSettings>({
@@ -59,6 +75,8 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
     bobot_lisan: 25,
     passing_grade_lulus: 75,
     passing_grade_mahir: 85,
+    inactivity_timeout_minutes: 15,
+    supervisor_security_pin: '123456',
   });
 
   const [savedToast, setSavedToast] = useState<string | null>(null);
@@ -92,6 +110,23 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
   const [sbMessage, setSbMessage] = useState<{ success: boolean; text: string } | null>(null);
   const [sbCopiedSql, setSbCopiedSql] = useState(false);
   const [sbShowSql, setSbShowSql] = useState(false);
+
+  // Google Sheets Full Code.gs & Auto-Provision State
+  const [copiedCodeGs, setCopiedCodeGs] = useState(false);
+  const [showFullCodeGs, setShowFullCodeGs] = useState(false);
+  const [isBulkSyncingSheets, setIsBulkSyncingSheets] = useState(false);
+  const [sheetsSyncResult, setSheetsSyncResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [isProvisioningBackend, setIsProvisioningBackend] = useState(false);
+  const [provisionTableResults, setProvisionTableResults] = useState<Record<string, { count: number; cloudSynced: boolean }> | null>(null);
+
+  useEffect(() => {
+    if (!settings.google_sheets_webhook_url) {
+      const savedHook = getSavedGoogleSheetWebhook();
+      if (savedHook) {
+        setSettings((prev) => ({ ...prev, google_sheets_webhook_url: savedHook }));
+      }
+    }
+  }, []);
 
   useEffect(() => {
     return subscribeSupabaseStatus((newStatus) => {
@@ -140,13 +175,16 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
   };
 
   const handleDisconnectSupabase = () => {
-    if (confirm('Putuskan koneksi Supabase dari browser ini?')) {
-      removeSupabaseCredentials();
-      setSbUrl('');
-      setSbAnonKey('');
-      setSbMessage({ success: true, text: 'Koneksi Supabase diputus.' });
-      showToast('Koneksi Supabase diputus.');
+    if (!confirmDisconnect) {
+      setConfirmDisconnect(true);
+      return;
     }
+    removeSupabaseCredentials();
+    setConfirmDisconnect(false);
+    setSbUrl('');
+    setSbAnonKey('');
+    setSbMessage({ success: true, text: 'Koneksi Supabase diputus dari sesi browser ini.' });
+    showToast('Koneksi Supabase diputus.');
   };
 
   const handleMigrateToSupabase = async () => {
@@ -196,6 +234,64 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
     }
   };
 
+  const handleAutoProvisionBackend = async () => {
+    setIsProvisioningBackend(true);
+    setSbMessage(null);
+    try {
+      const res = await runAutoProvisionBackend(collectLocalManagedTables());
+      setSbMessage({ success: res.success, text: res.message });
+      if (res.tableResults) {
+        setProvisionTableResults(res.tableResults);
+      }
+      showToast(res.message);
+      if (res.success) confetti({ particleCount: 40, spread: 60 });
+    } catch (err: any) {
+      setSbMessage({ success: false, text: err?.message || 'Gagal auto-provision backend.' });
+    } finally {
+      setIsProvisioningBackend(false);
+    }
+  };
+
+  const handleDownloadCodeGs = () => {
+    const blob = new Blob([HARA_APPS_SCRIPT_TEMPLATE], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'HARA_AutoSync_Code.gs';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast('File HARA_AutoSync_Code.gs berhasil diunduh!');
+  };
+
+  const handleBulkSyncGoogleSheets = async () => {
+    const url = (settings.google_sheets_webhook_url || getSavedGoogleSheetWebhook()).trim();
+    if (!url) {
+      showToast('Silakan isi URL Web App Google Apps Script terlebih dahulu.');
+      return;
+    }
+    setIsBulkSyncingSheets(true);
+    setSheetsSyncResult(null);
+    try {
+      saveGoogleSheetWebhook(url);
+      await fetch('/api/db/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ googleSheetsWebhookUrl: url }),
+      }).catch(() => {});
+
+      const res = await syncAllDataToGoogleSheets(collectLocalManagedTables(), url);
+      setSheetsSyncResult({ success: res.success, message: res.message });
+      showToast(res.message);
+      if (res.success) confetti({ particleCount: 40, spread: 65 });
+    } catch (err: any) {
+      setSheetsSyncResult({ success: false, message: err?.message || 'Gagal sinkronisasi ke Google Sheets.' });
+    } finally {
+      setIsBulkSyncingSheets(false);
+    }
+  };
+
   const loadData = () => {
     const s = db.getTable<SystemSettings>('settings')[0];
     if (s) {
@@ -233,7 +329,7 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
       (settings.bobot_lisan || 0);
 
     if (totalBobot !== 100) {
-      alert(`Peringatan: Total bobot asesmen harus bernilai 100%! Saat ini: ${totalBobot}%`);
+      showToast(`Peringatan: Total bobot asesmen harus 100%! Saat ini: ${totalBobot}%`);
       return;
     }
 
@@ -251,7 +347,7 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
   // CSV Exporter Utility
   const downloadCSV = (tableName: string, data: any[], filename: string) => {
     if (!data.length) {
-      alert(`Tidak ada data pada tabel ${tableName} untuk diekspor.`);
+      showToast(`Tidak ada data pada tabel ${tableName} untuk diekspor.`);
       return;
     }
 
@@ -332,7 +428,7 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
           counts,
         });
       } catch (err) {
-        alert('File yang dipilih bukan file JSON cadangan HARA TRAINER yang valid.');
+        showToast('File yang dipilih bukan file JSON cadangan HARA TRAINER yang valid.');
         setRestoreFile(null);
         setRestorePreview(null);
       }
@@ -362,14 +458,14 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
       setRestoreContent('');
       loadData();
     } else {
-      alert(res.message);
+      showToast(res.message);
     }
   };
 
   // Execute Factory Reset
   const handleExecuteReset = () => {
     if (resetConfirmInput !== 'RESET-HARA-2026') {
-      alert('Teks konfirmasi keamanan salah! Pembatalan reset.');
+      showToast('Teks konfirmasi keamanan salah! Pembatalan reset.');
       return;
     }
 
@@ -502,11 +598,135 @@ _Generated via HARA TRAINING & OPERATIONS System_
     },
   ];
 
+  const storedSecurityPin = String(settings.supervisor_security_pin || '123456').trim();
+
+  const handleUnlockPinSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = pinInput.trim();
+    if (!cleaned) {
+      setPinError('Masukkan PIN keamanan terlebih dahulu.');
+      return;
+    }
+    if (cleaned === storedSecurityPin) {
+      setIsPinUnlocked(true);
+      setPinInput('');
+      setPinError('');
+      db.addLog('UBAH', 'Keamanan', 'Akses Pengaturan Sistem & Supabase dibuka melalui verifikasi PIN.');
+    } else {
+      setPinError('PIN keamanan tidak sesuai. Silakan periksa kembali.');
+    }
+  };
+
+  const handleUpdateSecurityPin = () => {
+    const { currentPin, nextPin, confirmPin } = newPinForm;
+    if (currentPin.trim() !== storedSecurityPin) {
+      showToast('PIN lama tidak sesuai!');
+      return;
+    }
+    if (nextPin.trim().length < 6) {
+      showToast('PIN baru minimal 6 digit angka.');
+      return;
+    }
+    if (nextPin.trim() !== confirmPin.trim()) {
+      showToast('Konfirmasi PIN baru tidak cocok.');
+      return;
+    }
+    const updatedSettings = { ...settings, supervisor_security_pin: nextPin.trim() };
+    setSettings(updatedSettings);
+    const list = db.getTable<SystemSettings>('settings');
+    if (list.length) {
+      db.updateRow('settings', (list[0] as any).id || 'settings-1', updatedSettings);
+    } else {
+      db.insertRow('settings', updatedSettings);
+    }
+    setNewPinForm({ currentPin: '', nextPin: '', confirmPin: '' });
+    db.addLog('UBAH', 'Keamanan', 'PIN Keamanan Pengaturan Sistem diperbarui.');
+    showToast('PIN Keamanan Pengaturan Sistem berhasil diperbarui!');
+  };
+
+  if (!isPinUnlocked) {
+    return (
+      <div className="space-y-6">
+        <PageHeaderBanner
+          category="PENGATURAN SISTEM"
+          title="Pengaturan Sistem, Database & Keamanan"
+          description="Pusat konfigurasi parameter evaluasi, koneksi Supabase Cloud, pencadangan JSON, ekspor data, dan audit log yang dilindungi PIN Admin & Lead Trainer."
+          icon={<Lock size={22} />}
+        />
+
+        <div className="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+          <div className="flex items-start gap-3">
+            <div className="w-11 h-11 rounded-xl bg-red-50 border border-red-200 text-[#96171B] flex items-center justify-center shrink-0">
+              <ShieldCheck size={22} />
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                Verifikasi PIN Keamanan Diperlukan
+              </h3>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Konfigurasi database Supabase, bobot kelulusan, dan pencadangan sistem dikunci untuk menjaga integritas data operasional.
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleUnlockPinSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                PIN Keamanan Admin / Lead Trainer
+              </label>
+              <div className="relative">
+                <input
+                  type={showPinInput ? 'text' : 'password'}
+                  inputMode="numeric"
+                  autoFocus
+                  value={pinInput}
+                  onChange={(e) => {
+                    setPinInput(e.target.value);
+                    if (pinError) setPinError('');
+                  }}
+                  placeholder="Masukkan 6 digit PIN keamanan..."
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 pr-11 text-sm font-mono tracking-widest text-slate-900 placeholder:tracking-normal placeholder:font-sans focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:bg-white transition-all"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPinInput(!showPinInput)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  aria-label={showPinInput ? 'Sembunyikan PIN' : 'Lihat PIN'}
+                >
+                  {showPinInput ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1.5">
+                Gunakan PIN keamanan yang terdaftar di pengaturan sistem (hubungi Admin HQ apabila lupa PIN).
+              </p>
+            </div>
+
+            {pinError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+                <AlertTriangle size={14} className="text-rose-600 shrink-0" />
+                <span>{pinError}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold shadow-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <Lock size={14} />
+              <span>Buka Pengaturan Sistem</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-5 animate-in fade-in duration-300">
+    <div className="space-y-5">
       {/* Toast Notification */}
       {savedToast && (
-        <div className="fixed bottom-5 right-5 z-50 bg-[#1E2530] text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-bold border border-white/20 animate-in fade-in slide-in-from-bottom-2">
+        <div className="fixed bottom-5 right-5 z-50 bg-[#0F172A] text-white px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 text-xs font-bold border border-slate-700">
           <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
           <span>{savedToast}</span>
         </div>
@@ -514,31 +734,55 @@ _Generated via HARA TRAINING & OPERATIONS System_
 
       {/* 1. UNIFIED MINIMALIST PAGE HEADER & SUB-TABS */}
       <PageHeaderBanner
-        category="SISTEM & EKSPOR"
-        title="Pusat Sistem, Konfigurasi & Ekspor Data"
-        description="Kelola ekspor tabel ke CSV/Excel, pencadangan database JSON lengkap, penyesuaian bobot asesmen tripartit, monitoring integritas data, dan pelacakan audit log aktivitas."
+        category="PENGATURAN SISTEM"
+        title="Pusat Pengaturan, Database Supabase & Ekspor"
+        description="Kelola koneksi Supabase Cloud, parameter asesmen, PIN keamanan, ekspor CSV, pencadangan JSON lengkap, diagnostik, dan audit log aktivitas."
         icon={<Settings size={22} />}
         rightElement={
-          <button
-            onClick={handleExportFullJSON}
-            className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#96171B] hover:bg-[#801216] text-white shadow-sm flex items-center gap-2 cursor-pointer transition-all active:scale-[0.99]"
-          >
-            <Download size={14} />
-            <span>Ekspor Backup JSON</span>
-          </button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                setIsPinUnlocked(false);
+                setConfirmDisconnect(false);
+              }}
+              className="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+            >
+              <Lock size={13} />
+              <span>Kunci Pengaturan</span>
+            </button>
+            <button
+              onClick={handleExportFullJSON}
+              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#96171B] hover:bg-[#801216] text-white shadow-xs flex items-center gap-2 cursor-pointer transition-all whitespace-nowrap shrink-0"
+            >
+              <Download size={14} />
+              <span>Ekspor Backup JSON</span>
+            </button>
+          </div>
         }
         tabs={SUB_TABS}
         activeTab={activeTab}
-        onSelectTab={(id) => setActiveTab(id as SistemSubTab)}
+        onSelectTab={(id) => {
+          setConfirmDisconnect(false);
+          setActiveTab(id as SistemSubTab);
+        }}
       />
 
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+        >
       {/* ========================================================================= */}
       {/* A. PUSAT EKSPOR MULTI-FORMAT (CSV, TEMPLATE CETAK, WHATSAPP BLAST) */}
       {/* ========================================================================= */}
       {activeTab === 'export' && (
         <div className="space-y-5">
           {/* 1. CSV Tables Export Grid */}
-          <div className="card-enterprise !p-5 bg-white border border-[#E5E0D8] space-y-4">
+          <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
@@ -676,21 +920,21 @@ _Generated via HARA TRAINING & OPERATIONS System_
             </div>
           </div>
 
-          {/* 4. Sync ke Google Sheets Gratis (Webhook URL) */}
-          <div className="card-enterprise !p-5 bg-white border border-[#E5E0D8] space-y-4 border-l-4 border-l-emerald-600">
+          {/* 4. Sync ke Google Sheets Otomatis (Multi-Sheet Engine + Code.gs) */}
+          <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <div className="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
                   <FileSpreadsheet size={16} className="text-emerald-600" />
-                  <span>Sync ke Google Sheets Gratis (Webhook URL)</span>
-                  <span className="text-[10px] bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded-full">
-                    Cadangan Gratis Selamanya
-                  </span>
+                  <span>Google Apps Script Auto-Sync Engine (Multi-Sheet & Dashboard)</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Setiap kali nilai evaluasi onboarding produk disimpan, sistem otomatis mengirimkan data baris via HTTP POST ke Google Spreadsheet milik Trainer.
+                  Backend otomatis meneruskan setiap perubahan (Penilaian Praktik, Kru, Batch, Outlet, 5S, TNA) ke Google Spreadsheet Anda dan membuat tab terpisah + Dashboard Analitik otomatis anti-duplikat.
                 </p>
               </div>
+              <span className="text-[10px] bg-emerald-100 text-emerald-800 font-black px-2.5 py-1 rounded-md shrink-0">
+                Auto-Relay Server Aktif
+              </span>
             </div>
 
             <div className="space-y-3 text-xs">
@@ -698,7 +942,7 @@ _Generated via HARA TRAINING & OPERATIONS System_
                 <label className="block font-bold text-slate-800 mb-1">
                   Google Apps Script Web App URL (doPost Endpoint)
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="url"
                     placeholder="https://script.google.com/macros/s/AKfycbx.../exec"
@@ -706,63 +950,139 @@ _Generated via HARA TRAINING & OPERATIONS System_
                     onChange={(e) => {
                       const val = e.target.value;
                       setSettings({ ...settings, google_sheets_webhook_url: val });
-                      localStorage.setItem('hara_google_sheets_webhook_url', val);
+                      saveGoogleSheetWebhook(val);
                     }}
                     className="input-enterprise text-xs font-mono flex-1"
                   />
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const url = settings.google_sheets_webhook_url?.trim() || localStorage.getItem('hara_google_sheets_webhook_url')?.trim();
-                      if (!url) {
-                        alert('Silakan isi Google Apps Script Web App URL terlebih dahulu!');
-                        return;
-                      }
-                      try {
-                        await fetch(url, {
-                          method: 'POST',
-                          mode: 'no-cors',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({
-                            event: 'TEST_CONNECTION',
-                            source: 'HARA Trainer Pro System',
-                            timestamp: new Date().toISOString(),
-                            message: 'Tes koneksi webhook Google Sheets sukses!',
-                          }),
-                        });
-                        alert('✅ Permintaan tes webhook berhasil dikirim ke Google Sheets! Periksa tab spreadsheet Anda.');
-                      } catch (err: any) {
-                        alert('Gagal mengirim ke webhook: ' + (err?.message || err));
-                      }
-                    }}
-                    className="btn-secondary-enterprise !py-1.5 !px-3 text-xs font-bold shrink-0 text-emerald-800 border-emerald-300 hover:bg-emerald-50 cursor-pointer"
-                  >
-                    Tes Kirim
-                  </button>
+                  <div className="flex flex-wrap gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const url = (settings.google_sheets_webhook_url || getSavedGoogleSheetWebhook()).trim();
+                        if (!url) {
+                          showToast('Silakan isi Google Apps Script Web App URL terlebih dahulu!');
+                          return;
+                        }
+                        saveGoogleSheetWebhook(url);
+                        try {
+                          await fetch('/api/db/config', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ googleSheetsWebhookUrl: url }),
+                          });
+                          const res = await fetch('/api/sync/spreadsheet', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              webhookUrl: url,
+                              payload: {
+                                action: 'PING',
+                                event: 'TEST_CONNECTION',
+                                source: 'HARA Trainer Pro System',
+                                timestamp: new Date().toISOString(),
+                                message: 'Tes koneksi webhook & inisialisasi sheet HARA sukses!',
+                              },
+                            }),
+                          });
+                          const json = await res.json().catch(() => ({}));
+                          setSheetsSyncResult({
+                            success: res.ok && json.success,
+                            message: json.message || 'Sinyal PING terkirim ke Google Sheets!',
+                          });
+                          showToast(json.message || 'Permintaan tes webhook dikirim!');
+                        } catch (err: any) {
+                          showToast('Gagal mengirim ke webhook: ' + (err?.message || err));
+                        }
+                      }}
+                      className="btn-secondary-enterprise !py-1.5 !px-3 text-xs font-bold text-emerald-800 border-emerald-300 hover:bg-emerald-50 cursor-pointer"
+                    >
+                      Tes & Simpan URL
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleBulkSyncGoogleSheets}
+                      disabled={isBulkSyncingSheets}
+                      className="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+                    >
+                      <RefreshCw size={13} className={isBulkSyncingSheets ? 'animate-spin' : ''} />
+                      <span>{isBulkSyncingSheets ? 'Menyinkronkan...' : 'Sinkron Otomatis Seluruh Data'}</span>
+                    </button>
+                  </div>
                 </div>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  Biarkan kosong jika hanya ingin menggunakan penyimpanan Cloud Supabase & LocalStorage.
-                </p>
               </div>
 
-              {/* Panduan Singkat 3 Langkah */}
-              <div className="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5 text-[11px] text-slate-600">
-                <div className="font-bold text-slate-800 flex items-center gap-1.5">
-                  <Sparkles size={13} className="text-amber-500" />
-                  <span>Cara Pasang Skrip Google Sheets Gratis (3 Langkah):</span>
+              {sheetsSyncResult && (
+                <div
+                  className={`p-3 rounded-xl text-xs font-bold flex items-center gap-2 ${
+                    sheetsSyncResult.success
+                      ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+                      : 'bg-rose-50 border border-rose-200 text-rose-800'
+                  }`}
+                >
+                  <CheckCircle2 size={15} className="shrink-0" />
+                  <span>{sheetsSyncResult.message}</span>
                 </div>
+              )}
+
+              {/* Full Code.gs Automation Block */}
+              <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2.5 text-[11px] text-slate-600">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="font-bold text-slate-800 flex items-center gap-1.5">
+                    <Terminal size={14} className="text-[#96171B]" />
+                    <span>Skrip Google Apps Script Otomatis Lengkap (Code.gs)</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await navigator.clipboard.writeText(HARA_APPS_SCRIPT_TEMPLATE);
+                        setCopiedCodeGs(true);
+                        setTimeout(() => setCopiedCodeGs(false), 2500);
+                        showToast('Skrip lengkap Code.gs berhasil disalin!');
+                      }}
+                      className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      {copiedCodeGs ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                      <span>{copiedCodeGs ? 'Code.gs Tersalin' : 'Salin Code.gs'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadCodeGs}
+                      className="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <Download size={12} />
+                      <span>Unduh Code.gs</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowFullCodeGs(!showFullCodeGs)}
+                      className="px-2.5 py-1 bg-slate-200/70 hover:bg-slate-200 text-slate-800 rounded-lg font-bold cursor-pointer transition-colors"
+                    >
+                      {showFullCodeGs ? 'Sembunyikan Kode' : 'Lihat Kode'}
+                    </button>
+                  </div>
+                </div>
+
                 <ol className="list-decimal list-inside space-y-1 pl-1 text-[11px]">
-                  <li>Buka Spreadsheet Google baru &gt; menu <b>Extensions</b> &gt; <b>Apps Script</b>.</li>
-                  <li>Tempel kode fungsi <code className="bg-slate-200 px-1 py-0.5 rounded font-mono text-[10px]">function doPost(e) &#123; const d = JSON.parse(e.postData.contents); SpreadsheetApp.getActiveSheet().appendRow([d.timestamp, d.payload?.nama_kru, d.payload?.produk_nama, d.payload?.skor_akhir, d.payload?.status_kelulusan]); return ContentService.createTextOutput("OK"); &#125;</code></li>
-                  <li>Klik <b>Deploy</b> &gt; <b>New deployment</b> &gt; pilih tipe <b>Web App</b> &gt; Who has access: <b>Anyone</b> &gt; salin URL-nya ke kolom di atas.</li>
+                  <li>Buka Google Sheets → klik menu <b>Extensions</b> → <b>Apps Script</b>.</li>
+                  <li>Klik <b>Salin Code.gs</b> lalu tempel menggantikan seluruh kode di editor Apps Script, simpan (Ctrl+S).</li>
+                  <li>Klik <b>Deploy</b> → <b>New deployment</b> → Type: <b>Web App</b> → Execute as: <b>Me</b> → Who has access: <b>Anyone</b>.</li>
+                  <li>Tempel URL Web App ke kolom di atas dan klik <b>Sinkron Otomatis Seluruh Data</b> (otomatis membuat 9 tab sheet + Dashboard Analitik).</li>
                 </ol>
+
+                {showFullCodeGs && (
+                  <pre className="bg-slate-900 text-emerald-300 p-3 rounded-xl font-mono text-[10px] max-h-64 overflow-y-auto border border-slate-800 leading-relaxed">
+                    {HARA_APPS_SCRIPT_TEMPLATE}
+                  </pre>
+                )}
               </div>
             </div>
           </div>
 
 
           {/* 2. WhatsApp Blast Dispatch Generator */}
-          <div className="card-enterprise !p-5 bg-white border border-[#E5E0D8] space-y-4">
+          <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
                 <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
@@ -813,7 +1133,7 @@ _Generated via HARA TRAINING & OPERATIONS System_
           </div>
 
           {/* 3. Printable Operational Checklists (A4 Templates) */}
-          <div className="card-enterprise !p-5 bg-white border border-[#E5E0D8] space-y-4">
+          <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <div>
               <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
                 <Printer size={16} className="text-blue-600" />
@@ -898,7 +1218,7 @@ _Generated via HARA TRAINING & OPERATIONS System_
       {activeTab === 'backup' && (
         <div className="space-y-5">
           {/* Backup Action Card */}
-          <div className="card-enterprise !p-5 bg-white border border-[#E5E0D8] space-y-4">
+          <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div className="space-y-0.5">
                 <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
@@ -939,7 +1259,7 @@ _Generated via HARA TRAINING & OPERATIONS System_
           </div>
 
           {/* Restore Backup Card */}
-          <div className="card-enterprise !p-5 bg-white border border-[#E5E0D8] space-y-4">
+          <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <div className="border-b border-slate-100 pb-3">
               <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
                 <Upload size={16} className="text-blue-600" />
@@ -1112,7 +1432,16 @@ _Generated via HARA TRAINING & OPERATIONS System_
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleAutoProvisionBackend}
+                  disabled={isProvisioningBackend}
+                  className="px-3 py-2 bg-[#96171B] hover:bg-[#7A1216] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                >
+                  <Zap size={13} className={isProvisioningBackend ? 'animate-pulse' : ''} />
+                  <span>{isProvisioningBackend ? 'Memprovision...' : 'Provision & Sinkron Backend Otomatis'}</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleTestSupabase}
@@ -1123,13 +1452,28 @@ _Generated via HARA TRAINING & OPERATIONS System_
                   <span>Uji Koneksi</span>
                 </button>
                 {sbStatus === 'connected' && (
-                  <button
-                    type="button"
-                    onClick={handleDisconnectSupabase}
-                    className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition-all cursor-pointer"
-                  >
-                    Putuskan
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handleDisconnectSupabase}
+                      className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                        confirmDisconnect
+                          ? 'bg-rose-600 text-white border-rose-600 hover:bg-rose-700'
+                          : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
+                      }`}
+                    >
+                      {confirmDisconnect ? 'Konfirmasi Putuskan' : 'Putuskan'}
+                    </button>
+                    {confirmDisconnect && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDisconnect(false)}
+                        className="px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                      >
+                        Batal
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
             </div>
@@ -1146,10 +1490,23 @@ _Generated via HARA TRAINING & OPERATIONS System_
                 <span>{sbMessage.text}</span>
               </div>
             )}
+
+            {provisionTableResults && (
+              <div className="mt-4 pt-3 border-t border-slate-200/70 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                {(Object.entries(provisionTableResults) as Array<[string, { count: number; cloudSynced: boolean }]>).map(([tbl, info]) => (
+                  <div key={tbl} className="p-2 rounded-lg bg-white border border-slate-200 flex items-center justify-between gap-2">
+                    <span className="font-mono text-slate-700 truncate" title={tbl}>{tbl}</span>
+                    <span className={`font-bold tabular-nums shrink-0 ${info.cloudSynced ? 'text-emerald-700' : 'text-amber-700'}`}>
+                      {info.count}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Configuration Form Card */}
-          <div className="card-enterprise !p-5 bg-white border border-[#E5E0D8] space-y-4">
+          <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
               <div>
                 <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
@@ -1226,7 +1583,7 @@ _Generated via HARA TRAINING & OPERATIONS System_
           </div>
 
           {/* Database Setup & SQL Editor Assistant */}
-          <div className="card-enterprise !p-5 bg-white border border-[#E5E0D8] space-y-4">
+          <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
                 <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
@@ -1278,7 +1635,7 @@ CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) W
           </div>
 
           {/* Data Migration & Two-Way Sync Actions */}
-          <div className="card-enterprise !p-5 bg-white border border-[#E5E0D8] space-y-4">
+          <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <div>
               <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
                 <Layers size={16} className="text-emerald-700" />
@@ -1342,7 +1699,7 @@ CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) W
       {activeTab === 'settings' && (
         <form onSubmit={handleSaveSettings} className="space-y-5">
           {/* 1. Assessment Weights (Tripartite Standard) */}
-          <div className="card-enterprise !p-5 bg-white border border-[#E5E0D8] space-y-4">
+          <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
               <div>
                 <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
@@ -1473,7 +1830,7 @@ CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) W
           </div>
 
           {/* 2. Metadata Perusahaan & Penandatangan Dokumen */}
-          <div className="card-enterprise !p-5 bg-white border border-[#E5E0D8] space-y-4">
+          <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <div className="border-b border-slate-100 pb-3">
               <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
                 <Building2 size={16} className="text-blue-600" />
@@ -1554,7 +1911,7 @@ CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) W
           </div>
 
           {/* 3. Recurring Issue Engine & Notifications */}
-          <div className="card-enterprise !p-5 bg-white border border-[#E5E0D8] space-y-4">
+          <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <div className="border-b border-slate-100 pb-3">
               <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
                 <AlertTriangle size={16} className="text-amber-600" />
@@ -1627,6 +1984,77 @@ CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) W
             </div>
           </div>
 
+          {/* 4. Keamanan & Pengaturan PIN Pengaturan Sistem */}
+          <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
+            <div className="border-b border-slate-100 pb-3">
+              <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
+                <Lock size={16} className="text-[#96171B]" />
+                <span>Keamanan Akses, Kunci Sesi & PIN Pengaturan Sistem</span>
+              </h3>
+              <p className="text-xs text-slate-500">
+                Ubah PIN pengaman tab Pengaturan Sistem & Supabase serta batas waktu kunci layar otomatis.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-4 gap-3 text-xs items-end">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Timeout Kunci Layar (Menit)</label>
+                <input
+                  type="number"
+                  min={5}
+                  max={120}
+                  value={settings.inactivity_timeout_minutes ?? 15}
+                  onChange={(e) =>
+                    setSettings({ ...settings, inactivity_timeout_minutes: Number(e.target.value) })
+                  }
+                  className="input-enterprise text-xs font-bold"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">PIN Saat Ini</label>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  value={newPinForm.currentPin}
+                  onChange={(e) => setNewPinForm({ ...newPinForm, currentPin: e.target.value })}
+                  placeholder="PIN lama..."
+                  className="input-enterprise text-xs font-mono"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">PIN Baru (Min 6 Digit)</label>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  value={newPinForm.nextPin}
+                  onChange={(e) => setNewPinForm({ ...newPinForm, nextPin: e.target.value })}
+                  placeholder="PIN baru..."
+                  className="input-enterprise text-xs font-mono"
+                />
+              </div>
+              <div className="flex gap-2">
+                <div className="flex-1">
+                  <label className="block font-bold text-slate-700 mb-1">Ulangi PIN Baru</label>
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    value={newPinForm.confirmPin}
+                    onChange={(e) => setNewPinForm({ ...newPinForm, confirmPin: e.target.value })}
+                    placeholder="Konfirmasi..."
+                    className="input-enterprise text-xs font-mono"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleUpdateSecurityPin}
+                  className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  Ubah PIN
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div className="flex items-center justify-end gap-3 pt-2">
             <button
               type="submit"
@@ -1645,7 +2073,7 @@ CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) W
       {activeTab === 'diagnostics' && diagnostics && (
         <div className="space-y-5">
           <div className="grid sm:grid-cols-3 gap-3">
-            <div className="card-enterprise !p-4 bg-white border border-[#E5E0D8] space-y-1 border-l-4 border-l-emerald-600">
+            <div className="card-enterprise !p-4 bg-white border border-slate-200 space-y-1">
               <div className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
                 <span>Penggunaan Memori</span>
                 <HardDrive size={14} className="text-emerald-600" />
@@ -1654,7 +2082,7 @@ CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) W
               <div className="text-[10px] text-emerald-700 font-bold">Status: Sangat Optimal (&lt; 5MB)</div>
             </div>
 
-            <div className="card-enterprise !p-4 bg-white border border-[#E5E0D8] space-y-1 border-l-4 border-l-blue-600">
+            <div className="card-enterprise !p-4 bg-white border border-slate-200 space-y-1">
               <div className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
                 <span>Total Record Data</span>
                 <Layers size={14} className="text-blue-600" />
@@ -1663,7 +2091,7 @@ CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) W
               <div className="text-[10px] text-blue-700 font-bold">Terdistribusi pada 14 Tabel</div>
             </div>
 
-            <div className="card-enterprise !p-4 bg-white border border-[#E5E0D8] space-y-1 border-l-4 border-l-purple-600">
+            <div className="card-enterprise !p-4 bg-white border border-slate-200 space-y-1">
               <div className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
                 <span>Integritas Relasi Data</span>
                 <ShieldCheck size={14} className="text-purple-600" />
@@ -1676,7 +2104,7 @@ CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) W
           </div>
 
           {/* Table Record Counts Grid */}
-          <div className="card-enterprise !p-5 bg-white border border-[#E5E0D8] space-y-4">
+          <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
               <Layers size={16} className="text-slate-700" />
               <span>Rincian Baris per Tabel Database</span>
@@ -1722,7 +2150,7 @@ CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) W
       {/* ========================================================================= */}
       {activeTab === 'logs' && (
         <div className="space-y-4">
-          <div className="card-enterprise !p-4 bg-white border border-[#E5E0D8] space-y-3">
+          <div className="card-enterprise !p-4 bg-white border border-slate-200 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 flex-1 max-w-md">
                 <div className="relative flex-1">
@@ -1772,7 +2200,7 @@ CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) W
             </div>
           </div>
 
-          <div className="card-enterprise !p-0 bg-white border border-[#E5E0D8] overflow-hidden">
+          <div className="card-enterprise !p-0 bg-white border border-slate-200 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 font-extrabold uppercase text-[10px] tracking-wider">
@@ -2023,6 +2451,8 @@ CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) W
           </div>
         </div>
       )}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 };

@@ -12,13 +12,38 @@ const STORAGE_KEYS = {
   ANON_KEY: 'hara_supabase_anon_key',
 };
 
-// Selalu mengembalikan kredensial resmi Supabase HARA
+function getEnvUrl(): string {
+  try {
+    return String((import.meta as any)?.env?.VITE_SUPABASE_URL || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+function getEnvAnonKey(): string {
+  try {
+    return String((import.meta as any)?.env?.VITE_SUPABASE_ANON_KEY || '').trim();
+  } catch {
+    return '';
+  }
+}
+
 function getStoredUrl(): string {
-  return DEFAULT_SUPABASE_URL;
+  try {
+    const local = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEYS.URL)?.trim() : '';
+    return local || getEnvUrl() || DEFAULT_SUPABASE_URL;
+  } catch {
+    return getEnvUrl() || DEFAULT_SUPABASE_URL;
+  }
 }
 
 function getStoredAnonKey(): string {
-  return DEFAULT_SUPABASE_ANON_KEY;
+  try {
+    const local = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEYS.ANON_KEY)?.trim() : '';
+    return local || getEnvAnonKey() || DEFAULT_SUPABASE_ANON_KEY;
+  } catch {
+    return getEnvAnonKey() || DEFAULT_SUPABASE_ANON_KEY;
+  }
 }
 
 let activeClient: SupabaseClient | null = null;
@@ -45,21 +70,30 @@ export function getSupabaseStatus(): SupabaseStatus {
 }
 
 export function getSupabaseConfig(): { url: string; anonKey: string; isConfigured: boolean } {
+  const url = getStoredUrl();
+  const anonKey = getStoredAnonKey();
   return {
-    url: DEFAULT_SUPABASE_URL,
-    anonKey: DEFAULT_SUPABASE_ANON_KEY,
-    isConfigured: true,
+    url,
+    anonKey,
+    isConfigured: Boolean(url && anonKey),
   };
 }
 
 /**
- * Mendapatkan instance Supabase client yang aktif (selalu terhubung ke database resmi HARA).
+ * Mendapatkan instance Supabase client yang aktif (prioritas: localStorage -> VITE env -> official default).
  */
 export function getSupabase(): SupabaseClient | null {
   if (activeClient) return activeClient;
 
+  const url = getStoredUrl();
+  const anonKey = getStoredAnonKey();
+  if (!url || !anonKey) {
+    setStatus('disconnected');
+    return null;
+  }
+
   try {
-    activeClient = createClient(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_ANON_KEY, {
+    activeClient = createClient(url, anonKey, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
@@ -219,8 +253,10 @@ export async function saveSupabaseCredentials(
  * Hapus konfigurasi kredensial dari localStorage.
  */
 export function removeSupabaseCredentials(): void {
-  localStorage.removeItem(STORAGE_KEYS.URL);
-  localStorage.removeItem(STORAGE_KEYS.ANON_KEY);
+  try {
+    localStorage.removeItem(STORAGE_KEYS.URL);
+    localStorage.removeItem(STORAGE_KEYS.ANON_KEY);
+  } catch {}
   activeClient = null;
   setStatus('disconnected');
 }
@@ -591,6 +627,9 @@ export async function syncRowToSupabase(tableName: string, row: any): Promise<vo
     penilaian_praktik_onboarding_produk: 'penilaian_praktik_onboarding_produk',
     penilaian_onboarding_rnd: 'penilaian_praktik_onboarding_produk',
     penilaian_onboarding_tc: 'penilaian_praktik_onboarding_produk',
+    penilaian_sikap_kebersihan_kru: 'penilaian_sikap_kebersihan_kru',
+    penilaian_jobdesk_stasiun: 'penilaian_jobdesk_stasiun',
+    penugasan_trainer: 'penugasan_trainer',
     attitude_hara: 'attitude_hara',
     bank_sop_products: 'bank_sop',
   };
@@ -659,6 +698,9 @@ export async function deleteRowFromSupabase(tableName: string, id: string): Prom
     onboarding_batches: 'onboarding_batches',
     penilaian_praktik_onboarding_produk: 'penilaian_praktik_onboarding_produk',
     penilaian_onboarding_rnd: 'penilaian_praktik_onboarding_produk',
+    penilaian_sikap_kebersihan_kru: 'penilaian_sikap_kebersihan_kru',
+    penilaian_jobdesk_stasiun: 'penilaian_jobdesk_stasiun',
+    penugasan_trainer: 'penugasan_trainer',
     attitude_hara: 'attitude_hara',
   };
 
@@ -805,7 +847,12 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
     // Helper untuk merge array data secara cerdas berbasis 'id' (Safe Merge Anti-Reset)
     const mergeTableData = (tableKey: string, remoteData: any[]) => {
       if (!Array.isArray(remoteData) || remoteData.length === 0) return;
-      const localData = db.getTable<any>(tableKey);
+      const rawLocal = db.getTable<any>(tableKey);
+      const localData = Array.isArray(rawLocal)
+        ? rawLocal
+        : rawLocal && typeof rawLocal === 'object'
+        ? [rawLocal]
+        : [];
       const localMap = new Map<string, any>();
       localData.forEach(item => {
         if (item && item.id) localMap.set(String(item.id), item);
@@ -856,8 +903,11 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
     const { data: storeData } = await supabase.from('app_store').select('*');
     if (storeData && storeData.length > 0) {
       for (const item of storeData) {
-        if (item.key && Array.isArray(item.value) && item.value.length > 0) {
+        if (!item?.key) continue;
+        if (Array.isArray(item.value) && item.value.length > 0) {
           mergeTableData(item.key, item.value);
+        } else if (item.key === 'settings' && item.value && typeof item.value === 'object') {
+          mergeTableData('settings', [item.value]);
         }
       }
     }
@@ -888,7 +938,8 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
     for (const tbl of tablesToPull) {
       try {
         const { data, error } = await supabase.from(tbl).select('*').limit(1000);
-        const localData = db.getTable<any>(tbl);
+        const rawLocalTbl = db.getTable<any>(tbl);
+        const localData = Array.isArray(rawLocalTbl) ? rawLocalTbl : [];
         if (!error && Array.isArray(data) && data.length > 0) {
           mergeTableData(tbl, data);
           if (tbl === 'penilaian_praktik_onboarding_produk') {
@@ -953,7 +1004,8 @@ export function initSupabaseRealtimeSync(): () => void {
         if (eventType === 'INSERT' || eventType === 'UPDATE') {
           const row = payload.new;
           if (row && (row as any).id) {
-            const list = db.getTable(table);
+            const rawList = db.getTable(table);
+            const list = Array.isArray(rawList) ? [...rawList] : [];
             const idx = list.findIndex((item: any) => item.id === (row as any).id);
             if (idx >= 0) {
               list[idx] = row;
@@ -971,7 +1023,8 @@ export function initSupabaseRealtimeSync(): () => void {
         } else if (eventType === 'DELETE') {
           const oldRow = payload.old;
           if (oldRow && (oldRow as any).id) {
-            const list = db.getTable(table);
+            const rawList = db.getTable(table);
+            const list = Array.isArray(rawList) ? rawList : [];
             const filtered = list.filter((item: any) => item.id !== (oldRow as any).id);
             db.setDirectLocalOnly(table, filtered);
             if (table === 'penilaian_praktik_onboarding_produk') {
@@ -1021,9 +1074,12 @@ export async function syncTableToSupabase(tableName: string, data: any[]): Promi
 
     // 2. Simpan juga ke structured table jika ada dan data berupa array (kecualikan app_users karena dilindungi RLS)
     const validTables = new Set([
-      'outlets', 'kru', 'bank_sop', 'hasil_ujian_mingguan',
+      'outlets', 'kru', 'bank_sop', 'bank_soal', 'hasil_ujian_mingguan',
       'onboarding_batches', 'penilaian_praktik_onboarding_produk',
-      'penilaian_sikap_kebersihan_kru', 'attitude_hara'
+      'penilaian_sikap_kebersihan_kru', 'penilaian_jobdesk_stasiun',
+      'penugasan_trainer', 'attitude_hara', 'tna', 'rencana_training',
+      'observasi_lapangan', 'coaching_log', 'gap_analysis', 'kartu_keluhan',
+      'talent_tracker', 'ojt_monitoring'
     ]);
 
     if (validTables.has(tableName) && Array.isArray(data) && data.length > 0) {
@@ -1094,6 +1150,9 @@ export async function syncRecordToSupabase(table: string, record: any): Promise<
       penilaian_praktik_onboarding_produk: 'penilaian_praktik_onboarding_produk',
       penilaian_onboarding_rnd: 'penilaian_praktik_onboarding_produk',
       penilaian_onboarding_tc: 'penilaian_praktik_onboarding_produk',
+      penilaian_sikap_kebersihan_kru: 'penilaian_sikap_kebersihan_kru',
+      penilaian_jobdesk_stasiun: 'penilaian_jobdesk_stasiun',
+      penugasan_trainer: 'penugasan_trainer',
       attitude_hara: 'attitude_hara',
       bank_sop_products: 'bank_sop',
     };
@@ -1279,14 +1338,23 @@ export async function pushAllLocalDataToSupabase(): Promise<{
     'outlets',
     'kru',
     'bank_sop',
+    'bank_soal',
     'onboarding_batches',
     'penilaian_praktik_onboarding_produk',
     'penilaian_sikap_kebersihan_kru',
     'penilaian_jobdesk_stasiun',
+    'penugasan_trainer',
     'attitude_hara',
     'hasil_ujian_mingguan',
+    'tna',
+    'rencana_training',
+    'observasi_lapangan',
+    'coaching_log',
+    'gap_analysis',
+    'kartu_keluhan',
+    'talent_tracker',
+    'ojt_monitoring',
     'app_users',
-    'bank_soal',
   ];
 
   let total = 0;
@@ -1353,25 +1421,37 @@ export async function pushAllLocalDataToSupabase(): Promise<{
 }
 
 export const QUICK_SUPABASE_RLS_FIX_SQL = `-- ============================================================================
--- SKRIP 1-KLIK: BUKA IZIN AKSES TABEL SUPABASE (MATIKAN RLS)
+-- SKRIP 1-KLIK: BUKA IZIN AKSES TABEL SUPABASE & AKTIFKAN REALTIME
 -- Jalankan skrip ini di https://supabase.com -> Project -> SQL Editor
--- agar data langsung muncul di Table Editor Supabase!
+-- agar sinkronisasi real-time, Auth, & Table Editor berjalan lancar!
 -- ============================================================================
 
-ALTER TABLE IF EXISTS public.app_store DISABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS public.outlets DISABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS public.kru DISABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS public.bank_sop DISABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS public.onboarding_batches DISABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS public.penilaian_praktik_onboarding_produk DISABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS public.attitude_hara DISABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS public.penilaian_sikap_kebersihan_kru DISABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS public.penilaian_jobdesk_stasiun DISABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS public.hasil_ujian_mingguan DISABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS public.app_users DISABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS public.bank_soal DISABLE ROW LEVEL SECURITY;
+DO $$
+DECLARE
+  tbl TEXT;
+  all_tables TEXT[] := ARRAY[
+    'app_store', 'outlets', 'kru', 'bank_sop', 'bank_soal',
+    'onboarding_batches', 'penilaian_praktik_onboarding_produk',
+    'attitude_hara', 'penilaian_sikap_kebersihan_kru',
+    'penilaian_jobdesk_stasiun', 'penugasan_trainer',
+    'hasil_ujian_mingguan', 'kartu_keluhan', 'tna',
+    'rencana_training', 'observasi_lapangan', 'coaching_log',
+    'gap_analysis', 'penilaian_teori', 'penilaian_praktik',
+    'penilaian_lisan', 'talent_tracker', 'ojt_monitoring',
+    'log_aktivitas', 'app_users'
+  ];
+BEGIN
+  FOREACH tbl IN ARRAY all_tables LOOP
+    EXECUTE format('ALTER TABLE IF EXISTS public.%I DISABLE ROW LEVEL SECURITY', tbl);
+    BEGIN
+      EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I', tbl);
+    EXCEPTION WHEN duplicate_object OR undefined_table THEN
+      NULL;
+    END;
+  END LOOP;
+END $$;
 
--- Berikan izin akses penuh ke role anon dan authenticated
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
 `;
@@ -1399,23 +1479,19 @@ export async function deleteRecordFromSupabase(table: string, id: string): Promi
 }
 
 /**
- * SKRIP SQL RESMI SUPABASE UNTUK HARA TRAINER PRO SYSTEM
- * Skrip ini membuat seluruh tabel pada public schema dan menonaktifkan RLS
- * sehingga operasi input/upsert dari client anonim tidak terblokir.
+ * SKRIP SQL RESMI SUPABASE UNTUK HARA TRAINER PRO SYSTEM (22 TABEL + REALTIME)
  */
 export const SUPABASE_SQL_SCHEMA_SCRIPT = `-- ============================================================================
--- SKRIP SQL RESMI DATABASE SUPABASE: SISTEM ONBOARDING & PELATIHAN HARA CHICKEN
--- Jalankan skrip ini di menu SQL Editor pada Dashboard Supabase Anda!
+-- SKRIP SQL RESMI DATABASE SUPABASE: HARA CHICKEN TRAINER & OPS PRO
+-- Jalankan seluruh skrip ini di menu SQL Editor pada Dashboard Supabase Anda.
 -- ============================================================================
 
--- 1. Tabel Key-Value Fleksibel (Penyimpanan Cadangan & Real-Time Sync)
 CREATE TABLE IF NOT EXISTS public.app_store (
   key TEXT PRIMARY KEY,
   value JSONB NOT NULL,
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 2. Tabel Outlets Cabang HARA
 CREATE TABLE IF NOT EXISTS public.outlets (
   id TEXT PRIMARY KEY,
   nama_outlet TEXT NOT NULL,
@@ -1427,7 +1503,6 @@ CREATE TABLE IF NOT EXISTS public.outlets (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 3. Tabel Master Kru & Peserta Pelatihan
 CREATE TABLE IF NOT EXISTS public.kru (
   id TEXT PRIMARY KEY,
   nama_kru TEXT NOT NULL,
@@ -1439,7 +1514,6 @@ CREATE TABLE IF NOT EXISTS public.kru (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 4. Tabel Master Bank SOP Produk
 CREATE TABLE IF NOT EXISTS public.bank_sop (
   id TEXT PRIMARY KEY,
   kode_sop TEXT,
@@ -1456,7 +1530,21 @@ CREATE TABLE IF NOT EXISTS public.bank_sop (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 5. Tabel Batch Onboarding
+CREATE TABLE IF NOT EXISTS public.bank_soal (
+  id TEXT PRIMARY KEY,
+  topik TEXT,
+  divisi TEXT NOT NULL,
+  pertanyaan TEXT NOT NULL,
+  opsi_a TEXT,
+  opsi_b TEXT,
+  opsi_c TEXT,
+  opsi_d TEXT,
+  jawaban_benar TEXT,
+  bobot INT DEFAULT 20,
+  status_aktif TEXT DEFAULT 'Aktif',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS public.onboarding_batches (
   id TEXT PRIMARY KEY,
   nomor_batch TEXT,
@@ -1473,7 +1561,6 @@ CREATE TABLE IF NOT EXISTS public.onboarding_batches (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 6. Tabel Penilaian Praktik Produk SOP (Terpadu 2 Pilar: Teknis & Sikap)
 CREATE TABLE IF NOT EXISTS public.penilaian_praktik_onboarding_produk (
   id TEXT PRIMARY KEY,
   tanggal TEXT NOT NULL,
@@ -1515,7 +1602,6 @@ CREATE TABLE IF NOT EXISTS public.penilaian_praktik_onboarding_produk (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 7. Tabel Evaluasi Sikap & Budaya H.A.R.A
 CREATE TABLE IF NOT EXISTS public.attitude_hara (
   id TEXT PRIMARY KEY,
   tanggal TEXT NOT NULL,
@@ -1533,7 +1619,6 @@ CREATE TABLE IF NOT EXISTS public.attitude_hara (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 8. Tabel Penilaian Sikap & Higiene Kru
 CREATE TABLE IF NOT EXISTS public.penilaian_sikap_kebersihan_kru (
   id TEXT PRIMARY KEY,
   tanggal TEXT NOT NULL,
@@ -1555,7 +1640,6 @@ CREATE TABLE IF NOT EXISTS public.penilaian_sikap_kebersihan_kru (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 9. Tabel Evaluasi Jobdesk & 5S Stasiun
 CREATE TABLE IF NOT EXISTS public.penilaian_jobdesk_stasiun (
   id TEXT PRIMARY KEY,
   tanggal TEXT NOT NULL,
@@ -1576,7 +1660,17 @@ CREATE TABLE IF NOT EXISTS public.penilaian_jobdesk_stasiun (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 10. Tabel Hasil Ujian Kru Mingguan
+CREATE TABLE IF NOT EXISTS public.penugasan_trainer (
+  id TEXT PRIMARY KEY,
+  tanggal TEXT,
+  trainer_nama TEXT,
+  kode_outlet TEXT,
+  topik TEXT,
+  status TEXT DEFAULT 'Terjadwal',
+  catatan TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS public.hasil_ujian_mingguan (
   id TEXT PRIMARY KEY,
   tanggal TEXT NOT NULL,
@@ -1593,34 +1687,632 @@ CREATE TABLE IF NOT EXISTS public.hasil_ujian_mingguan (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 11. Tabel Akun & Pengguna Sistem (Users)
-CREATE TABLE IF NOT EXISTS public.app_users (
+CREATE TABLE IF NOT EXISTS public.kartu_keluhan (
   id TEXT PRIMARY KEY,
-  email TEXT UNIQUE NOT NULL,
-  nama TEXT NOT NULL,
-  role TEXT NOT NULL,
-  outlet_akses JSONB,
-  divisi_akses JSONB,
-  status_aktif BOOLEAN DEFAULT TRUE,
+  tanggal TEXT,
+  kode_outlet TEXT,
+  pelapor TEXT,
+  keluhan TEXT,
+  divisi_terkait TEXT,
+  akar_masalah TEXT,
+  tindakan_perbaikan TEXT,
+  status TEXT DEFAULT 'Dalam kajian',
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 12. MATIKAN ROW LEVEL SECURITY (RLS) AGAR INPUT REAL-TIME DARI CLIENT DIIZINKAN
-ALTER TABLE public.app_store DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.outlets DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.kru DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.bank_sop DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.onboarding_batches DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.penilaian_praktik_onboarding_produk DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.attitude_hara DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.penilaian_sikap_kebersihan_kru DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.penilaian_jobdesk_stasiun DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.hasil_ujian_mingguan DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.app_users DISABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS public.tna (
+  id TEXT PRIMARY KEY,
+  tanggal TEXT,
+  kode_outlet TEXT,
+  divisi TEXT,
+  sumber_temuan TEXT,
+  deskripsi_gap TEXT,
+  jenis_gap TEXT,
+  prioritas TEXT,
+  rencana_tindak_lanjut TEXT,
+  status TEXT DEFAULT 'Belum',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
 
--- 13. BERIKAN HAK AKSES PENUH KE ROLE ANON & AUTHENTICATED
+CREATE TABLE IF NOT EXISTS public.rencana_training (
+  id TEXT PRIMARY KEY,
+  kode_outlet TEXT,
+  topik TEXT,
+  tujuan_pembelajaran TEXT,
+  peserta TEXT,
+  metode TEXT,
+  durasi TEXT,
+  alat_bantu TEXT,
+  fasilitator TEXT,
+  tanggal_pelaksanaan TEXT,
+  status TEXT DEFAULT 'Direncanakan',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.observasi_lapangan (
+  id TEXT PRIMARY KEY,
+  tanggal_shift TEXT,
+  kode_outlet TEXT,
+  nama_kru TEXT,
+  divisi TEXT,
+  standar_sop_diamati TEXT,
+  hasil TEXT,
+  catatan_detail TEXT,
+  rencana_follow_up TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.coaching_log (
+  id TEXT PRIMARY KEY,
+  tanggal TEXT,
+  kode_outlet TEXT,
+  nama_kru TEXT,
+  goal TEXT,
+  reality TEXT,
+  options TEXT,
+  will TEXT,
+  hasil_follow_up TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.gap_analysis (
+  id TEXT PRIMARY KEY,
+  nama_kru TEXT,
+  divisi TEXT,
+  kode_outlet TEXT,
+  kompetensi_dinilai TEXT,
+  skor_standar NUMERIC,
+  skor_aktual NUMERIC,
+  gap_score NUMERIC,
+  rekomendasi TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.talent_tracker (
+  id TEXT PRIMARY KEY,
+  nama_kandidat TEXT,
+  divisi TEXT,
+  kode_outlet TEXT,
+  target_posisi TEXT,
+  tanggung_jawab_uji_coba TEXT,
+  progres_terkini TEXT,
+  target_waktu_siap TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.ojt_monitoring (
+  id TEXT PRIMARY KEY,
+  kru_id TEXT,
+  nama_kru TEXT,
+  kode_outlet TEXT,
+  nama_outlet TEXT,
+  divisi TEXT,
+  minggu_aktif INT DEFAULT 1,
+  hari_berjalan INT DEFAULT 1,
+  progres_persen NUMERIC DEFAULT 0,
+  skor_komposit_ojt NUMERIC DEFAULT 0,
+  status_keseluruhan TEXT DEFAULT 'Berjalan',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.log_aktivitas (
+  id TEXT PRIMARY KEY,
+  user_nama TEXT,
+  tipe TEXT,
+  modul TEXT,
+  deskripsi TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.app_users (
+  id TEXT PRIMARY KEY,
+  email TEXT UNIQUE NOT NULL,
+  username TEXT,
+  nama TEXT NOT NULL,
+  password_hash TEXT DEFAULT 'hara123',
+  role TEXT NOT NULL,
+  kode_outlet TEXT DEFAULT 'Kantor Lempongsari',
+  outlet_akses JSONB,
+  divisi_akses JSONB,
+  status_aktif BOOLEAN DEFAULT TRUE,
+  auth_uid TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.app_users ADD COLUMN IF NOT EXISTS username TEXT;
+ALTER TABLE public.app_users ADD COLUMN IF NOT EXISTS password_hash TEXT DEFAULT 'hara123';
+ALTER TABLE public.app_users ADD COLUMN IF NOT EXISTS kode_outlet TEXT DEFAULT 'Kantor Lempongsari';
+ALTER TABLE public.app_users ADD COLUMN IF NOT EXISTS auth_uid TEXT;
+ALTER TABLE public.app_users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
+
+DO $$
+DECLARE
+  tbl TEXT;
+  all_tables TEXT[] := ARRAY[
+    'app_store', 'outlets', 'kru', 'bank_sop', 'bank_soal',
+    'onboarding_batches', 'penilaian_praktik_onboarding_produk',
+    'attitude_hara', 'penilaian_sikap_kebersihan_kru',
+    'penilaian_jobdesk_stasiun', 'penugasan_trainer',
+    'hasil_ujian_mingguan', 'kartu_keluhan', 'tna',
+    'rencana_training', 'observasi_lapangan', 'coaching_log',
+    'gap_analysis', 'talent_tracker', 'ojt_monitoring',
+    'log_aktivitas', 'app_users'
+  ];
+BEGIN
+  FOREACH tbl IN ARRAY all_tables LOOP
+    EXECUTE format('ALTER TABLE IF EXISTS public.%I DISABLE ROW LEVEL SECURITY', tbl);
+    BEGIN
+      EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I', tbl);
+    EXCEPTION WHEN duplicate_object THEN
+      NULL;
+    END;
+  END LOOP;
+END $$;
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
 `;
+
+// ============================================================================
+// SUPABASE AUTHENTICATION BRIDGE & REALTIME PRESENCE
+// ============================================================================
+
+export const MASTER_STAFF_REGISTRY = [
+  { id: 'usr-haikal', nama: 'Haikal Abi', email: 'haikal@harachicken.com', username: 'haikal', defaultPass: 'hara123', role: 'Trainer', kode_outlet: 'Kantor Lempongsari' },
+  { id: 'usr-admin', nama: 'Administrator HQ', email: 'admin@harachicken.com', username: 'admin', defaultPass: 'hara123', role: 'Admin', kode_outlet: 'Kantor Lempongsari' },
+  { id: 'usr-jihan', nama: 'Jihan', email: 'jihan@harachicken.com', username: 'jihan', defaultPass: 'hara123', role: 'RnD', kode_outlet: 'Kantor Lempongsari' },
+  { id: 'usr-feri', nama: 'Feri', email: 'feri@harachicken.com', username: 'feri', defaultPass: 'hara123', role: 'RnD', kode_outlet: 'Kantor Lempongsari' },
+  { id: 'usr-ari', nama: 'Ari', email: 'ari@harachicken.com', username: 'ari', defaultPass: 'hara123', role: 'Trainer', kode_outlet: 'Kantor Lempongsari' },
+];
+
+export interface SupabaseAuthResult {
+  success: boolean;
+  user?: {
+    id: string;
+    nama: string;
+    email: string;
+    role: string;
+    kode_outlet: string;
+    status_aktif: 'Aktif' | 'Nonaktif';
+    created_at: string;
+  };
+  authProvider?: 'supabase_auth' | 'supabase_table' | 'api_backend' | 'local_registry';
+  message?: string;
+}
+
+/**
+ * Autentikasi terpadu dengan Supabase Auth (signInWithPassword + auto-bridge signUp)
+ * sekaligus sinkronisasi profil pada tabel app_users & backend /api/auth/login.
+ */
+export async function signInWithSupabaseAuth(
+  identifier: string,
+  password: string
+): Promise<SupabaseAuthResult> {
+  const inputId = identifier.trim().toLowerCase();
+  const inputPass = password.trim();
+  const nowIso = new Date().toISOString();
+  const supabase = getSupabase();
+
+  // Resolve username -> email bila user mengetik username pendek (contoh: 'haikal')
+  const masterMatch = MASTER_STAFF_REGISTRY.find(
+    (s) => s.email.toLowerCase() === inputId || s.username.toLowerCase() === inputId
+  );
+  const localUsers = db.getTable<any>('app_users');
+  const localMatch = localUsers.find(
+    (u) =>
+      String(u.email || '').trim().toLowerCase() === inputId ||
+      String(u.username || '').trim().toLowerCase() === inputId ||
+      String(u.id || '').trim().toLowerCase() === `usr-${inputId}`
+  );
+
+  let resolvedEmail = localMatch?.email || masterMatch?.email || (inputId.includes('@') ? inputId : '');
+
+  // 1. Coba query profil dari tabel public.app_users terlebih dahulu untuk memetakan username & email resmi
+  let cloudUsers: any[] = [];
+  if (supabase) {
+    try {
+      const { data, error } = await supabase.from('app_users').select('*');
+      if (!error && Array.isArray(data)) {
+        cloudUsers = data;
+      }
+    } catch {}
+  }
+
+  const matchedCloud = cloudUsers.find(
+    (u) =>
+      String(u.email || '').trim().toLowerCase() === inputId ||
+      String(u.username || '').trim().toLowerCase() === inputId ||
+      String(u.id || '').trim().toLowerCase() === `usr-${inputId}`
+  );
+  if (matchedCloud?.email) {
+    resolvedEmail = String(matchedCloud.email).trim().toLowerCase();
+  }
+
+  // 2. Autentikasi nyata via Supabase Auth (signInWithPassword)
+  if (supabase && resolvedEmail) {
+    try {
+      const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
+        email: resolvedEmail,
+        password: inputPass,
+      });
+
+      if (!authErr && authData?.user) {
+        const meta = authData.user.user_metadata || {};
+        const profile = matchedCloud || localMatch || masterMatch;
+        const userObj = {
+          id: profile?.id || `usr-${authData.user.id.slice(0, 8)}`,
+          nama: profile?.nama || meta.nama || resolvedEmail.split('@')[0],
+          email: resolvedEmail,
+          role: profile?.role || meta.role || 'Trainer',
+          kode_outlet: profile?.kode_outlet || meta.kode_outlet || 'Kantor Lempongsari',
+          status_aktif: 'Aktif' as const,
+          created_at: profile?.created_at || authData.user.created_at || nowIso,
+        };
+
+        // Catat auth_uid ke app_users (non-blocking)
+        supabase
+          .from('app_users')
+          .upsert(
+            {
+              id: userObj.id,
+              email: userObj.email,
+              username: userObj.email.split('@')[0],
+              nama: userObj.nama,
+              role: userObj.role,
+              kode_outlet: userObj.kode_outlet,
+              auth_uid: authData.user.id,
+              status_aktif: true,
+              updated_at: nowIso,
+            },
+            { onConflict: 'id' }
+          )
+          .then(() => {}, () => {});
+
+        supabase
+          .from('log_aktivitas')
+          .insert({
+            id: 'log-' + Date.now(),
+            user_nama: userObj.nama,
+            tipe: 'LOGIN',
+            modul: 'Supabase Auth',
+            deskripsi: `Login berhasil via Supabase Auth oleh ${userObj.nama} (${userObj.role}).`,
+            created_at: nowIso,
+          })
+          .then(() => {}, () => {});
+
+        return { success: true, user: userObj, authProvider: 'supabase_auth' };
+      }
+    } catch (err) {
+      console.warn('[Supabase Auth] signInWithPassword fallback check:', err);
+    }
+  }
+
+  // 3. Verifikasi via tabel app_users (jika akun belum di-provision di auth.users) & bridge signUp otomatis
+  if (matchedCloud) {
+    if (matchedCloud.status_aktif === false) {
+      return { success: false, message: 'Akun ini berstatus Nonaktif. Hubungi Administrator HQ.' };
+    }
+    const dbPass = String(matchedCloud.password_hash ?? matchedCloud.password ?? '').trim();
+    if (dbPass && inputPass !== dbPass) {
+      return { success: false, message: 'Kata sandi salah! Tidak sesuai dengan data akun Supabase.' };
+    }
+
+    if (supabase && resolvedEmail && inputPass.length >= 6) {
+      supabase.auth
+        .signUp({
+          email: resolvedEmail,
+          password: inputPass,
+          options: {
+            data: {
+              nama: matchedCloud.nama,
+              role: matchedCloud.role,
+              kode_outlet: matchedCloud.kode_outlet || 'Kantor Lempongsari',
+            },
+          },
+        })
+        .then(() => {}, () => {});
+    }
+
+    const userObj = {
+      id: matchedCloud.id,
+      nama: matchedCloud.nama,
+      email: matchedCloud.email,
+      role: matchedCloud.role || 'Trainer',
+      kode_outlet: matchedCloud.kode_outlet || 'Kantor Lempongsari',
+      status_aktif: 'Aktif' as const,
+      created_at: matchedCloud.created_at || nowIso,
+    };
+
+    if (supabase) {
+      supabase
+        .from('log_aktivitas')
+        .insert({
+          id: 'log-' + Date.now(),
+          user_nama: userObj.nama,
+          tipe: 'LOGIN',
+          modul: 'Autentikasi',
+          deskripsi: `Login berhasil oleh ${userObj.nama} (${userObj.role}).`,
+          created_at: nowIso,
+        })
+        .then(() => {}, () => {});
+    }
+
+    return { success: true, user: userObj, authProvider: 'supabase_table' };
+  }
+
+  // 4. Hubungi API backend (/api/auth/login)
+  try {
+    const authRes = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: inputId, password: inputPass }),
+    });
+
+    if (authRes.ok) {
+      const authData = await authRes.json();
+      if (authData.success && authData.user) {
+        const u = authData.user;
+        if (supabase && u.email && inputPass.length >= 6) {
+          supabase.auth
+            .signUp({
+              email: u.email,
+              password: inputPass,
+              options: { data: { nama: u.nama, role: u.role, kode_outlet: u.kode_outlet || 'Kantor Lempongsari' } },
+            })
+            .then(() => {}, () => {});
+        }
+        return {
+          success: true,
+          user: {
+            id: u.id,
+            nama: u.nama,
+            email: u.email,
+            role: u.role || 'Trainer',
+            kode_outlet: u.kode_outlet || 'Kantor Lempongsari',
+            status_aktif: 'Aktif',
+            created_at: u.created_at || nowIso,
+          },
+          authProvider: 'api_backend',
+        };
+      }
+    } else if (authRes.status === 401) {
+      const errData = await authRes.json().catch(() => ({}));
+      return {
+        success: false,
+        message: errData.message || 'Kata sandi atau email yang Anda masukkan tidak sesuai.',
+      };
+    }
+  } catch {}
+
+  // 5. Fallback offline registry / akun lokal
+  if (masterMatch) {
+    const customPass = localMatch ? localStorage.getItem(`hara_user_pass_${localMatch.id}`) : null;
+    const expectedPass = customPass || masterMatch.defaultPass;
+    if (inputPass !== expectedPass) {
+      return { success: false, message: 'Kata sandi yang Anda masukkan tidak cocok.' };
+    }
+    const userObj = {
+      id: localMatch?.id || masterMatch.id,
+      nama: localMatch?.nama || masterMatch.nama,
+      email: masterMatch.email,
+      role: localMatch?.role || masterMatch.role,
+      kode_outlet: localMatch?.kode_outlet || masterMatch.kode_outlet,
+      status_aktif: 'Aktif' as const,
+      created_at: localMatch?.created_at || nowIso,
+    };
+    return { success: true, user: userObj, authProvider: 'local_registry' };
+  }
+
+  if (localMatch) {
+    const customPass = localStorage.getItem(`hara_user_pass_${localMatch.id}`);
+    if (!customPass || inputPass !== customPass) {
+      return { success: false, message: 'Kata sandi yang Anda masukkan tidak cocok.' };
+    }
+    return {
+      success: true,
+      user: {
+        id: localMatch.id,
+        nama: localMatch.nama,
+        email: localMatch.email,
+        role: localMatch.role,
+        kode_outlet: localMatch.kode_outlet || 'Kantor Lempongsari',
+        status_aktif: 'Aktif',
+        created_at: localMatch.created_at || nowIso,
+      },
+      authProvider: 'local_registry',
+    };
+  }
+
+  return { success: false, message: 'Akun dengan email atau username tersebut tidak terdaftar.' };
+}
+
+/**
+ * Mengubah kata sandi pada Supabase Auth + app_users + API backend.
+ */
+export async function changePasswordWithSupabaseAuth(
+  identifier: string,
+  oldPass: string,
+  newPass: string
+): Promise<{ success: boolean; message: string }> {
+  const targetIdClean = identifier.trim().toLowerCase();
+  const nowIso = new Date().toISOString();
+  const supabase = getSupabase();
+
+  if (supabase) {
+    try {
+      const { data: cloudUsers, error: fetchErr } = await supabase.from('app_users').select('*');
+      if (!fetchErr && Array.isArray(cloudUsers) && cloudUsers.length > 0) {
+        const matchedUser = cloudUsers.find(
+          (u: any) =>
+            String(u.email || '').trim().toLowerCase() === targetIdClean ||
+            String(u.username || '').trim().toLowerCase() === targetIdClean ||
+            String(u.id || '').trim().toLowerCase() === `usr-${targetIdClean}`
+        );
+
+        if (matchedUser) {
+          const currentCloudPass = String(matchedUser.password_hash ?? matchedUser.password ?? 'hara123').trim();
+          // Validasi bisa lewat password_hash di app_users atau login Supabase Auth langsung
+          let verified = oldPass === currentCloudPass;
+          if (!verified && matchedUser.email) {
+            const { error: checkAuthErr } = await supabase.auth.signInWithPassword({
+              email: matchedUser.email,
+              password: oldPass,
+            });
+            verified = !checkAuthErr;
+          }
+
+          if (!verified) {
+            return { success: false, message: 'Kata sandi saat ini salah atau tidak cocok.' };
+          }
+
+          const { error: updateErr } = await supabase
+            .from('app_users')
+            .update({ password_hash: newPass, updated_at: nowIso })
+            .eq('id', matchedUser.id);
+
+          if (updateErr) {
+            return { success: false, message: `Gagal memperbarui kata sandi: ${updateErr.message}` };
+          }
+
+          // Update juga pada Supabase Auth session jika tersedia
+          try {
+            if (matchedUser.email) {
+              await supabase.auth.signInWithPassword({ email: matchedUser.email, password: oldPass });
+              await supabase.auth.updateUser({ password: newPass });
+            }
+          } catch {}
+
+          localStorage.removeItem(`hara_user_pass_${matchedUser.id}`);
+          fetch('/api/auth/change-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier: targetIdClean, oldPass, newPass }),
+          }).catch(() => {});
+
+          return { success: true, message: 'Kata sandi berhasil diperbarui di Supabase Auth & Database!' };
+        }
+      }
+    } catch (err: any) {
+      console.warn('[changePasswordWithSupabaseAuth] fallback:', err?.message);
+    }
+  }
+
+  try {
+    const apiRes = await fetch('/api/auth/change-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: targetIdClean, oldPass, newPass }),
+    });
+    const resData = await apiRes.json().catch(() => ({}));
+    if (apiRes.ok && resData.success) {
+      return { success: true, message: resData.message || 'Kata sandi berhasil diperbarui.' };
+    }
+    return { success: false, message: resData.message || 'Gagal memperbarui kata sandi.' };
+  } catch {
+    return { success: false, message: 'Server tidak terjangkau saat mengubah kata sandi.' };
+  }
+}
+
+export async function signOutSupabaseAuth(): Promise<void> {
+  try {
+    const supabase = getSupabase();
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+  } catch {}
+}
+
+/**
+ * Supabase Realtime Presence: melacak siapa saja yang sedang membuka web secara real-time.
+ */
+export function initSupabasePresenceChannel(
+  userInfo: { id: string; nama: string; role: string; outlet: string },
+  onSync: (users: Array<{ id: string; nama: string; role: string; outlet: string; device: string; last_seen: string }>) => void
+): () => void {
+  const supabase = getSupabase();
+  if (!supabase) return () => {};
+
+  const isMobile = typeof navigator !== 'undefined' && /Mobile|Android|iPhone|iPad/i.test(navigator.userAgent);
+  const deviceLabel = isMobile ? 'Mobile Browser' : 'Desktop Web';
+
+  let tabKey = '';
+  try {
+    tabKey = sessionStorage.getItem('hara_presence_tab_key') || '';
+    if (!tabKey) {
+      tabKey = `ses-${Math.random().toString(36).slice(2, 9)}`;
+      sessionStorage.setItem('hara_presence_tab_key', tabKey);
+    }
+  } catch {
+    tabKey = `ses-${Date.now()}`;
+  }
+
+  const presenceKey = `${userInfo.id || 'guest'}-${tabKey}`;
+  const channel = supabase.channel('hara-online-presence', {
+    config: {
+      presence: { key: presenceKey },
+    },
+  });
+
+  const buildPayload = () => ({
+    id: userInfo.id || presenceKey,
+    nama: userInfo.nama || 'Pengunjung Portal',
+    role: userInfo.role || 'Tamu',
+    outlet: userInfo.outlet || 'Kantor Lempongsari',
+    device: deviceLabel,
+    last_seen: new Date().toISOString(),
+  });
+
+  const emitState = () => {
+    try {
+      const state = channel.presenceState() as Record<string, any[]>;
+      const list: Array<{ id: string; nama: string; role: string; outlet: string; device: string; last_seen: string }> = [];
+      const seenKeys = new Set<string>();
+      for (const [k, entries] of Object.entries(state || {})) {
+        const entry = Array.isArray(entries) && entries.length > 0 ? entries[0] : null;
+        if (entry && !seenKeys.has(k)) {
+          seenKeys.add(k);
+          list.push({
+            id: String(entry.id || k),
+            nama: String(entry.nama || 'Pengguna HARA'),
+            role: String(entry.role || 'Staff'),
+            outlet: String(entry.outlet || 'HQ'),
+            device: String(entry.device || 'Web'),
+            last_seen: String(entry.last_seen || new Date().toISOString()),
+          });
+        }
+      }
+      onSync(list);
+    } catch {}
+  };
+
+  channel
+    .on('presence', { event: 'sync' }, emitState)
+    .on('presence', { event: 'join' }, emitState)
+    .on('presence', { event: 'leave' }, emitState)
+    .subscribe(async (status) => {
+      if (status === 'SUBSCRIBED') {
+        try {
+          await channel.track(buildPayload());
+        } catch {}
+      }
+    });
+
+  const heartbeat = setInterval(() => {
+    try {
+      channel.track(buildPayload());
+    } catch {}
+  }, 25000);
+
+  return () => {
+    clearInterval(heartbeat);
+    try {
+      channel.untrack();
+      supabase.removeChannel(channel);
+    } catch {}
+  };
+}
+
 
 

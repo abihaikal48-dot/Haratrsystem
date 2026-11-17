@@ -18,6 +18,7 @@ export const UserManagementView: React.FC<{ currentUser: AppUser; onUserChanged:
   const [editId, setEditId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AppUser | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const [form, setForm] = useState<{ nama: string; email: string; role: UserRole; status_aktif: 'Aktif' | 'Nonaktif' }>({
     nama: '',
     email: '',
@@ -42,28 +43,33 @@ export const UserManagementView: React.FC<{ currentUser: AppUser; onUserChanged:
 
   const openAdd = () => {
     setForm({ nama: '', email: '', role: 'Trainer', status_aktif: 'Aktif' });
+    setFormError(null);
     setEditId(null);
     setModalOpen(true);
   };
 
   const openEdit = (user: AppUser) => {
     setForm({ nama: user.nama, email: user.email, role: user.role, status_aktif: user.status_aktif });
+    setFormError(null);
     setEditId(user.id);
     setModalOpen(true);
   };
 
   const save = () => {
     if (!form.nama.trim() || !form.email.trim()) {
-      alert('Lengkapi nama dan email pengguna!');
+      setFormError('Harap lengkapi nama lengkap dan alamat email kerja pengguna.');
       return;
     }
+    setFormError(null);
 
     if (editId) {
       db.updateRow('app_users', editId, form);
       db.addLog('UBAH', 'User Management', `Data pengguna ${form.nama} diperbarui.`);
+      showToast(`Profil ${form.nama} berhasil diperbarui.`);
     } else {
       db.insertRow('app_users', form);
       db.addLog('TAMBAH', 'User Management', `User baru ${form.nama} (${form.role}) ditambahkan.`);
+      showToast(`Pengguna baru ${form.nama} berhasil ditambahkan.`);
     }
     setModalOpen(false);
     loadData();
@@ -221,6 +227,11 @@ export const UserManagementView: React.FC<{ currentUser: AppUser; onUserChanged:
             </div>
 
             <div className="space-y-3 text-xs">
+              {formError && (
+                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-xs">
+                  {formError}
+                </div>
+              )}
               <div className="space-y-1">
                 <label className="font-bold text-slate-700">Nama Lengkap *</label>
                 <input

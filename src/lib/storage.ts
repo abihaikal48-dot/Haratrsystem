@@ -366,6 +366,96 @@ const INITIAL_OUTLETS: Outlet[] = [
     created_at: '2026-10-01T08:00:00.000Z',
   },
   {
+    id: 'out-mgl01',
+    nama_outlet: 'Hara Chicken Magelang Tidar',
+    kode_outlet: 'HC-MGL01',
+    alamat: 'Jl. Tidar, Magelang Selatan, Kota Magelang',
+    kepala_outlet: 'Tim Operasional Magelang',
+    area_supervisor: 'Bambang Kusuma',
+    status_aktif: 'Aktif',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'out-ptp01',
+    nama_outlet: 'Hara Chicken Patangpuluhan',
+    kode_outlet: 'HC-PTP01',
+    alamat: 'Jl. Patangpuluhan, Wirobrajan, Yogyakarta',
+    kepala_outlet: 'Tim Operasional Patangpuluhan',
+    area_supervisor: 'Bambang Kusuma',
+    status_aktif: 'Aktif',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'out-kds01',
+    nama_outlet: 'Hara Chicken Kadisoka',
+    kode_outlet: 'HC-KDS01',
+    alamat: 'Jl. Kadisoka, Purwomartani, Kalasan, Sleman',
+    kepala_outlet: 'Tim Operasional Kadisoka',
+    area_supervisor: 'Siti Sarah',
+    status_aktif: 'Aktif',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'out-myg01',
+    nama_outlet: 'Hara Chicken Mayungan',
+    kode_outlet: 'HC-MYG01',
+    alamat: 'Area Mayungan, Ngawen, Klaten',
+    kepala_outlet: 'Tim Operasional Mayungan',
+    area_supervisor: 'Siti Sarah',
+    status_aktif: 'Aktif',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'out-krp01',
+    nama_outlet: 'Hara Chicken Krapyak',
+    kode_outlet: 'HC-KRP01',
+    alamat: 'Jl. Krapyak, Panggungharjo, Sewon, Bantul',
+    kepala_outlet: 'Tim Operasional Krapyak',
+    area_supervisor: 'Bambang Kusuma',
+    status_aktif: 'Aktif',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'out-btnt01',
+    nama_outlet: 'Hara Chicken Bantul Niten',
+    kode_outlet: 'HC-BTNT01',
+    alamat: 'Jl. Bantul Km 5.5, Niten, Tirtonirmolo, Bantul',
+    kepala_outlet: 'Tim Operasional Bantul Niten',
+    area_supervisor: 'Bambang Kusuma',
+    status_aktif: 'Aktif',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'out-bki01',
+    nama_outlet: 'Hara Chicken Baki',
+    kode_outlet: 'HC-BKI01',
+    alamat: 'Jl. Raya Baki, Sukoharjo',
+    kepala_outlet: 'Tim Operasional Baki',
+    area_supervisor: 'Siti Sarah',
+    status_aktif: 'Aktif',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'out-pool01',
+    nama_outlet: 'Support Pooling Outlet',
+    kode_outlet: 'HC-POOL01',
+    alamat: 'Unit Cadangan Operasional Pooling Lintas Outlet, HQ Yogyakarta',
+    kepala_outlet: 'Koordinator Pooling HQ',
+    area_supervisor: 'Operational HQ',
+    status_aktif: 'Aktif',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'out-plg01',
+    nama_outlet: 'Hara Chicken Palagan',
+    kode_outlet: 'HC-PLG01',
+    alamat: 'Jl. Palagan Tentara Pelajar, Sleman',
+    kepala_outlet: 'Andhika Raynaldi',
+    area_supervisor: 'Siti Sarah',
+    status_aktif: 'Aktif',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
     id: 'out-mobile',
     nama_outlet: 'Support Mobile Outlet',
     kode_outlet: 'HC-MOBILE',
@@ -1096,6 +1186,163 @@ const INITIAL_KRU: Kru[] = [
     status_aktif: 'Aktif',
     catatan: 'Peserta 7 - Batch 13-14 Nov 2026 - Penempatan: Palagan',
     created_at: '2026-11-12T08:00:00.000Z',
+  },
+  // BATCH ONBOARDING TC 17 - 18 NOVEMBER 2026 (12 PESERTA)
+  {
+    id: 'kru-ob-1117-01',
+    nama_kru: 'Galih Oktavian',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'Magelang Tidar',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Magelang Tidar',
+    tanggal_masuk: '2026-11-17',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 1 - Batch 17-18 Nov 2026 - Penempatan: Magelang Tidar',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1117-02',
+    nama_kru: 'Dinda Nur Amelia',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'Patangpuluhan',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Patangpuluhan',
+    tanggal_masuk: '2026-11-17',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 2 - Batch 17-18 Nov 2026 - Penempatan: Patangpuluhan',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1117-03',
+    nama_kru: 'Hasna Pramudita',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'Kadisoka',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Kadisoka',
+    tanggal_masuk: '2026-11-17',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 3 - Batch 17-18 Nov 2026 - Penempatan: Kadisoka',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1117-04',
+    nama_kru: 'Dimas Raka',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'Mayungan',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Mayungan',
+    tanggal_masuk: '2026-11-17',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 4 - Batch 17-18 Nov 2026 - Penempatan: Mayungan',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1117-05',
+    nama_kru: 'Marfuah Purnamawati',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'Mayungan',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Mayungan',
+    tanggal_masuk: '2026-11-17',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 5 - Batch 17-18 Nov 2026 - Penempatan: Mayungan',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1117-06',
+    nama_kru: 'Nisa Nurhayati',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'Krapyak',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Krapyak',
+    tanggal_masuk: '2026-11-17',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 6 - Batch 17-18 Nov 2026 - Penempatan: Krapyak',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1117-07',
+    nama_kru: 'Febbya Kusuma Devi',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'Krapyak',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Krapyak',
+    tanggal_masuk: '2026-11-17',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 7 - Batch 17-18 Nov 2026 - Penempatan: Krapyak',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1117-08',
+    nama_kru: 'Adhelia Nurul Azizah',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'Bantul Niten',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Bantul Niten',
+    tanggal_masuk: '2026-11-17',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 8 - Batch 17-18 Nov 2026 - Penempatan: Bantul Niten',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1117-09',
+    nama_kru: 'Adry Naf’an Syakur',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'Baki',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Baki',
+    tanggal_masuk: '2026-11-17',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 9 - Batch 17-18 Nov 2026 - Penempatan: Baki',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1117-10',
+    nama_kru: 'Samudra Adi Wijaya',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'Baki',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Baki',
+    tanggal_masuk: '2026-11-17',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 10 - Batch 17-18 Nov 2026 - Penempatan: Baki',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1117-11',
+    nama_kru: 'Deva Bagus Saputra',
+    jabatan: 'Kru Pooling (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'Pooling',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Pooling',
+    tanggal_masuk: '2026-11-17',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 11 - Batch 17-18 Nov 2026 - Penempatan: Pooling',
+    created_at: '2026-11-16T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1117-12',
+    nama_kru: 'Andhika Raynaldi',
+    jabatan: 'Kepala Outlet Palagan',
+    divisi: 'Kitchen',
+    kode_outlet: 'Palagan',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Palagan',
+    tanggal_masuk: '2026-11-17',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 12 - Batch 17-18 Nov 2026 - Kepala Outlet Palagan',
+    created_at: '2026-11-16T08:00:00.000Z',
   },
 ];
 
@@ -2774,7 +3021,32 @@ class StorageDatabase {
           localStorage.setItem(STORAGE_KEYS.APP_USERS, JSON.stringify(INITIAL_USERS));
         }
       }
-      // Always force sync 12 Batch 30-31 kru into STORAGE_KEYS.KRU
+      // Always sync INITIAL_OUTLETS into STORAGE_KEYS.OUTLETS
+      const storedOutlets = localStorage.getItem(STORAGE_KEYS.OUTLETS);
+      let outletList: Outlet[] = INITIAL_OUTLETS;
+      if (storedOutlets) {
+        try {
+          const parsedOutlets: Outlet[] = JSON.parse(storedOutlets);
+          if (Array.isArray(parsedOutlets)) {
+            INITIAL_OUTLETS.forEach(io => {
+              const exists = parsedOutlets.some(
+                o =>
+                  o.id === io.id ||
+                  o.kode_outlet.toLowerCase().trim() === io.kode_outlet.toLowerCase().trim()
+              );
+              if (!exists) {
+                parsedOutlets.push(io);
+              }
+            });
+            outletList = parsedOutlets;
+          }
+        } catch {
+          outletList = INITIAL_OUTLETS;
+        }
+      }
+      localStorage.setItem(STORAGE_KEYS.OUTLETS, JSON.stringify(outletList));
+
+      // Always force sync kru into STORAGE_KEYS.KRU
       const storedKru = localStorage.getItem(STORAGE_KEYS.KRU);
       let kruList: Kru[] = INITIAL_KRU;
       if (storedKru) {
@@ -2979,11 +3251,28 @@ class StorageDatabase {
     this.set(STORAGE_KEYS.AUTH_STATE, false);
   }
 
+  private normalizeToArray<T>(val: any): T[] {
+    if (Array.isArray(val)) return val;
+    if (val && typeof val === 'object') return [val as T];
+    return [];
+  }
+
+  public getSystemSettings(): SystemSettings {
+    const raw = this.get<any>(STORAGE_KEYS.SETTINGS, INITIAL_SETTINGS);
+    if (Array.isArray(raw)) {
+      return raw[0] || INITIAL_SETTINGS;
+    }
+    if (raw && typeof raw === 'object') {
+      return raw as SystemSettings;
+    }
+    return INITIAL_SETTINGS;
+  }
+
   // Generic CRUD Helper for tables
   public getTable<T>(tableName: string): T[] {
     const key = this.mapKey(tableName);
-    const data = this.get<T[]>(key, []);
-    if (Array.isArray(data) && data.length > 0 && typeof data[0] === 'object' && data[0] !== null) {
+    const data = this.normalizeToArray<T>(this.get<any>(key, []));
+    if (data.length > 0 && typeof data[0] === 'object' && data[0] !== null) {
       const seenId = new Set<string>();
       const seenOutletCode = new Set<string>();
       return data.filter((item: any) => {
@@ -3006,11 +3295,11 @@ class StorageDatabase {
 
   public setDirectLocalOnly(tableName: string, data: any[]): void {
     const key = this.mapKey(tableName);
-    let sanitizedData = data;
-    if (Array.isArray(data) && data.length > 0 && typeof data[0] === 'object' && data[0] !== null) {
+    let sanitizedData = this.normalizeToArray<any>(data);
+    if (sanitizedData.length > 0 && typeof sanitizedData[0] === 'object' && sanitizedData[0] !== null) {
       const seenId = new Set<string>();
       const seenOutletCode = new Set<string>();
-      sanitizedData = data.filter((item: any) => {
+      sanitizedData = sanitizedData.filter((item: any) => {
         if (!item) return false;
         if (tableName === 'outlets' && item.kode_outlet) {
           const code = String(item.kode_outlet).trim().toUpperCase();
@@ -3059,7 +3348,7 @@ class StorageDatabase {
 
   public insertRow<T = any>(tableName: string, payload: any): T {
     const key = this.mapKey(tableName);
-    const list = this.get<any[]>(key, []);
+    const list = this.normalizeToArray<any>(this.get<any>(key, []));
     const id = (tableName.slice(0, 3) + '-' + Date.now()).toLowerCase();
     const newRow = {
       ...payload,
@@ -3188,13 +3477,17 @@ class StorageDatabase {
 
   public updateRow<T = any>(tableName: string, id: string, payload: any): boolean {
     const key = this.mapKey(tableName);
-    const list = this.get<any[]>(key, []);
-    const idx = list.findIndex((item) => item.id === id);
+    const list = this.normalizeToArray<any>(this.get<any>(key, []));
+    let idx = list.findIndex((item) => item && item.id === id);
+    if (idx === -1 && tableName === 'settings' && list.length > 0) {
+      idx = 0;
+    }
     if (idx === -1) return false;
 
     const updated = {
       ...list[idx],
       ...payload,
+      id: list[idx]?.id || id || (tableName === 'settings' ? 'settings-1' : undefined),
       updated_at: new Date().toISOString(),
     };
 
@@ -3231,7 +3524,7 @@ class StorageDatabase {
 
   public deleteRow(tableName: string, id: string): boolean {
     const key = this.mapKey(tableName);
-    const list = this.get<any[]>(key, []);
+    const list = this.normalizeToArray<any>(this.get<any>(key, []));
     const deletedItem = list.find((item) => item.id === id);
     const filtered = list.filter((item) => item.id !== id);
     if (filtered.length === list.length) return false;
@@ -3278,7 +3571,7 @@ class StorageDatabase {
 
   // Recurring Pattern Check
   public checkRecurringPattern(kode_outlet: string, divisi: string): { isRecurring: boolean; count: number } {
-    const settings = this.get<SystemSettings>(STORAGE_KEYS.SETTINGS, INITIAL_SETTINGS);
+    const settings = this.getSystemSettings();
     const tnaList = this.getTable<TNA>('tna');
     const thresholdDays = settings.hari_pola_berulang || 30;
     const thresholdCount = settings.ambang_pola_berulang || 3;
@@ -4037,7 +4330,7 @@ class StorageDatabase {
 
     // Free Google Sheets Webhook Sync (Cadangan Gratis Selamanya)
     try {
-      const settings = this.get<SystemSettings>(STORAGE_KEYS.SETTINGS, {} as any);
+      const settings = this.getSystemSettings();
       const webhookUrl = settings?.google_sheets_webhook_url || (typeof localStorage !== 'undefined' ? localStorage.getItem('hara_google_sheets_webhook_url') : null);
       if (webhookUrl && webhookUrl.trim().startsWith('http')) {
         fetch(webhookUrl.trim(), {

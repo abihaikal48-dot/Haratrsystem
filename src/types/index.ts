@@ -1065,6 +1065,7 @@ export interface OnboardingParticipant {
   nama_kru: string;
   kode_outlet: string;
   divisi: Division;
+  jabatan?: string;
   tipe: 'Karyawan Baru (1-45 Hari)' | 'Retraining Karyawan Lama';
   tanggal_masuk: string;
   hari_kerja: number;

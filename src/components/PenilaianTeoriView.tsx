@@ -19,6 +19,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
   const [submitted, setSubmitted] = useState(false);
   const [scoreResult, setScoreResult] = useState<{ score: number; correct: number; total: number } | null>(null);
   const [catatan, setCatatan] = useState('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadData = () => {
     setKruList(db.getTable<Kru>('kru').filter((k) => k.status_aktif === 'Aktif'));
@@ -50,13 +51,14 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
 
   const calculateAndSubmit = () => {
     if (!selectedKru) {
-      alert('Pilih nama kru yang diuji terlebih dahulu!');
+      setErrorMsg('Pilih nama kru yang diuji terlebih dahulu.');
       return;
     }
     if (filteredSoal.length === 0) {
-      alert('Tidak ada soal pada topik yang dipilih.');
+      setErrorMsg('Tidak ada soal pada topik yang dipilih.');
       return;
     }
+    setErrorMsg(null);
 
     let correctCount = 0;
     filteredSoal.forEach((s) => {
@@ -141,10 +143,18 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
         {/* Left Exam Form */}
         <div className="lg:col-span-2 space-y-4">
           <div className="card-enterprise space-y-4">
-            <h3 className="font-extrabold text-sm text-[#1F1813] flex items-center gap-2">
-              <BookOpen size={16} className="text-[#C0392B]" />
+            <h3 className="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+              <BookOpen size={16} className="text-[#96171B]" />
               <span>Form Pengujian Kru</span>
             </h3>
+            {errorMsg && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center justify-between">
+                <span>{errorMsg}</span>
+                <button type="button" onClick={() => setErrorMsg(null)} className="text-rose-700 font-bold cursor-pointer">
+                  Tutup
+                </button>
+              </div>
+            )}
 
             <div className="grid sm:grid-cols-2 gap-3">
               <div>

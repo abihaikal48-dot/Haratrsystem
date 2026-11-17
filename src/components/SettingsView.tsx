@@ -4,12 +4,18 @@ import {
   Building, Mail, Bell, Sliders, Cloud, RefreshCw,
   Key, Lock, Clock, Shield, Globe, ExternalLink,
   Copy, Check, Eye, EyeOff, FileText, ShieldAlert,
-  Smartphone, Database
+  Smartphone, Database, Download, Zap
 } from 'lucide-react';
 import { db } from '../lib/storage';
 import { SystemSettings, LogAktivitas } from '../types';
-import { pullAllFromSupabase, getSupabaseConfig, getSupabaseStatus } from '../lib/supabase';
-import { getSavedGoogleSheetWebhook, saveGoogleSheetWebhook } from '../lib/googleSheetSync';
+import { pullAllFromSupabase } from '../lib/supabase';
+import {
+  getSavedGoogleSheetWebhook,
+  saveGoogleSheetWebhook,
+  syncAllDataToGoogleSheets,
+  HARA_APPS_SCRIPT_TEMPLATE,
+} from '../lib/googleSheetSync';
+import { runAutoProvisionBackend, collectLocalManagedTables } from '../lib/serverSync';
 import { ModernOptionSelector } from './ModernOptionSelector';
 import { PageHeaderBanner } from './PageHeaderBanner';
 
@@ -44,6 +50,7 @@ export const SettingsView: React.FC = () => {
   // PIN change state
   const [pinValue, setPinValue] = useState('123456');
   const [pinSaved, setPinSaved] = useState(false);
+  const [pinError, setPinError] = useState<string | null>(null);
 
   // Google Sheets Webhook state
   const [googleSheetsWebhookUrl, setGoogleSheetsWebhookUrl] = useState<string>(() => {
@@ -51,6 +58,8 @@ export const SettingsView: React.FC = () => {
   });
   const [webhookSaved, setWebhookSaved] = useState(false);
   const [isTestingWebhook, setIsTestingWebhook] = useState(false);
+  const [isBulkSyncingSheets, setIsBulkSyncingSheets] = useState(false);
+  const [copiedCodeGs, setCopiedCodeGs] = useState(false);
   const [webhookTestResult, setWebhookTestResult] = useState<string | null>(null);
 
   // Copy domain state
@@ -142,9 +151,10 @@ export const SettingsView: React.FC = () => {
     setIsSyncing(true);
     setSyncStatusMsg(null);
     try {
+      const provRes = await runAutoProvisionBackend(collectLocalManagedTables());
       const res = await pullAllFromSupabase();
-      if (res.success) {
-        setSyncStatusMsg(`Berhasil menyinkronkan data dengan Cloud Supabase.`);
+      if (provRes.success || res.success) {
+        setSyncStatusMsg(provRes.message || 'Berhasil menyinkronkan data dengan Cloud Supabase.');
       } else {
         setSyncStatusMsg('Gagal sinkronisasi Supabase.');
       }
@@ -152,6 +162,25 @@ export const SettingsView: React.FC = () => {
       setSyncStatusMsg('Gagal menyinkronkan: ' + (e?.message || 'Error'));
     } finally {
       setIsSyncing(false);
+    }
+  };
+
+  const handleBulkSyncSheets = async () => {
+    setIsBulkSyncingSheets(true);
+    setWebhookTestResult(null);
+    try {
+      saveGoogleSheetWebhook(googleSheetsWebhookUrl);
+      await fetch('/api/db/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ googleSheetsWebhookUrl: googleSheetsWebhookUrl.trim() }),
+      }).catch(() => {});
+      const res = await syncAllDataToGoogleSheets(collectLocalManagedTables(), googleSheetsWebhookUrl.trim());
+      setWebhookTestResult(res.message);
+    } catch (err: any) {
+      setWebhookTestResult('Gagal bulk sync: ' + (err?.message || 'Error'));
+    } finally {
+      setIsBulkSyncingSheets(false);
     }
   };
 
@@ -189,9 +218,10 @@ export const SettingsView: React.FC = () => {
 
   const handleSavePin = () => {
     if (pinValue.length !== 6 || !/^\d+$/.test(pinValue)) {
-      alert('PIN Keamanan harus terdiri dari 6 digit angka.');
+      setPinError('PIN Keamanan harus terdiri dari tepat 6 digit angka.');
       return;
     }
+    setPinError(null);
     const updated = { ...settings, supervisor_security_pin: pinValue };
     setSettings(updated);
     const list = db.getTable<SystemSettings>('settings');
@@ -449,6 +479,12 @@ export const SettingsView: React.FC = () => {
                 )}
               </div>
 
+              {pinError && (
+                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                  {pinError}
+                </div>
+              )}
+
               <p className="text-xs text-stone-600 leading-relaxed">
                 PIN 6-digit digunakan sebagai lapis otorisasi kedua (2FA) ketika staf melakukan aksi berisiko tinggi seperti penghapusan outlet, reset nilai kru, atau perombakan hak akses peran.
               </p>
@@ -553,7 +589,7 @@ export const SettingsView: React.FC = () => {
               </div>
               {webhookTestResult && (
                 <div className={`p-3 rounded-xl text-xs font-bold flex items-center gap-2 ${
-                  webhookTestResult.includes('sukses')
+                  webhookTestResult.toLowerCase().includes('sukses') || webhookTestResult.toLowerCase().includes('selesai') || webhookTestResult.toLowerCase().includes('berhasil')
                     ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
                     : 'bg-amber-50 border border-amber-200 text-amber-800'
                 }`}>
@@ -561,8 +597,53 @@ export const SettingsView: React.FC = () => {
                   <span>{webhookTestResult}</span>
                 </div>
               )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleBulkSyncSheets}
+                    disabled={isBulkSyncingSheets}
+                    className="px-3.5 py-2 bg-[#96171B] hover:bg-[#7A1216] disabled:opacity-50 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
+                  >
+                    <Zap size={13} className={isBulkSyncingSheets ? 'animate-pulse' : ''} />
+                    <span>{isBulkSyncingSheets ? 'Mengirim Semua Tabel...' : 'Sinkron Otomatis Seluruh Data ke Sheets'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(HARA_APPS_SCRIPT_TEMPLATE);
+                      setCopiedCodeGs(true);
+                      setTimeout(() => setCopiedCodeGs(false), 2500);
+                    }}
+                    className="px-3 py-2 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    {copiedCodeGs ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+                    <span>{copiedCodeGs ? 'Code.gs Tersalin' : 'Salin Code.gs Otomatis'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const blob = new Blob([HARA_APPS_SCRIPT_TEMPLATE], { type: 'text/plain;charset=utf-8' });
+                      const url = URL.createObjectURL(blob);
+                      const link = document.createElement('a');
+                      link.href = url;
+                      link.download = 'HARA_AutoSync_Code.gs';
+                      document.body.appendChild(link);
+                      link.click();
+                      document.body.removeChild(link);
+                      URL.revokeObjectURL(url);
+                    }}
+                    className="px-3 py-2 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <Download size={13} />
+                    <span>Unduh Code.gs</span>
+                  </button>
+                </div>
+              </div>
+
               <p className="text-[11px] text-stone-500 leading-relaxed">
-                *URL ini tersimpan di server <code>server_store.json</code> sehingga seluruh perangkat HP trainer yang membuka web otomatis terhubung ke Spreadsheet yang sama tanpa perlu input ulang.
+                *URL tersimpan terpusat di backend & Supabase agar seluruh perangkat trainer langsung terhubung ke Google Sheets multi-tab + Dashboard Analitik otomatis.
               </p>
             </div>
           </div>
@@ -579,8 +660,7 @@ export const SettingsView: React.FC = () => {
                   Arsitektur database relasional PostgreSQL untuk penyimpanan terpusat dan anti-reset.
                 </p>
               </div>
-              <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
                 Terhubung
               </span>
             </div>

@@ -74,6 +74,7 @@ export const FieldToolkitVisitView: React.FC<FieldToolkitVisitViewProps> = ({
   const [suhuProbeMinyak, setSuhuProbeMinyak] = useState<number>(160);
   const [catatanRetraining, setCatatanRetraining] = useState<string>('');
   const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
+  const [retrainingError, setRetrainingError] = useState<string | null>(null);
 
   // Target product meta
   const currentProductMeta = useMemo(() => {
@@ -139,9 +140,10 @@ export const FieldToolkitVisitView: React.FC<FieldToolkitVisitViewProps> = ({
     e.preventDefault();
     const kruObj = outletKruList.find(k => k.id === selectedKruId) || outletKruList[0] || allKru[0];
     if (!kruObj) {
-      alert('Pilih kru cabang terlebih dahulu!');
+      setRetrainingError('Pilih kru cabang terlebih dahulu sebelum menyimpan penilaian!');
       return;
     }
+    setRetrainingError(null);
 
     const newRecord: PenilaianPraktikOnboardingProduk = {
       id: 'visit-eval-' + Date.now(),
@@ -464,6 +466,11 @@ export const FieldToolkitVisitView: React.FC<FieldToolkitVisitViewProps> = ({
             </div>
 
             <div>
+              {retrainingError && (
+                <div className="mb-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                  {retrainingError}
+                </div>
+              )}
               <label className="block font-bold text-slate-700 mb-1">Pilih Produk SOP (18 Produk):</label>
               <select
                 value={selectedProduct}

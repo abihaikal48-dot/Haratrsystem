@@ -35,6 +35,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
 
   // Add Crew to OJT Sheet Modal
   const [isAddCrewOpen, setIsAddCrewOpen] = useState(false);
+  const [newCrewError, setNewCrewError] = useState<string | null>(null);
   const [newCrewData, setNewCrewData] = useState({
     nama_kru: '',
     divisi: 'Kitchen' as Division,
@@ -68,9 +69,10 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
 
   const handleAddNewCrew = () => {
     if (!newCrewData.nama_kru.trim()) {
-      alert('Nama kru wajib diisi.');
+      setNewCrewError('Nama kru wajib diisi sebelum mendaftarkan ke lembar OJT.');
       return;
     }
+    setNewCrewError(null);
 
     const targetDate = new Date(new Date(newCrewData.join_date).getTime() + 30 * 24 * 60 * 60 * 1000)
       .toISOString().split('T')[0];
@@ -472,6 +474,11 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
             </div>
 
             <div className="space-y-3">
+              {newCrewError && (
+                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-xs">
+                  {newCrewError}
+                </div>
+              )}
               <div>
                 <label className="font-semibold text-slate-700 block mb-1">Nama Lengkap Kru:</label>
                 <input

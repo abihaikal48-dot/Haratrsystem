@@ -84,6 +84,21 @@ export const DAFTAR_PENILAI_DEFAULT = [
  * Pemetaan Resmi 12 Peserta Kru Baru TC Lempongsari ke Outlet Penempatan Riil
  */
 export const CANDIDATE_PLACEMENT_MAP: Record<string, string> = {
+  // Batch 17-18 November (TC Kantor Lempongsari)
+  'galih oktavian': 'Magelang Tidar',
+  'dinda nur amelia': 'Patangpuluhan',
+  'hasna pramudita': 'Kadisoka',
+  'dimas raka': 'Mayungan',
+  'marfuah purnamawati': 'Mayungan',
+  'nisa nurhayati': 'Krapyak',
+  'febbya kusuma devi': 'Krapyak',
+  'adhelia nurul azizah': 'Bantul Niten',
+  'adry naf’an syakur': 'Baki',
+  "adry naf'an syakur": 'Baki',
+  'adry nafan syakur': 'Baki',
+  'samudra adi wijaya': 'Baki',
+  'deva bagus saputra': 'Pooling',
+  'andhika raynaldi': 'Palagan',
   // Batch 13-14 November (TC Kantor Lempongsari)
   'lina verda widuri': 'Bantul Niten',
   'lina verda': 'Bantul Niten',
@@ -256,7 +271,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       const saved = localStorage.getItem('hara_onboarding_selected_batch_id');
       if (saved) return saved;
     } catch {}
-    return 'batch-ob-2026-11-13';
+    return 'batch-ob-2026-11-17';
   });
 
   useEffect(() => {

@@ -20,6 +20,7 @@ export const OnboardingDataAnalystView: React.FC<OnboardingDataAnalystViewProps>
   selectedOutletCode = 'ALL',
   onNavigateToForm,
 }) => {
+  const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
   // Master Data (Consolidates both Onboarding TC and Multi-Product SOP Evaluations)
   const [dataList, setDataList] = useState<any[]>(() => {
     try {
@@ -485,12 +486,13 @@ export const OnboardingDataAnalystView: React.FC<OnboardingDataAnalystViewProps>
                 const { pullAllFromSupabase } = await import('../../lib/supabase');
                 await pullAllFromSupabase();
                 loadData();
-                alert('Data Onboarding berhasil disinkronkan ke Supabase.');
+                setSyncFeedback('Data Onboarding berhasil disinkronkan dari Supabase.');
               } catch {
-                alert('Sinkronisasi selesai.');
+                setSyncFeedback('Sinkronisasi selesai.');
               }
+              setTimeout(() => setSyncFeedback(null), 3500);
             }}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors shadow-2xs"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors shadow-2xs cursor-pointer"
             title="Muat ulang dan sinkronkan data ke Supabase"
           >
             <RefreshCw size={15} />
@@ -499,7 +501,7 @@ export const OnboardingDataAnalystView: React.FC<OnboardingDataAnalystViewProps>
 
           <button
             onClick={handleExportBatchSummaryPDF}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
           >
             <Download size={15} />
             <span>Export Rekap Batch PDF</span>
@@ -508,7 +510,7 @@ export const OnboardingDataAnalystView: React.FC<OnboardingDataAnalystViewProps>
           {onNavigateToForm && (
             <button
               onClick={onNavigateToForm}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-600 text-white hover:bg-amber-500 transition-colors shadow-2xs"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-600 text-white hover:bg-amber-500 transition-colors shadow-2xs cursor-pointer"
             >
               <Award size={15} />
               <span>Input Penilaian Baru</span>
@@ -516,6 +518,18 @@ export const OnboardingDataAnalystView: React.FC<OnboardingDataAnalystViewProps>
           )}
         </div>
       </div>
+
+      {syncFeedback && (
+        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center justify-between">
+          <span className="flex items-center gap-2">
+            <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+            {syncFeedback}
+          </span>
+          <button type="button" onClick={() => setSyncFeedback(null)} className="text-emerald-700 font-bold cursor-pointer">
+            Tutup
+          </button>
+        </div>
+      )}
 
       {/* KPI Cards Strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

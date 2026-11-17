@@ -47,7 +47,7 @@ interface ModernDashboardChartsProps {
   kruList: Kru[];
   outlets: Outlet[];
   selectedGradeFilter: 'ALL' | 'GRADE_A' | 'GRADE_B' | 'GRADE_C' | 'REMEDIAL';
-  onSelectGradeFilter: (grade: 'ALL' | 'GRADE_A' | 'GRADE_B' | 'REMEDIAL') => void;
+  onSelectGradeFilter: (grade: 'ALL' | 'GRADE_A' | 'GRADE_B' | 'GRADE_C' | 'REMEDIAL') => void;
   onOpenExamDetail?: (exam: HasilUjianKruMingguan) => void;
 }
 
@@ -430,22 +430,18 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
       {/* =====================================================================
           HEADER ANALITIK & KONTROL FILTER GLOBAL
           ===================================================================== */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs">
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-              <span className="text-xs font-bold text-amber-800 uppercase tracking-wider">
-                Analitik Real-Time Standar Mutu HARA
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-[11px] font-bold text-[#96171B] uppercase tracking-wider">
+                Analitik Standar Mutu HARA
               </span>
               <span className="text-slate-300">•</span>
               <span className="text-xs font-semibold text-slate-500">{outletLabel}</span>
             </div>
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-              <span>Visualisasi Kinerja, Tren Mingguan & Radar Kompetensi</span>
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                Live Data
-              </span>
+            <h2 className="text-lg sm:text-xl font-black font-['Outfit'] text-[#0F172A] tracking-tight">
+              Visualisasi Kinerja, Tren Mingguan & Radar Kompetensi
             </h2>
             <p className="text-xs text-slate-500 mt-1">
               Pantau dinamika skor kru, benchmarking 6 pilar operasional outlet, dan sebaran predikat kelulusan
@@ -455,14 +451,14 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
           {/* Quick Filters */}
           <div className="flex flex-wrap items-center gap-2">
             {/* Filter Timeframe */}
-            <div className="flex items-center bg-slate-50 p-1 rounded-xl border border-slate-200/80">
+            <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1">
               <button
                 type="button"
                 onClick={() => setTimeframe('4_WEEKS')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   timeframe === '4_WEEKS'
-                    ? 'bg-white text-slate-900 shadow-2xs border border-slate-200/90'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-white text-slate-900 shadow-2xs border border-slate-200'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 4 Minggu
@@ -470,10 +466,10 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
               <button
                 type="button"
                 onClick={() => setTimeframe('8_WEEKS')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   timeframe === '8_WEEKS'
-                    ? 'bg-white text-slate-900 shadow-2xs border border-slate-200/90'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-white text-slate-900 shadow-2xs border border-slate-200'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 8 Minggu
@@ -481,10 +477,10 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
               <button
                 type="button"
                 onClick={() => setTimeframe('SEMESTER')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   timeframe === 'SEMESTER'
-                    ? 'bg-white text-slate-900 shadow-2xs border border-slate-200/90'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-white text-slate-900 shadow-2xs border border-slate-200'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Semester
@@ -495,7 +491,7 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
             <select
               value={divisionFilter}
               onChange={(e) => setDivisionFilter(e.target.value as any)}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white shadow-2xs focus:outline-none focus:border-amber-500 cursor-pointer"
+              className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white shadow-2xs focus:outline-none focus:border-[#96171B] cursor-pointer"
             >
               <option value="ALL">Semua Stasiun Kerja</option>
               <option value="Kitchen">Stasiun Kitchen</option>
@@ -1003,7 +999,7 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
                     key={g.grade}
                     type="button"
                     onClick={() =>
-                      onSelectGradeFilter(isActive ? 'ALL' : (g.filterKey as any))
+                      onSelectGradeFilter(isActive ? 'ALL' : g.filterKey)
                     }
                     className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                       isActive

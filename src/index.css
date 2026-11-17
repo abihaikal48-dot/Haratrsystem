@@ -60,46 +60,46 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Modern Card Architecture (Ref 3: Streamlined Rounded Cards) */
+/* Modern Card Architecture (Consistent 16px rounded-2xl cards & 1px slate borders) */
 .card-enterprise,
 .card-rounded {
   background-color: #FFFFFF;
   border: 1px solid #E2E8F0;
-  border-radius: 1.5rem; /* 24px - rounded-3xl */
-  padding: 1.5rem;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 1rem; /* 16px - rounded-2xl */
+  padding: 1.25rem;
+  transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .card-enterprise:hover,
 .card-rounded:hover {
   border-color: #CBD5E1;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.04), 0 8px 10px -6px rgba(15, 23, 42, 0.02);
+  box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.04);
 }
 
 .card-kpi {
   background-color: #FFFFFF;
   border: 1px solid #E2E8F0;
-  border-radius: 1.5rem; /* 24px */
-  padding: 1.25rem 1.5rem;
-  transition: all 0.2s ease-out;
+  border-radius: 1rem; /* 16px - rounded-2xl */
+  padding: 1.25rem;
+  transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out;
 }
 
 .card-banner-dark {
   background: #0F172A !important;
   color: #FFFFFF !important;
   border: 1px solid #1E293B !important;
-  border-radius: 1.5rem;
-  padding: 1.5rem;
+  border-radius: 1rem;
+  padding: 1.25rem;
 }
 
-/* Input Fields - Modern Pill / Soft Rounded */
+/* Input Fields - Consistent 12px rounded-xl */
 .input-enterprise,
 .input-pill {
   width: 100%;
   background-color: #F8FAFC;
   border: 1px solid #E2E8F0;
-  border-radius: 1rem; /* 16px */
-  padding: 0.65rem 1rem;
+  border-radius: 0.75rem; /* 12px - rounded-xl */
+  padding: 0.6rem 0.9rem;
   font-size: 0.8125rem;
   font-weight: 500;
   color: #0F172A;
@@ -111,7 +111,7 @@ body {
 .input-pill:focus {
   background-color: #FFFFFF;
   border-color: #96171B;
-  box-shadow: 0 0 0 3px rgba(150, 23, 27, 0.08);
+  box-shadow: 0 0 0 3px rgba(150, 23, 27, 0.1);
 }
 
 /* Clean Enterprise HARA Design System Utility Classes */

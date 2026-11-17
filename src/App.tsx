@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
 import { Sidebar, NavTab, ROLE_PERMISSIONS, WorkspaceMode } from './components/Sidebar';
 import { Header } from './components/Header';
 import { DashboardView } from './components/DashboardView';
@@ -35,7 +36,6 @@ import { AnalitikRadarView } from './components/analytics/AnalitikRadarView';
 import { LaporanDiagnostikView } from './components/reports/LaporanDiagnostikView';
 import { UnifiedLaporanEksekutifView } from './components/reports/UnifiedLaporanEksekutifView';
 import { UnifiedTrainingOJTView } from './components/trainer/UnifiedTrainingOJTView';
-import { SupabaseConnectionModal } from './components/SupabaseConnectionModal';
 import { GeometricBackdrop } from './components/ui/GeometricBackdrop';
 import { db } from './lib/storage';
 import {
@@ -45,6 +45,8 @@ import {
   testSupabaseConnection,
   pullAllFromSupabase,
   pushAllLocalDataToSupabase,
+  initSupabasePresenceChannel,
+  signOutSupabaseAuth,
 } from './lib/supabase';
 import { initClientDataFromServer, startAutoSyncPolling } from './lib/serverSync';
 import { AppUser, Outlet, Kru, BankSOP, Division, ActiveUserPresence } from './types';
@@ -57,16 +59,25 @@ import {
 export function App() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => db.isLoggedIn());
   const [publicMode, setPublicMode] = useState<'login' | 'public_ujian'>(() => {
-    if (typeof window !== 'undefined' && window.location.hash === '#ujian') {
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#ujian')) {
       return 'public_ujian';
     }
-    return db.isLoggedIn() ? 'login' : 'login';
+    return 'login';
   });
   const [directExamParams, setDirectExamParams] = useState<{
     outletCode: string;
     namaKru: string;
     divisi: 'Semua' | Division;
-  } | null>(null);
+  } | null>(() => {
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#ujian?')) {
+      const params = new URLSearchParams(window.location.hash.split('?')[1] || '');
+      const outletCode = params.get('outlet') || '';
+      if (outletCode) {
+        return { outletCode, namaKru: params.get('nama') || '', divisi: 'Semua' };
+      }
+    }
+    return null;
+  });
 
   const [currentTab, setCurrentTab] = useState<NavTab>('dashboard');
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>(() => {
@@ -94,7 +105,6 @@ export function App() {
   const [aiActionData, setAiActionData] = useState<AIActionModalData | null>(null);
   const [globalToast, setGlobalToast] = useState<string | null>(null);
   const [isSessionLocked, setIsSessionLocked] = useState<boolean>(false);
-  const [supabaseModalOpen, setSupabaseModalOpen] = useState<boolean>(false);
 
   // Master tab sub-view ('outlets' | 'kru')
   const [masterSubTab, setMasterSubTab] = useState<'outlets' | 'kru'>('outlets');
@@ -146,7 +156,14 @@ export function App() {
     const stopAutoSync = startAutoSyncPolling(3500);
 
     const handleHashChange = () => {
-      if (window.location.hash === '#ujian') {
+      if (window.location.hash.startsWith('#ujian')) {
+        if (window.location.hash.includes('?')) {
+          const params = new URLSearchParams(window.location.hash.split('?')[1] || '');
+          const outletCode = params.get('outlet') || '';
+          if (outletCode) {
+            setDirectExamParams({ outletCode, namaKru: params.get('nama') || '', divisi: 'Semua' });
+          }
+        }
         setPublicMode('public_ujian');
       } else if (window.location.hash === '#login') {
         setPublicMode('login');
@@ -161,6 +178,34 @@ export function App() {
       window.removeEventListener('hashchange', handleHashChange);
     };
   }, []);
+
+  // Supabase Realtime Presence tracking (Login & Authenticated sessions)
+  useEffect(() => {
+    const { isConfigured } = getSupabaseConfig();
+    if (!isConfigured) return;
+
+    const userPayload = isAuthenticated
+      ? {
+          id: currentUser.id,
+          nama: currentUser.nama,
+          role: currentUser.role,
+          outlet: selectedOutletCode === 'ALL' ? (currentUser.kode_outlet || 'HQ Nasional') : selectedOutletCode,
+        }
+      : {
+          id: 'guest-portal',
+          nama: 'Pengunjung Portal Login',
+          role: 'Portal Publik',
+          outlet: 'Gerbang Masuk',
+        };
+
+    const unsubPresence = initSupabasePresenceChannel(userPayload, (users) => {
+      setOnlineUsers(users);
+    });
+
+    return () => {
+      unsubPresence();
+    };
+  }, [isAuthenticated, currentUser.id, currentUser.nama, currentUser.role, currentUser.kode_outlet, selectedOutletCode]);
 
   // Role-Based Access Control: Route Guard
   useEffect(() => {
@@ -455,6 +500,7 @@ export function App() {
   }, [isAuthenticated, isSessionLocked, currentUser.nama]);
 
   const handleLogout = () => {
+    signOutSupabaseAuth().catch(() => {});
     db.logout();
     setIsAuthenticated(false);
     setIsSessionLocked(false);
@@ -464,64 +510,90 @@ export function App() {
 
   // If not logged in, render Public Portal (either Login Page or Crew Exam Page)
   if (!isAuthenticated) {
-    if (publicMode === 'public_ujian') {
-      return (
-        <UjianKruPublicView
-          onBackToHome={() => {
-            setDirectExamParams(null);
-            navigateToLoginOrDashboard();
-          }}
-          onGoToAdminLogin={() => {
-            setDirectExamParams(null);
-            navigateToLoginOrDashboard();
-          }}
-          initialOutlet={directExamParams?.outletCode}
-          initialNamaKru={directExamParams?.namaKru}
-          initialDivisi={directExamParams?.divisi}
-        />
-      );
-    }
-
     return (
-      <LoginPage
-        onLoginSuccess={(user) => {
-          setIsAuthenticated(true);
-          setCurrentUser(user);
-          window.location.hash = '';
-          showToast(`Selamat datang kembali, ${user.nama}!`);
-        }}
-        onOpenPublicExam={navigateToUjian}
-        onStartDirectKruExam={(params) => {
-          setDirectExamParams(params);
-          setPublicMode('public_ujian');
-          window.location.hash = '#ujian';
-        }}
-        onlineCount={onlineUsers.length}
-        onOpenPresenceModal={() => setPresenceModalOpen(true)}
-      />
+      <MotionConfig reducedMotion="user">
+        <AnimatePresence mode="wait">
+          {publicMode === 'public_ujian' ? (
+            <motion.div
+              key="public-ujian"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <UjianKruPublicView
+                onBackToHome={() => {
+                  setDirectExamParams(null);
+                  navigateToLoginOrDashboard();
+                }}
+                onGoToAdminLogin={() => {
+                  setDirectExamParams(null);
+                  navigateToLoginOrDashboard();
+                }}
+                initialOutlet={directExamParams?.outletCode}
+                initialNamaKru={directExamParams?.namaKru}
+                initialDivisi={directExamParams?.divisi}
+              />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="login-page"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              <LoginPage
+                onLoginSuccess={(user) => {
+                  setIsAuthenticated(true);
+                  setCurrentUser(user);
+                  window.location.hash = '';
+                  showToast(`Selamat datang kembali, ${user.nama}!`);
+                }}
+                onOpenPublicExam={navigateToUjian}
+                onStartDirectKruExam={(params) => {
+                  setDirectExamParams(params);
+                  setPublicMode('public_ujian');
+                  window.location.hash = '#ujian';
+                }}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </MotionConfig>
     );
   }
 
   // If logged in, but user deliberately opened public exam preview
   if (publicMode === 'public_ujian') {
     return (
-      <UjianKruPublicView
-        onBackToHome={() => {
-          setDirectExamParams(null);
-          navigateToLoginOrDashboard();
-        }}
-        onGoToAdminLogin={() => {
-          setDirectExamParams(null);
-          navigateToLoginOrDashboard();
-        }}
-        initialOutlet={directExamParams?.outletCode}
-        initialNamaKru={directExamParams?.namaKru}
-        initialDivisi={directExamParams?.divisi}
-      />
+      <MotionConfig reducedMotion="user">
+        <motion.div
+          key="auth-public-ujian"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <UjianKruPublicView
+            onBackToHome={() => {
+              setDirectExamParams(null);
+              navigateToLoginOrDashboard();
+            }}
+            onGoToAdminLogin={() => {
+              setDirectExamParams(null);
+              navigateToLoginOrDashboard();
+            }}
+            initialOutlet={directExamParams?.outletCode}
+            initialNamaKru={directExamParams?.namaKru}
+            initialDivisi={directExamParams?.divisi}
+          />
+        </motion.div>
+      </MotionConfig>
     );
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="relative flex min-h-screen bg-[#F8FAFC] text-[#0F172A] selection:bg-[#96171B] selection:text-white">
       {/* Subtle outer-margin geometric backdrop */}
       <GeometricBackdrop variant="dashboard" />
@@ -555,7 +627,7 @@ export function App() {
 
       {/* Main Content Viewport */}
       <div className="relative z-10 flex-1 flex flex-col min-w-0 overflow-x-hidden">
-        {/* Command & Status Header (Reference 3 Floating Island) */}
+        {/* Command & Status Header (Passive Online indicator, zero DB config access) */}
         <Header
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
           currentUser={currentUser}
@@ -564,15 +636,25 @@ export function App() {
           onSelectOutletCode={setSelectedOutletCode}
           outlets={outlets}
           onLogout={handleLogout}
-          onOpenSupabaseModal={() => setSupabaseModalOpen(true)}
+          onlineCount={onlineUsers.length}
+          onOpenPresenceModal={() => setPresenceModalOpen(true)}
           onLockSession={() => {
             setIsSessionLocked(true);
             db.addLog('UBAH', 'Keamanan', `User ${currentUser.nama} mengunci layar sesi secara manual.`);
           }}
         />
 
-        {/* Viewport Router */}
+        {/* Viewport Router with Global Page Motion */}
         <main className="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl w-full mx-auto space-y-6 pb-12">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentTab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-6"
+            >
           {currentTab === 'dashboard' && (
             <DashboardView
               onNavigate={setCurrentTab}
@@ -819,10 +901,12 @@ export function App() {
           )}
 
           {currentTab === 'settings' && (
-            <SistemDanEksporView onNavigateToTab={setCurrentTab} />
+            <SistemDanEksporView initialSubTab="settings" onNavigateToTab={setCurrentTab} />
           )}
 
           {currentTab === 'bantuan' && <BantuanView />}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 
@@ -874,6 +958,7 @@ export function App() {
         />
       )}
     </div>
+    </MotionConfig>
   );
 }
 

@@ -76,6 +76,24 @@ export const OUTLET_REAL_NAME_MAP: Record<string, string> = {
   'event jl parangtritis': 'Event : Jl Parangtritis',
   'rgl': 'Ronggolawe',
   'ronggolawe': 'Ronggolawe',
+  'hc-mgl01': 'Magelang Tidar',
+  'hc-ptp01': 'Patangpuluhan',
+  'patangpuluhan': 'Patangpuluhan',
+  'hc-kds01': 'Kadisoka',
+  'kadisoka': 'Kadisoka',
+  'hc-myg01': 'Mayungan',
+  'mayungan': 'Mayungan',
+  'hc-krp01': 'Krapyak',
+  'krapyak': 'Krapyak',
+  'hc-btnt01': 'Bantul Niten',
+  'bantul niten': 'Bantul Niten',
+  'hc-bki01': 'Baki',
+  'baki': 'Baki',
+  'hc-pool01': 'Pooling',
+  'pooling': 'Pooling',
+  'hc-plg01': 'Palagan',
+  'palagan': 'Palagan',
+  'kepala outlet palagan': 'Palagan',
   'out-001': 'Gito Gati',
   'out-002': 'Glagahsari',
   'out-003': 'Borobudur',
@@ -99,6 +117,8 @@ export function resolveRealOutletName(raw?: string): string {
   }
   const knownRealNames = [
     'Kertek', 'Borobudur', 'RSI', 'Magelang Tidar', 'Jakal 13',
+    'Patangpuluhan', 'Kadisoka', 'Mayungan', 'Krapyak', 'Bantul Niten',
+    'Baki', 'Pooling', 'Palagan',
     'Mobile Outlet', 'Jl Wonosari', 'Jl Parangtritis', 'Event : Jl Parangtritis',
     'Ronggolawe', 'Gito Gati', 'Glagahsari', 'Pandega', 'Pandowoharjo',
     'Jambon', 'Purworejo', 'Sorogenen', 'Monjali', 'Area Godean', 'Kamdanen', 'Kantor Lempongsari'
@@ -247,7 +267,7 @@ export async function testGoogleSheetWebhook(webhookUrl: string): Promise<{ succ
  */
 export function exportPenilaianToCSV(data: PenilaianPraktikOnboardingProduk[], filename = 'Laporan_Penilaian_Onboarding_HARA.csv'): void {
   if (!data || data.length === 0) {
-    alert('Belum ada data penilaian untuk diekspor.');
+    console.warn('Belum ada data penilaian untuk diekspor.');
     return;
   }
 
@@ -333,80 +353,359 @@ export function exportPenilaianToCSV(data: PenilaianPraktikOnboardingProduk[], f
 }
 
 /**
- * Template Kode Google Apps Script untuk dipasang di Google Sheets (Extensions -> Apps Script).
- * Dilengkapi dengan pembuatan otomatis 2 Sheet: Sheet 1 'Data Penilaian' & Sheet 2 'Dashboard Analitik'.
+ * Memicu sinkronisasi otomatis seluruh tabel operasional ke Google Sheets via server proxy /api/webhook/auto-sync
  */
-export const HARA_APPS_SCRIPT_TEMPLATE = `
+export async function syncAllDataToGoogleSheets(
+  tablesPayload: Record<string, any[]>,
+  customWebhookUrl?: string
+): Promise<{ success: boolean; message: string; syncedCount?: number }> {
+  const webhookUrl = (customWebhookUrl || getSavedGoogleSheetWebhook()).trim();
+  if (!webhookUrl || !webhookUrl.startsWith('https://script.google.com/')) {
+    return {
+      success: false,
+      message: 'URL Web App Google Apps Script belum valid. Pastikan diawali https://script.google.com/macros/s/...',
+    };
+  }
+
+  try {
+    const res = await fetch('/api/webhook/auto-sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        webhookUrl,
+        tables: tablesPayload,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) {
+      return {
+        success: true,
+        message: data.message || 'Seluruh data berhasil disinkronkan otomatis ke Google Sheets!',
+        syncedCount: data.syncedCount,
+      };
+    }
+    return {
+      success: false,
+      message: data.message || 'Gagal memicu sinkronisasi otomatis ke Google Sheets.',
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      message: `Gagal menghubungi server webhook: ${err?.message || 'Koneksi error'}`,
+    };
+  }
+}
+
 /**
- * HARA CHICKEN - SCRIPT PENERIMA DATA PENILAIAN OTOMATIS
- * Langkah Pemasangan:
- * 1. Buat Google Spreadsheet baru (beri nama 'HARA - Rekap Penilaian Training')
- * 2. Klik menu 'Extensions' -> 'Apps Script'
- * 3. Hapus semua kode default, lalu Tempel (Paste) seluruh kode ini
- * 4. Klik tombol Simpan (ikon disket)
- * 5. Klik tombol 'Deploy' -> 'New deployment'
- * 6. Pilih tipe: 'Web app'
- * 7. Pada 'Execute as': Pilih 'Me'
- * 8. Pada 'Who has access': Pilih 'Anyone' (PENTING agar web app dapat mengirim data tanpa login)
- * 9. Klik 'Deploy', izinkan otorisasi, lalu salin 'Web app URL'
- * 10. Masukkan URL tersebut ke Pengaturan Koneksi di aplikasi HARA Chicken.
+ * Template Kode Google Apps Script Lengkap (Code.gs) untuk Google Sheets.
+ * Otomatis membuat seluruh tab sheet terstruktur, styling header, UPSERT anti-duplikat berdasarkan ID,
+ * mendukung BULK_SYNC, UPSERT_RECORD, DELETE_RECORD, PING, serta membangun Dashboard Analitik otomatis.
  */
+export const HARA_APPS_SCRIPT_TEMPLATE = `/**
+ * ============================================================================
+ * HARA CHICKEN TRAINER & OPS - GOOGLE APPS SCRIPT AUTO-SYNC ENGINE (Code.gs)
+ * ============================================================================
+ * Cara Pemasangan Otomatis:
+ * 1. Buka Google Sheets baru (mis. "HARA Chicken - Master Database & Analitik")
+ * 2. Klik menu Extensions -> Apps Script
+ * 3. Hapus semua kode bawaan, lalu Tempel (Paste) seluruh skrip ini
+ * 4. Klik Simpan (Ctrl+S), lalu jalankan fungsi "initializeAllHaraSheets" sekali (opsional)
+ * 5. Klik Deploy -> New deployment -> Type: Web app
+ *    - Execute as: Me
+ *    - Who has access: Anyone
+ * 6. Salin URL Web App (/exec) dan tempel ke menu Pengaturan Sistem aplikasi HARA
+ * ============================================================================
+ */
+
+var HARA_SHEETS_CONFIG = {
+  penilaian_praktik_onboarding_produk: {
+    sheetName: "Data Penilaian Praktik",
+    color: "#96171B",
+    headers: [
+      "ID", "Waktu Sync", "Tanggal Uji", "Batch ID", "Nama Kru",
+      "Lokasi TC", "Outlet Penempatan", "Stasiun", "Produk SOP",
+      "Durasi (Detik)", "Target (Detik)", "Skor Prosedur", "Skor Waktu",
+      "Skor Knowledge", "Kebersihan 5S", "Kerjasama Tim", "Total Skor",
+      "Status Kelulusan", "Trainer", "Catatan"
+    ],
+    mapRow: function(r, nowIso) {
+      return [
+        r.id || "",
+        nowIso,
+        r.tanggal || "",
+        r.batch_id || r.nama_batch || "",
+        r.nama_kru || r.kru_nama || "",
+        r.lokasi_tc || "Kantor Lempongsari",
+        r.outlet_penempatan || r.nama_outlet || r.kode_outlet || "",
+        r.station_label || r.station || r.posisi_stasiun || "",
+        r.produk_nama || "",
+        Number(r.waktu_detik || r.durasi_detik || 0),
+        Number(r.target_detik || r.standar_durasi_detik || 0),
+        Number(r.skor_prosedur || r.skor_langkah_teknis || 0),
+        Number(r.skor_waktu || 0),
+        Number(r.skor_knowledge || 0),
+        Number(r.skor_kebersihan || r.skor_kebersihan_5s || 0),
+        Number(r.skor_kerjasama || r.skor_kerjasama_tim || 0),
+        Number(r.skor_akhir || r.total_skor || 0),
+        r.status_kelulusan || r.status || "",
+        r.penilai_nama || r.trainer_nama || "",
+        r.catatan || r.catatan_evaluasi || ""
+      ];
+    }
+  },
+  kru: {
+    sheetName: "Data Kru",
+    color: "#1E293B",
+    headers: ["ID", "Waktu Sync", "Nama Kru", "Jabatan", "Divisi", "Outlet", "Status Karyawan", "Status Aktif", "Catatan"],
+    mapRow: function(r, nowIso) {
+      return [
+        r.id || "", nowIso, r.nama_kru || r.nama || "", r.jabatan || "Crew Store",
+        r.divisi || "", r.kode_outlet || "", r.status_karyawan || "Karyawan Baru",
+        r.status_aktif || "Aktif", r.catatan || ""
+      ];
+    }
+  },
+  onboarding_batches: {
+    sheetName: "Batch Onboarding",
+    color: "#B45309",
+    headers: ["ID", "Waktu Sync", "Nomor Batch", "Nama Batch", "Tanggal Mulai", "Tanggal Selesai", "Lokasi TC", "Status", "Jumlah Peserta", "Lead Trainer"],
+    mapRow: function(r, nowIso) {
+      var pesertaCount = Array.isArray(r.peserta) ? r.peserta.length : 0;
+      return [
+        r.id || "", nowIso, r.nomor_batch || "", r.nama_batch || "",
+        r.tanggal_mulai || "", r.tanggal_selesai || "", r.kode_outlet_lokasi || "Kantor Lempongsari",
+        r.status || "Berjalan", pesertaCount, r.lead_trainer || "Haikal Abi"
+      ];
+    }
+  },
+  outlets: {
+    sheetName: "Data Outlet",
+    color: "#0F766E",
+    headers: ["ID", "Waktu Sync", "Kode Outlet", "Nama Outlet", "Alamat", "Kepala Outlet", "Area Supervisor", "Status"],
+    mapRow: function(r, nowIso) {
+      return [
+        r.id || "", nowIso, r.kode_outlet || "", r.nama_outlet || "",
+        r.alamat || "", r.kepala_outlet || "", r.area_supervisor || "", r.status_aktif || "Aktif"
+      ];
+    }
+  },
+  penilaian_sikap_kebersihan_kru: {
+    sheetName: "Sikap & 5S Kru",
+    color: "#047857",
+    headers: ["ID", "Waktu Sync", "Tanggal", "Batch ID", "Nama Kru", "Outlet", "Shift", "Grooming", "Resik", "Attitude", "Disiplin", "Total", "Predikat", "Penilai"],
+    mapRow: function(r, nowIso) {
+      return [
+        r.id || "", nowIso, r.tanggal || "", r.batch_id || "", r.nama_kru || "",
+        r.nama_outlet || r.kode_outlet || "", r.shift || "",
+        Number(r.skor_grooming || 0), Number(r.skor_resik || 0), Number(r.skor_attitude || 0),
+        Number(r.skor_disiplin || 0), Number(r.skor_total || 0), r.status_kelulusan || "", r.penilai_nama || ""
+      ];
+    }
+  },
+  penilaian_jobdesk_stasiun: {
+    sheetName: "Jobdesk Stasiun",
+    color: "#4338CA",
+    headers: ["ID", "Waktu Sync", "Tanggal", "Batch", "Outlet", "Stasiun", "Shift", "Daftar Kru", "Skor 5S", "Skor Kerjasama", "Skor Akhir", "Penilai"],
+    mapRow: function(r, nowIso) {
+      var kruList = Array.isArray(r.kru_names) ? r.kru_names.join(", ") : (r.kru_names || "");
+      return [
+        r.id || "", nowIso, r.tanggal || "", r.batch_name || r.batch_id || "",
+        r.nama_outlet || r.kode_outlet || "", r.stasiun || "", r.shift || "",
+        kruList, Number(r.skor_5s_kebersihan || 0), Number(r.skor_kerjasama_komunikasi || 0),
+        Number(r.skor_akhir || 0), r.penilai_nama || ""
+      ];
+    }
+  },
+  attitude_hara: {
+    sheetName: "Attitude HARA",
+    color: "#7C3AED",
+    headers: ["ID", "Waktu Sync", "Tanggal", "Nama Kru", "Outlet", "Divisi", "Higienis", "Antusias", "Resik", "Amanah", "Rata-rata", "Catatan"],
+    mapRow: function(r, nowIso) {
+      return [
+        r.id || "", nowIso, r.tanggal || "", r.nama_kru || "", r.kode_outlet || "",
+        r.divisi || "", Number(r.skor_h_higienis || 0), Number(r.skor_a_antusias || 0),
+        Number(r.skor_r_resik || 0), Number(r.skor_a_amanah || 0), Number(r.skor_rata_rata || 0), r.catatan_perilaku || ""
+      ];
+    }
+  },
+  hasil_ujian_mingguan: {
+    sheetName: "Hasil Ujian Mingguan",
+    color: "#0369A1",
+    headers: ["ID", "Waktu Sync", "Tanggal", "Nama Kru", "Outlet", "Divisi", "Minggu Ke", "Tipe Ujian", "Skor", "Status Kelulusan"],
+    mapRow: function(r, nowIso) {
+      return [
+        r.id || "", nowIso, r.tanggal || "", r.nama_kru || "", r.kode_outlet || "",
+        r.divisi || "", Number(r.minggu_ke || 1), r.tipe_ujian || "Teori",
+        Number(r.skor || 0), r.status_kelulusan || ""
+      ];
+    }
+  },
+  tna: {
+    sheetName: "TNA & Gap",
+    color: "#BE123C",
+    headers: ["ID", "Waktu Sync", "Tanggal", "Outlet", "Divisi", "Sumber Temuan", "Deskripsi Gap", "Prioritas", "Tindak Lanjut", "Status"],
+    mapRow: function(r, nowIso) {
+      return [
+        r.id || "", nowIso, r.tanggal || "", r.kode_outlet || "", r.divisi || "",
+        r.sumber_temuan || "", r.deskripsi_gap || "", r.prioritas || "Sedang",
+        r.rencana_tindak_lanjut || "", r.status || "Belum"
+      ];
+    }
+  }
+};
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu("HARA Auto-Sync")
+    .addItem("Inisialisasi Semua Sheet HARA", "initializeAllHaraSheets")
+    .addItem("Perbarui Dashboard Analitik", "rebuildDashboardWrapper")
+    .addToUi();
+}
+
+function initializeAllHaraSheets() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  for (var key in HARA_SHEETS_CONFIG) {
+    ensureSheetWithHeaders(ss, HARA_SHEETS_CONFIG[key]);
+  }
+  ensureLogSheet(ss);
+  setupAnalitikSheet(ss);
+}
+
+function rebuildDashboardWrapper() {
+  setupAnalitikSheet(SpreadsheetApp.getActiveSpreadsheet());
+}
+
+function ensureSheetWithHeaders(ss, cfg) {
+  var sheet = ss.getSheetByName(cfg.sheetName);
+  if (!sheet) {
+    sheet = ss.insertSheet(cfg.sheetName);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(cfg.headers);
+    var headerRange = sheet.getRange(1, 1, 1, cfg.headers.length);
+    headerRange.setBackground(cfg.color || "#96171B").setFontColor("#ffffff").setFontWeight("bold");
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function ensureLogSheet(ss) {
+  var logSheet = ss.getSheetByName("Log Sinkronisasi");
+  if (!logSheet) {
+    logSheet = ss.insertSheet("Log Sinkronisasi");
+    logSheet.appendRow(["Waktu", "Event / Action", "Tabel", "Jumlah Baris", "Keterangan"]);
+    logSheet.getRange("A1:E1").setBackground("#0F172A").setFontColor("#ffffff").setFontWeight("bold");
+    logSheet.setFrozenRows(1);
+  }
+  return logSheet;
+}
+
+function upsertRowById(sheet, idVal, rowValues) {
+  var lastRow = sheet.getLastRow();
+  if (idVal && lastRow > 1) {
+    var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) === String(idVal)) {
+        sheet.getRange(i + 2, 1, 1, rowValues.length).setValues([rowValues]);
+        return "UPDATED";
+      }
+    }
+  }
+  sheet.appendRow(rowValues);
+  return "INSERTED";
+}
+
+function deleteRowById(sheet, idVal) {
+  var lastRow = sheet.getLastRow();
+  if (!idVal || lastRow <= 1) return false;
+  var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  for (var i = ids.length - 1; i >= 0; i--) {
+    if (String(ids[i][0]) === String(idVal)) {
+      sheet.deleteRow(i + 2);
+      return true;
+    }
+  }
+  return false;
+}
+
+function doGet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var summary = {};
+  for (var key in HARA_SHEETS_CONFIG) {
+    var s = ss.getSheetByName(HARA_SHEETS_CONFIG[key].sheetName);
+    summary[key] = s ? Math.max(0, s.getLastRow() - 1) : 0;
+  }
+  return ContentService.createTextOutput(JSON.stringify({
+    status: "OK",
+    app: "HARA Chicken Trainer & Ops Webhook",
+    spreadsheetName: ss.getName(),
+    rows: summary,
+    timestamp: new Date().toISOString()
+  })).setMimeType(ContentService.MimeType.JSON);
+}
 
 function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.tryLock(15000);
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheetData = ss.getSheetByName("Data Penilaian");
-    if (!sheetData) {
-      sheetData = ss.insertSheet("Data Penilaian");
-      sheetData.appendRow([
-        "Waktu Input", "ID Penilaian", "Tanggal Ujian", "Batch ID", "Nama Kru", 
-        "Lokasi TC", "Outlet Penempatan", "Stasiun", "Produk SOP", "Durasi (Menit)", "Target (Menit)", 
-        "Status SOS", "Skor SOP (40%)", "Skor Waktu (40%)", "Skor Knowledge (20%)", 
-        "Kebersihan 5S", "Kerja Sama Tim", "Total Skor", "Kelulusan", "Trainer", "Catatan"
-      ]);
-      sheetData.getRange("A1:U1").setBackground("#991b1b").setFontColor("#ffffff").setFontWeight("bold");
-      sheetData.setFrozenRows(1);
-    }
+    var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+    var data = JSON.parse(rawBody);
+    var nowIso = new Date().toISOString();
+    var action = String(data.action || data.event || "UPSERT_RECORD").toUpperCase();
 
-    var payload = JSON.parse(e.postData.contents);
-    
-    if (payload.action === "PING") {
-      return ContentService.createTextOutput(JSON.stringify({ status: "PONG", message: "Koneksi Berhasil!" }))
+    if (action === "PING" || action === "TEST_CONNECTION" || action === "TEST_WEBHOOK_PING") {
+      initializeAllHaraSheets();
+      var logSheet = ensureLogSheet(ss);
+      logSheet.appendRow([nowIso, action, "SYSTEM", 0, data.message || "Tes koneksi webhook berhasil"]);
+      return ContentService.createTextOutput(JSON.stringify({ status: "PONG", message: "Webhook HARA aktif & semua sheet siap!" }))
         .setMimeType(ContentService.MimeType.JSON);
     }
 
-    sheetData.appendRow([
-      payload.timestamp || new Date(),
-      payload.id || "",
-      payload.tanggal || "",
-      payload.batch_id || "",
-      payload.kru_nama || "",
-      payload.lokasi_tc || "Kantor Lempongsari",
-      payload.outlet_penempatan || payload.outlet || "",
-      payload.posisi_stasiun || "",
-      payload.produk_nama || "",
-      payload.durasi_menit_teks || (payload.durasi_detik ? (payload.durasi_detik / 60).toFixed(1) + " menit" : "0.0 menit"),
-      payload.target_menit_teks || (payload.target_detik ? (payload.target_detik / 60).toFixed(1) + " menit" : "0.0 menit"),
-      payload.status_waktu || "",
-      payload.skor_langkah_teknis || 0,
-      payload.skor_waktu || 0,
-      payload.skor_knowledge || 0,
-      payload.skor_kebersihan_5s || payload.skor_kebersihan || 0,
-      payload.skor_kerjasama_tim || payload.skor_kerjasama || 0,
-      payload.total_skor || 0,
-      payload.status_kelulusan || "",
-      payload.trainer_nama || "",
-      payload.catatan_evaluasi || ""
-    ]);
+    var totalProcessed = 0;
 
-    // Format & Bangun Sheet Dashboard Analitik jika belum ada
-    setupAnalitikSheet(ss);
+    if (action === "BULK_SYNC" && data.tables) {
+      for (var tblKey in data.tables) {
+        var cfgBulk = HARA_SHEETS_CONFIG[tblKey];
+        var list = data.tables[tblKey];
+        if (!cfgBulk || !Array.isArray(list) || list.length === 0) continue;
+        var sheetBulk = ensureSheetWithHeaders(ss, cfgBulk);
+        for (var j = 0; j < list.length; j++) {
+          var item = list[j];
+          if (!item) continue;
+          upsertRowById(sheetBulk, item.id || ("row-" + j), cfgBulk.mapRow(item, nowIso));
+          totalProcessed++;
+        }
+      }
+      ensureLogSheet(ss).appendRow([nowIso, "BULK_SYNC", "ALL_TABLES", totalProcessed, "Sinkronisasi penuh otomatis"]);
+      setupAnalitikSheet(ss);
+      return ContentService.createTextOutput(JSON.stringify({ status: "SUCCESS", processed: totalProcessed }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
 
-    return ContentService.createTextOutput(JSON.stringify({ status: "SUCCESS", message: "Data tersimpan" }))
+    var tableName = data.table || (action === "ADD_PENILAIAN" ? "penilaian_praktik_onboarding_produk" : "penilaian_praktik_onboarding_produk");
+    var cfg = HARA_SHEETS_CONFIG[tableName];
+    var record = data.payload && typeof data.payload === "object" ? data.payload : data;
+
+    if (cfg && record) {
+      var targetSheet = ensureSheetWithHeaders(ss, cfg);
+      if (action === "DELETE_RECORD" || action === "DELETE") {
+        deleteRowById(targetSheet, record.id);
+      } else {
+        upsertRowById(targetSheet, record.id, cfg.mapRow(record, nowIso));
+        totalProcessed = 1;
+      }
+      ensureLogSheet(ss).appendRow([nowIso, action, tableName, totalProcessed, record.nama_kru || record.nama_batch || record.id || "-"]);
+      setupAnalitikSheet(ss);
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ status: "SUCCESS", processed: totalProcessed }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (error) {
     return ContentService.createTextOutput(JSON.stringify({ status: "ERROR", message: error.toString() }))
       .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -414,19 +713,26 @@ function setupAnalitikSheet(ss) {
   var sheetAnalitik = ss.getSheetByName("Dashboard Analitik");
   if (!sheetAnalitik) {
     sheetAnalitik = ss.insertSheet("Dashboard Analitik");
-    sheetAnalitik.appendRow(["KPI & ANALITIK PENILAIAN HARA CHICKEN", ""]);
-    sheetAnalitik.appendRow(["Total Kru Dinilai", "=COUNTA('Data Penilaian'!E2:E)"]);
-    sheetAnalitik.appendRow(["Kru Lulus (Skor >= 75)", "=COUNTIF('Data Penilaian'!T2:T, \\"*KOMPETEN*\\")"]);
-    sheetAnalitik.appendRow(["Kru Perlu Remedi", "=COUNTIF('Data Penilaian'!T2:T, \\"*PERLU_REMEDIAL*\\")"]);
-    sheetAnalitik.appendRow(["Tingkat Kelulusan (%)", "=IF(B2>0, (B3/B2)*100, 0)"]);
-    sheetAnalitik.appendRow(["Rata-rata Skor Teknis", "=AVERAGE('Data Penilaian'!Q2:Q)"]);
-    sheetAnalitik.appendRow(["Rata-rata Skor Sikap & 5S", "=AVERAGE('Data Penilaian'!R2:R)"]);
-    sheetAnalitik.appendRow(["Rata-rata Skor Akhir", "=AVERAGE('Data Penilaian'!S2:S)"]);
-
-    sheetAnalitik.getRange("A1:B1").setBackground("#1e293b").setFontColor("#f8fafc").setFontWeight("bold");
-    sheetAnalitik.getRange("A2:A8").setFontWeight("bold");
-    sheetAnalitik.setColumnWidth(1, 240);
-    sheetAnalitik.setColumnWidth(2, 160);
   }
+  sheetAnalitik.clearContents();
+  var rows = [
+    ["DASHBOARD ANALITIK OTOMATIS - HARA CHICKEN", "NILAI LIVE"],
+    ["Total Penilaian Praktik SOP", "=MAX(0, COUNTA('Data Penilaian Praktik'!A2:A))"],
+    ["Penilaian Kompeten / Lulus", "=COUNTIF('Data Penilaian Praktik'!R2:R, \"*Kompeten*\") + COUNTIF('Data Penilaian Praktik'!R2:R, \"*Lulus*\")"],
+    ["Rata-rata Skor Akhir Praktik", "=IFERROR(AVERAGE('Data Penilaian Praktik'!Q2:Q), 0)"],
+    ["Total Data Kru Terdaftar", "=MAX(0, COUNTA('Data Kru'!A2:A))"],
+    ["Total Batch Onboarding", "=MAX(0, COUNTA('Batch Onboarding'!A2:A))"],
+    ["Total Outlet Terdaftar", "=MAX(0, COUNTA('Data Outlet'!A2:A))"],
+    ["Rata-rata Sikap & 5S Kru", "=IFERROR(AVERAGE('Sikap & 5S Kru'!L2:L), 0)"],
+    ["Rata-rata Attitude HARA", "=IFERROR(AVERAGE('Attitude HARA'!K2:K), 0)"],
+    ["Rata-rata Skor Ujian Mingguan", "=IFERROR(AVERAGE('Hasil Ujian Mingguan'!I2:I), 0)"],
+    ["Terakhir Diperbarui", new Date().toLocaleString("id-ID")]
+  ];
+  sheetAnalitik.getRange(1, 1, rows.length, 2).setValues(rows);
+  sheetAnalitik.getRange("A1:B1").setBackground("#96171B").setFontColor("#ffffff").setFontWeight("bold");
+  sheetAnalitik.getRange("A2:A11").setFontWeight("bold");
+  sheetAnalitik.setColumnWidth(1, 280);
+  sheetAnalitik.setColumnWidth(2, 180);
 }
 `;
+

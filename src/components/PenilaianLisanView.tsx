@@ -25,6 +25,7 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
   const [catatan, setCatatan] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [finalScore, setFinalScore] = useState<number | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadData = () => {
     setKruList(db.getTable<Kru>('kru').filter((k) => k.status_aktif === 'Aktif'));
@@ -103,9 +104,10 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
 
   const calculateAndSave = () => {
     if (!selectedKru) {
-      alert('Pilih nama kru yang sedang diuji lisan!');
+      setErrorMsg('Pilih nama kru yang sedang diuji lisan terlebih dahulu.');
       return;
     }
+    setErrorMsg(null);
     if (!currentSop || !currentSop.langkah.length) return;
 
     const totalSteps = currentSop.langkah.length;
@@ -190,8 +192,17 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
         </div>
       </div>
 
+      {errorMsg && (
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center justify-between">
+          <span>{errorMsg}</span>
+          <button type="button" onClick={() => setErrorMsg(null)} className="text-rose-700 font-bold cursor-pointer">
+            Tutup
+          </button>
+        </div>
+      )}
+
       {/* Trainee & SOP Selector Card */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-slate-700 block">
             1. Pilih Kru yang Sedang Diuji Lisan:

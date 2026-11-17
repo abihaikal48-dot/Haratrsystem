@@ -7,6 +7,7 @@ import {
   GraduationCap, Target, UtensilsCrossed, BarChart3, CalendarCheck,
   CheckCircle2, Flame, Layers, ChevronsUpDown, Building2, GitCompare
 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { AppUser } from '../types';
 import { HaraLogo } from './HaraLogo';
 
@@ -80,7 +81,7 @@ export const ROLE_PERMISSIONS: Record<string, {
       'dashboard', 'analitik-radar', 'kurikulum-onboarding', 'monitoring-training',
       'jobdesk-trainer', 'penugasan-trainer', 'jadwal-kunjungan', 'budaya-hara',
       'stasiun-kerja', 'bank-sop-soal', 'evaluasi-kompetensi', 'supervisi-lapangan',
-      'tna-rencana', 'laporan-resmi', 'master', 'bantuan',
+      'tna-rencana', 'laporan-resmi', 'master', 'settings', 'bantuan',
       'operasional-sop', 'ojt-30hari', 'evaluasi-kru', 'laporan-eksekutif',
       'laporan-diagnostik', 'penilaian-teori', 'penilaian-praktik',
       'penilaian-lisan', 'kompetensi', 'bank-sop', 'bank-soal', 'observasi', 'coaching',
@@ -218,6 +219,7 @@ const GROUPS: NavGroup[] = [
     items: [
       { id: 'master', label: 'Master Outlet & Kru Cabang', icon: Building2 },
       { id: 'users', label: 'Manajemen Akun Pengguna', icon: Shield },
+      { id: 'settings', label: 'Pengaturan Sistem', icon: Settings },
       { id: 'bantuan', label: 'Panduan Sistem & SOP', icon: HelpCircle },
     ],
   },
@@ -348,7 +350,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     >
                       {/* Crimson Dot Indicator for Active Item */}
                       {active && (
-                        <div className="absolute left-1 top-2.5 bottom-2.5 w-1 bg-[#96171B] rounded-full" />
+                        <motion.div
+                          layoutId="sidebarActiveRail"
+                          transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                          className="absolute left-1 top-2.5 bottom-2.5 w-1 bg-[#96171B] rounded-full"
+                        />
                       )}
                       <Icon
                         size={16}
@@ -390,12 +396,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* User Profile Card at Bottom */}
         <div className="p-3 border-t border-slate-100 bg-white/50 shrink-0">
           <div
-            className={`p-2 rounded-2xl bg-slate-50 border border-slate-200 flex items-center ${
+            className={`p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center ${
               collapsed ? 'justify-center' : 'justify-between'
             } gap-2 transition-colors shadow-2xs`}
           >
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-8 h-8 rounded-full bg-[#0F172A] text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-8 h-8 rounded-lg bg-[#0F172A] text-white font-bold text-xs flex items-center justify-center shrink-0">
                 {initials}
               </div>
 

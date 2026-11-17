@@ -118,10 +118,10 @@ export const ModernOptionSelector: React.FC<ModernOptionSelectorProps> = ({
                 type="button"
                 disabled={disabled}
                 onClick={() => onChange(opt.value)}
-                className={`${sizeClasses} rounded-xl font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
+                className={`${sizeClasses} rounded-xl font-bold transition-all flex items-center gap-1.5 cursor-pointer border whitespace-nowrap shrink-0 ${
                   isSelected
-                    ? 'bg-[#A21D21] text-white border-[#A21D21] shadow-xs scale-[1.02]'
-                    : 'bg-[#FAF8F5] text-slate-700 border-[#E2E0D8] hover:bg-white hover:border-slate-300 hover:text-slate-900'
+                    ? 'bg-[#96171B] text-white border-[#96171B] shadow-xs'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white hover:border-slate-300 hover:text-slate-900'
                 } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 {isSelected && <Check size={12} className="shrink-0 stroke-[3]" />}
@@ -159,8 +159,8 @@ export const ModernOptionSelector: React.FC<ModernOptionSelectorProps> = ({
         onClick={() => setIsOpen(!isOpen)}
         className={`w-full text-left bg-white border rounded-xl ${sizeClasses} flex items-center justify-between gap-2 transition-all cursor-pointer shadow-2xs ${
           isOpen
-            ? 'border-[#A21D21] ring-2 ring-red-100 shadow-sm'
-            : 'border-[#E2E0D8] hover:border-slate-400'
+            ? 'border-[#96171B] ring-2 ring-red-100 shadow-sm'
+            : 'border-slate-200 hover:border-slate-300'
         } ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${triggerClassName}`}
       >
         <div className="flex items-center gap-2 truncate">
@@ -168,7 +168,7 @@ export const ModernOptionSelector: React.FC<ModernOptionSelectorProps> = ({
             <div className="flex items-center gap-1.5 truncate">
               <span className="font-bold text-slate-900 truncate">{selectedOpt.label}</span>
               {selectedOpt.badge && (
-                <span className="text-[9.5px] bg-red-50 text-[#A21D21] border border-red-200 px-1.5 py-0.2 rounded-md font-extrabold shrink-0">
+                <span className="text-[9.5px] bg-red-50 text-[#96171B] border border-red-200 px-1.5 py-0.2 rounded-md font-extrabold shrink-0">
                   {selectedOpt.badge}
                 </span>
               )}
@@ -193,17 +193,17 @@ export const ModernOptionSelector: React.FC<ModernOptionSelectorProps> = ({
           )}
           <ChevronDown
             size={14}
-            className={`transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#A21D21]' : ''}`}
+            className={`transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#96171B]' : ''}`}
           />
         </div>
       </button>
 
       {/* Popover Dropdown Card */}
       {isOpen && (
-        <div className="absolute z-50 left-0 right-0 top-full mt-1.5 bg-white rounded-2xl border border-[#E2E0D8] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-72 min-w-[200px]">
+        <div className="absolute z-50 left-0 right-0 top-full mt-1.5 bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-72 min-w-[200px]">
           {/* Search Box */}
           {normalizedOptions.length > 5 && (
-            <div className="p-2 border-b border-slate-100 bg-[#FAF8F5] sticky top-0 z-10 flex items-center gap-2">
+            <div className="p-2 border-b border-slate-100 bg-slate-50 sticky top-0 z-10 flex items-center gap-2">
               <Search size={13} className="text-slate-400 shrink-0 ml-1" />
               <input
                 type="text"
@@ -245,8 +245,8 @@ export const ModernOptionSelector: React.FC<ModernOptionSelectorProps> = ({
                     }}
                     className={`w-full text-left p-2 rounded-xl text-xs transition-all flex items-center justify-between gap-2 cursor-pointer ${
                       isSelected
-                        ? 'bg-red-50 text-[#A21D21] font-bold border border-red-200 shadow-2xs'
-                        : 'hover:bg-[#FAF8F5] text-slate-700 font-medium'
+                        ? 'bg-red-50 text-[#96171B] font-bold border border-red-200 shadow-2xs'
+                        : 'hover:bg-slate-50 text-slate-700 font-medium'
                     }`}
                   >
                     <div className="flex flex-col truncate">
@@ -266,7 +266,7 @@ export const ModernOptionSelector: React.FC<ModernOptionSelectorProps> = ({
                     </div>
 
                     {isSelected && (
-                      <Check size={14} className="text-[#A21D21] shrink-0 stroke-[3]" />
+                      <Check size={14} className="text-[#96171B] shrink-0 stroke-[3]" />
                     )}
                   </button>
                 );

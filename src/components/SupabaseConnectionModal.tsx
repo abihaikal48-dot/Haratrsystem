@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Database, CheckCircle2, AlertTriangle, Copy, Check,
-  ExternalLink, RefreshCw, Key, Globe, Shield, Terminal,
+  ExternalLink, RefreshCw, Key, Globe, Shield, ShieldCheck, Terminal,
   UploadCloud, DownloadCloud, X, ArrowRight, Zap, FileSpreadsheet, Lock, Unlock
 } from 'lucide-react';
 import {
@@ -72,6 +72,7 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
   const [sheetDocUrl, setSheetDocUrl] = useState('');
   const [sheetTesting, setSheetTesting] = useState(false);
   const [sheetTestResult, setSheetTestResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [sheetSaveFeedback, setSheetSaveFeedback] = useState<string | null>(null);
 
   // Live Supabase Diagnostics & Table Stats
   const [tableStats, setTableStats] = useState<SupabaseDiagnosticResult | null>(null);
@@ -229,8 +230,8 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in overflow-y-auto">
-      <div className="bg-white rounded-2xl border border-[#E6E1DA] shadow-2xl max-w-2xl w-full my-8 overflow-hidden flex flex-col text-[#181411]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in overflow-y-auto">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full my-8 overflow-hidden flex flex-col text-slate-900">
         {/* Modal Header */}
         <div className="bg-gradient-to-r from-[#96171B] via-[#7d1316] to-[#5a0c0e] px-6 py-4 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -254,14 +255,14 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
         </div>
 
         {/* Tab Selector */}
-        <div className="flex items-center border-b border-[#E6E1DA] bg-[#FAF8F5] px-6 pt-3 gap-2">
+        <div className="flex items-center overflow-x-auto border-b border-slate-200 bg-slate-50 px-6 pt-3 gap-2">
           <button
             type="button"
             onClick={() => setActiveTab('status')}
-            className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 cursor-pointer transition-all ${
+            className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap shrink-0 ${
               activeTab === 'status'
                 ? 'border-[#96171B] text-[#96171B]'
-                : 'border-transparent text-[#645D55] hover:text-[#181411]'
+                : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
           >
             <Shield size={14} />
@@ -273,10 +274,10 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
               <button
                 type="button"
                 onClick={() => setActiveTab('supabase')}
-                className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 cursor-pointer transition-all ${
+                className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                   activeTab === 'supabase'
                     ? 'border-[#96171B] text-[#96171B]'
-                    : 'border-transparent text-[#645D55] hover:text-[#181411]'
+                    : 'border-transparent text-slate-500 hover:text-slate-900'
                 }`}
               >
                 <Database size={14} />
@@ -286,10 +287,10 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
               <button
                 type="button"
                 onClick={() => setActiveTab('vercel')}
-                className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 cursor-pointer transition-all ${
+                className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                   activeTab === 'vercel'
                     ? 'border-[#96171B] text-[#96171B]'
-                    : 'border-transparent text-[#645D55] hover:text-[#181411]'
+                    : 'border-transparent text-slate-500 hover:text-slate-900'
                 }`}
               >
                 <Globe size={14} />
@@ -299,10 +300,10 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
               <button
                 type="button"
                 onClick={() => setActiveTab('spreadsheet')}
-                className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 cursor-pointer transition-all ${
+                className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                   activeTab === 'spreadsheet'
                     ? 'border-[#96171B] text-[#96171B]'
-                    : 'border-transparent text-[#645D55] hover:text-[#181411]'
+                    : 'border-transparent text-slate-500 hover:text-slate-900'
                 }`}
               >
                 <FileSpreadsheet size={14} />
@@ -313,7 +314,7 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
             <button
               type="button"
               onClick={() => setActiveTab('supabase')}
-              className="pb-2.5 px-3 text-xs font-semibold text-[#645D55] hover:text-[#181411] flex items-center gap-1.5 cursor-pointer border-b-2 border-transparent"
+              className="pb-2.5 px-3 text-xs font-semibold text-slate-500 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer border-b-2 border-transparent whitespace-nowrap shrink-0"
             >
               <Lock size={13} className="text-amber-600" />
               <span>Konfigurasi Administrator (PIN)</span>
@@ -335,13 +336,12 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                   <div className="text-xs space-y-0.5">
                     <div className="flex items-center gap-2">
                       <h4 className="font-bold text-emerald-950 text-sm">Supabase Database Cloud Online</h4>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1 border border-emerald-300/60">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300/60 tabular-nums">
                         Tersambung {tableStats?.pingMs ? `(${tableStats.pingMs} ms)` : ''}
                       </span>
                     </div>
                     <p className="text-emerald-800 text-[11.5px] font-mono break-all">
-                      https://bjkbvlpaaeekdqqlxavq.supabase.co
+                      {url || 'https://bjkbvlpaaeekdqqlxavq.supabase.co'}
                     </p>
                   </div>
                 </div>
@@ -414,72 +414,72 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
               )}
 
               {/* Live Data Breakdown Cloud vs Local */}
-              <div className="p-4 rounded-xl border border-[#E6E1DA] bg-white space-y-3">
+              <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
                 <div className="flex items-center justify-between">
-                  <h5 className="font-bold text-xs text-[#181411] flex items-center gap-1.5">
+                  <h5 className="font-bold text-xs text-slate-900 flex items-center gap-1.5">
                     <Database size={14} className="text-[#96171B]" />
                     <span>Data Sistem Terkini (Lokal vs Cloud Supabase)</span>
                   </h5>
-                  <span className="text-[10.5px] text-[#645D55]">
+                  <span className="text-[10.5px] text-slate-500">
                     Pembaruan: {tableStats?.lastChecked || 'Baru saja'}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                  <div className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E6E1DA]/80">
-                    <span className="text-[10px] uppercase font-bold text-[#645D55] block">Master Kru</span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs tabular-nums">
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 block">Master Kru</span>
                     <div className="flex items-baseline gap-1 mt-0.5">
-                      <span className="text-base font-bold text-[#181411]">{db.getTable('kru').length}</span>
+                      <span className="text-base font-bold text-slate-900">{db.getTable('kru').length}</span>
                       <span className="text-[10px] text-emerald-700 font-semibold">
                         ({tableStats?.appStoreStats['kru'] ?? db.getTable('kru').length} cloud)
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E6E1DA]/80">
-                    <span className="text-[10px] uppercase font-bold text-[#645D55] block">Outlet Cabang</span>
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 block">Outlet Cabang</span>
                     <div className="flex items-baseline gap-1 mt-0.5">
-                      <span className="text-base font-bold text-[#181411]">{db.getTable('outlets').length}</span>
+                      <span className="text-base font-bold text-slate-900">{db.getTable('outlets').length}</span>
                       <span className="text-[10px] text-emerald-700 font-semibold">
                         ({tableStats?.appStoreStats['outlets'] ?? db.getTable('outlets').length} cloud)
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E6E1DA]/80">
-                    <span className="text-[10px] uppercase font-bold text-[#645D55] block">Batch Onboarding</span>
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 block">Batch Onboarding</span>
                     <div className="flex items-baseline gap-1 mt-0.5">
-                      <span className="text-base font-bold text-[#181411]">{db.getTable('onboarding_batches').length}</span>
+                      <span className="text-base font-bold text-slate-900">{db.getTable('onboarding_batches').length}</span>
                       <span className="text-[10px] text-emerald-700 font-semibold">
                         ({tableStats?.appStoreStats['onboarding_batches'] ?? db.getTable('onboarding_batches').length} cloud)
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E6E1DA]/80">
-                    <span className="text-[10px] uppercase font-bold text-[#645D55] block">Bank SOP (29 Produk)</span>
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 block">Bank SOP (29 Produk)</span>
                     <div className="flex items-baseline gap-1 mt-0.5">
-                      <span className="text-base font-bold text-[#181411]">{db.getTable('bank_sop').length}</span>
+                      <span className="text-base font-bold text-slate-900">{db.getTable('bank_sop').length}</span>
                       <span className="text-[10px] text-emerald-700 font-semibold">
                         ({tableStats?.appStoreStats['bank_sop'] ?? db.getTable('bank_sop').length} cloud)
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E6E1DA]/80">
-                    <span className="text-[10px] uppercase font-bold text-[#645D55] block">Penilaian SOP</span>
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 block">Penilaian SOP</span>
                     <div className="flex items-baseline gap-1 mt-0.5">
-                      <span className="text-base font-bold text-[#181411]">{db.getTable('penilaian_praktik_onboarding_produk').length}</span>
+                      <span className="text-base font-bold text-slate-900">{db.getTable('penilaian_praktik_onboarding_produk').length}</span>
                       <span className="text-[10px] text-emerald-700 font-semibold">
                         ({tableStats?.appStoreStats['penilaian_praktik_onboarding_produk'] ?? db.getTable('penilaian_praktik_onboarding_produk').length} cloud)
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E6E1DA]/80">
-                    <span className="text-[10px] uppercase font-bold text-[#645D55] block">Akun Pengguna</span>
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 block">Akun Pengguna</span>
                     <div className="flex items-baseline gap-1 mt-0.5">
-                      <span className="text-base font-bold text-[#181411]">{db.getTable('app_users').length}</span>
+                      <span className="text-base font-bold text-slate-900">{db.getTable('app_users').length}</span>
                       <span className="text-[10px] text-emerald-700 font-semibold">
                         ({tableStats?.appStoreStats['app_users'] ?? db.getTable('app_users').length} cloud)
                       </span>
@@ -528,7 +528,7 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2.5">
                   <Shield size={16} className="text-[#96171B]" />
-                  <span className="text-[#645D55]">
+                  <span className="text-slate-600">
                     Kredensial master & skrip SQL diamankan di sisi server (Terproteksi dari akses publik).
                   </span>
                 </div>
@@ -549,13 +549,13 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
           {activeTab === 'supabase' && (
             <div>
               {!isAdminUnlocked ? (
-                <form onSubmit={handleUnlockAdmin} className="p-6 rounded-2xl bg-[#FAF8F5] border border-[#E6E1DA] text-center space-y-4 max-w-md mx-auto">
+                <form onSubmit={handleUnlockAdmin} className="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-4 max-w-md mx-auto">
                   <div className="w-12 h-12 rounded-2xl bg-red-100 text-[#96171B] flex items-center justify-center mx-auto border border-red-200">
                     <Lock size={22} />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-[#181411]">Akses Konfigurasi Database Terkunci</h4>
-                    <p className="text-xs text-[#645D55] mt-1">
+                    <h4 className="font-bold text-sm text-slate-900">Akses Konfigurasi Database Terkunci</h4>
+                    <p className="text-xs text-slate-500 mt-1">
                       Kredensial teknis dan skrip database hanya boleh diakses oleh Administrator HQ atau Lead Trainer.
                     </p>
                   </div>
@@ -569,7 +569,7 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                         setPinError(false);
                       }}
                       placeholder="Masukkan PIN Admin (Default: 4829)"
-                      className="w-full p-2.5 rounded-xl border border-[#E6E1DA] bg-white text-center text-sm font-bold tracking-widest focus:outline-none focus:border-[#96171B]"
+                      className="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-center text-sm font-bold tracking-widest focus:outline-none focus:border-[#96171B]"
                       autoFocus
                     />
                     {pinError && (
@@ -581,7 +581,7 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                     <button
                       type="button"
                       onClick={() => setActiveTab('status')}
-                      className="px-4 py-2 rounded-xl text-xs font-semibold text-[#645D55] hover:bg-white"
+                      className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-white cursor-pointer"
                     >
                       Kembali
                     </button>
@@ -595,7 +595,7 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                 </form>
               ) : (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#E6E1DA]">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                     <span className="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
                       <Unlock size={14} className="text-emerald-600" />
                       Mode Administrator Aktif
@@ -603,7 +603,7 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                     <button
                       type="button"
                       onClick={() => setIsAdminUnlocked(false)}
-                      className="text-[11px] font-semibold text-neutral-500 hover:text-neutral-800 cursor-pointer"
+                      className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
                     >
                       Kunci Kembali
                     </button>
@@ -611,7 +611,7 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
 
                   <form onSubmit={handleSave} className="space-y-3.5">
                     <div>
-                      <label className="block text-[11px] font-bold text-[#645D55] uppercase tracking-wider mb-1">
+                      <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
                         Project URL Supabase:
                       </label>
                       <input
@@ -619,20 +619,20 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                         value={url}
                         onChange={(e) => setUrl(e.target.value)}
                         placeholder="https://xyzcompany.supabase.co"
-                        className="w-full p-2.5 rounded-lg border border-[#E6E1DA] bg-white text-xs font-mono font-medium focus:outline-none focus:border-[#96171B]"
+                        className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-xs font-mono font-medium focus:outline-none focus:border-[#96171B]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-[#645D55] uppercase tracking-wider mb-1">
+                      <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
                         Anon Public Key:
                       </label>
                       <input
                         type="password"
                         value={anonKey}
                         onChange={(e) => setAnonKey(e.target.value)}
-                        placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                        className="w-full p-2.5 rounded-lg border border-[#E6E1DA] bg-white text-xs font-mono font-medium focus:outline-none focus:border-[#96171B]"
+                        placeholder="sb_publishable_... / eyJ..."
+                        className="w-full p-2.5 rounded-xl border border-slate-200 bg-white text-xs font-mono font-medium focus:outline-none focus:border-[#96171B]"
                       />
                     </div>
 
@@ -642,7 +642,7 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                           type="button"
                           onClick={handleTest}
                           disabled={loading || !url || !anonKey}
-                          className="px-3.5 py-2 rounded-lg border border-[#E6E1DA] hover:bg-slate-50 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                          className="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                         >
                           <Zap size={13} className="text-amber-600" />
                           <span>Uji Koneksi</span>
@@ -651,7 +651,7 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                         <button
                           type="button"
                           onClick={copySqlSchema}
-                          className="px-3.5 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-[#96171B] border border-red-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                          className="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-[#96171B] border border-red-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                         >
                           {copiedSql ? <Check size={13} /> : <Copy size={13} />}
                           <span>{copiedSql ? 'Tersalin!' : 'Salin SQL Schema'}</span>
@@ -661,14 +661,14 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                       <button
                         type="submit"
                         disabled={loading}
-                        className="px-5 py-2 rounded-lg bg-[#96171B] hover:bg-[#7D1216] text-white text-xs font-bold shadow-xs cursor-pointer"
+                        className="px-5 py-2 rounded-xl bg-[#96171B] hover:bg-[#7D1216] text-white text-xs font-bold shadow-xs cursor-pointer whitespace-nowrap shrink-0"
                       >
                         {loading ? 'Menyimpan...' : 'Simpan Kredensial'}
                       </button>
                     </div>
 
                     {testResult && (
-                      <div className={`p-3 rounded-lg border text-xs font-medium ${
+                      <div className={`p-3 rounded-xl border text-xs font-medium ${
                         testResult.success
                           ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                           : 'bg-red-50 text-red-800 border-red-200'
@@ -678,8 +678,8 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                     )}
 
                     {/* Cloud Sync & Migration Action Cards */}
-                    <div className="pt-3 border-t border-[#E6E1DA] space-y-2.5">
-                      <h5 className="font-bold text-xs text-[#181411] flex items-center gap-1.5">
+                    <div className="pt-3 border-t border-slate-200 space-y-2.5">
+                      <h5 className="font-bold text-xs text-slate-900 flex items-center gap-1.5">
                         <UploadCloud size={14} className="text-[#96171B]" />
                         <span>Operasi Cloud Langsung (Database Utama)</span>
                       </h5>
@@ -766,25 +766,28 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
 
           {/* TAB 3: PANDUAN DEPLOY VERCEL (KHUSUS ADMIN) */}
           {activeTab === 'vercel' && isAdminUnlocked && (
-            <div className="space-y-4 text-xs text-[#181411]">
-              <div className="p-3.5 rounded-xl bg-slate-900 text-white space-y-2">
+            <div className="space-y-4 text-xs text-slate-900">
+              <div className="p-4 rounded-xl bg-slate-900 text-white space-y-2.5">
                 <div className="flex items-center gap-2 text-amber-400 font-bold">
                   <Globe size={16} />
-                  <span>Konfigurasi Environment Variables di Vercel</span>
+                  <span>Konfigurasi Environment Variables di Vercel (GitHub Auto-Deploy)</span>
                 </div>
-                <p className="text-[11px] text-slate-300">
-                  Saat Anda mendeploy sistem ini ke Vercel, masukkan 2 variabel berikut di tab <strong>Project Settings &rarr; Environment Variables</strong>:
+                <p className="text-[11px] text-slate-300 leading-relaxed">
+                  Saat mendeploy melalui GitHub &rarr; Vercel, masukkan 5 variabel berikut di <strong>Project Settings &rarr; Environment Variables</strong> agar Frontend, Supabase Auth, Serverless API, dan Gemini Advisor aktif penuh:
                 </p>
-                <div className="font-mono text-[11px] bg-slate-950 p-2.5 rounded-lg border border-slate-800 space-y-1 text-slate-200">
+                <div className="font-mono text-[11px] bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1 text-slate-200">
                   <p><span className="text-emerald-400">VITE_SUPABASE_URL</span> = https://proyek-anda.supabase.co</p>
-                  <p><span className="text-emerald-400">VITE_SUPABASE_ANON_KEY</span> = eyJhbGciOiJIUzI1NiIsIn...</p>
+                  <p><span className="text-emerald-400">VITE_SUPABASE_ANON_KEY</span> = sb_publishable_...</p>
+                  <p><span className="text-sky-400">SUPABASE_URL</span> = https://proyek-anda.supabase.co</p>
+                  <p><span className="text-sky-400">SUPABASE_SERVICE_ROLE_KEY</span> = eyJhbGciOi... (Opsional untuk Admin API)</p>
+                  <p><span className="text-amber-300">GEMINI_API_KEY</span> = AIzaSy... (Opsional untuk AI Advisor)</p>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <h5 className="font-bold text-xs uppercase tracking-wider text-[#645D55]">File vercel.json Bawaan:</h5>
-                <p className="text-[11px] text-[#645D55] leading-relaxed">
-                  File <code>/vercel.json</code> sudah terkonfigurasi dengan aturan SPA Rewrite (<code>{`{"source": "/(.*)", "destination": "/index.html"}`}</code>) sehingga routing multi-halaman tidak akan mengalami error 404 saat di-refresh di Vercel.
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <h5 className="font-bold text-xs uppercase tracking-wider text-slate-700">Aturan Routing vercel.json Bawaan:</h5>
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  File <code className="bg-white px-1.5 py-0.5 rounded border border-slate-200">/vercel.json</code> sudah terkonfigurasi dengan SPA Rewrite (<code className="bg-white px-1.5 py-0.5 rounded border border-slate-200">{`{"source": "/((?!api/).*)", "destination": "/index.html"}`}</code>) sehingga endpoint serverless <code className="font-mono">/api/*</code> tetap aktif sementara navigasi halaman bebas 404 saat di-refresh.
                 </p>
               </div>
             </div>
@@ -792,7 +795,7 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
 
           {/* TAB 4: GOOGLE SPREADSHEET SYNC */}
           {activeTab === 'spreadsheet' && isAdminUnlocked && (
-            <div className="space-y-4 text-xs text-[#181411]">
+            <div className="space-y-4 text-xs text-slate-900">
               <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
                 <div className="flex items-center justify-between">
                   <h5 className="font-bold text-emerald-950 text-xs flex items-center gap-1.5">
@@ -803,10 +806,10 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                     href="https://sheets.new"
                     target="_blank"
                     rel="noreferrer"
-                    className="px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-[10.5px] font-bold flex items-center gap-1 transition-colors"
+                    className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10.5px] font-bold flex items-center gap-1 transition-colors whitespace-nowrap shrink-0"
                   >
                     <ExternalLink size={11} />
-                    <span>Buat Sheet Baru (sheets.new)</span>
+                    <span>Buat Sheet Baru</span>
                   </a>
                 </div>
                 <p className="text-[11px] text-emerald-800 leading-relaxed">
@@ -814,9 +817,25 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                 </p>
               </div>
 
+              {sheetSaveFeedback && (
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2">
+                    <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                    {sheetSaveFeedback}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSheetSaveFeedback(null)}
+                    className="text-emerald-700 hover:text-emerald-950 font-bold cursor-pointer"
+                  >
+                    Tutup
+                  </button>
+                </div>
+              )}
+
               {/* 1. Link Dokumen Google Spreadsheet */}
-              <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] space-y-2">
-                <label className="block text-[11px] font-bold text-[#645D55] uppercase tracking-wider">
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                   1. Link Dokumen Google Spreadsheet Anda:
                 </label>
                 <div className="flex gap-2">
@@ -825,21 +844,21 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                     value={sheetDocUrl}
                     onChange={(e) => setSheetDocUrl(e.target.value)}
                     placeholder="https://docs.google.com/spreadsheets/d/1.../edit"
-                    className="flex-1 p-2.5 rounded-lg border border-[#E6E1DA] bg-white text-xs font-mono focus:outline-none focus:border-[#96171B]"
+                    className="flex-1 p-2.5 rounded-xl border border-slate-200 bg-white text-xs font-mono focus:outline-none focus:border-[#96171B]"
                   />
                   <button
                     type="button"
                     onClick={() => {
                       saveGoogleSheetDocUrl(sheetDocUrl.trim());
-                      alert('Link Google Spreadsheet berhasil disimpan!');
+                      setSheetSaveFeedback('Link Google Spreadsheet berhasil disimpan!');
                     }}
-                    className="px-4 py-2 bg-[#96171B] hover:bg-[#7D1216] text-white font-bold rounded-lg cursor-pointer"
+                    className="px-4 py-2 bg-[#96171B] hover:bg-[#7D1216] text-white font-bold rounded-xl cursor-pointer whitespace-nowrap shrink-0"
                   >
                     Simpan
                   </button>
                 </div>
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-[10.5px] text-[#645D55]">
+                  <span className="text-[10.5px] text-slate-500">
                     Simpan link sheet agar Anda bisa membukanya langsung dengan 1 tombol di aplikasi.
                   </span>
                   {sheetDocUrl && (
@@ -857,16 +876,16 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
               </div>
 
               {/* 2. Webhook URL Google Apps Script */}
-              <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] space-y-2">
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="block text-[11px] font-bold text-[#645D55] uppercase tracking-wider">
+                  <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                     2. URL Webhook Google Apps Script:
                   </label>
                   <button
                     type="button"
                     onClick={async () => {
                       if (!sheetWebhookUrl.trim()) {
-                        alert('Harap isi URL Webhook Apps Script terlebih dahulu.');
+                        setSheetTestResult({ success: false, message: 'Harap isi URL Webhook Apps Script terlebih dahulu.' });
                         return;
                       }
                       setSheetTesting(true);
@@ -890,22 +909,22 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                     value={sheetWebhookUrl}
                     onChange={(e) => setSheetWebhookUrl(e.target.value)}
                     placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                    className="flex-1 p-2.5 rounded-lg border border-[#E6E1DA] bg-white text-xs font-mono focus:outline-none focus:border-[#96171B]"
+                    className="flex-1 p-2.5 rounded-xl border border-slate-200 bg-white text-xs font-mono focus:outline-none focus:border-[#96171B]"
                   />
                   <button
                     type="button"
                     onClick={() => {
                       saveGoogleSheetWebhookUrl(sheetWebhookUrl.trim());
-                      alert('URL Webhook berhasil disimpan!');
+                      setSheetSaveFeedback('URL Webhook Apps Script berhasil disimpan!');
                     }}
-                    className="px-4 py-2 bg-[#96171B] hover:bg-[#7D1216] text-white font-bold rounded-lg cursor-pointer"
+                    className="px-4 py-2 bg-[#96171B] hover:bg-[#7D1216] text-white font-bold rounded-xl cursor-pointer whitespace-nowrap shrink-0"
                   >
                     Simpan
                   </button>
                 </div>
 
                 {sheetTestResult && (
-                  <div className={`p-2.5 rounded-lg text-xs font-medium border ${
+                  <div className={`p-2.5 rounded-xl text-xs font-medium border ${
                     sheetTestResult.success ? 'bg-emerald-50 text-emerald-900 border-emerald-200' : 'bg-rose-50 text-rose-900 border-rose-200'
                   }`}>
                     {sheetTestResult.message}
@@ -922,11 +941,11 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                 <p>4. Klik <strong>Deploy</strong> &rarr; <strong>New deployment</strong> &rarr; Pilih type <strong>Web app</strong> &rarr; Atur <em>Who has access</em> ke <strong>Anyone</strong> &rarr; Deploy & salin URL Webhook ke kolom di atas.</p>
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#E6E1DA]">
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={copyAppsScript}
-                  className="px-3.5 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                 >
                   {copiedAppsScript ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
                   <span>{copiedAppsScript ? 'Script Berhasil Disalin!' : 'Salin Kode Google Apps Script'}</span>
@@ -935,7 +954,7 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                 <button
                   type="button"
                   onClick={() => exportPenilaianToCSV(db.getPenilaianPraktikProduk())}
-                  className="px-3.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                 >
                   <DownloadCloud size={13} />
                   <span>Unduh File CSV / Excel Langsung</span>
@@ -946,15 +965,15 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 border-t border-[#E6E1DA] bg-[#FAF8F5] flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs text-[#645D55]">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+        <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs text-slate-600">
+            <ShieldCheck size={14} className="text-emerald-600" />
             <span>Multi-Device Cloud HARA Enterprise</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-white border border-[#E6E1DA] hover:bg-slate-50 text-xs font-bold text-[#181411] cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-900 cursor-pointer"
           >
             Tutup
           </button>

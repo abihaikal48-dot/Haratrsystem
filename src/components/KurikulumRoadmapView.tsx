@@ -66,6 +66,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
   } | null>(null);
 
   const [deleteBatchTarget, setDeleteBatchTarget] = useState<OnboardingBatch | null>(null);
+  const [batchNotice, setBatchNotice] = useState<string | null>(null);
 
   // New Batch Form State
   const [batchForm, setBatchForm] = useState({
@@ -236,11 +237,13 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
   const handleAddKruToBatch = (kru: Kru) => {
     if (!activeBatch) return;
     if (activeBatch.peserta.length >= 17) {
-      alert('Kapasitas maksimal kelas adalah 17 peserta (Standar Supervisi Intensif RnD).');
+      setBatchNotice('Kapasitas maksimal kelas adalah 17 peserta (Standar Supervisi Intensif RnD).');
+      setTimeout(() => setBatchNotice(null), 4000);
       return;
     }
     if (activeBatch.peserta.some(p => p.kru_id === kru.id)) {
-      alert(`${kru.nama_kru} sudah terdaftar di batch ini.`);
+      setBatchNotice(`${kru.nama_kru} sudah terdaftar di batch ini.`);
+      setTimeout(() => setBatchNotice(null), 4000);
       return;
     }
 
@@ -586,9 +589,19 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
             </div>
           )}
 
+          {/* Notice Toast */}
+          {batchNotice && (
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold flex items-center justify-between">
+              <span>{batchNotice}</span>
+              <button type="button" onClick={() => setBatchNotice(null)} className="text-amber-800 font-bold cursor-pointer">
+                Tutup
+              </button>
+            </div>
+          )}
+
           {/* Table: Daftar Peserta Terdaftar di Batch */}
           {activeBatch && (
-            <div className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-[0_1px_3px_rgba(24,20,17,0.04)] space-y-4">
+            <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6E1DA]">
                 <div>
                   <h4 className="font-bold text-[#181411]">

@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Menu, Search, Bell, Building2,
   ChevronDown, Check, LogOut,
-  CheckCheck, Lock, Cloud, RefreshCw, WifiOff, Database
+  CheckCheck, Lock, Users
 } from 'lucide-react';
-import { AppUser, Outlet } from '../types';
+import { AppUser, Outlet, TNA, KartuKeluhan, HasilUjianKruMingguan, LogAktivitas } from '../types';
 import { getSupabaseStatus, subscribeSupabaseStatus, SupabaseStatus, testSupabaseConnection } from '../lib/supabase';
+import { db } from '../lib/storage';
 import { HaraLogo } from './HaraLogo';
 
 interface HeaderProps {
@@ -22,7 +23,6 @@ interface HeaderProps {
   onlineCount?: number;
   onOpenPresenceModal?: () => void;
   onLockSession?: () => void;
-  onOpenSupabaseModal?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -33,33 +33,29 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectOutletCode,
   outlets,
   onLogout,
+  onlineCount = 0,
+  onOpenPresenceModal,
   onLockSession,
-  onOpenSupabaseModal,
 }) => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showOutletDropdown, setShowOutletDropdown] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [supabaseStatus, setSupabaseStatus] = useState<SupabaseStatus>(() => getSupabaseStatus());
-  const [pingMs, setPingMs] = useState<number | null>(null);
+  const [readNotifIds, setReadNotifIds] = useState<Set<string>>(new Set());
+  const [notifTick, setNotifTick] = useState(0);
 
   useEffect(() => {
     const unsub = subscribeSupabaseStatus(setSupabaseStatus);
+    const unsubDb = db.subscribe('*', () => setNotifTick((t) => t + 1));
 
     let isMounted = true;
     const checkPing = async () => {
-      const start = performance.now();
       try {
-        const res = await testSupabaseConnection();
-        if (isMounted) {
-          if (res.success) {
-            setPingMs(Math.round(performance.now() - start));
-          } else {
-            setPingMs(null);
-          }
-        }
+        await testSupabaseConnection();
       } catch {
-        if (isMounted) setPingMs(null);
+        // Status updated via subscribeSupabaseStatus
       }
+      void isMounted;
     };
 
     checkPing();
@@ -68,47 +64,82 @@ export const Header: React.FC<HeaderProps> = ({
     return () => {
       isMounted = false;
       unsub();
+      unsubDb();
       clearInterval(interval);
     };
   }, []);
 
-  // Notifications State
+  // Notifications State derived dynamically from DB records
   const [notifFilter, setNotifFilter] = useState<'ALL' | 'UNREAD'>('ALL');
-  const [notifications, setNotifications] = useState([
-    {
-      id: 'n1',
-      title: 'Temuan TNA Prioritas Tinggi',
-      desc: 'HC-JTS01 Kitchen: Ayam krispi bagian paha belum matang sempurna.',
-      time: '10m lalu',
-      unread: true,
-    },
-    {
-      id: 'n2',
-      title: 'Pencapaian Skor Mahir',
-      desc: 'Budi Santoso mencapai skor akhir 100/100 (Mahir).',
-      time: '1 jam lalu',
-      unread: true,
-    },
-    {
-      id: 'n3',
-      title: 'Keluhan Pelanggan Baru',
-      desc: 'HC-BTL01 Kasir: Salah input varian sambal.',
-      time: '3 jam lalu',
-      unread: false,
-    },
-    {
-      id: 'n4',
-      title: 'Jadwal Training Shift Pagi',
-      desc: 'SOP Kalibrasi Suhu Fryer terjadwal jam 09:30 WIB.',
-      time: 'Hari Ini',
-      unread: true,
-    },
-  ]);
+  const notifications = useMemo(() => {
+    void notifTick;
+    const items: Array<{ id: string; title: string; desc: string; time: string; unread: boolean }> = [];
+
+    const tnaList = db.getTable<TNA>('tna');
+    tnaList
+      .filter((t) => t.status !== 'Selesai')
+      .slice(0, 2)
+      .forEach((t) => {
+        const id = `tna-${t.id}`;
+        items.push({
+          id,
+          title: `Temuan TNA (${t.prioritas || 'Aktif'})`,
+          desc: `${t.kode_outlet} ${t.divisi}: ${t.deskripsi_gap}`,
+          time: t.tanggal || 'Aktif',
+          unread: !readNotifIds.has(id),
+        });
+      });
+
+    const keluhanList = db.getTable<KartuKeluhan>('kartu_keluhan');
+    keluhanList
+      .filter((k) => k.status !== 'Selesai')
+      .slice(0, 2)
+      .forEach((k) => {
+        const id = `kel-${k.id}`;
+        items.push({
+          id,
+          title: 'Keluhan Pelanggan Aktif',
+          desc: `${k.kode_outlet}: ${k.deskripsi_keluhan}`,
+          time: k.status || 'Proses',
+          unread: !readNotifIds.has(id),
+        });
+      });
+
+    const examList = db.getTable<HasilUjianKruMingguan>('hasil_ujian_mingguan');
+    examList.slice(0, 2).forEach((ex) => {
+      const id = `ex-${ex.id}`;
+      items.push({
+        id,
+        title: `Ujian Kru: ${ex.nama_kru}`,
+        desc: `${ex.kode_outlet} (${ex.divisi}) · Skor ${ex.skor_akhir_komposit ?? 0}/100 (${ex.status_kelulusan})`,
+        time: ex.tanggal ? new Date(ex.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : 'Baru',
+        unread: !readNotifIds.has(id),
+      });
+    });
+
+    const logs = db.getLogs();
+    if (items.length < 4) {
+      logs.slice(0, 4 - items.length).forEach((l: LogAktivitas) => {
+        const id = `log-${l.id}`;
+        items.push({
+          id,
+          title: `${l.aksi} · ${l.tabel}`,
+          desc: l.detail,
+          time: l.created_at
+            ? new Date(l.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            : 'Terkini',
+          unread: !readNotifIds.has(id),
+        });
+      });
+    }
+
+    return items;
+  }, [notifTick, readNotifIds]);
 
   const unreadCount = notifications.filter((n) => n.unread).length;
 
   const handleMarkAllRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+    setReadNotifIds(new Set(notifications.map((n) => n.id)));
   };
 
   const filteredNotifs =
@@ -122,11 +153,12 @@ export const Header: React.FC<HeaderProps> = ({
       : outlets.find((o) => o.kode_outlet === selectedOutletCode)?.nama_outlet || selectedOutletCode;
 
   return (
-    <header className="sticky top-2 sm:top-3 z-30 max-w-7xl w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] mx-auto my-2 sm:my-3 px-3.5 sm:px-6 py-2 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between select-none transition-all">
-      {/* Zone 1 (Kiri): Menu trigger mobile + Brand badge + Outlet Selector Pill */}
-      <div className="flex items-center gap-2.5 sm:gap-3">
+    <header className="sticky top-2 sm:top-3 z-30 max-w-7xl w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] mx-auto my-2 sm:my-3 px-3.5 sm:px-5 py-2 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between gap-2 select-none transition-all">
+      {/* Zone 1 (Kiri): Menu trigger mobile + Brand badge + Outlet Selector */}
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <button
-          className="md:hidden p-2 text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer transition-colors"
+          type="button"
+          className="md:hidden p-2 text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer transition-colors shrink-0"
           onClick={onOpenMobileSidebar}
           aria-label="Buka Menu Navigasi"
         >
@@ -134,40 +166,42 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
 
         {/* Brand Mini Capsule for Desktop */}
-        <div className="hidden lg:flex items-center gap-2 pr-2 border-r border-slate-200">
-          <HaraLogo size="sm" variant="icon-only" />
-          <span className="font-['Outfit'] font-black text-sm text-[#0F172A] tracking-wider">
+        <div className="hidden lg:flex items-center gap-2 pr-3 border-r border-slate-200 shrink-0">
+          <HaraLogo size="sm" variant="icon" />
+          <span className="font-['Outfit'] font-black text-sm text-[#0F172A] tracking-wider whitespace-nowrap">
             HARA<span className="text-[#96171B]">.OPS</span>
           </span>
         </div>
 
-        {/* Minimalist Outlet Scope Selector Capsule */}
-        <div className="relative">
+        {/* Outlet Scope Selector */}
+        <div className="relative min-w-0">
           <button
+            type="button"
             onClick={() => setShowOutletDropdown(!showOutletDropdown)}
-            className="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition-colors cursor-pointer shadow-2xs"
+            className="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors cursor-pointer whitespace-nowrap"
             title="Ubah Filter Cakupan Outlet"
           >
             <Building2 size={13} className="text-[#96171B] shrink-0" />
-            <span className="max-w-[140px] sm:max-w-[190px] truncate">
+            <span className="max-w-[130px] sm:max-w-[190px] truncate">
               {selectedOutletName}
             </span>
-            <ChevronDown size={12} className="text-slate-400 shrink-0 ml-0.5" />
+            <ChevronDown size={12} className="text-slate-400 shrink-0" />
           </button>
 
           {showOutletDropdown && (
             <div
-              className="absolute left-0 mt-2 w-72 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-xl z-50 p-1.5 space-y-0.5 animate-in fade-in slide-in-from-top-1"
+              className="absolute left-0 mt-2 w-72 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 p-1.5 space-y-0.5"
               onClick={() => setShowOutletDropdown(false)}
             >
               <div className="px-3.5 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                 Cakupan Data Outlet
               </div>
               <button
+                type="button"
                 onClick={() => onSelectOutletCode('ALL')}
                 className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
                   selectedOutletCode === 'ALL'
-                    ? 'bg-red-50 text-[#96171B] font-bold border border-red-200/60 shadow-2xs'
+                    ? 'bg-red-50 text-[#96171B] font-bold border border-red-200/70'
                     : 'text-slate-700 hover:bg-slate-50'
                 }`}
               >
@@ -179,10 +213,11 @@ export const Header: React.FC<HeaderProps> = ({
                 {outlets.map((o) => (
                   <button
                     key={o.id}
+                    type="button"
                     onClick={() => onSelectOutletCode(o.kode_outlet)}
                     className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs text-left cursor-pointer transition-colors ${
                       selectedOutletCode === o.kode_outlet
-                        ? 'bg-red-50 text-[#96171B] font-bold border border-red-200/60 shadow-2xs'
+                        ? 'bg-red-50 text-[#96171B] font-bold border border-red-200/70'
                         : 'text-slate-700 hover:bg-slate-50'
                     }`}
                   >
@@ -199,59 +234,67 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Zone 2 (Kanan): Quick Search, Supabase Badge, Notifications, User */}
-      <div className="flex items-center gap-2 sm:gap-2.5">
+      {/* Zone 2 (Kanan): Quick Search, Presence, Supabase Badge, Notifications, User */}
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         {/* Quick Search Trigger (Ctrl+K) */}
         <button
+          type="button"
           onClick={onOpenCommandPalette}
-          className="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full px-3 py-1.5 text-xs text-slate-600 font-medium transition-colors cursor-pointer shadow-2xs"
+          className="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs text-slate-600 font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
           title="Buka Pencarian Cepat (Ctrl+K)"
         >
           <Search size={13} className="text-slate-400 shrink-0" />
           <span className="hidden sm:inline text-xs">Cari modul...</span>
-          <kbd className="hidden md:inline bg-white px-1.5 py-0.5 rounded-full text-[10px] font-semibold border border-slate-200 text-slate-400 font-mono">
+          <kbd className="hidden md:inline bg-white px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 text-slate-400 font-mono">
             ⌘K
           </kbd>
         </button>
 
-        {/* Status Sistem Online Aktif & Interaktif */}
-        <button
-          type="button"
-          onClick={onOpenSupabaseModal}
-          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer shadow-2xs hover:shadow-xs select-none ${
+        {/* Realtime Online Presence Button */}
+        {onOpenPresenceModal && (
+          <button
+            type="button"
+            onClick={onOpenPresenceModal}
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            title="Pengguna yang sedang online via Supabase Realtime"
+          >
+            <Users size={13} className="text-slate-600" />
+            <span className="tabular-nums">{onlineCount}</span>
+          </button>
+        )}
+
+        {/* Passive Read-Only Connection Status Indicator (Zero clickable DB access) */}
+        <div
+          aria-live="polite"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-600 select-none whitespace-nowrap shrink-0"
+          title={
             supabaseStatus === 'connected'
-              ? 'bg-emerald-50 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/70'
+              ? 'Status Jaringan Cloud: Online'
               : supabaseStatus === 'connecting'
-              ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100/70'
-              : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100/70'
-          }`}
-          title="Klik untuk melihat diagnostik Supabase & sinkronisasi data cloud"
+              ? 'Status Jaringan Cloud: Menyambungkan'
+              : 'Status Jaringan Cloud: Offline'
+          }
         >
           <span
-            className={`w-2 h-2 rounded-full ${
+            className={`w-2 h-2 rounded-full shrink-0 ${
               supabaseStatus === 'connected'
-                ? 'bg-emerald-500 ring-2 ring-emerald-300 animate-pulse'
+                ? 'bg-emerald-500'
                 : supabaseStatus === 'connecting'
-                ? 'bg-amber-500 ring-2 ring-amber-300 animate-ping'
-                : 'bg-rose-500 ring-2 ring-rose-300'
+                ? 'bg-amber-500'
+                : 'bg-rose-500'
             }`}
           />
-          <span className="font-bold flex items-center gap-1">
-            <span>Online</span>
-            {pingMs !== null && supabaseStatus === 'connected' && (
-              <span className="text-[10.5px] font-medium text-emerald-600 hidden sm:inline">
-                ({pingMs}ms)
-              </span>
-            )}
+          <span className="hidden sm:inline font-semibold text-slate-700">
+            {supabaseStatus === 'connected' ? 'Online' : supabaseStatus === 'connecting' ? 'Sync' : 'Offline'}
           </span>
-          <Database size={12} className="text-emerald-700/70 ml-0.5 hidden xs:inline" />
-        </button>
+        </div>
 
         {/* Notification Bell */}
         <div className="relative">
           <button
+            type="button"
             onClick={() => setShowNotifications(!showNotifications)}
-            className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full relative transition-colors cursor-pointer border border-transparent hover:border-slate-200"
+            className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl relative transition-colors cursor-pointer border border-transparent hover:border-slate-200"
             title="Notifikasi Sistem"
           >
             <Bell size={16} />
@@ -261,18 +304,19 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-xl p-3.5 z-50 animate-in fade-in slide-in-from-top-1">
+            <div className="absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-xl p-3.5 z-50">
               <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-xs text-slate-900">Notifikasi</span>
                   {unreadCount > 0 && (
-                    <span className="text-[10px] text-[#96171B] font-bold bg-red-50 px-2 py-0.5 rounded-full border border-red-200/60">
+                    <span className="text-[10px] text-[#96171B] font-bold bg-red-50 px-2 py-0.5 rounded-lg border border-red-200/70 tabular-nums">
                       {unreadCount} baru
                     </span>
                   )}
                 </div>
                 {unreadCount > 0 && (
                   <button
+                    type="button"
                     onClick={handleMarkAllRead}
                     className="text-[11px] font-semibold text-slate-500 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
                   >
@@ -285,20 +329,22 @@ export const Header: React.FC<HeaderProps> = ({
               {/* Filter Tabs */}
               <div className="flex items-center gap-1.5 pt-2.5 pb-1.5 text-[11px] font-medium">
                 <button
+                  type="button"
                   onClick={() => setNotifFilter('ALL')}
-                  className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
+                  className={`px-3 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                     notifFilter === 'ALL'
-                      ? 'bg-slate-900 text-white font-semibold shadow-2xs'
+                      ? 'bg-slate-900 text-white font-semibold'
                       : 'text-slate-600 hover:bg-slate-100'
                   }`}
                 >
                   Semua ({notifications.length})
                 </button>
                 <button
+                  type="button"
                   onClick={() => setNotifFilter('UNREAD')}
-                  className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
+                  className={`px-3 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                     notifFilter === 'UNREAD'
-                      ? 'bg-[#96171B] text-white font-semibold shadow-2xs'
+                      ? 'bg-[#96171B] text-white font-semibold'
                       : 'text-slate-600 hover:bg-slate-100'
                   }`}
                 >
@@ -326,9 +372,9 @@ export const Header: React.FC<HeaderProps> = ({
                         <span className="font-semibold text-xs text-slate-900 leading-tight">
                           {n.title}
                         </span>
-                        <span className="text-[10px] text-slate-400 shrink-0 font-mono">{n.time}</span>
+                        <span className="text-[10px] text-slate-400 shrink-0 font-mono tabular-nums">{n.time}</span>
                       </div>
-                      <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">
+                      <p className="text-[11px] text-slate-600 mt-0.5 leading-snug line-clamp-2">
                         {n.desc}
                       </p>
                     </div>
@@ -339,13 +385,14 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </div>
 
-        {/* User Profile Capsule & Dropdown */}
+        {/* User Profile Dropdown */}
         <div className="relative">
           <button
+            type="button"
             onClick={() => setShowUserDropdown(!showUserDropdown)}
-            className="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-full hover:bg-slate-100 border border-slate-200 bg-slate-50 transition-colors cursor-pointer shadow-2xs"
+            className="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-xl hover:bg-slate-100 border border-slate-200 bg-slate-50 transition-colors cursor-pointer"
           >
-            <div className="w-7 h-7 rounded-full bg-[#0F172A] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+            <div className="w-7 h-7 rounded-lg bg-[#0F172A] text-white flex items-center justify-center font-bold text-xs shrink-0">
               {currentUser.nama.charAt(0)}
             </div>
             <div className="hidden sm:block text-left leading-none">
@@ -361,13 +408,13 @@ export const Header: React.FC<HeaderProps> = ({
 
           {showUserDropdown && (
             <div
-              className="absolute right-0 mt-2 w-56 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-xl p-1.5 z-50 animate-in fade-in slide-in-from-top-1"
+              className="absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl p-1.5 z-50"
               onClick={() => setShowUserDropdown(false)}
             >
               <div className="px-3.5 py-2.5 border-b border-slate-100">
                 <div className="text-xs font-bold text-slate-900 truncate font-['Outfit']">{currentUser.nama}</div>
                 <div className="text-[11px] text-slate-500 truncate">{currentUser.email}</div>
-                <div className="mt-1.5 inline-flex items-center text-[10px] font-semibold text-[#96171B] bg-red-50 px-2 py-0.5 rounded-full border border-red-200/60">
+                <div className="mt-1.5 inline-flex items-center text-[10px] font-semibold text-[#96171B] bg-red-50 px-2 py-0.5 rounded-md border border-red-200/60">
                   Peran: {currentUser.role}
                 </div>
               </div>
@@ -375,6 +422,7 @@ export const Header: React.FC<HeaderProps> = ({
               <div className="py-1.5 space-y-0.5">
                 {onLockSession && (
                   <button
+                    type="button"
                     onClick={onLockSession}
                     className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                   >
@@ -385,6 +433,7 @@ export const Header: React.FC<HeaderProps> = ({
 
                 {onLogout && (
                   <button
+                    type="button"
                     onClick={onLogout}
                     className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                   >

@@ -197,6 +197,7 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
   const [selectedDivisi, setSelectedDivisi] = useState<Division>('Kasir');
   const [selectedKruId, setSelectedKruId] = useState<string>('');
   const [searchKruQuery, setSearchKruQuery] = useState<string>('');
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   // Active SOP Standard
   const currentStandard = OPERATIONAL_SOP_STANDARDS[selectedDivisi] || OPERATIONAL_SOP_STANDARDS.Kasir;
@@ -337,9 +338,10 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
   // Simpan Penilaian Praktik
   const handleSaveEvaluation = () => {
     if (!activeKru) {
-      alert('Pilih personil kru yang dinilai terlebih dahulu.');
+      setValidationError('Pilih personil kru yang dinilai terlebih dahulu.');
       return;
     }
+    setValidationError(null);
 
     const newRecord: Partial<PenilaianPraktik> = {
       tanggal: new Date().toISOString(),
@@ -384,7 +386,19 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Feedback Banner */}
+      {/* Validation / Feedback Banners */}
+      {validationError && (
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-semibold flex items-center justify-between shadow-xs">
+          <span>{validationError}</span>
+          <button
+            type="button"
+            onClick={() => setValidationError(null)}
+            className="text-rose-700 hover:text-rose-950 text-[11px] font-bold cursor-pointer"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
       {saveFeedback && (
         <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center justify-between shadow-xs">
           <div className="flex items-center gap-2">
@@ -406,19 +420,19 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
         {/* Kolom Kiri: Form Observasi & Stopwatch SOS (8 Cols) */}
         <div className="lg:col-span-8 space-y-5">
           {/* 1. Pemilihan Divisi & Kru Operasional */}
-          <div className="p-5 rounded-xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6E1DA]">
+          <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
               <div>
                 <span className="text-[10px] font-bold text-[#96171B] uppercase tracking-wider font-['Outfit']">
                   Pilar 2 • Praktik Lapangan (Bobot 40%)
                 </span>
-                <h3 className="font-bold text-[#181411] text-base font-['Outfit'] mt-0.5">
+                <h3 className="font-bold text-slate-900 text-base font-['Outfit'] mt-0.5">
                   Observasi Praktik Stasiun & Stopwatch SOS
                 </h3>
               </div>
 
               {/* Division Selector Pills */}
-              <div className="flex items-center gap-1 bg-[#FAF8F5] p-1 rounded-xl border border-[#E6E1DA]">
+              <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200">
                 {(['Kasir', 'Geprek', 'Kitchen', 'Helper'] as Division[]).map((div) => (
                   <button
                     key={div}
@@ -430,7 +444,7 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                       selectedDivisi === div
                         ? 'bg-[#96171B] text-white shadow-xs'
-                        : 'text-[#57504A] hover:text-[#181411]'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {div}
@@ -442,14 +456,14 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
             {/* Kru Selection */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="block text-[11px] font-bold text-[#57504A] uppercase mb-1">
+                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
                   Pilih Kru Operasional ({selectedDivisi})
                 </label>
                 {filteredKruList.length > 0 ? (
                   <select
                     value={selectedKruId}
                     onChange={(e) => setSelectedKruId(e.target.value)}
-                    className="w-full bg-white border border-[#E6E1DA] rounded-xl px-3 py-2 text-xs font-bold text-[#181411] focus:outline-none focus:border-[#96171B]"
+                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#96171B]"
                   >
                     {filteredKruList.map((kru) => (
                       <option key={kru.id} value={kru.id}>
@@ -465,7 +479,7 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#57504A] uppercase mb-1">
+                <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
                   Cari Nama Personil
                 </label>
                 <div className="relative">
@@ -475,7 +489,7 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
                     placeholder="Ketik nama personil..."
                     value={searchKruQuery}
                     onChange={(e) => setSearchKruQuery(e.target.value)}
-                    className="w-full bg-white border border-[#E6E1DA] rounded-xl pl-8 pr-3 py-2 text-xs text-[#181411] focus:outline-none focus:border-[#96171B]"
+                    className="w-full bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#96171B]"
                   />
                 </div>
               </div>
@@ -483,13 +497,13 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
           </div>
 
           {/* 2. Stopwatch Speed of Service (SOS) */}
-          <div className="p-5 rounded-xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
+          <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-bold text-[#57504A] uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">
                   Target Speed of Service (SOS)
                 </span>
-                <h4 className="text-sm font-bold text-[#181411] mt-0.5">
+                <h4 className="text-sm font-bold text-slate-900 mt-0.5">
                   {currentStandard.toleransiSosLabel}
                 </h4>
               </div>
@@ -519,16 +533,16 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
             </div>
 
             {/* Stopwatch Display */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-white border border-[#E6E1DA] text-[#96171B] shadow-2xs">
+                <div className="p-3 rounded-xl bg-white border border-slate-200 text-[#96171B] shadow-2xs">
                   <Clock size={24} />
                 </div>
                 <div>
-                  <div className="text-3xl sm:text-4xl font-black font-['JetBrains_Mono'] text-[#181411] tracking-tight">
+                  <div className="text-3xl sm:text-4xl font-black font-['JetBrains_Mono'] text-slate-900 tracking-tight">
                     {formatTime(seconds)}
                   </div>
-                  <div className="text-[11px] text-[#57504A] font-medium">
+                  <div className="text-[11px] text-slate-600 font-medium">
                     Target Baku: {formatTime(currentStandard.targetSosDetik)} ({currentStandard.targetSosDetik} dtk)
                   </div>
                 </div>
@@ -551,7 +565,7 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
                 <button
                   type="button"
                   onClick={handleResetTimer}
-                  className="px-3 py-2 rounded-xl border border-[#E6E1DA] bg-white hover:bg-stone-50 text-[#57504A] text-xs font-bold transition-colors flex items-center gap-1"
+                  className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-stone-50 text-slate-600 text-xs font-bold transition-colors flex items-center gap-1"
                   title="Reset Stopwatch"
                 >
                   <RotateCcw size={14} />
@@ -565,7 +579,7 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 {currentStandard.isTempRequired && (
                   <div className="p-3.5 rounded-xl border border-stone-200 bg-white space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-bold text-[#181411]">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-900">
                       <span className="flex items-center gap-1 text-amber-700">
                         <Thermometer size={14} /> Suhu Probe Minyak Deep Fryer
                       </span>
@@ -581,7 +595,7 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
                       onChange={(e) => setMeasuredTemp(Number(e.target.value))}
                       className="w-full accent-amber-600 cursor-pointer"
                     />
-                    <div className="flex justify-between text-[10px] text-stone-500 font-medium">
+                    <div className="flex justify-between text-[10px] text-slate-500 font-medium">
                       <span>Batas Bawah 155°C</span>
                       <span className="font-bold text-amber-800">Target Resmi 160°C</span>
                       <span>Batas Atas 165°C</span>
@@ -591,7 +605,7 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
 
                 {currentStandard.isGramRequired && (
                   <div className="p-3.5 rounded-xl border border-stone-200 bg-white space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-bold text-[#181411]">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-900">
                       <span className="flex items-center gap-1 text-[#96171B]">
                         <Scale size={14} /> Timbangan Sambal Bawang (Zero/Tare)
                       </span>
@@ -607,7 +621,7 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
                       onChange={(e) => setMeasuredGrams(Number(e.target.value))}
                       className="w-full accent-[#96171B] cursor-pointer"
                     />
-                    <div className="flex justify-between text-[10px] text-stone-500 font-medium">
+                    <div className="flex justify-between text-[10px] text-slate-500 font-medium">
                       <span>Min 25g</span>
                       <span className="font-bold text-[#96171B]">Standar Porsi 30g</span>
                       <span>Maks 35g</span>
@@ -619,17 +633,17 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
           </div>
 
           {/* 3. Rubrik Penilaian Langkah Kerja (Skala 1 - 3 per Langkah) */}
-          <div className="p-5 rounded-xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E6E1DA]">
+          <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200">
               <div>
                 <span className="text-[10px] font-bold text-[#96171B] uppercase tracking-wider font-['Outfit']">
                   Rubrik Penilaian Objektif
                 </span>
-                <h4 className="font-bold text-[#181411] text-sm font-['Outfit'] mt-0.5">
+                <h4 className="font-bold text-slate-900 text-sm font-['Outfit'] mt-0.5">
                   Langkah Baku Pelaksanaan SOP {selectedDivisi}
                 </h4>
               </div>
-              <span className="text-[11px] font-bold text-stone-500">
+              <span className="text-[11px] font-bold text-slate-500">
                 Skala Nilai: 1 (Kurang) • 2 (Standar) • 3 (Mahir)
               </span>
             </div>
@@ -640,7 +654,7 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
                 return (
                   <div
                     key={langkah.no}
-                    className="p-3.5 rounded-xl border border-[#E6E1DA] bg-[#FAF8F5] space-y-2"
+                    className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-start gap-2">
@@ -648,10 +662,10 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
                           {langkah.no}
                         </span>
                         <div>
-                          <h5 className="font-bold text-xs text-[#181411]">
+                          <h5 className="font-bold text-xs text-slate-900">
                             {langkah.judul}
                           </h5>
-                          <p className="text-[11px] text-[#57504A] mt-0.5 leading-relaxed">
+                          <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
                             {langkah.deskripsi}
                           </p>
                         </div>
@@ -671,7 +685,7 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
                                   : val === 2
                                   ? 'bg-amber-600 text-white shadow-2xs'
                                   : 'bg-rose-600 text-white shadow-2xs'
-                                : 'bg-white border border-[#E6E1DA] text-stone-600 hover:bg-stone-100'
+                                : 'bg-white border border-slate-200 text-stone-600 hover:bg-stone-100'
                             }`}
                           >
                             {val}
@@ -680,7 +694,7 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
                       </div>
                     </div>
 
-                    <div className="text-[10.5px] text-stone-500 font-medium bg-white p-2 rounded-lg border border-[#E6E1DA]">
+                    <div className="text-[10.5px] text-slate-500 font-medium bg-white p-2 rounded-lg border border-slate-200">
                       <b>Kunci Kepatuhan:</b> {langkah.kunciKepatuhan}
                     </div>
                   </div>
@@ -690,7 +704,7 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
 
             {/* Catatan Trainer */}
             <div className="space-y-1.5 pt-2">
-              <label className="block text-[11px] font-bold text-[#57504A] uppercase">
+              <label className="block text-[11px] font-bold text-slate-600 uppercase">
                 Catatan Observasi & Tindakan Perbaikan Trainer
               </label>
               <textarea
@@ -698,7 +712,7 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
                 value={catatanTrainer}
                 onChange={(e) => setCatatanTrainer(e.target.value)}
                 placeholder="Catatan kelebihan atau kekurangan teknik kerja kru..."
-                className="w-full p-3 rounded-xl border border-[#E6E1DA] text-xs text-[#181411] focus:outline-none focus:border-[#96171B]"
+                className="w-full p-3 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#96171B]"
               />
             </div>
           </div>
@@ -707,8 +721,8 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
         {/* Kolom Kanan: Rangkuman Skor & Simpan (4 Cols) */}
         <div className="lg:col-span-4 space-y-5">
           {/* Kartu Skor Komposit Terkalkulasi */}
-          <div className="p-6 rounded-xl bg-white border border-[#E6E1DA] shadow-xs text-center space-y-4">
-            <span className="text-[10px] font-bold text-[#57504A] uppercase tracking-wider">
+          <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-xs text-center space-y-4">
+            <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">
               Skor Praktik Operasional Terkalkulasi
             </span>
 
@@ -728,24 +742,24 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
             </div>
 
             {/* Rincian Parameter */}
-            <div className="space-y-2 pt-3 border-t border-[#E6E1DA] text-xs text-left">
-              <div className="flex items-center justify-between text-[#57504A]">
+            <div className="space-y-2 pt-3 border-t border-slate-200 text-xs text-left">
+              <div className="flex items-center justify-between text-slate-600">
                 <span>Durasi Waktu SOS:</span>
-                <span className="font-bold text-[#181411] font-['JetBrains_Mono']">{formatTime(seconds)}</span>
+                <span className="font-bold text-slate-900 font-['JetBrains_Mono']">{formatTime(seconds)}</span>
               </div>
               {currentStandard.isTempRequired && (
-                <div className="flex items-center justify-between text-[#57504A]">
+                <div className="flex items-center justify-between text-slate-600">
                   <span>Suhu Deep Fryer:</span>
-                  <span className="font-bold text-[#181411] font-['JetBrains_Mono']">{measuredTemp}°C</span>
+                  <span className="font-bold text-slate-900 font-['JetBrains_Mono']">{measuredTemp}°C</span>
                 </div>
               )}
               {currentStandard.isGramRequired && (
-                <div className="flex items-center justify-between text-[#57504A]">
+                <div className="flex items-center justify-between text-slate-600">
                   <span>Gramatur Sambal:</span>
-                  <span className="font-bold text-[#181411] font-['JetBrains_Mono']">{measuredGrams}g</span>
+                  <span className="font-bold text-slate-900 font-['JetBrains_Mono']">{measuredGrams}g</span>
                 </div>
               )}
-              <div className="flex items-center justify-between text-[#57504A]">
+              <div className="flex items-center justify-between text-slate-600">
                 <span>KKM Kelulusan:</span>
                 <span className="font-bold text-stone-700">75 Poin</span>
               </div>
@@ -764,12 +778,12 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
           </div>
 
           {/* Rangkuman 4 Pilar Sistem Operasional */}
-          <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] space-y-2 text-xs">
-            <div className="font-bold text-[#181411] flex items-center gap-1.5">
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+            <div className="font-bold text-slate-900 flex items-center gap-1.5">
               <Layers size={14} className="text-[#96171B]" />
               <span>Struktur Bobot 4 Pilar Operasional</span>
             </div>
-            <p className="text-[11px] text-[#57504A] leading-relaxed">
+            <p className="text-[11px] text-slate-600 leading-relaxed">
               Hasil uji praktik ini menyumbang <b>40%</b> dari nilai komposit kru cabang. Sisa 60% berasal dari Ujian Teori (20%), Uji Lisan HACCP (15%), dan Sikap Budaya H.A.R.A (25%).
             </p>
           </div>
@@ -777,17 +791,17 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
       </div>
 
       {/* 4. Tabel Riwayat Penilaian Praktik Kru Cabang */}
-      <div className="p-5 rounded-xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
+      <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <span className="text-[10px] font-bold text-[#96171B] uppercase tracking-wider font-['Outfit']">
               Database Cloud Real-Time
             </span>
-            <h4 className="font-bold text-[#181411] text-sm font-['Outfit'] mt-0.5">
+            <h4 className="font-bold text-slate-900 text-sm font-['Outfit'] mt-0.5">
               Riwayat Evaluasi Praktik Operasional Cabang
             </h4>
           </div>
-          <span className="text-xs font-bold text-stone-500 font-['JetBrains_Mono']">
+          <span className="text-xs font-bold text-slate-500 font-['JetBrains_Mono']">
             {history.length} Catatan Tersimpan
           </span>
         </div>
@@ -795,7 +809,7 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
         {history.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FAF8F5] border-y border-[#E6E1DA] text-[10px] font-bold text-[#57504A] uppercase tracking-wider font-['Outfit']">
+              <thead className="bg-slate-50 border-y border-slate-200 text-[10px] font-bold text-slate-600 uppercase tracking-wider font-['Outfit']">
                 <tr>
                   <th className="py-2.5 px-3">Tanggal</th>
                   <th className="py-2.5 px-3">Nama Kru</th>
@@ -807,21 +821,21 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
                   <th className="py-2.5 px-3">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E6E1DA]">
+              <tbody className="divide-y divide-slate-200">
                 {history.slice(0, 15).map((item, idx) => {
                   const isPass = item.skor_akhir >= 75;
                   return (
                     <tr key={item.id || idx} className="hover:bg-stone-50/60 transition-colors">
-                      <td className="py-2.5 px-3 font-['JetBrains_Mono'] text-stone-500 whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-['JetBrains_Mono'] text-slate-500 whitespace-nowrap">
                         {item.tanggal ? new Date(item.tanggal).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) : '-'}
                       </td>
-                      <td className="py-2.5 px-3 font-bold text-[#181411] whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
                         {item.nama_kru}
                       </td>
                       <td className="py-2.5 px-3 text-stone-600 whitespace-nowrap">
                         {item.kode_outlet}
                       </td>
-                      <td className="py-2.5 px-3 text-[#57504A] max-w-xs truncate" title={item.sop_terkait}>
+                      <td className="py-2.5 px-3 text-slate-600 max-w-xs truncate" title={item.sop_terkait}>
                         {item.sop_terkait}
                       </td>
                       <td className="py-2.5 px-3 font-['JetBrains_Mono'] text-stone-700 whitespace-nowrap">
