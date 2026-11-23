@@ -6,8 +6,10 @@ export interface OnboardingProductItem {
   kode: string;
   day: 'Day 1' | 'Day 2';
   batch: 'Batch 1' | 'Batch 2' | 'All Batch';
-  station: 'Station 1' | 'Station 2' | 'Station 3' | 'All Crew';
+  station: 'Station 1' | 'Station 2';
   stationLabel: string;
+  tipeProduk?: 'satuan' | 'gabungan';
+  komponenProduk?: string[];
   divisi: Division;
   stdDetik: number;
   targetWaktuMenit: number;
@@ -313,8 +315,7 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     divisi: 'Kitchen',
     stdDetik: 1200,
     targetWaktuMenit: 20.0,
-    requiresOilTemp: true,
-    targetSuhuMinyak: 160,
+    requiresOilTemp: false,
     requiresGramatur: true,
     targetGramatur: 2500,
     gramaturLabel: '2-3 kg ayam potong',
@@ -405,8 +406,7 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     divisi: 'Kitchen',
     stdDetik: 1800,
     targetWaktuMenit: 30.0,
-    requiresOilTemp: true,
-    targetSuhuMinyak: 150,
+    requiresOilTemp: false,
     requiresGramatur: false,
     deskripsi: 'Membuat bayam krispi (spinach) renyah gurih tahan lama melalui proses sortasi daun, pencelupan adonan, dan penggorengan suhu 150°C.',
     alatBahan: 'Alat: Wajan Besar / Deep Fryer, Peniris Minyak Kawat, Nampan Pendingin, Toples Kedap Udara. Bahan: Daun bayam segar lebar (kering bebas air), Tepung adonan spinach bumbu, Minyak goreng.',
@@ -699,21 +699,20 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
   },
 
   // =========================================================================
-  // DAY 1 - STATION 3
+  // DAY 1 - PRODUK TAMBAHAN STATION 1 & STATION 2
   // =========================================================================
   {
     id: 'd1-s3-goreng-terong',
     nama: 'Goreng Terong',
-    kode: 'HC-D1-S3-01',
+    kode: 'HC-D1-S2-10',
     day: 'Day 1',
     batch: 'Batch 1',
-    station: 'Station 3',
-    stationLabel: 'Station 3',
+    station: 'Station 2',
+    stationLabel: 'Station 2',
     divisi: 'Kitchen',
     stdDetik: 1500,
     targetWaktuMenit: 25.0,
-    requiresOilTemp: true,
-    targetSuhuMinyak: 150,
+    requiresOilTemp: false,
     requiresGramatur: false,
     deskripsi: 'Pemotongan 20 slice terong miring 1 cm, marinasi bawang & garam 10 menit, dusting 2x, goreng 150°C 5 menit, porsi saji 10 slice.',
     alatBahan: 'Alat: Talenan Hijau, Pisau Tajam, Mangkuk Marinasi, Meja Dusting, Deep Fryer, Termometer Minyak, Piring Saji. Bahan: 2 buah Terong ungu segar, Bumbu marinasi terong (bawang putih & garam), Tepung bumbu krispi, Minyak goreng.',
@@ -751,8 +750,8 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     kode: 'HC-D1-S3-02',
     day: 'Day 1',
     batch: 'Batch 1',
-    station: 'Station 3',
-    stationLabel: 'Station 3',
+    station: 'Station 1',
+    stationLabel: 'Station 1',
     divisi: 'Kitchen',
     stdDetik: 1800,
     targetWaktuMenit: 30.0,
@@ -796,13 +795,12 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     kode: 'HC-D1-S3-03',
     day: 'Day 1',
     batch: 'Batch 1',
-    station: 'Station 3',
-    stationLabel: 'Station 3',
+    station: 'Station 2',
+    stationLabel: 'Station 2',
     divisi: 'Kitchen',
     stdDetik: 2700,
     targetWaktuMenit: 45.0,
-    requiresOilTemp: true,
-    targetSuhuMinyak: 150,
+    requiresOilTemp: false,
     requiresGramatur: false,
     deskripsi: 'Penggorengan 1 ekor karkas ayam utuh suhu 150°C durasi 12-15 menit dengan teknik pemekaran paha/sayap, pembalikan berkala, dan packing Box AU lengkap 2 sambal & timun.',
     alatBahan: 'Alat: Deep Fryer Kompor Gas, Termometer Tusuk Minyak, Capitan Ayam Panjang, Meja Dusting Stainless, Box Ayam Utuh Resmi, Plastik Bening 1/4 kg. Bahan: 1 ekor Ayam Utuh karkas marinasi thawing (chiller), Tepung bumbu krispi, Air bersih celupan, 1 cup Sambal Bawang (30g), 1 cup Sambal Daun Jeruk (30g), 5 potong Timun segar.',
@@ -845,8 +843,8 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     kode: 'HC-D1-S3-04',
     day: 'Day 1',
     batch: 'Batch 1',
-    station: 'Station 3',
-    stationLabel: 'Station 3',
+    station: 'Station 2',
+    stationLabel: 'Station 2',
     divisi: 'Kitchen',
     stdDetik: 1200,
     targetWaktuMenit: 20.0,
@@ -891,8 +889,8 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     kode: 'HC-D1-S3-04B',
     day: 'Day 1',
     batch: 'Batch 1',
-    station: 'Station 3',
-    stationLabel: 'Station 3',
+    station: 'Station 2',
+    stationLabel: 'Station 2',
     divisi: 'Kitchen',
     stdDetik: 900,
     targetWaktuMenit: 15.0,
@@ -934,8 +932,8 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     kode: 'HC-D1-S3-05',
     day: 'Day 1',
     batch: 'Batch 1',
-    station: 'Station 3',
-    stationLabel: 'Station 3',
+    station: 'Station 1',
+    stationLabel: 'Station 1',
     divisi: 'Geprek',
     stdDetik: 300,
     targetWaktuMenit: 5.0,
@@ -977,8 +975,8 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     kode: 'HC-D1-S3-06',
     day: 'Day 1',
     batch: 'Batch 1',
-    station: 'Station 3',
-    stationLabel: 'Station 3',
+    station: 'Station 1',
+    stationLabel: 'Station 1',
     divisi: 'Geprek',
     stdDetik: 300,
     targetWaktuMenit: 5.0,
@@ -1070,13 +1068,12 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     kode: 'HC-D2-S1-02',
     day: 'Day 2',
     batch: 'Batch 2',
-    station: 'Station 1',
-    stationLabel: 'Station 1',
+    station: 'Station 2',
+    stationLabel: 'Station 2',
     divisi: 'Kitchen',
     stdDetik: 2700,
     targetWaktuMenit: 45.0,
-    requiresOilTemp: true,
-    targetSuhuMinyak: 150,
+    requiresOilTemp: false,
     requiresGramatur: true,
     targetGramatur: 60,
     gramaturLabel: 'Mentah 50g -> Matang 60g',
@@ -1346,21 +1343,20 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
   },
 
   // =========================================================================
-  // DAY 2 - STATION 3
+  // DAY 2 - PRODUK TAMBAHAN STATION 1 & STATION 2
   // =========================================================================
   {
     id: 'd2-s3-menggoreng-ayam',
     nama: 'Menggoreng Ayam',
-    kode: 'HC-D2-S3-01',
+    kode: 'HC-D2-S2-05',
     day: 'Day 2',
     batch: 'Batch 2',
-    station: 'Station 3',
-    stationLabel: 'Station 3',
+    station: 'Station 2',
+    stationLabel: 'Station 2',
     divisi: 'Kitchen',
     stdDetik: 1200,
     targetWaktuMenit: 20.0,
-    requiresOilTemp: true,
-    targetSuhuMinyak: 160,
+    requiresOilTemp: false,
     requiresGramatur: true,
     targetGramatur: 2500,
     gramaturLabel: '2-3 kg ayam potong',
@@ -1401,13 +1397,12 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     kode: 'HC-D2-S3-02',
     day: 'Day 2',
     batch: 'Batch 2',
-    station: 'Station 3',
-    stationLabel: 'Station 3',
+    station: 'Station 2',
+    stationLabel: 'Station 2',
     divisi: 'Kitchen',
     stdDetik: 420,
     targetWaktuMenit: 7.0,
-    requiresOilTemp: true,
-    targetSuhuMinyak: 160,
+    requiresOilTemp: false,
     requiresGramatur: true,
     targetGramatur: 100,
     gramaturLabel: '100g per porsi',
@@ -1447,13 +1442,12 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     kode: 'HC-D2-S3-03',
     day: 'Day 2',
     batch: 'Batch 2',
-    station: 'Station 3',
-    stationLabel: 'Station 3',
+    station: 'Station 2',
+    stationLabel: 'Station 2',
     divisi: 'Kitchen',
     stdDetik: 600,
     targetWaktuMenit: 10.0,
-    requiresOilTemp: true,
-    targetSuhuMinyak: 175,
+    requiresOilTemp: false,
     requiresGramatur: true,
     targetGramatur: 100,
     gramaturLabel: '100g per porsi saji',
@@ -1494,8 +1488,8 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     kode: 'HC-D2-S3-04',
     day: 'Day 2',
     batch: 'Batch 2',
-    station: 'Station 3',
-    stationLabel: 'Station 3',
+    station: 'Station 1',
+    stationLabel: 'Station 1',
     divisi: 'Kasir',
     stdDetik: 120,
     targetWaktuMenit: 2.0,
@@ -1529,6 +1523,283 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     autoQuestions: [
       { tanya: 'Berapa ml air panas yang digunakan untuk melarutkan bubuk Orange di awal?', kunci: '50 ml air panas dispenser.' },
       { tanya: 'Berapa suhu mesin Cup Sealer yang wajib dipastikan kru sebelum menyegel cup?', kunci: 'Suhu mesin Cup Sealer stabil di 160°C.' }
+    ]
+  },
+
+  // =========================================================================
+  // PRODUK GABUNGAN RESMI (SIMULASI MULTI-PRODUK STATION 1 & STATION 2)
+  // =========================================================================
+  {
+    id: 'gab-d1-s1-paket-geprek-varian',
+    nama: 'Gabungan: Geprek Ori + Krisbar Geprek + Geprek Moza',
+    kode: 'HC-GAB-S1-01',
+    day: 'Day 1',
+    batch: 'Batch 1',
+    station: 'Station 1',
+    stationLabel: 'Station 1',
+    tipeProduk: 'gabungan',
+    komponenProduk: ['Geprek Ori', 'Krisbar Geprek', 'Geprek Moza'],
+    divisi: 'Geprek',
+    stdDetik: 840,
+    targetWaktuMenit: 14.0,
+    requiresOilTemp: false,
+    requiresGramatur: false,
+    deskripsi: 'Simulasi gabungan 3 menu geprek berurutan di Station 1: Geprek Ori, Krisbar Geprek (2x celup grill), dan Geprek Moza (torch di cobek & angkat 2 solet).',
+    alatBahan: 'Alat: Cobek Batu & Ulekan, Grill Pan, Gas Torch, 2 Buah Solet, Capitan Ayam, Piring/Box Saji. Bahan: 3 pcs Ayam krispi hangat, Cabai & bumbu geprek, Bumbu krisbar, Keju Mozzarella, 6 slice Timun.',
+    titikKritis: [
+      'Geprek Ori: takaran bumbu 1 ml dan geprek memar merata tanpa remuk',
+      'Krisbar Geprek: wajib 2x celup bumbu krisbar & 2x bakar grill pan sebelum digeprek',
+      'Geprek Moza: bakar torch WAJIB di atas cobek batu dan angkat pakai 2 solet',
+      'Ketiga menu disajikan hangat bersamaan dengan 2 slice timun tiap porsi'
+    ],
+    tahapanWaktu: {
+      persiapanMenit: 2.0,
+      prosesMasakMenit: 10.0,
+      finishingPlatingMenit: 2.0,
+      persiapanDetik: 120,
+      prosesMasakDetik: 600,
+      finishingPlatingDetik: 120,
+      keterangan: 'Prep: 2 mnt | Proses gabungan 3 menu paralel: 10 mnt | Finishing & plating 3 box: 2 mnt'
+    },
+    langkahSOP: [
+      { nomor: 1, teks: 'Siapkan 3 box/piring saji, panaskan grill pan, dan pastikan gas torch serta 2 solet siap di meja kerja.' },
+      { nomor: 2, teks: 'Proses Krisbar Geprek terlebih dahulu: celup bumbu krisbar 2x dan bakar 2x di grill pan hingga harum smokey.', isKritis: true },
+      { nomor: 3, teks: 'Sembari membakar, ulek sambal Geprek Ori (1 ml bumbu geprek) dan geprek ayam hangat, lalu plating dengan 2 timun.', isKritis: true },
+      { nomor: 4, teks: 'Geprek ayam Krisbar matang di cobek sambal sesuai level, pindahkan rapi ke piring/box dengan 2 timun.' },
+      { nomor: 5, teks: 'Ulek sambal Geprek Moza, geprek & padatkan ayam di cobek, beri Mozzarella, lalu torch DI ATAS COBEK hingga leleh kecokelatan.', isKritis: true },
+      { nomor: 6, teks: 'Angkat Geprek Moza menggunakan 2 SOLET agar tidak patah, lengkapi timun, dan cek kelengkapan ketiga menu.', isKritis: true }
+    ],
+    autoQuestions: [
+      { tanya: 'Mengapa pada pengerjaan gabungan ini Krisbar dimulai lebih dulu dibanding Geprek Ori?', kunci: 'Karena Krisbar membutuhkan waktu pembakaran 2x di grill pan sehingga bisa berjalan paralel sementara kru menyiapkan sambal Geprek Ori.' },
+      { tanya: 'Apa titik kritis yang membedakan finishing Geprek Moza dengan Geprek Ori?', kunci: 'Geprek Moza wajib dipadatkan dan dibakar torch di atas cobek batu lalu diangkat menggunakan 2 solet.' }
+    ]
+  },
+  {
+    id: 'gab-d1-s1-geprek-keju-ayoli',
+    nama: 'Gabungan: Geprek Keju Parut + Geprek Ayoli',
+    kode: 'HC-GAB-S1-02',
+    day: 'Day 1',
+    batch: 'Batch 1',
+    station: 'Station 1',
+    stationLabel: 'Station 1',
+    tipeProduk: 'gabungan',
+    komponenProduk: ['Geprek Keju Parut', 'Geprek Ayoli'],
+    divisi: 'Geprek',
+    stdDetik: 600,
+    targetWaktuMenit: 10.0,
+    requiresOilTemp: false,
+    requiresGramatur: false,
+    deskripsi: 'Simulasi gabungan 2 menu topping khusus di Station 1: Geprek Keju Parut (parut langsung di piring/box) dan Geprek Ayoli (aduk saus pakai garpu tanpa torch).',
+    alatBahan: 'Alat: Cobek Batu & Ulekan, Parutan Keju, Garpu Pengaduk, Solet, Capitan Ayam. Bahan: 2 pcs Ayam krispi hangat, Sambal geprek, Blok Keju Cheddar, 1 cup Saus Ayoli, 4 slice Timun.',
+    titikKritis: [
+      'Kedua ayam geprek dipindahkan ke piring/box TERLEBIH DAHULU sebelum diberi topping',
+      'Keju Cheddar diparut langsung di atas piring/box (dilarang di atas cobek)',
+      'Saus Ayoli wajib diaduk dengan GARPU hingga emulsi menyatu dan dituang segar tanpa torch'
+    ],
+    tahapanWaktu: {
+      persiapanMenit: 1.5,
+      prosesMasakMenit: 6.5,
+      finishingPlatingMenit: 2.0,
+      persiapanDetik: 90,
+      prosesMasakDetik: 390,
+      finishingPlatingDetik: 120,
+      keterangan: 'Prep: 1.5 mnt | Uleg & geprek 2 porsi: 6.5 mnt | Parut keju & aduk ayoli: 2 mnt'
+    },
+    langkahSOP: [
+      { nomor: 1, teks: 'Siapkan cobek, parutan keju, garpu, 2 piring/box saji, blok keju cheddar, dan 1 cup saus ayoli.' },
+      { nomor: 2, teks: 'Ulek sambal geprek untuk 2 porsi dan geprek kedua ayam krispi hingga memar merata.' },
+      { nomor: 3, teks: 'Pindahkan kedua ayam geprek ke piring/box penyajian TERLEBIH DAHULU sebelum topping diberikan.', isKritis: true },
+      { nomor: 4, teks: 'Parut keju cheddar langsung di atas piring/box menu pertama hingga menutup merata (dilarang di cobek).', isKritis: true },
+      { nomor: 5, teks: 'Aduk cup Saus Ayoli menggunakan GARPU hingga chili oil dan mayones tercampur halus, tuang di atas menu kedua tanpa torch.', isKritis: true },
+      { nomor: 6, teks: 'Rapikan pinggiran piring/box dan tambahkan masing-masing 2 slice timun segar.' }
+    ],
+    autoQuestions: [
+      { tanya: 'Mengapa pemarutan keju dan penuangan saus ayoli sama-sama dilakukan setelah ayam pindah ke piring/box?', kunci: 'Agar topping tidak tercecer/tertinggal di cobek dan tampilan plating tetap rapi melimpah.' },
+      { tanya: 'Alat apa yang wajib dipakai mengaduk saus ayoli dan apakah perlu dibakar torch?', kunci: 'Wajib diaduk dengan garpu hingga emulsi menyatu dan TIDAK dibakar torch.' }
+    ]
+  },
+  {
+    id: 'gab-d1-s2-mentai-series',
+    nama: 'Gabungan: Krispi Mentai + Geprek Mentai + Krispi Ayoli',
+    kode: 'HC-GAB-S2-01',
+    day: 'Day 1',
+    batch: 'Batch 1',
+    station: 'Station 2',
+    stationLabel: 'Station 2',
+    tipeProduk: 'gabungan',
+    komponenProduk: ['Krispi Mentai', 'Geprek Mentai', 'Krispi Ayoli'],
+    divisi: 'Geprek',
+    stdDetik: 960,
+    targetWaktuMenit: 16.0,
+    requiresOilTemp: false,
+    requiresGramatur: false,
+    deskripsi: 'Simulasi gabungan 3 menu saus spesial di Station 2 untuk menguji ketelitian kru membedakan ayam utuh vs digeprek serta torch vs tanpa torch.',
+    alatBahan: 'Alat: Piring Stainless Torch, Cobek Batu, Gas Torch, 2 Solet, Garpu, Capitan. Bahan: 3 pcs Ayam krispi hangat, Saus Mentai, Saus Ayoli, Bumbu geprek, 6 slice Timun.',
+    titikKritis: [
+      'Krispi Mentai & Krispi Ayoli: ayam UTUH TIDAK DIGEPREK',
+      'Geprek Mentai: ayam digeprek & dipadatkan di cobek, torch di cobek, angkat pakai 2 solet',
+      'Krispi Mentai di-torch di atas piring stainless tahan api (dilarang di box kertas)',
+      'Krispi Ayoli diaduk garpu dan langsung tuang segar tanpa torch'
+    ],
+    tahapanWaktu: {
+      persiapanMenit: 2.0,
+      prosesMasakMenit: 11.0,
+      finishingPlatingMenit: 3.0,
+      persiapanDetik: 120,
+      prosesMasakDetik: 660,
+      finishingPlatingDetik: 180,
+      keterangan: 'Prep: 2 mnt | Oles, geprek, torch & aduk saus: 11 mnt | Plating 3 menu + timun: 3 mnt'
+    },
+    langkahSOP: [
+      { nomor: 1, teks: 'Ambil 3 pcs ayam krispi hangat dari warmer: pisahkan 2 utuh (Krispi Mentai & Krispi Ayoli) dan 1 untuk digeprek (Geprek Mentai).', isKritis: true },
+      { nomor: 2, teks: 'Letakkan ayam Krispi Mentai di piring stainless, oles saus mentai merata lalu bakar torch hingga kecokelatan harum.', isKritis: true },
+      { nomor: 3, teks: 'Ulek sambal Geprek Mentai di cobek, geprek & padatkan ayam, oles mentai, lalu bakar torch di atas cobek batu.', isKritis: true },
+      { nomor: 4, teks: 'Angkat Geprek Mentai menggunakan 2 SOLET ke piring/box penyajian tanpa hancur.', isKritis: true },
+      { nomor: 5, teks: 'Letakkan ayam utuh Krispi Ayoli di piring/box, aduk saus ayoli pakai GARPU lalu tuang segar tanpa torch.', isKritis: true },
+      { nomor: 6, teks: 'Sertakan 2 slice timun segar di setiap menu dan pastikan label varian tepat.' }
+    ],
+    autoQuestions: [
+      { tanya: 'Dari ketiga menu gabungan ini, menu mana saja yang ayamnya tidak boleh digeprek?', kunci: 'Krispi Mentai dan Krispi Ayoli (disajikan utuh krispi).' },
+      { tanya: 'Apa wadah wajib saat membakar torch Krispi Mentai vs Geprek Mentai?', kunci: 'Krispi Mentai di piring/nampan stainless tahan api; Geprek Mentai di atas cobek batu — keduanya dilarang di-torch dalam box kertas.' }
+    ]
+  },
+  {
+    id: 'gab-d1-s2-ayam-indomie-scrembel',
+    nama: 'Gabungan: Goreng Ayam + Indomie Geprek + Scrembel',
+    kode: 'HC-GAB-S2-02',
+    day: 'Day 1',
+    batch: 'Batch 1',
+    station: 'Station 2',
+    stationLabel: 'Station 2',
+    tipeProduk: 'gabungan',
+    komponenProduk: ['Goreng Ayam', 'Indomie Geprek', 'Scrembel'],
+    divisi: 'Kitchen',
+    stdDetik: 1800,
+    targetWaktuMenit: 30.0,
+    requiresOilTemp: false,
+    requiresGramatur: true,
+    targetGramatur: 2500,
+    gramaturLabel: 'Batch ayam + 1 Indomie + 1 Scrembel',
+    deskripsi: 'Simulasi multitasking Station 2: menggoreng ayam krispi di deep fryer sembari mengeksekusi Indomie Geprek (rebus 3 menit) dan telur Scrembel.',
+    alatBahan: 'Alat: Deep Fryer (suhu sudah disetting tim onboarding), Panci Mi, Teflon Scrembel, Cobek & Ulekan, Capitan. Bahan: Ayam marinasi & tepung krispi, 1 Indomie Goreng, 1 Telur & bumbu scrembel, Sambal geprek, Timun.',
+    titikKritis: [
+      'Dusting 2x ayam tanpa meremas keras dan goyang keranjang fryer di menit ke-3, 6, 9',
+      'Rebus mi Indomie tepat 3 menit (al-dente) dan campur bumbu di piring saji',
+      'Masak telur scrembel lembut (tidak kering/gosong) di teflon api kecil-sedang',
+      'Manajemen paralel waktu: semua produk selesai tanpa ada yang overcook'
+    ],
+    tahapanWaktu: {
+      persiapanMenit: 5.0,
+      prosesMasakMenit: 21.0,
+      finishingPlatingMenit: 4.0,
+      persiapanDetik: 300,
+      prosesMasakDetik: 1260,
+      finishingPlatingDetik: 240,
+      keterangan: 'Prep & dusting: 5 mnt | Goreng ayam 12 mnt paralel rebus mi 3 mnt & scrembel: 21 mnt | Plating: 4 mnt'
+    },
+    langkahSOP: [
+      { nomor: 1, teks: 'Lakukan penepungan 2x (Dusting 1 -> celup air 3-5 detik -> Dusting 2 cubit memutar) dan masukkan ayam ke fryer (timer 12 menit).', isKritis: true },
+      { nomor: 2, teks: 'Goyang keranjang fryer secara disiplin pada menit ke-3, ke-6, dan ke-9 agar tepung keriting tidak menggumpal.', isKritis: true },
+      { nomor: 3, teks: 'Di sela waktu goreng, didihkan air panci, buka bumbu Indomie di piring saji, lalu rebus mi tepat 3 menit.', isKritis: true },
+      { nomor: 4, teks: 'Tiriskan mi tuntas dan aduk rata dengan bumbu di piring saji.' },
+      { nomor: 5, teks: 'Kocok telur dan masak Scrembel di teflon api kecil-sedang sambil diaduk perlahan hingga lembut matang merata.', isKritis: true },
+      { nomor: 6, teks: 'Angkat ayam krispi matang, tiriskan 30 detik, geprek 1 pcs untuk Indomie Geprek, lalu sajikan seluruh produk rapi dengan timun.' }
+    ],
+    autoQuestions: [
+      { tanya: 'Bagaimana urutan kerja paralel paling efisien saat mengerjakan Goreng Ayam bersama Indomie dan Scrembel?', kunci: 'Masukkan ayam ke deep fryer lebih dulu (12 menit), lalu manfaatkan jeda antar goyangan fryer untuk merebus Indomie 3 menit dan memasak scrembel.' },
+      { tanya: 'Berapa lama durasi rebus Indomie standar agar tidak lembek?', kunci: 'Tepat 3 menit dan bumbu dicampur langsung di piring saji.' }
+    ]
+  },
+  {
+    id: 'gab-d2-s1-paket-minuman',
+    nama: 'Gabungan: Paket Minuman (Milkshake + Sucok + Orange)',
+    kode: 'HC-GAB-S1-03',
+    day: 'Day 2',
+    batch: 'Batch 2',
+    station: 'Station 1',
+    stationLabel: 'Station 1',
+    tipeProduk: 'gabungan',
+    komponenProduk: ['Milkshake', 'Sucok', 'Orange 1 Porsi'],
+    divisi: 'Kasir',
+    stdDetik: 660,
+    targetWaktuMenit: 11.0,
+    requiresOilTemp: false,
+    requiresGramatur: false,
+    deskripsi: 'Simulasi gabungan bar minuman Station 1: eksekusi serentak Milkshake blender, Sucok, dan Orange 1 Porsi hingga cup sealer rapat dan cuci tabung blender.',
+    alatBahan: 'Alat: Blender, 3 Cup 14 oz, Sendok Pengaduk, Dispenser Air Panas/Dingin, Mesin Cup Sealer. Bahan: Bubuk Milkshake, Bubuk Sucok, Bubuk Orange, Susu UHT 100ml, Es batu kristal.',
+    titikKritis: [
+      'Bubuk Sucok dan Orange WAJIB dilarutkan dulu dengan 50 ml air panas dispenser hingga bebas gumpal',
+      'Milkshake diblender 30-45 detik hingga creamy kental',
+      'Ketiga cup disegel rapat rapi tanpa bocor pada cup sealer',
+      'Tabung & pisau blender wajib langsung dibilas bersih selesai pakai'
+    ],
+    tahapanWaktu: {
+      persiapanMenit: 2.0,
+      prosesMasakMenit: 6.0,
+      finishingPlatingMenit: 3.0,
+      persiapanDetik: 120,
+      prosesMasakDetik: 360,
+      finishingPlatingDetik: 180,
+      keterangan: 'Prep 3 cup & bubuk: 2 mnt | Larutkan Sucok/Orange & blender Milkshake: 6 mnt | Seal 3 cup & cuci blender: 3 mnt'
+    },
+    langkahSOP: [
+      { nomor: 1, teks: 'Siapkan 3 cup 14 oz bersih dan takar masing-masing bubuk Sucok, Orange, dan Milkshake.' },
+      { nomor: 2, teks: 'Larutkan bubuk Sucok dan bubuk Orange masing-masing dengan 50 ml air panas dispenser, aduk hingga larut tanpa gumpalan.', isKritis: true },
+      { nomor: 3, teks: 'Tambahkan air matang dingin hingga batas 150 ml pada cup Sucok dan Orange, lalu beri es kristal hingga garis atas.' },
+      { nomor: 4, teks: 'Masukkan es kristal 1 scoop, bubuk Milkshake, dan 100 ml susu/air dingin ke blender; proses 30-45 detik hingga creamy.', isKritis: true },
+      { nomor: 5, teks: 'Tuang Milkshake ke cup 14 oz, lalu segel ketiga cup di mesin Cup Sealer hingga rapat anti-bocor.', isKritis: true },
+      { nomor: 6, teks: 'Lap permukaan luar cup, sajikan dengan sedotan steril, dan segera cuci bersih tabung & pisau blender.', isKritis: true }
+    ],
+    autoQuestions: [
+      { tanya: 'Mengapa bubuk Sucok dan Orange wajib dilarutkan air panas 50 ml terlebih dahulu?', kunci: 'Agar bubuk larut sempurna tanpa gumpalan sebelum dicampur air dingin dan es batu.' },
+      { tanya: 'Apa tindakan wajib segera setelah selesai menuang Milkshake dari tabung blender?', kunci: 'Langsung mencuci bersih tabung dan pisau blender dengan air mengalir agar sisa susu tidak basi.' }
+    ]
+  },
+  {
+    id: 'gab-d2-s2-paket-gorengan',
+    nama: 'Gabungan: Paket Gorengan (Ayam + Jamur + Kentang)',
+    kode: 'HC-GAB-S2-03',
+    day: 'Day 2',
+    batch: 'Batch 2',
+    station: 'Station 2',
+    stationLabel: 'Station 2',
+    tipeProduk: 'gabungan',
+    komponenProduk: ['Menggoreng Ayam', 'Goreng Jamur', 'Kentang'],
+    divisi: 'Kitchen',
+    stdDetik: 1800,
+    targetWaktuMenit: 30.0,
+    requiresOilTemp: false,
+    requiresGramatur: true,
+    targetGramatur: 100,
+    gramaturLabel: 'Ayam + Jamur 100g + Kentang 100g',
+    deskripsi: 'Simulasi gabungan penuh Station 2 Day 2: menggoreng Ayam Krispi, Jamur Krispi (peras kering & urai), dan Kentang Beku (langsung dari freezer tanpa thawing).',
+    alatBahan: 'Alat: Deep Fryer (suhu sudah disetting tim onboarding), Meja Dusting, Timbangan Digital, Mangkuk Bumbu Tabur, Capitan & Serokan Halus. Bahan: Ayam potong marinasi, Jamur 100g, French Fries beku 100g, Tepung bumbu krispi, Bumbu tabur.',
+    titikKritis: [
+      'Jamur wajib diperas kuat sampai kering dan diuraikan saat masuk minyak agar tidak menggumpal',
+      'Kentang wajib ditimbang 100g dan digoreng langsung dalam kondisi BEKU (dilarang thawing)',
+      'Ayam potong dusting 2x dan goyang keranjang pada menit ke-3, 6, 9',
+      'Tiriskan minyak tuntas pada ketiga produk dan kocok kentang dengan bumbu tabur di mangkuk stainless'
+    ],
+    tahapanWaktu: {
+      persiapanMenit: 6.0,
+      prosesMasakMenit: 19.0,
+      finishingPlatingMenit: 5.0,
+      persiapanDetik: 360,
+      prosesMasakDetik: 1140,
+      finishingPlatingDetik: 300,
+      keterangan: 'Prep timbang & dusting: 6 mnt | Goreng Ayam, Jamur & Kentang terukur: 19 mnt | Tiris, bumbu & plating: 5 mnt'
+    },
+    langkahSOP: [
+      { nomor: 1, teks: 'Lakukan dusting 2x ayam potong lalu mulai penggorengan ayam (12 menit) dengan goyang keranjang di menit ke-3, 6, dan 9.', isKritis: true },
+      { nomor: 2, teks: 'Siapkan jamur 100g: potong pangkal, suwir sedang, cuci cepat, lalu PERAS KUAT hingga kering dan balur tepung tipis.', isKritis: true },
+      { nomor: 3, teks: 'Goreng jamur sambil diurai menyebar selama 3-4 menit hingga renyah keemasan, angkat pakai serokan halus dan tiriskan.', isKritis: true },
+      { nomor: 4, teks: 'Timbang 100g kentang beku langsung dari freezer (TANPA THAWING), goreng 3,5-4 menit sambil goyang di menit ke-2.', isKritis: true },
+      { nomor: 5, teks: 'Angkat dan tiriskan ayam, jamur, serta kentang minimal 30 detik agar bebas minyak berlebih.' },
+      { nomor: 6, teks: 'Kocok kentang dengan bumbu tabur di mangkuk stainless, tata ayam ke warmer/box, dan porsikan jamur 100g siap saji.' }
+    ],
+    autoQuestions: [
+      { tanya: 'Apa syarat wajib kondisi jamur vs kentang sebelum masuk minyak goreng?', kunci: 'Jamur wajib diperas kering tuntas & diurai saat masuk minyak; kentang wajib tetap BEKU langsung dari freezer (dilarang dicairkan/thawing).' },
+      { tanya: 'Berapa gramatur standar porsi Jamur Krispi dan Kentang Goreng?', kunci: 'Masing-masing 100 gram per porsi.' }
     ]
   }
 ];

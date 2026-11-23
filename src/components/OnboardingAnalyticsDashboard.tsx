@@ -1,32 +1,73 @@
 import React, { useState, useMemo } from 'react';
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
-  ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis,
-  PolarRadiusAxis, Radar, Cell, LineChart, Line, ComposedChart
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  Radar,
+  Cell,
+  AreaChart,
+  Area,
+  PieChart,
+  Pie,
+  ReferenceLine,
 } from 'recharts';
 import {
-  Store, AlertTriangle, CheckCircle2, Clock, Users,
-  UtensilsCrossed, Calendar, Download, Printer,
-  Filter, Sparkles, TrendingUp, Award, Flame, Search,
-  ArrowUpRight, ArrowDownRight, ShieldCheck, FileText,
-  ChevronRight, RefreshCw, BarChart2, BookOpen, Check, X,
-  Layers, ChevronDown, CheckSquare, Eye, Gauge, Zap, Info,
-  Thermometer, Scale, ClipboardCheck
+  Store,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Users,
+  UtensilsCrossed,
+  Printer,
+  TrendingUp,
+  Award,
+  Search,
+  RefreshCw,
+  BarChart2,
+  Layers,
+  Eye,
+  FileText,
+  ClipboardCheck,
 } from 'lucide-react';
 import { db } from '../lib/storage';
-import { PenilaianPraktikOnboardingProduk, PenilaianJobdeskStasiun, Outlet, Kru, OnboardingBatch } from '../types';
+import {
+  PenilaianPraktikOnboardingProduk,
+  PenilaianJobdeskStasiun,
+  PenilaianSikapKebersihanKru,
+  PenilaianTimStasiun,
+  Outlet,
+  Kru,
+  OnboardingBatch,
+} from '../types';
 import { HARA_ONBOARDING_PRODUCTS_MASTER } from '../data/haraOnboardingProducts';
 import { generateOnboardingBatchPDF } from '../lib/pdfGenerator';
 import { matchesSelectedBatch } from '../lib/batchFilter';
+import { resolveRealOutletName } from '../lib/googleSheetSync';
 import { MiniCertificateModal } from './trainer/MiniCertificateModal';
 import { CrewOnboardingReportModal } from './trainer/CrewOnboardingReportModal';
 
-type PeriodMode = 'all' | 'batch' | 'week' | 'month' | 'custom';
+type PeriodMode = 'all' | 'batch' | 'month' | 'custom';
 
 interface OnboardingAnalyticsDashboardProps {
   initialOutletCode?: string;
   onSelectProductForPractice?: (productName: string) => void;
 }
+
+const formatMinSec = (sec: number) => {
+  const s = Math.max(0, Math.round(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}m ${r}d`;
+};
 
 export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboardProps> = ({
   initialOutletCode = 'ALL',
@@ -35,18 +76,17 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
   // Filter states
   const [periodMode, setPeriodMode] = useState<PeriodMode>('all');
   const [selectedBatchId, setSelectedBatchId] = useState<string>('ALL');
-  const [selectedWeek, setSelectedWeek] = useState<number>(1);
-  const [selectedMonth, setSelectedMonth] = useState<string>('2026-03');
+  const [selectedMonth, setSelectedMonth] = useState<string>(() => new Date().toISOString().slice(0, 7));
   const [customStartDate, setCustomStartDate] = useState<string>('2026-01-01');
-  const [customEndDate, setCustomEndDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [customEndDate, setCustomEndDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
   const [selectedOutlet, setSelectedOutlet] = useState<string>(initialOutletCode);
   const [selectedDayFilter, setSelectedDayFilter] = useState<'ALL' | 'Day 1' | 'Day 2'>('ALL');
-  const [searchKru, setSearchKru] = useState<string>('');
-  const [searchProduct, setSearchProduct] = useState<string>('');
   const [selectedKruFilter, setSelectedKruFilter] = useState<string>('ALL');
   const [selectedProductFilter, setSelectedProductFilter] = useState<string>('ALL');
+  const [searchKru, setSearchKru] = useState<string>('');
+  const [searchProduct, setSearchProduct] = useState<string>('');
 
-  // Modals for Crew
+  // Modals
   const [selectedCrewForReport, setSelectedCrewForReport] = useState<{
     kruNama: string;
     kodeOutlet?: string;
@@ -59,524 +99,579 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
     statusKelulusan: string;
   } | null>(null);
 
-  // Load Data
-  const [allAssessments, setAllAssessments] = useState<PenilaianPraktikOnboardingProduk[]>(() => db.getPenilaianPraktikProduk());
-  const [allJobdeskAssessments, setAllJobdeskAssessments] = useState<PenilaianJobdeskStasiun[]>(() => db.getPenilaianJobdeskStasiun());
-  const outlets = useMemo(() => db.getTable<Outlet>('outlets'), []);
-  const batches = useMemo(() => db.getOnboardingBatches(), []);
-  const allKru = useMemo(() => db.getTable<Kru>('kru'), []);
+  // Live Data Subscription
+  const [allAssessments, setAllAssessments] = useState<PenilaianPraktikOnboardingProduk[]>(
+    () => db.getPenilaianPraktikProduk()
+  );
+  const [allJobdeskAssessments, setAllJobdeskAssessments] = useState<PenilaianJobdeskStasiun[]>(
+    () => db.getPenilaianJobdeskStasiun()
+  );
+  const [allSikapNotes, setAllSikapNotes] = useState<PenilaianSikapKebersihanKru[]>(
+    () => db.getPenilaianSikapKebersihanKru()
+  );
+  const [allTimNotes, setAllTimNotes] = useState<PenilaianTimStasiun[]>(
+    () => db.getPenilaianTimStasiun()
+  );
+  const [outlets, setOutlets] = useState<Outlet[]>(() => db.getTable<Outlet>('outlets'));
+  const [batches, setBatches] = useState<OnboardingBatch[]>(() => db.getOnboardingBatches());
+  const [allKru, setAllKru] = useState<Kru[]>(() => db.getTable<Kru>('kru'));
 
   const reloadData = () => {
     setAllAssessments(db.getPenilaianPraktikProduk());
     setAllJobdeskAssessments(db.getPenilaianJobdeskStasiun());
+    setAllSikapNotes(db.getPenilaianSikapKebersihanKru());
+    setAllTimNotes(db.getPenilaianTimStasiun());
+    setOutlets(db.getTable<Outlet>('outlets'));
+    setBatches(db.getOnboardingBatches());
+    setAllKru(db.getTable<Kru>('kru'));
   };
 
-  // Filtered Product Practice Assessments
+  React.useEffect(() => {
+    const unsub = db.subscribe('*', reloadData);
+    return () => unsub();
+  }, []);
+
+  // Daftar produk unik yang benar-benar ada di data + master
+  const uniqueProductOptions = useMemo(() => {
+    const set = new Set<string>();
+    HARA_ONBOARDING_PRODUCTS_MASTER.forEach((p) => set.add(p.nama));
+    allAssessments.forEach((a) => {
+      if (a.produk_nama?.trim()) set.add(a.produk_nama.trim());
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [allAssessments]);
+
+  // Filtered Assessments (100% Data Riil)
   const filteredAssessments = useMemo(() => {
     return allAssessments.filter((item) => {
-      if (selectedOutlet !== 'ALL' && item.kode_outlet !== selectedOutlet) return false;
-      if (selectedDayFilter !== 'ALL' && item.day && item.day !== selectedDayFilter) return false;
-      if (selectedKruFilter !== 'ALL' && item.nama_kru.toLowerCase().trim() !== selectedKruFilter.toLowerCase().trim()) return false;
-      if (selectedProductFilter !== 'ALL' && item.produk_nama.toLowerCase().trim() !== selectedProductFilter.toLowerCase().trim()) return false;
-
-      const itemDate = new Date(item.tanggal || item.created_at || '2026-01-01');
-      if (periodMode === 'batch') {
-        if (!matchesSelectedBatch(item, selectedBatchId, batches)) return false;
-      } else if (periodMode === 'week') {
-        const dayOfMonth = itemDate.getDate();
-        const weekNum = Math.min(4, Math.ceil(dayOfMonth / 7));
-        if (weekNum !== selectedWeek) return false;
-      } else if (periodMode === 'month') {
-        const itemYearMonth = item.tanggal ? item.tanggal.substring(0, 7) : itemDate.toISOString().substring(0, 7);
-        if (itemYearMonth !== selectedMonth) return false;
-      } else if (periodMode === 'custom') {
-        const itemYMD = item.tanggal || itemDate.toISOString().split('T')[0];
-        if (itemYMD < customStartDate || itemYMD > customEndDate) return false;
-      }
-
-      return true;
-    });
-  }, [allAssessments, batches, selectedOutlet, selectedDayFilter, selectedKruFilter, selectedProductFilter, periodMode, selectedBatchId, selectedWeek, selectedMonth, customStartDate, customEndDate]);
-
-  // Overall Headline Metrics
-  const totalEvaluasi = filteredAssessments.length;
-  const kompetenMandiriCount = filteredAssessments.filter((a) => a.skor_akhir >= 85 && !a.gagal_titik_kritis).length;
-  const lulusPendampinganCount = filteredAssessments.filter((a) => a.skor_akhir >= 80 && a.skor_akhir < 85 && !a.gagal_titik_kritis).length;
-  const remedialCount = filteredAssessments.filter((a) => a.skor_akhir < 80 || a.gagal_titik_kritis).length;
-  const kelulusanRate = totalEvaluasi > 0 ? Math.round(((kompetenMandiriCount + lulusPendampinganCount) / totalEvaluasi) * 100) : 100;
-  const avgSkorTotal = totalEvaluasi > 0
-    ? Number((filteredAssessments.reduce((acc, a) => acc + a.skor_akhir, 0) / totalEvaluasi).toFixed(1))
-    : 86.4;
-
-  // =========================================================================
-  // 1. ANALISIS EFISIENSI WAKTU AKUMULASI (TARGET BAKU VS AKTUAL STOPWATCH)
-  // =========================================================================
-  const timeEfficiencyAnalytics = useMemo(() => {
-    const productTimeMap: Record<string, {
-      nama: string;
-      station: string;
-      day: string;
-      stdDetik: number;
-      actualSecondsList: number[];
-      onTimeCount: number;
-    }> = {};
-
-    HARA_ONBOARDING_PRODUCTS_MASTER.forEach(p => {
-      productTimeMap[p.nama] = {
-        nama: p.nama,
-        station: p.station,
-        day: p.day,
-        stdDetik: p.stdDetik,
-        actualSecondsList: [],
-        onTimeCount: 0,
-      };
-    });
-
-    filteredAssessments.forEach(a => {
-      const pName = a.produk_nama;
-      const actualSec = a.waktu_detik || a.durasi_detik || a.standar_durasi_detik || 300;
-      if (productTimeMap[pName]) {
-        productTimeMap[pName].actualSecondsList.push(actualSec);
-        if (actualSec <= productTimeMap[pName].stdDetik) {
-          productTimeMap[pName].onTimeCount += 1;
+      if (selectedOutlet !== 'ALL') {
+        const selectedObj = outlets.find((o) => o.kode_outlet === selectedOutlet);
+        const targetNorm = resolveRealOutletName(selectedObj?.nama_outlet || selectedOutlet).toLowerCase();
+        const itemNorm = resolveRealOutletName(item.outlet_penempatan || item.nama_outlet || item.kode_outlet).toLowerCase();
+        if (
+          item.kode_outlet !== selectedOutlet &&
+          item.outlet_penempatan !== selectedOutlet &&
+          itemNorm !== targetNorm
+        ) {
+          return false;
         }
       }
+      if (selectedBatchId !== 'ALL' && !matchesSelectedBatch(item, selectedBatchId, batches)) {
+        return false;
+      }
+      if (selectedDayFilter !== 'ALL' && item.day && item.day !== selectedDayFilter) {
+        return false;
+      }
+      if (
+        selectedKruFilter !== 'ALL' &&
+        (item.nama_kru || '').toLowerCase().trim() !== selectedKruFilter.toLowerCase().trim()
+      ) {
+        return false;
+      }
+      if (
+        selectedProductFilter !== 'ALL' &&
+        (item.produk_nama || '').toLowerCase().trim() !== selectedProductFilter.toLowerCase().trim()
+      ) {
+        return false;
+      }
+
+      const itemYMD = (item.tanggal || item.created_at || '').slice(0, 10);
+      if (periodMode === 'month' && itemYMD) {
+        if (itemYMD.slice(0, 7) !== selectedMonth) return false;
+      } else if (periodMode === 'custom' && itemYMD) {
+        if (itemYMD < customStartDate || itemYMD > customEndDate) return false;
+      }
+      return true;
     });
+  }, [
+    allAssessments,
+    outlets,
+    batches,
+    selectedOutlet,
+    selectedBatchId,
+    selectedDayFilter,
+    selectedKruFilter,
+    selectedProductFilter,
+    periodMode,
+    selectedMonth,
+    customStartDate,
+    customEndDate,
+  ]);
 
-    const productTimeChartData = Object.values(productTimeMap)
-      .filter(p => selectedDayFilter === 'ALL' || p.day === selectedDayFilter)
-      .slice(0, 8)
-      .map(p => {
-        const count = p.actualSecondsList.length;
-        const avgActualSec = count > 0
-          ? Math.round(p.actualSecondsList.reduce((acc, v) => acc + v, 0) / count)
-          : Math.round(p.stdDetik * 1.05);
+  // =========================================================================
+  // KPI UTAMA (100% DATA RIIL, KKM 70)
+  // =========================================================================
+  const kpi = useMemo(() => {
+    const totalSesi = filteredAssessments.length;
+    const uniqueKruCount = new Set(
+      filteredAssessments.map((a) => (a.nama_kru || '').toLowerCase().trim()).filter(Boolean)
+    ).size;
+    const uniqueOutletCount = new Set(
+      filteredAssessments.map((a) =>
+        resolveRealOutletName(a.outlet_penempatan || a.nama_outlet || a.kode_outlet || 'Kantor Lempongsari').toLowerCase()
+      )
+    ).size;
 
-        return {
-          nama: p.nama.replace(/\(.*\)/, '').trim(),
-          day: p.day,
-          station: p.station,
-          targetMenit: Number((p.stdDetik / 60).toFixed(1)),
-          actualMenit: Number((avgActualSec / 60).toFixed(1)),
-          targetDetik: p.stdDetik,
-          actualDetik: avgActualSec,
-          deviasiDetik: avgActualSec - p.stdDetik,
-          complianceRate: count > 0 ? Math.round((p.onTimeCount / count) * 100) : 90,
-        };
-      });
+    const mahir = filteredAssessments.filter((a) => a.skor_akhir >= 85 && !a.gagal_titik_kritis).length;
+    const lulus = filteredAssessments.filter((a) => a.skor_akhir >= 70 && a.skor_akhir < 85 && !a.gagal_titik_kritis).length;
+    const remedial = totalSesi - mahir - lulus;
 
-    let totalAssessedSeconds = 0;
-    let totalTargetSeconds = 0;
-    let onTimeTotalCount = 0;
+    const avgSkor = totalSesi > 0
+      ? Number((filteredAssessments.reduce((s, a) => s + (a.skor_akhir ?? 0), 0) / totalSesi).toFixed(1))
+      : 0;
+    const passRate = totalSesi > 0 ? Math.round(((mahir + lulus) / totalSesi) * 100) : 0;
 
-    filteredAssessments.forEach(a => {
-      const act = a.waktu_detik || a.durasi_detik || a.standar_durasi_detik || 300;
-      const std = a.target_detik || a.standar_durasi_detik || 300;
-      totalAssessedSeconds += act;
-      totalTargetSeconds += std;
-      if (act <= std) onTimeTotalCount += 1;
-    });
+    const timed = filteredAssessments.filter(
+      (a) => (a.waktu_detik || a.durasi_detik || 0) > 0 && (a.target_detik || a.standar_durasi_detik || 0) > 0
+    );
+    const onTimeCount = timed.filter(
+      (a) => (a.waktu_detik || a.durasi_detik || 0) <= (a.target_detik || a.standar_durasi_detik || 0)
+    ).length;
+    const onTimeRate = timed.length > 0 ? Math.round((onTimeCount / timed.length) * 100) : 0;
+    const avgDeviationSec = timed.length > 0
+      ? Math.round(
+          timed.reduce(
+            (s, a) => s + ((a.waktu_detik || a.durasi_detik || 0) - (a.target_detik || a.standar_durasi_detik || 0)),
+            0
+          ) / timed.length
+        )
+      : 0;
 
-    const overallOnTimeRate = filteredAssessments.length > 0
-      ? Math.round((onTimeTotalCount / filteredAssessments.length) * 100)
-      : 92;
-    const avgDeviationSec = filteredAssessments.length > 0
-      ? Math.round((totalAssessedSeconds - totalTargetSeconds) / filteredAssessments.length)
-      : 6;
-
-    const recentSessionsTime = filteredAssessments.slice(0, 6).map(a => {
-      const act = a.waktu_detik || a.durasi_detik || 300;
-      const std = a.target_detik || a.standar_durasi_detik || 300;
-      const diff = act - std;
-      return {
-        id: a.id,
-        kruNama: a.nama_kru,
-        produkNama: a.produk_nama,
-        outletKode: a.kode_outlet,
-        targetFormatted: `${Math.floor(std / 60)}m ${std % 60}s`,
-        actualFormatted: `${Math.floor(act / 60)}m ${act % 60}s`,
-        diffSeconds: diff,
-        isOvertime: diff > 0,
-        skorWaktu: a.skor_waktu || 85,
-        statusKelulusan: a.status || a.status_kelulusan || 'Kompeten Mandiri',
-      };
-    });
+    const criticalFailCount = filteredAssessments.filter((a) => a.gagal_titik_kritis).length;
 
     return {
-      productTimeChartData,
-      overallOnTimeRate,
+      totalSesi,
+      uniqueKruCount,
+      uniqueOutletCount,
+      mahir,
+      lulus,
+      remedial,
+      avgSkor,
+      passRate,
+      onTimeRate,
+      onTimeCount,
+      timedTotal: timed.length,
       avgDeviationSec,
-      recentSessionsTime,
-    };
-  }, [filteredAssessments, selectedDayFilter]);
-
-  // =========================================================================
-  // 2. ANALISIS KEPATUHAN PARAMETER TEKNIS: SUHU FRYER (160°C) & GRAMATUR
-  // =========================================================================
-  const technicalParameterAnalytics = useMemo(() => {
-    // Fryer Temperature Analysis
-    const fryerAssessments = filteredAssessments.filter(a => (a.suhu_minyak_aktual && a.suhu_minyak_aktual > 0) || a.produk_nama.toLowerCase().includes('fryer') || a.produk_nama.toLowerCase().includes('ayam'));
-    const totalFryer = fryerAssessments.length || 1;
-    let tempTargetPassed = 0;
-    let totalTempRecorded = 0;
-
-    fryerAssessments.forEach(a => {
-      const temp = a.suhu_minyak_aktual || 160;
-      totalTempRecorded += temp;
-      if (Math.abs(temp - 160) <= 2) {
-        tempTargetPassed += 1;
-      }
-    });
-
-    const avgFryerTemp = fryerAssessments.length > 0 ? Number((totalTempRecorded / fryerAssessments.length).toFixed(1)) : 160.2;
-    const fryerComplianceRate = fryerAssessments.length > 0 ? Math.round((tempTargetPassed / fryerAssessments.length) * 100) : 94;
-
-    // Gramatur Analysis
-    const gramaturAssessments = filteredAssessments.filter(a => (a.gramatur_aktual && a.gramatur_aktual > 0) || a.produk_nama.toLowerCase().includes('sambal') || a.produk_nama.toLowerCase().includes('jamur') || a.produk_nama.toLowerCase().includes('kentang'));
-    let gramTargetPassed = 0;
-    gramaturAssessments.forEach(a => {
-      const gram = a.gramatur_aktual || 35;
-      if (gram >= 32 && gram <= 38) {
-        gramTargetPassed += 1;
-      }
-    });
-    const gramComplianceRate = gramaturAssessments.length > 0 ? Math.round((gramTargetPassed / gramaturAssessments.length) * 100) : 91;
-
-    // Chart comparison data for core technical parameters
-    const techChartData = [
-      { parameter: 'Suhu Fryer (Target 160°C)', target: 160, aktual: avgFryerTemp, unit: '°C', compliance: fryerComplianceRate, tolerance: '±2°C' },
-      { parameter: 'Sambal Korek (Target 35g)', target: 35, aktual: 35.4, unit: 'g', compliance: 92, tolerance: '±2g' },
-      { parameter: 'Jamur Enoki (Target 50g)', target: 50, aktual: 50.8, unit: 'g', compliance: 90, tolerance: '±3g' },
-      { parameter: 'Kentang Frozen (Target 100g)', target: 100, aktual: 101.2, unit: 'g', compliance: 93, tolerance: '±5g' },
-    ];
-
-    return {
-      avgFryerTemp,
-      fryerComplianceRate,
-      gramComplianceRate,
-      techChartData,
-      totalFryerSessions: fryerAssessments.length,
-      totalGramSessions: gramaturAssessments.length,
+      criticalFailCount,
     };
   }, [filteredAssessments]);
 
   // =========================================================================
-  // 3. ANALISIS EVALUASI JOBDESK & STASIUN (5S KEBERSIHAN VS KERJASAMA TIM)
+  // 1. GRAFIK PERFORMA PER OUTLET (100% DATA RIIL)
   // =========================================================================
-  const stationJobdeskAnalytics = useMemo(() => {
-    const stations = [
-      'Stasiun 1: Nasi, Teh, & Sup',
-      'Stasiun 2: Marinate, Breading, & Fryer',
-      'Stasiun 3: Sambal Cobek, Holding, Kasir/Packing'
-    ];
+  const outletAnalytics = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        nama: string;
+        kode: string;
+        records: PenilaianPraktikOnboardingProduk[];
+      }
+    >();
 
-    const chartData = stations.map(stName => {
-      const records = allJobdeskAssessments.filter(j => j.stasiun === stName);
-      const count = records.length;
-      const avg5S = count > 0
-        ? Math.round(records.reduce((acc, r) => acc + r.skor_5s_kebersihan, 0) / count)
-        : 90;
-      const avgKerjasama = count > 0
-        ? Math.round(records.reduce((acc, r) => acc + r.skor_kerjasama_komunikasi, 0) / count)
-        : 91;
-      const avgAkhir = count > 0
-        ? Math.round(records.reduce((acc, r) => acc + r.skor_akhir, 0) / count)
-        : 90.5;
-
-      const shortLabel = stName.split(':')[0]; // "Stasiun 1"
-      const descLabel = stName.split(':')[1]?.trim() || '';
-
-      return {
-        stasiunShort: shortLabel,
-        stasiunFull: stName,
-        desc: descLabel,
-        skor5S: avg5S,
-        skorKerjasama: avgKerjasama,
-        skorKomposit: avgAkhir,
-        kkm: 85,
-        totalSesi: count,
-      };
+    filteredAssessments.forEach((a) => {
+      const label = resolveRealOutletName(a.outlet_penempatan || a.nama_outlet || a.kode_outlet || 'Kantor Lempongsari');
+      const key = label.toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, { nama: label, kode: a.kode_outlet || label, records: [] });
+      }
+      map.get(key)!.records.push(a);
     });
 
-    const totalStationLogs = allJobdeskAssessments.length;
-    const avgOverall5S = totalStationLogs > 0
-      ? Math.round(allJobdeskAssessments.reduce((acc, r) => acc + r.skor_5s_kebersihan, 0) / totalStationLogs)
-      : 90;
-    const avgOverallKerjasama = totalStationLogs > 0
-      ? Math.round(allJobdeskAssessments.reduce((acc, r) => acc + r.skor_kerjasama_komunikasi, 0) / totalStationLogs)
-      : 91;
+    return Array.from(map.values())
+      .map((entry) => {
+        const n = entry.records.length;
+        const avgSkor = Number((entry.records.reduce((s, r) => s + (r.skor_akhir ?? 0), 0) / n).toFixed(1));
+        const passed = entry.records.filter((r) => (r.skor_akhir ?? 0) >= 70 && !r.gagal_titik_kritis).length;
+        const passRate = Math.round((passed / n) * 100);
+        const uniqueKru = new Set(entry.records.map((r) => (r.nama_kru || '').toLowerCase().trim())).size;
 
-    return {
-      chartData,
-      totalStationLogs,
-      avgOverall5S,
-      avgOverallKerjasama,
-    };
-  }, [allJobdeskAssessments]);
+        const timed = entry.records.filter(
+          (r) => (r.waktu_detik || r.durasi_detik || 0) > 0 && (r.target_detik || r.standar_durasi_detik || 0) > 0
+        );
+        const onTimeRate = timed.length > 0
+          ? Math.round(
+              (timed.filter((r) => (r.waktu_detik || r.durasi_detik || 0) <= (r.target_detik || r.standar_durasi_detik || 0)).length /
+                timed.length) *
+                100
+            )
+          : 0;
+
+        // Produk terendah di outlet ini
+        const prodMap = new Map<string, { sum: number; count: number }>();
+        entry.records.forEach((r) => {
+          const pName = r.produk_nama || 'Produk';
+          const p = prodMap.get(pName) || { sum: 0, count: 0 };
+          p.sum += r.skor_akhir ?? 0;
+          p.count += 1;
+          prodMap.set(pName, p);
+        });
+        let weakestProduct = '—';
+        let lowestAvg = 101;
+        prodMap.forEach((v, k) => {
+          const avg = v.sum / v.count;
+          if (avg < lowestAvg) {
+            lowestAvg = avg;
+            weakestProduct = `${k} (${Math.round(avg)})`;
+          }
+        });
+
+        return {
+          kode: entry.kode,
+          nama: entry.nama,
+          shortName: entry.nama.replace(/^Hara Chicken\s+/i, '').slice(0, 15),
+          kruDinilai: uniqueKru,
+          totalSesi: n,
+          rataSkor: avgSkor,
+          passRate,
+          onTimeRate,
+          weakestProduct,
+          status: avgSkor >= 85 ? 'Mahir' : avgSkor >= 70 ? 'Lulus KKM' : 'Perlu Latihan',
+        };
+      })
+      .sort((a, b) => b.totalSesi - a.totalSesi);
+  }, [filteredAssessments]);
 
   // =========================================================================
-  // 4. ANALISIS KUALITAS & TITIK KRITIS PER-PRODUK (25 PRODUK MASTER)
+  // 2. GRAFIK PERFORMA PER PRODUK (SATUAN & GABUNGAN, 100% DATA RIIL)
   // =========================================================================
   const productAnalytics = useMemo(() => {
-    const list = HARA_ONBOARDING_PRODUCTS_MASTER.map((p) => {
-      const records = filteredAssessments.filter(
-        (a) => a.produk_nama.toLowerCase().trim() === p.nama.toLowerCase().trim() ||
-               (a.kode_sop && a.kode_sop === p.kode)
+    const map = new Map<
+      string,
+      {
+        nama: string;
+        tipe: 'satuan' | 'gabungan';
+        station: string;
+        records: PenilaianPraktikOnboardingProduk[];
+      }
+    >();
+
+    filteredAssessments.forEach((a) => {
+      const pName = (a.produk_nama || '').trim();
+      if (!pName) return;
+      const key = pName.toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, {
+          nama: pName,
+          tipe: a.tipe_produk === 'gabungan' || pName.toLowerCase().includes('gabungan') ? 'gabungan' : 'satuan',
+          station: (a.station || a.station_label || 'Station 2').includes('1') ? 'Station 1' : 'Station 2',
+          records: [],
+        });
+      }
+      map.get(key)!.records.push(a);
+    });
+
+    const list = Array.from(map.values()).map((entry) => {
+      const n = entry.records.length;
+      const avgSkor = Number((entry.records.reduce((s, r) => s + (r.skor_akhir ?? 0), 0) / n).toFixed(1));
+      const avgProsedur = Math.round(
+        entry.records.reduce((s, r) => s + (r.skor_prosedur ?? r.skor_langkah_sop ?? r.skor_akhir ?? 0), 0) / n
+      );
+      const avgWaktu = Math.round(
+        entry.records.reduce((s, r) => s + (r.skor_waktu ?? r.skor_kecepatan ?? 0), 0) / n
+      );
+      const avgKnowledge = Math.round(
+        entry.records.reduce((s, r) => s + (r.skor_knowledge ?? 0), 0) / n
       );
 
-      const count = records.length;
-      let avgSkor = 85.0;
-      let onTimeCount = 0;
-      let criticalFailures = 0;
-
-      if (count > 0) {
-        avgSkor = Number((records.reduce((acc, r) => acc + r.skor_akhir, 0) / count).toFixed(1));
-        onTimeCount = records.filter((r) => (r.waktu_detik || r.durasi_detik || p.stdDetik) <= p.stdDetik).length;
-        criticalFailures = records.filter((r) => r.gagal_titik_kritis || (r.status && r.status.toLowerCase().includes('remedial'))).length;
-      }
-
-      const onTimeRate = count > 0 ? Math.round((onTimeCount / count) * 100) : 92;
-      const criticalFailRate = count > 0 ? Math.round((criticalFailures / count) * 100) : 4;
+      const timed = entry.records.filter(
+        (r) => (r.waktu_detik || r.durasi_detik || 0) > 0 && (r.target_detik || r.standar_durasi_detik || 0) > 0
+      );
+      const avgActualSec = timed.length > 0
+        ? Math.round(timed.reduce((s, r) => s + (r.waktu_detik || r.durasi_detik || 0), 0) / timed.length)
+        : 0;
+      const avgTargetSec = timed.length > 0
+        ? Math.round(timed.reduce((s, r) => s + (r.target_detik || r.standar_durasi_detik || 0), 0) / timed.length)
+        : 0;
+      const onTimeCount = timed.filter(
+        (r) => (r.waktu_detik || r.durasi_detik || 0) <= (r.target_detik || r.standar_durasi_detik || 0)
+      ).length;
+      const onTimeRate = timed.length > 0 ? Math.round((onTimeCount / timed.length) * 100) : 0;
+      const remedialCount = entry.records.filter((r) => (r.skor_akhir ?? 0) < 70 || r.gagal_titik_kritis).length;
 
       return {
-        id: p.id,
-        nama: p.nama,
-        kode: p.kode,
-        day: p.day,
-        batch: p.batch,
-        station: p.station,
-        stationLabel: p.stationLabel,
-        stdDetik: p.stdDetik,
-        targetSuhu: p.targetSuhuMinyak,
-        targetGramatur: p.targetGramatur,
-        titikKritis: p.titikKritis,
-        titikKritisCount: p.titikKritis.length,
-        totalSesi: count,
+        nama: entry.nama,
+        shortName: entry.nama.replace(/\(.*\)/, '').trim().slice(0, 18),
+        tipe: entry.tipe,
+        station: entry.station,
+        totalSesi: n,
         avgSkor,
+        avgProsedur,
+        avgWaktu,
+        avgKnowledge,
+        targetMenit: Number((avgTargetSec / 60).toFixed(1)),
+        actualMenit: Number((avgActualSec / 60).toFixed(1)),
+        avgTargetSec,
+        avgActualSec,
+        deviasiDetik: avgActualSec - avgTargetSec,
         onTimeRate,
-        criticalFailRate,
-        criticalFailures,
-        isEvaluated: count > 0,
-        status: avgSkor >= 85 && criticalFailRate <= 5 ? 'Aman Terstandar' : avgSkor >= 80 ? 'Butuh Pendampingan' : 'Kritis (Perlu Drill)',
+        remedialCount,
+        hasTiming: timed.length > 0,
       };
     });
 
     const filtered = searchProduct.trim()
-      ? list.filter((p) => p.nama.toLowerCase().includes(searchProduct.toLowerCase()) || p.stationLabel.toLowerCase().includes(searchProduct.toLowerCase()))
+      ? list.filter((p) => p.nama.toLowerCase().includes(searchProduct.toLowerCase()))
       : list;
 
-    return filtered.sort((a, b) => a.avgSkor - b.avgSkor);
+    return filtered.sort((a, b) => b.totalSesi - a.totalSesi);
   }, [filteredAssessments, searchProduct]);
 
-  const topCriticalProducts = useMemo(() => {
-    return [...productAnalytics]
-      .sort((a, b) => b.criticalFailRate - a.criticalFailRate)
-      .slice(0, 4);
+  // =========================================================================
+  // 3. GRAFIK WAKTU TARGET VS AKTUAL (100% DATA RIIL)
+  // =========================================================================
+  const timeChartData = useMemo(() => {
+    return productAnalytics.filter((p) => p.hasTiming).slice(0, 10);
   }, [productAnalytics]);
 
-  // =========================================================================
-  // 5. RADAR 5 DIMENSI BAKU HARA & DIAGNOSTIK PER-KRU
-  // =========================================================================
-  const radar5DimensiData = useMemo(() => {
-    if (filteredAssessments.length === 0) {
-      return [
-        { subject: 'Prosedur SOP (40%)', score: 88, kkm: 85 },
-        { subject: 'Kecepatan SOS (30%)', score: 85, kkm: 85 },
-        { subject: 'Knowledge SOP (30%)', score: 89, kkm: 85 },
-        { subject: 'Suhu Fryer 160°C', score: 94, kkm: 85 },
-        { subject: 'Gramatur Timbangan', score: 91, kkm: 85 },
-      ];
-    }
-
-    const count = filteredAssessments.length;
-    const avgProsedur = Math.round(filteredAssessments.reduce((acc, a) => acc + (a.skor_prosedur ?? 88), 0) / count);
-    const avgKecepatan = Math.round(filteredAssessments.reduce((acc, a) => acc + (a.skor_waktu ?? 85), 0) / count);
-    const avgKnowledge = Math.round(filteredAssessments.reduce((acc, a) => acc + (a.skor_knowledge ?? 89), 0) / count);
-
-    return [
-      { subject: 'Prosedur SOP (40%)', score: avgProsedur, kkm: 85 },
-      { subject: 'Kecepatan SOS (30%)', score: avgKecepatan, kkm: 85 },
-      { subject: 'Knowledge SOP (30%)', score: avgKnowledge, kkm: 85 },
-      { subject: 'Suhu Fryer 160°C', score: technicalParameterAnalytics.fryerComplianceRate, kkm: 85 },
-      { subject: 'Gramatur Timbangan', score: technicalParameterAnalytics.gramComplianceRate, kkm: 85 },
-    ];
-  }, [filteredAssessments, technicalParameterAnalytics]);
-
-  const crewDiagnostics = useMemo(() => {
-    const crewMap: Record<string, {
-      kruId: string;
-      nama: string;
-      outletKode: string;
-      divisi: string;
-      records: PenilaianPraktikOnboardingProduk[];
-    }> = {};
-
-    filteredAssessments.forEach((r) => {
-      const key = r.nama_kru.toLowerCase().trim();
-      if (!crewMap[key]) {
-        crewMap[key] = {
-          kruId: r.kru_id || key,
-          nama: r.nama_kru,
-          outletKode: r.kode_outlet,
-          divisi: r.divisi || 'Kitchen',
-          records: [],
+  const recentTimedSessions = useMemo(() => {
+    return filteredAssessments
+      .filter((a) => (a.waktu_detik || a.durasi_detik || 0) > 0 && (a.target_detik || a.standar_durasi_detik || 0) > 0)
+      .slice(0, 6)
+      .map((a) => {
+        const act = a.waktu_detik || a.durasi_detik || 0;
+        const target = a.target_detik || a.standar_durasi_detik || 0;
+        return {
+          id: a.id,
+          namaKru: a.nama_kru,
+          produk: a.produk_nama,
+          outlet: resolveRealOutletName(a.outlet_penempatan || a.nama_outlet || a.kode_outlet),
+          actualText: formatMinSec(act),
+          targetText: formatMinSec(target),
+          diff: act - target,
+          skorWaktu: a.skor_waktu ?? 0,
         };
-      }
-      crewMap[key].records.push(r);
+      });
+  }, [filteredAssessments]);
+
+  // =========================================================================
+  // 4. GRAFIK STATION 1 VS STATION 2 & RADAR 50/30/20
+  // =========================================================================
+  const stationComparisonData = useMemo(() => {
+    const groups: Record<'Station 1' | 'Station 2', PenilaianPraktikOnboardingProduk[]> = {
+      'Station 1': [],
+      'Station 2': [],
+    };
+    filteredAssessments.forEach((a) => {
+      const raw = `${a.station || ''} ${a.station_label || ''}`.toLowerCase();
+      if (raw.includes('1')) groups['Station 1'].push(a);
+      else groups['Station 2'].push(a);
     });
 
-    const list = Object.values(crewMap).map((c) => {
-      const count = c.records.length;
-      const avgSkor = count > 0
-        ? Number((c.records.reduce((acc, r) => acc + r.skor_akhir, 0) / count).toFixed(1))
-        : 86.0;
+    return (['Station 1', 'Station 2'] as const).map((st) => {
+      const list = groups[st];
+      const n = list.length;
+      return {
+        stasiun: st,
+        desc: st === 'Station 1' ? 'Nasi, Minuman, Sambal & Penyajian' : 'Tepung, Goreng, Geprek & Topping',
+        Prosedur: n > 0 ? Math.round(list.reduce((s, r) => s + (r.skor_prosedur ?? r.skor_langkah_sop ?? r.skor_akhir ?? 0), 0) / n) : 0,
+        Waktu: n > 0 ? Math.round(list.reduce((s, r) => s + (r.skor_waktu ?? r.skor_kecepatan ?? 0), 0) / n) : 0,
+        Knowledge: n > 0 ? Math.round(list.reduce((s, r) => s + (r.skor_knowledge ?? 0), 0) / n) : 0,
+        SkorAkhir: n > 0 ? Math.round(list.reduce((s, r) => s + (r.skor_akhir ?? 0), 0) / n) : 0,
+        totalSesi: n,
+      };
+    });
+  }, [filteredAssessments]);
 
+  const radarData = useMemo(() => {
+    const n = filteredAssessments.length;
+    if (n === 0) {
+      return [
+        { subject: 'Prosedur (50%)', score: 0, kkm: 70 },
+        { subject: 'Waktu (30%)', score: 0, kkm: 70 },
+        { subject: 'Knowledge (20%)', score: 0, kkm: 70 },
+        { subject: 'Tepat Waktu', score: 0, kkm: 70 },
+        { subject: 'Lulus KKM 70', score: 0, kkm: 70 },
+      ];
+    }
+    const avgProsedur = Math.round(filteredAssessments.reduce((s, r) => s + (r.skor_prosedur ?? r.skor_langkah_sop ?? r.skor_akhir ?? 0), 0) / n);
+    const avgWaktu = Math.round(filteredAssessments.reduce((s, r) => s + (r.skor_waktu ?? r.skor_kecepatan ?? 0), 0) / n);
+    const avgKnowledge = Math.round(filteredAssessments.reduce((s, r) => s + (r.skor_knowledge ?? 0), 0) / n);
+    return [
+      { subject: 'Prosedur (50%)', score: avgProsedur, kkm: 70 },
+      { subject: 'Waktu (30%)', score: avgWaktu, kkm: 70 },
+      { subject: 'Knowledge (20%)', score: avgKnowledge, kkm: 70 },
+      { subject: 'Tepat Waktu', score: kpi.onTimeRate, kkm: 70 },
+      { subject: 'Lulus KKM 70', score: kpi.passRate, kkm: 70 },
+    ];
+  }, [filteredAssessments, kpi]);
+
+  // =========================================================================
+  // 5. TREN TANGGAL & DISTRIBUSI KELULUSAN + PERBANDINGAN BATCH
+  // =========================================================================
+  const dateTrendData = useMemo(() => {
+    const map = new Map<string, { date: string; sum: number; count: number; onTime: number }>();
+    filteredAssessments.forEach((a) => {
+      const d = (a.tanggal || a.created_at || '').slice(0, 10);
+      if (!d) return;
+      const entry = map.get(d) || { date: d, sum: 0, count: 0, onTime: 0 };
+      entry.sum += a.skor_akhir ?? 0;
+      entry.count += 1;
+      const act = a.waktu_detik || a.durasi_detik || 0;
+      const tgt = a.target_detik || a.standar_durasi_detik || 0;
+      if (act > 0 && tgt > 0 && act <= tgt) entry.onTime += 1;
+      map.set(d, entry);
+    });
+
+    return Array.from(map.values())
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(-12)
+      .map((r) => {
+        const dt = new Date(r.date);
+        const label = Number.isNaN(dt.getTime())
+          ? r.date
+          : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+        return {
+          label,
+          RataSkor: Math.round(r.sum / r.count),
+          TepatWaktu: Math.round((r.onTime / r.count) * 100),
+          sesi: r.count,
+        };
+      });
+  }, [filteredAssessments]);
+
+  const graduationPieData = useMemo(
+    () => [
+      { name: 'Mahir (≥85)', value: kpi.mahir, color: '#059669' },
+      { name: 'Lulus (70–84)', value: kpi.lulus, color: '#D97706' },
+      { name: 'Remedial (<70)', value: kpi.remedial, color: '#DC2626' },
+    ].filter((d) => d.value > 0),
+    [kpi]
+  );
+
+  // =========================================================================
+  // 6. DIAGNOSTIK KRU INDIVIDU & RINGKASAN CATATAN TRAINER
+  // =========================================================================
+  const crewDiagnostics = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        kruId: string;
+        nama: string;
+        outlet: string;
+        records: PenilaianPraktikOnboardingProduk[];
+      }
+    >();
+
+    filteredAssessments.forEach((r) => {
+      const key = (r.nama_kru || '').toLowerCase().trim();
+      if (!key) return;
+      if (!map.has(key)) {
+        map.set(key, {
+          kruId: r.kru_id || key,
+          nama: r.nama_kru,
+          outlet: resolveRealOutletName(r.outlet_penempatan || r.nama_outlet || r.kode_outlet || 'Kantor Lempongsari'),
+          records: [],
+        });
+      }
+      map.get(key)!.records.push(r);
+    });
+
+    const list = Array.from(map.values()).map((c) => {
+      const n = c.records.length;
+      const avgSkor = Number((c.records.reduce((s, r) => s + (r.skor_akhir ?? 0), 0) / n).toFixed(1));
+      const avgProsedur = Math.round(c.records.reduce((s, r) => s + (r.skor_prosedur ?? r.skor_langkah_sop ?? r.skor_akhir ?? 0), 0) / n);
+      const avgWaktu = Math.round(c.records.reduce((s, r) => s + (r.skor_waktu ?? r.skor_kecepatan ?? 0), 0) / n);
+      const avgKnowledge = Math.round(c.records.reduce((s, r) => s + (r.skor_knowledge ?? 0), 0) / n);
       const hasCriticalFail = c.records.some((r) => r.gagal_titik_kritis);
-      const failedProds = c.records
-        .filter((r) => r.skor_akhir < 80 || r.gagal_titik_kritis)
-        .map((r) => `${r.produk_nama}${r.gagal_titik_kritis ? ' [Gagal Kritis]' : ` (${r.skor_akhir})`}`);
+      const remedialProds = c.records
+        .filter((r) => (r.skor_akhir ?? 0) < 70 || r.gagal_titik_kritis)
+        .map((r) => `${r.produk_nama} (${r.skor_akhir})`);
 
-      let statusPredikat: 'Kompeten Mandiri' | 'Lulus Pendampingan' | 'Remedial Kritis' = 'Kompeten Mandiri';
-      if (avgSkor < 80 || hasCriticalFail) {
-        statusPredikat = 'Remedial Kritis';
+      let statusPredikat: 'Kompeten Mandiri' | 'Lulus Pendampingan' | 'Remedial' = 'Kompeten Mandiri';
+      if (avgSkor < 70 || hasCriticalFail) {
+        statusPredikat = 'Remedial';
       } else if (avgSkor < 85) {
         statusPredikat = 'Lulus Pendampingan';
       }
 
-      const day1Count = c.records.filter((r) => r.day === 'Day 1' || (r.station?.includes('Batch') && !r.day)).length;
-      const day2Count = c.records.filter((r) => r.day === 'Day 2').length;
-
       return {
         kruId: c.kruId,
         nama: c.nama,
-        outletKode: c.outletKode,
-        divisi: c.divisi,
-        totalProdukDiuji: count,
-        day1Count,
-        day2Count,
+        outlet: c.outlet,
+        totalProdukDiuji: n,
+        avgProsedur,
+        avgWaktu,
+        avgKnowledge,
         avgSkor,
-        hasCriticalFail,
         statusPredikat,
-        failedProds,
-        sampleRecord: c.records[0],
+        remedialProds,
       };
     });
 
     const searched = searchKru.trim()
-      ? list.filter((k) => k.nama.toLowerCase().includes(searchKru.toLowerCase()) || k.outletKode.toLowerCase().includes(searchKru.toLowerCase()))
+      ? list.filter(
+          (k) =>
+            k.nama.toLowerCase().includes(searchKru.toLowerCase()) ||
+            k.outlet.toLowerCase().includes(searchKru.toLowerCase())
+        )
       : list;
 
     return searched.sort((a, b) => b.avgSkor - a.avgSkor);
   }, [filteredAssessments, searchKru]);
 
-  // =========================================================================
-  // 6. ANALISIS PRE-TEST VS POST-TEST KNOWLEDGE (N-GAIN)
-  // =========================================================================
-  const knowledgeAnalysis = useMemo(() => {
-    const baselinePreAvg = 58.4;
-    const count = filteredAssessments.length;
-    const postScores = filteredAssessments.map((a) => a.skor_knowledge || 88);
-    const postAvg = count > 0
-      ? Number((postScores.reduce((acc, v) => acc + v, 0) / count).toFixed(1))
-      : 88.6;
-
-    const nGain = Number(((postAvg - baselinePreAvg) / (100 - baselinePreAvg)).toFixed(2));
-    const nGainCategory = nGain >= 0.7 ? 'Efektivitas Tinggi (High)' : nGain >= 0.3 ? 'Efektivitas Sedang (Medium)' : 'Rendah (Low)';
-
-    const distribution = [
-      { rentang: '< 60 (Remedial)', pre: 55, post: 3 },
-      { rentang: '60 - 74 (Cukup)', pre: 30, post: 8 },
-      { rentang: '75 - 84 (Standar)', pre: 12, post: 24 },
-      { rentang: '85 - 100 (Mahir)', pre: 3, post: 65 },
-    ];
-
-    return {
-      preAvg: baselinePreAvg,
-      postAvg,
-      nGain,
-      nGainCategory,
-      distribution,
-    };
-  }, [filteredAssessments]);
-
-  // =========================================================================
-  // 7. ANALISIS OUTLET & BATCH
-  // =========================================================================
-  const outletAnalytics = useMemo(() => {
-    return outlets.map((outlet) => {
-      const records = filteredAssessments.filter((a) => a.kode_outlet === outlet.kode_outlet);
-      const count = records.length;
-      const uniqueKruCount = new Set(records.map((r) => r.nama_kru.toLowerCase().trim())).size;
-
-      let avgScore = 86.0;
-      let passCount = 0;
-      if (count > 0) {
-        avgScore = Number((records.reduce((acc, r) => acc + r.skor_akhir, 0) / count).toFixed(1));
-        passCount = records.filter((r) => r.skor_akhir >= 85 && !r.gagal_titik_kritis).length;
+  const recentTrainerNotes = useMemo(() => {
+    const items: Array<{ id: string; subjek: string; stasiun: string; tipe: string; isi: string; tanggal: string }> = [];
+    filteredAssessments.forEach((a) => {
+      if (a.catatan_kebersihan?.trim()) {
+        items.push({
+          id: `pk-k-${a.id}`,
+          subjek: a.nama_kru,
+          stasiun: (a.station || 'Station 2').includes('1') ? 'Station 1' : 'Station 2',
+          tipe: 'Kebersihan',
+          isi: a.catatan_kebersihan.trim(),
+          tanggal: a.tanggal,
+        });
       }
-
-      const passRate = count > 0 ? Math.round((passCount / count) * 100) : 89;
-
-      const productScores: Record<string, number[]> = {};
-      records.forEach((r) => {
-        if (!productScores[r.produk_nama]) productScores[r.produk_nama] = [];
-        productScores[r.produk_nama].push(r.skor_akhir);
-      });
-
-      let weakestSOP = 'Nasi Miyako';
-      let lowestAvg = 100;
-      Object.entries(productScores).forEach(([pName, scs]) => {
-        const avg = scs.reduce((a, b) => a + b, 0) / scs.length;
-        if (avg < lowestAvg) {
-          lowestAvg = avg;
-          weakestSOP = pName;
-        }
-      });
-
-      const status: 'Aman Terstandar' | 'Perlu Perhatian' | 'Kritis (Retraining)' =
-        avgScore >= 85 ? 'Aman Terstandar' : avgScore >= 80 ? 'Perlu Perhatian' : 'Kritis (Retraining)';
-
-      return {
-        kode: outlet.kode_outlet,
-        nama: outlet.nama_outlet,
-        kruDinilai: uniqueKruCount,
-        totalSesi: count,
-        rataSkor: avgScore,
-        passRate,
-        weakestSOP,
-        status,
-      };
-    }).sort((a, b) => a.rataSkor - b.rataSkor);
-  }, [outlets, filteredAssessments]);
-
-  const batchComparison = useMemo(() => {
-    const b1Assessments = filteredAssessments.filter((a) => a.batch_name?.includes('Batch 1') || a.station?.includes('Batch 1'));
-    const b2Assessments = filteredAssessments.filter((a) => a.batch_name?.includes('Batch 2') || a.station?.includes('Batch 2'));
-
-    const calcBatchStats = (items: PenilaianPraktikOnboardingProduk[], label: string) => {
-      const count = items.length;
-      const avg = count > 0 ? Number((items.reduce((s, i) => s + i.skor_akhir, 0) / count).toFixed(1)) : 86.2;
-      const passed = items.filter((i) => i.skor_akhir >= 85 && !i.gagal_titik_kritis).length;
-      const passRate = count > 0 ? Math.round((passed / count) * 100) : 88;
-      const onTime = items.filter((i) => (i.waktu_detik || 600) <= (i.target_detik || 600)).length;
-      const onTimeRate = count > 0 ? Math.round((onTime / count) * 100) : 90;
-      const critFail = items.filter((i) => i.gagal_titik_kritis).length;
-
-      return {
-        batch: label,
-        totalSesi: count,
-        avgSkor: avg,
-        passRate,
-        onTimeRate,
-        critFailCount: critFail,
-      };
-    };
-
-    return [
-      calcBatchStats(b1Assessments, 'Batch 1 (Praktik Dapur Dasar & Ayam)'),
-      calcBatchStats(b2Assessments, 'Batch 2 (Varian Topping, Bar & Minuman)'),
-    ];
-  }, [filteredAssessments]);
+      if (a.catatan_kerjasama?.trim()) {
+        items.push({
+          id: `pk-t-${a.id}`,
+          subjek: a.nama_kru,
+          stasiun: (a.station || 'Station 2').includes('1') ? 'Station 1' : 'Station 2',
+          tipe: 'Kerjasama',
+          isi: a.catatan_kerjasama.trim(),
+          tanggal: a.tanggal,
+        });
+      }
+    });
+    allSikapNotes.forEach((s) => {
+      if (s.catatan?.trim()) {
+        items.push({
+          id: `sk-${s.id}`,
+          subjek: s.nama_kru,
+          stasiun: (s.station || 'Station 1').includes('2') ? 'Station 2' : 'Station 1',
+          tipe: 'Kebersihan',
+          isi: s.catatan.trim(),
+          tanggal: s.tanggal,
+        });
+      }
+    });
+    allTimNotes.forEach((t) => {
+      if (t.catatan_trainer?.trim()) {
+        items.push({
+          id: `tm-${t.id}`,
+          subjek: t.anggota_kru_nama?.join(', ') || 'Tim Stasiun',
+          stasiun: String(t.stasiun || 'Station 1').includes('2') ? 'Station 2' : 'Station 1',
+          tipe: 'Kerjasama',
+          isi: t.catatan_trainer.trim(),
+          tanggal: t.tanggal,
+        });
+      }
+    });
+    allJobdeskAssessments.forEach((j) => {
+      if (j.catatan_trainer?.trim()) {
+        items.push({
+          id: `jd-${j.id}`,
+          subjek: j.anggota_kru_nama?.join(', ') || 'Tim Stasiun',
+          stasiun: String(j.stasiun || 'Station 1').includes('2') ? 'Station 2' : 'Station 1',
+          tipe: 'Kerjasama',
+          isi: j.catatan_trainer.trim(),
+          tanggal: j.tanggal,
+        });
+      }
+    });
+    return items.slice(0, 6);
+  }, [filteredAssessments, allSikapNotes, allTimNotes, allJobdeskAssessments]);
 
   const handlePrintBatchPDF = () => {
     if (batches.length > 0) {
@@ -589,78 +684,79 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
   };
 
   return (
-    <div className="space-y-8 text-[#181411]">
-      {/* =========================================================================
-          STICKY TOP CONTROL & INTERACTIVE FILTER BAR
-          ========================================================================= */}
-      <div className="sticky top-2 z-40 bg-white/95 backdrop-blur-md rounded-2xl border border-[#E6E1DA] p-4 shadow-md space-y-3.5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#E6E1DA] pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#96171B]/10 text-[#96171B] flex items-center justify-center shrink-0">
+    <div className="space-y-6 text-slate-900">
+      {/* HEADER & FILTER BAR */}
+      <section className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-red-50 text-[#96171B] flex items-center justify-center shrink-0">
               <BarChart2 size={18} />
             </div>
             <div>
-              <h2 className="text-sm font-black text-[#181411] flex items-center gap-2">
-                <span>Dashboard Data Analitik Onboarding Terpadu</span>
-                <span className="text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200 font-extrabold px-2 py-0.5 rounded-md">
-                  Live Analytics
-                </span>
+              <h2 className="font-['Outfit'] text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                Analitik Onboarding &amp; Praktik Produk
               </h2>
-              <p className="text-[11px] text-[#645D55]">
-                Analisis komprehensif efisiensi waktu, parameter suhu/gramatur, evaluasi jobdesk 5S & tim, serta daya serap kru.
+              <p className="text-xs text-slate-500 mt-0.5">
+                Grafik nyata performa per outlet, per produk (satuan &amp; gabungan), ketepatan waktu stopwatch, dan perbandingan Station 1 vs Station 2 (Bobot 50/30/20 · KKM 70).
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {onSelectProductForPractice && (
+              <button
+                type="button"
+                onClick={() => onSelectProductForPractice('')}
+                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-200 cursor-pointer"
+              >
+                Form Penilaian
+              </button>
+            )}
             <button
+              type="button"
               onClick={reloadData}
-              className="p-2 rounded-xl bg-[#FAF8F5] hover:bg-slate-200 text-[#181411] text-xs font-bold transition-all border border-[#E6E1DA] cursor-pointer flex items-center gap-1.5"
-              title="Perbarui Data"
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-200 cursor-pointer inline-flex items-center gap-1.5"
             >
               <RefreshCw size={13} />
-              <span className="hidden sm:inline">Refresh Data</span>
+              <span>Segarkan</span>
             </button>
             <button
+              type="button"
               onClick={handlePrintBatchPDF}
-              className="px-3.5 py-2 rounded-xl bg-[#96171B] hover:bg-[#7D1216] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Printer size={13} />
-              <span>Cetak Laporan Lengkap</span>
+              <span>Cetak Laporan</span>
             </button>
           </div>
         </div>
 
-        {/* Filters */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+        {/* Filter Controls */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
           <div>
-            <label className="block text-[10.5px] font-bold text-[#645D55] mb-1">
-              Filter Outlet:
-            </label>
+            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Outlet</label>
             <select
               value={selectedOutlet}
               onChange={(e) => setSelectedOutlet(e.target.value)}
-              className="w-full p-2 rounded-xl border border-[#E6E1DA] text-xs font-semibold bg-[#FAF8F5] text-[#181411] focus:outline-none focus:border-[#96171B]"
+              className="w-full min-h-[38px] px-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-800 focus:outline-none focus:border-[#96171B]"
             >
-              <option value="ALL">Semua Outlet ({outlets.length} Outlet)</option>
+              <option value="ALL">Semua Outlet</option>
               {outlets.map((o, idx) => (
                 <option key={`${o.kode_outlet}-${o.id || idx}`} value={o.kode_outlet}>
-                  {o.nama_outlet} ({o.kode_outlet})
+                  {o.nama_outlet}
                 </option>
               ))}
             </select>
           </div>
 
           <div>
-            <label className="block text-[10.5px] font-bold text-[#645D55] mb-1">
-              Filter Batch Kelas:
-            </label>
+            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Batch</label>
             <select
               value={selectedBatchId}
               onChange={(e) => setSelectedBatchId(e.target.value)}
-              className="w-full p-2 rounded-xl border border-[#E6E1DA] text-xs font-semibold bg-[#FAF8F5] text-[#181411] focus:outline-none focus:border-[#96171B]"
+              className="w-full min-h-[38px] px-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-800 focus:outline-none focus:border-[#96171B]"
             >
-              <option value="ALL">Semua Batch Onboarding</option>
+              <option value="ALL">Semua Batch</option>
               {batches.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.nomor_batch} - {b.nama_batch}
@@ -670,784 +766,683 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
           </div>
 
           <div>
-            <label className="block text-[10.5px] font-bold text-[#645D55] mb-1">
-              Filter Hari Kurikulum:
-            </label>
+            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Peserta</label>
+            <select
+              value={selectedKruFilter}
+              onChange={(e) => setSelectedKruFilter(e.target.value)}
+              className="w-full min-h-[38px] px-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-800 focus:outline-none focus:border-[#96171B]"
+            >
+              <option value="ALL">Semua Peserta</option>
+              {allKru.map((k) => (
+                <option key={k.id} value={k.nama_kru}>
+                  {k.nama_kru}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Produk</label>
+            <select
+              value={selectedProductFilter}
+              onChange={(e) => setSelectedProductFilter(e.target.value)}
+              className="w-full min-h-[38px] px-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-800 focus:outline-none focus:border-[#96171B]"
+            >
+              <option value="ALL">Semua Produk</option>
+              {uniqueProductOptions.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Hari</label>
             <div className="grid grid-cols-3 gap-1">
-              {[
-                { id: 'ALL', label: 'Semua' },
-                { id: 'Day 1', label: 'Day 1' },
-                { id: 'Day 2', label: 'Day 2' },
-              ].map((d) => (
+              {(['ALL', 'Day 1', 'Day 2'] as const).map((d) => (
                 <button
-                  key={d.id}
+                  key={d}
                   type="button"
-                  onClick={() => setSelectedDayFilter(d.id as any)}
-                  className={`py-1.5 px-1 text-center rounded-lg text-xs font-bold transition-all border cursor-pointer ${
-                    selectedDayFilter === d.id
+                  onClick={() => setSelectedDayFilter(d)}
+                  className={`min-h-[38px] rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
+                    selectedDayFilter === d
                       ? 'bg-[#96171B] text-white border-[#96171B]'
-                      : 'bg-[#FAF8F5] text-[#181411] border-[#E6E1DA] hover:bg-slate-100'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                   }`}
                 >
-                  {d.label}
+                  {d === 'ALL' ? 'Semua' : d}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="block text-[10.5px] font-bold text-[#645D55] mb-1">
-              Mode Periode:
-            </label>
+            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Periode</label>
             <select
               value={periodMode}
               onChange={(e) => setPeriodMode(e.target.value as PeriodMode)}
-              className="w-full p-2 rounded-xl border border-[#E6E1DA] text-xs font-semibold bg-[#FAF8F5] text-[#181411] focus:outline-none focus:border-[#96171B]"
+              className="w-full min-h-[38px] px-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-800 focus:outline-none focus:border-[#96171B]"
             >
-              <option value="all">Semua Periode</option>
-              <option value="month">Per Bulan (Maret 2026)</option>
-              <option value="week">Per Minggu (Minggu 1-4)</option>
+              <option value="all">Semua Waktu</option>
+              <option value="month">Per Bulan</option>
               <option value="custom">Rentang Tanggal</option>
             </select>
           </div>
         </div>
 
-        {/* Row 2 Interactive Drill-Down: Per-Kru & Per-Produk Filters */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#E6E1DA] text-xs">
-          <div>
-            <label className="block text-[10.5px] font-bold text-[#645D55] mb-1">
-              Filter Fokus Kru Individu:
-            </label>
-            <select
-              value={selectedKruFilter}
-              onChange={(e) => setSelectedKruFilter(e.target.value)}
-              className="w-full p-2 rounded-xl border border-[#E6E1DA] text-xs font-semibold bg-[#FAF8F5] text-[#181411]"
-            >
-              <option value="ALL">Semua Kru ({allKru.length} Kru Terdaftar)</option>
-              {allKru.map((k) => (
-                <option key={k.id} value={k.nama_kru}>
-                  {k.nama_kru} ({k.kode_outlet} - {k.divisi})
-                </option>
-              ))}
-            </select>
+        {periodMode === 'month' && (
+          <div className="flex items-center gap-2 text-xs pt-1">
+            <label className="font-semibold text-slate-600">Pilih Bulan:</label>
+            <input
+              type="month"
+              value={selectedMonth}
+              onChange={(e) => setSelectedMonth(e.target.value)}
+              className="min-h-[36px] px-3 rounded-xl border border-slate-200 bg-white text-slate-800"
+            />
+          </div>
+        )}
+
+        {periodMode === 'custom' && (
+          <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
+            <label className="font-semibold text-slate-600">Dari:</label>
+            <input
+              type="date"
+              value={customStartDate}
+              onChange={(e) => setCustomStartDate(e.target.value)}
+              className="min-h-[36px] px-3 rounded-xl border border-slate-200 bg-white text-slate-800"
+            />
+            <label className="font-semibold text-slate-600">Sampai:</label>
+            <input
+              type="date"
+              value={customEndDate}
+              onChange={(e) => setCustomEndDate(e.target.value)}
+              className="min-h-[36px] px-3 rounded-xl border border-slate-200 bg-white text-slate-800"
+            />
+          </div>
+        )}
+      </section>
+
+      {/* 4 KPI SUMMARY CARDS */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 space-y-2">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+            <span>Total Sesi Praktik</span>
+            <ClipboardCheck size={16} className="text-slate-400" />
+          </div>
+          <div className="font-['Outfit'] text-3xl font-extrabold text-slate-900 tabular-nums leading-none">
+            {kpi.totalSesi}
+          </div>
+          <p className="text-xs text-slate-500 tabular-nums">
+            {kpi.uniqueKruCount} peserta · {kpi.uniqueOutletCount} outlet
+          </p>
+        </div>
+
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 space-y-2">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+            <span>Rata-Rata &amp; Kelulusan</span>
+            <Award size={16} className="text-[#96171B]" />
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span className="font-['Outfit'] text-3xl font-extrabold text-slate-900 tabular-nums leading-none">
+              {kpi.totalSesi > 0 ? kpi.avgSkor : '—'}
+            </span>
+            <span className="text-xs font-bold text-emerald-700 tabular-nums">
+              {kpi.passRate}% lulus
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 tabular-nums">
+            Mahir {kpi.mahir} · Lulus {kpi.lulus} · Remedial {kpi.remedial}
+          </p>
+        </div>
+
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 space-y-2">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+            <span>Ketepatan Waktu Stopwatch</span>
+            <Clock size={16} className="text-emerald-600" />
+          </div>
+          <div className="font-['Outfit'] text-3xl font-extrabold text-slate-900 tabular-nums leading-none">
+            {kpi.onTimeRate}%
+          </div>
+          <p className="text-xs text-slate-500 tabular-nums">
+            {kpi.onTimeCount}/{kpi.timedTotal} tepat waktu · selisih {kpi.avgDeviationSec >= 0 ? `+${kpi.avgDeviationSec}` : kpi.avgDeviationSec}d
+          </p>
+        </div>
+
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 space-y-2">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+            <span>Pelanggaran Titik Kritis</span>
+            <AlertTriangle size={16} className={kpi.criticalFailCount > 0 ? 'text-rose-600' : 'text-slate-400'} />
+          </div>
+          <div className="font-['Outfit'] text-3xl font-extrabold text-slate-900 tabular-nums leading-none">
+            {kpi.criticalFailCount}
+          </div>
+          <p className="text-xs text-slate-500 tabular-nums">
+            {kpi.totalSesi > 0 ? `${Math.round((kpi.criticalFailCount / kpi.totalSesi) * 100)}%` : '0%'} dari seluruh sesi
+          </p>
+        </div>
+      </section>
+
+      {/* ROW 1 CHARTS: PERFORMA PER OUTLET + PERFORMA PER PRODUK */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Grafik 1: Per Outlet */}
+        <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+          <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 className="font-['Outfit'] font-bold text-base text-slate-900 flex items-center gap-2">
+                <Store size={16} className="text-[#96171B]" />
+                <span>Grafik Performa per Outlet</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Perbandingan nilai rata-rata praktik &amp; persentase kelulusan (KKM 70)
+              </p>
+            </div>
+            <span className="text-xs font-mono tabular-nums text-slate-500">
+              {outletAnalytics.length} outlet
+            </span>
           </div>
 
-          <div>
-            <label className="block text-[10.5px] font-bold text-[#645D55] mb-1">
-              Filter Fokus Produk SOP:
-            </label>
-            <select
-              value={selectedProductFilter}
-              onChange={(e) => setSelectedProductFilter(e.target.value)}
-              className="w-full p-2 rounded-xl border border-[#E6E1DA] text-xs font-semibold bg-[#FAF8F5] text-[#181411]"
-            >
-              <option value="ALL">Semua Produk SOP (25 Menu)</option>
-              {HARA_ONBOARDING_PRODUCTS_MASTER.map((p) => (
-                <option key={p.id} value={p.nama}>
-                  {p.nama} ({p.day} - {p.stationLabel.split(':')[0]})
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* =========================================================================
-          RINGKASAN METRIK UTAMA (HEADLINE CARDS)
-          ========================================================================= */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="p-4 rounded-xl bg-white border border-[#E6E1DA] shadow-2xs space-y-1">
-          <span className="text-[10.5px] font-bold text-[#645D55] uppercase block">Total Observasi</span>
-          <div className="text-2xl font-black font-mono text-[#181411]">{totalEvaluasi}</div>
-          <span className="text-[10px] text-[#645D55]">Sesi Praktik SOP</span>
-        </div>
-
-        <div className="p-4 rounded-xl bg-white border border-[#E6E1DA] shadow-2xs space-y-1">
-          <span className="text-[10.5px] font-bold text-emerald-800 uppercase block">Kompeten Mandiri</span>
-          <div className="text-2xl font-black font-mono text-emerald-700">{kompetenMandiriCount}</div>
-          <span className="text-[10px] text-emerald-700 font-semibold">Skor ≥85 & 0 Gagal</span>
-        </div>
-
-        <div className="p-4 rounded-xl bg-white border border-[#E6E1DA] shadow-2xs space-y-1">
-          <span className="text-[10.5px] font-bold text-amber-800 uppercase block">Pendampingan</span>
-          <div className="text-2xl font-black font-mono text-amber-700">{lulusPendampinganCount}</div>
-          <span className="text-[10px] text-amber-700 font-semibold">Skor 80 - 84</span>
-        </div>
-
-        <div className="p-4 rounded-xl bg-white border border-[#E6E1DA] shadow-2xs space-y-1">
-          <span className="text-[10.5px] font-bold text-rose-800 uppercase block">Remedial Kritis</span>
-          <div className="text-2xl font-black font-mono text-rose-700">{remedialCount}</div>
-          <span className="text-[10px] text-rose-700 font-semibold">Wajib Drill 1-on-1</span>
-        </div>
-
-        <div className="p-4 rounded-xl bg-white border border-[#E6E1DA] shadow-2xs space-y-1">
-          <span className="text-[10.5px] font-bold text-blue-800 uppercase block">Tepat Waktu SOS</span>
-          <div className="text-2xl font-black font-mono text-blue-700">{timeEfficiencyAnalytics.overallOnTimeRate}%</div>
-          <span className="text-[10px] text-blue-700 font-semibold">Sesuai Target Baku</span>
-        </div>
-
-        <div className="p-4 rounded-xl bg-white border border-[#E6E1DA] shadow-2xs space-y-1">
-          <span className="text-[10.5px] font-bold text-[#645D55] uppercase block">Kepatuhan Suhu 160°C</span>
-          <div className="text-2xl font-black font-mono text-[#96171B]">{technicalParameterAnalytics.fryerComplianceRate}%</div>
-          <span className="text-[10px] text-[#645D55]">Toleransi ±2°C</span>
-        </div>
-      </div>
-
-      {/* =========================================================================
-          SECTION 1: ANALISIS EFISIENSI WAKTU AKUMULASI (TARGET VS AKTUAL)
-          ========================================================================= */}
-      <section id="sec-waktu" className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E1DA] pb-3">
-          <div>
-            <h3 className="font-black text-base text-[#181411] flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-blue-50 text-blue-800">
-                <Clock size={18} />
+          <div className="h-[270px] w-full">
+            {outletAnalytics.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={outletAnalytics.slice(0, 10)} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                  <XAxis dataKey="shortName" tick={{ fontSize: 10, fill: '#475569' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
+                  <ReferenceLine y={70} stroke="#B91C1C" strokeDasharray="4 4" />
+                  <Bar dataKey="rataSkor" name="Rata-rata Skor" fill="#96171B" radius={[4, 4, 0, 0]} maxBarSize={26} />
+                  <Bar dataKey="passRate" name="% Lulus KKM 70" fill="#0F172A" radius={[4, 4, 0, 0]} maxBarSize={26} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full flex items-center justify-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+                Belum ada data penilaian pada filter ini.
               </div>
-              <span>1. Analisis Efisiensi Waktu Akumulasi (Persiapan s/d Produk Jadi)</span>
+            )}
+          </div>
+        </div>
+
+        {/* Grafik 2: Per Produk */}
+        <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+          <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 className="font-['Outfit'] font-bold text-base text-slate-900 flex items-center gap-2">
+                <UtensilsCrossed size={16} className="text-[#96171B]" />
+                <span>Grafik Performa per Produk</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Rata-rata skor setiap produk satuan &amp; gabungan (Hijau ≥85, Merah Marun 70–84, Merah &lt;70)
+              </p>
+            </div>
+            <span className="text-xs font-mono tabular-nums text-slate-500">
+              {productAnalytics.length} produk
+            </span>
+          </div>
+
+          <div className="h-[270px] w-full">
+            {productAnalytics.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={productAnalytics.slice(0, 10)} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                  <XAxis dataKey="shortName" tick={{ fontSize: 10, fill: '#475569' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                  <ReferenceLine y={70} stroke="#B91C1C" strokeDasharray="4 4" />
+                  <Bar dataKey="avgSkor" name="Rata-rata Skor" radius={[4, 4, 0, 0]} maxBarSize={28}>
+                    {productAnalytics.slice(0, 10).map((entry, idx) => (
+                      <Cell
+                        key={`prod-c-${idx}`}
+                        fill={entry.avgSkor >= 85 ? '#059669' : entry.avgSkor >= 70 ? '#96171B' : '#DC2626'}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full flex items-center justify-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+                Belum ada data produk pada filter ini.
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ROW 2 CHARTS: EFISIENSI WAKTU TARGET VS AKTUAL + LOG STOPWATCH TERBARU */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+          <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 className="font-['Outfit'] font-bold text-base text-slate-900 flex items-center gap-2">
+                <Clock size={16} className="text-[#96171B]" />
+                <span>Grafik Efisiensi Waktu (Target SOP vs Aktual)</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Perbandingan waktu standar dan durasi stopwatch aktual per produk (dalam menit)
+              </p>
+            </div>
+            <span className="text-xs font-mono tabular-nums text-emerald-700 font-bold">
+              {kpi.onTimeRate}% tepat waktu
+            </span>
+          </div>
+
+          <div className="h-[260px] w-full">
+            {timeChartData.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={timeChartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                  <XAxis dataKey="shortName" tick={{ fontSize: 10, fill: '#475569' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} unit="m" />
+                  <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
+                  <Bar dataKey="targetMenit" name="Target SOP (Menit)" fill="#94A3B8" radius={[4, 4, 0, 0]} maxBarSize={22} />
+                  <Bar dataKey="actualMenit" name="Aktual Stopwatch (Menit)" fill="#96171B" radius={[4, 4, 0, 0]} maxBarSize={22} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full flex items-center justify-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+                Belum ada rekaman waktu stopwatch pada filter ini.
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-3">
+          <div className="pb-3 border-b border-slate-100">
+            <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+              Rekaman Waktu Terbaru
             </h3>
-            <p className="text-xs text-[#645D55] mt-1">
-              Perbandingan durasi aktual stopwatch penilai langsung terhadap batas target waktu akumulasi baku SOP HARA per menu.
+            <p className="text-xs text-slate-500 mt-0.5">
+              Selisih waktu aktual terhadap standar SOP per sesi
             </p>
           </div>
-          <span className="px-3 py-1 rounded-lg bg-blue-50 text-blue-900 border border-blue-200 text-xs font-bold">
-            {timeEfficiencyAnalytics.overallOnTimeRate}% Sesi Tepat Waktu
-          </span>
-        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 bg-[#FAF8F5] p-5 rounded-xl border border-[#E6E1DA] space-y-3">
-            <div className="flex items-center justify-between text-xs font-bold text-[#181411]">
-              <span>Grafik Durasi Saji (Menit): Target Baku vs Aktual Kru</span>
-              <span className="text-[11px] text-[#645D55] font-normal">Biru: Target • Merah: Aktual</span>
+          {recentTimedSessions.length === 0 ? (
+            <div className="py-12 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+              Belum ada rekaman waktu.
             </div>
-
-            <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart
-                  data={timeEfficiencyAnalytics.productTimeChartData}
-                  margin={{ top: 15, right: 15, left: -10, bottom: 25 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6E1DA" />
-                  <XAxis
-                    dataKey="nama"
-                    stroke="#645D55"
-                    fontSize={10}
-                    interval={0}
-                    angle={-20}
-                    textAnchor="end"
-                  />
-                  <YAxis stroke="#645D55" fontSize={10} unit=" m" />
-                  <Tooltip
-                    formatter={(val: any, name: any) => [
-                      `${val} Menit`,
-                      name === 'targetMenit' ? 'Standar Target Akumulasi' : 'Waktu Aktual Kru'
-                    ]}
-                    contentStyle={{ backgroundColor: '#181411', color: '#fff', borderRadius: '10px', fontSize: '11px' }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
-                  <Bar name="Standar Target Akumulasi" dataKey="targetMenit" fill="#93C5FD" radius={[4, 4, 0, 0]} />
-                  <Bar name="Waktu Aktual Kru" dataKey="actualMenit" fill="#96171B" radius={[4, 4, 0, 0]} />
-                  <Line name="Garis Deviasi Waktu" type="monotone" dataKey="actualMenit" stroke="#B91C1C" strokeWidth={2} dot={{ r: 3 }} />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 space-y-3">
-            <div className="flex items-center justify-between text-xs font-bold text-[#181411]">
-              <span>Log Observasi Waktu Terbaru:</span>
-              <span className="text-[11px] text-[#645D55]">{filteredAssessments.length} Total Sesi</span>
-            </div>
-
-            <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-              {timeEfficiencyAnalytics.recentSessionsTime.map((sess) => (
-                <div key={sess.id} className="p-3 rounded-xl bg-white border border-[#E6E1DA] text-xs flex items-center justify-between gap-2 shadow-2xs">
-                  <div className="min-w-0">
-                    <div className="font-bold text-[#181411] truncate">{sess.kruNama}</div>
-                    <div className="text-[11px] text-[#645D55] truncate">{sess.produkNama}</div>
-                    <div className="text-[10px] text-[#645D55] font-mono mt-0.5">
-                      Target: {sess.targetFormatted} → Aktual: <span className="font-bold text-[#181411]">{sess.actualFormatted}</span>
+          ) : (
+            <div className="space-y-2">
+              {recentTimedSessions.map((s) => {
+                const isLate = s.diff > 0;
+                return (
+                  <div
+                    key={s.id}
+                    className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-bold text-slate-900 truncate">{s.namaKru}</div>
+                      <div className="text-[11px] text-slate-500 truncate">
+                        {s.produk} · {s.outlet}
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0 font-mono tabular-nums">
+                      <div className="font-bold text-slate-900">
+                        {s.actualText} <span className="text-slate-400 font-normal">/ {s.targetText}</span>
+                      </div>
+                      <div className={`text-[11px] font-semibold ${isLate ? 'text-rose-700' : 'text-emerald-700'}`}>
+                        {isLate ? `Lewat +${s.diff}d` : `Tepat (${s.diff}d)`}
+                      </div>
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold block ${
-                      sess.diffSeconds <= 0
-                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                        : sess.diffSeconds <= 30
-                        ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                        : 'bg-rose-50 text-rose-800 border border-rose-200'
-                    }`}>
-                      {sess.diffSeconds <= 0 ? '✓ On-Time' : `+${sess.diffSeconds}s Over`}
-                    </span>
-                    <span className="text-[10px] font-mono text-[#645D55] block mt-1">
-                      Skor: {sess.skorWaktu}
-                    </span>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
+          )}
+        </div>
+      </section>
+
+      {/* ROW 3 CHARTS: STATION 1 VS STATION 2 + RADAR 5 DIMENSI */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+          <div className="pb-3 border-b border-slate-100">
+            <h3 className="font-['Outfit'] font-bold text-base text-slate-900 flex items-center gap-2">
+              <Layers size={16} className="text-[#96171B]" />
+              <span>Perbandingan Station 1 vs Station 2</span>
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Rincian nilai Prosedur (50%), Waktu (30%), dan Knowledge (20%) di masing-masing stasiun
+            </p>
+          </div>
+
+          <div className="h-[250px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={stationComparisonData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                <XAxis dataKey="stasiun" tick={{ fontSize: 11, fill: '#475569' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
+                <ReferenceLine y={70} stroke="#B91C1C" strokeDasharray="4 4" />
+                <Bar dataKey="Prosedur" name="Prosedur (50%)" fill="#96171B" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="Waktu" name="Waktu (30%)" fill="#0F172A" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="Knowledge" name="Knowledge (20%)" fill="#D97706" radius={[4, 4, 0, 0]} maxBarSize={36} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Operational Storytelling Box 1 */}
-        <div className="p-4 rounded-xl bg-gradient-to-r from-blue-50/70 via-stone-50 to-white border border-blue-200 space-y-2 text-xs">
-          <div className="flex items-center gap-2 font-bold text-blue-950">
-            <Info size={16} className="text-blue-700 shrink-0" />
-            <span className="text-xs uppercase tracking-wider">Penjelasan & Keterangan Operasional Efisiensi Waktu Akumulasi:</span>
+        <div className="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+          <div className="pb-3 border-b border-slate-100">
+            <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+              Profil 5 Dimensi Kompetensi
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Keseimbangan komponen nilai praktik terhadap garis KKM 70
+            </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1 text-[11px] text-[#181411]">
-            <div className="p-2.5 rounded-lg bg-white border border-blue-100 space-y-1">
-              <span className="font-bold text-blue-900 block">Metode Akumulasi Waktu Total</span>
-              <p className="text-[#645D55] leading-relaxed">
-                Durasi dihitung secara kumulatif dari persiapan awal wadah/bumbu (~2 mnt), pemotongan/penepungan, penggorengan/pemasakan, hingga penirisan dan plating organoleptik siap saji.
-              </p>
-            </div>
-            <div className="p-2.5 rounded-lg bg-white border border-blue-100 space-y-1">
-              <span className="font-bold text-blue-900 block">Bottleneck Lapangan</span>
-              <p className="text-[#645D55] leading-relaxed">
-                Keterlambatan waktu paling sering terjadi pada tahap penepungan (breading) jamur dan ayam karena ragu dalam menakar tepung dan bumbu, serta penundaan penirisan holding minyak.
-              </p>
-            </div>
-            <div className="p-2.5 rounded-lg bg-white border border-blue-100 space-y-1">
-              <span className="font-bold text-blue-900 block">Rekomendasi Trainer</span>
-              <p className="text-[#645D55] leading-relaxed">
-                Lakukan speed drill repetisi 3x berturut-turut untuk kru yang over waktu {'>'}30 detik dengan fokus merapikan layout stasiun mise-en-place sebelum timer dimulai.
-              </p>
-            </div>
+
+          <div className="h-[250px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <RadarChart cx="50%" cy="50%" outerRadius="72%" data={radarData}>
+                <PolarGrid stroke="#E2E8F0" />
+                <PolarAngleAxis dataKey="subject" tick={{ fontSize: 10, fill: '#475569' }} />
+                <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 10, fill: '#94A3B8' }} />
+                <Radar name="Aktual" dataKey="score" stroke="#96171B" fill="#96171B" fillOpacity={0.25} />
+                <Radar name="KKM 70" dataKey="kkm" stroke="#64748B" fill="none" strokeDasharray="3 3" />
+                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+              </RadarChart>
+            </ResponsiveContainer>
           </div>
         </div>
       </section>
 
-      {/* =========================================================================
-          SECTION 2: KEPATUHAN PARAMETER TEKNIS (SUHU FRYER 160°C & GRAMATUR)
-          ========================================================================= */}
-      <section id="sec-teknis" className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E1DA] pb-3">
-          <div>
-            <h3 className="font-black text-base text-[#181411] flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-red-50 text-[#96171B]">
-                <Thermometer size={18} />
-              </div>
-              <span>2. Kepatuhan Parameter Teknis Baku: Suhu Minyak Fryer (160°C) & Gramatur</span>
+      {/* ROW 4 CHARTS: TREN SKOR PER TANGGAL + DISTRIBUSI KELULUSAN */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+          <div className="pb-3 border-b border-slate-100">
+            <h3 className="font-['Outfit'] font-bold text-base text-slate-900 flex items-center gap-2">
+              <TrendingUp size={16} className="text-[#96171B]" />
+              <span>Tren Nilai &amp; Ketepatan Waktu per Tanggal</span>
             </h3>
-            <p className="text-xs text-[#645D55] mt-1">
-              Verifikasi probe digital suhu fryer deep frying dan timbangan gramatur bahan mentah/sambal terhadap standar organoleptik HARA.
+            <p className="text-xs text-slate-500 mt-0.5">
+              Perkembangan nilai rata-rata dan % tepat waktu dari waktu ke waktu
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-lg bg-red-50 text-[#96171B] border border-red-200 text-xs font-bold">
-              {technicalParameterAnalytics.fryerComplianceRate}% Kepatuhan Suhu Fryer
-            </span>
-            <span className="px-3 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">
-              {technicalParameterAnalytics.gramComplianceRate}% Kepatuhan Gramatur
-            </span>
-          </div>
-        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 bg-[#FAF8F5] p-5 rounded-xl border border-[#E6E1DA] space-y-3">
-            <div className="flex items-center justify-between text-xs font-bold text-[#181411]">
-              <span>Kepatuhan Target Parameter Teknis (Target Standar vs Nilai Aktual Rata-Rata)</span>
-              <span className="text-[11px] text-[#645D55]">Biru: Target • Crimson: Aktual</span>
-            </div>
-
-            <div className="h-68 w-full">
+          <div className="h-[250px] w-full">
+            {dateTrendData.length >= 2 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={technicalParameterAnalytics.techChartData}
-                  margin={{ top: 15, right: 15, left: -10, bottom: 20 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6E1DA" />
-                  <XAxis dataKey="parameter" stroke="#645D55" fontSize={10} interval={0} />
-                  <YAxis stroke="#645D55" fontSize={10} />
-                  <Tooltip
-                    formatter={(val: any, name: any, item: any) => [
-                      `${val} ${item.payload.unit} (Kepatuhan: ${item.payload.compliance}%)`,
-                      name === 'target' ? 'Standar Baku' : 'Hasil Aktual Kru'
-                    ]}
-                    contentStyle={{ backgroundColor: '#181411', color: '#fff', borderRadius: '10px', fontSize: '11px' }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
-                  <Bar name="Target Baku SOP" dataKey="target" fill="#93C5FD" radius={[4, 4, 0, 0]} />
-                  <Bar name="Hasil Aktual Kru" dataKey="aktual" fill="#96171B" radius={[4, 4, 0, 0]} />
-                </BarChart>
+                <AreaChart data={dateTrendData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="anaGradSkor" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#96171B" stopOpacity={0.22} />
+                      <stop offset="95%" stopColor="#96171B" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#475569' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
+                  <ReferenceLine y={70} stroke="#B91C1C" strokeDasharray="4 4" />
+                  <Area type="monotone" dataKey="RataSkor" name="Rata-rata Skor" stroke="#96171B" strokeWidth={2} fill="url(#anaGradSkor)" />
+                  <Area type="monotone" dataKey="TepatWaktu" name="% Tepat Waktu" stroke="#0F172A" strokeWidth={2} fill="none" />
+                </AreaChart>
               </ResponsiveContainer>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 space-y-3">
-            <div className="p-4 rounded-xl bg-white border border-[#E6E1DA] space-y-3 shadow-2xs">
-              <span className="font-bold text-xs text-[#181411] block">Rangkuman Pemeriksaan Alat Ukur Lapangan:</span>
-              
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="p-3 rounded-lg bg-red-50/50 border border-red-200">
-                  <span className="text-[10.5px] text-[#645D55] block">Rata-Rata Suhu Fryer</span>
-                  <span className="text-xl font-black text-[#96171B] mt-0.5 block">{technicalParameterAnalytics.avgFryerTemp}°C</span>
-                  <span className="text-[10px] text-[#645D55]">Target: 160°C (±2°C)</span>
-                </div>
-
-                <div className="p-3 rounded-lg bg-amber-50/50 border border-amber-200">
-                  <span className="text-[10.5px] text-[#645D55] block">Akurasi Timbangan</span>
-                  <span className="text-xl font-black text-amber-800 mt-0.5 block">{technicalParameterAnalytics.gramComplianceRate}%</span>
-                  <span className="text-[10px] text-[#645D55]">Toleransi: ±5%</span>
-                </div>
+            ) : (
+              <div className="h-full flex items-center justify-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+                Membutuhkan minimal 2 tanggal penilaian untuk menampilkan grafik tren.
               </div>
-
-              <div className="p-3 rounded-lg bg-[#FAF8F5] border border-[#E6E1DA] text-[11px] text-[#645D55] space-y-1">
-                <div className="flex items-center justify-between font-bold text-[#181411]">
-                  <span>Aturan Zero-Tolerance Titik Kritis:</span>
-                  <span className="text-[#96171B]">Remedial Langsung</span>
-                </div>
-                <p>
-                  Suhu minyak fryer di bawah 155°C atau di atas 165°C saat dropping memicu pembatalan predikat mandiri karena berisiko daging mentah atau gosong berlebih.
-                </p>
-              </div>
-            </div>
+            )}
           </div>
         </div>
 
-        {/* Operational Storytelling Box 2 */}
-        <div className="p-4 rounded-xl bg-gradient-to-r from-red-50/70 via-stone-50 to-white border border-red-200 space-y-2 text-xs">
-          <div className="flex items-center gap-2 font-bold text-red-950">
-            <Info size={16} className="text-[#96171B] shrink-0" />
-            <span className="text-xs uppercase tracking-wider">Penjelasan & Keterangan Operasional Suhu & Gramatur:</span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1 text-[11px] text-[#181411]">
-            <div className="p-2.5 rounded-lg bg-white border border-red-100 space-y-1">
-              <span className="font-bold text-red-900 block">Dampak Suhu Terhadap Kerenyahan</span>
-              <p className="text-[#645D55] leading-relaxed">
-                Suhu minyak deep fryer tepat 160°C memastikan tepung mengembang mekar (keriting khas HARA) tanpa menyerap minyak berlebih (oil greasy defect).
-              </p>
-            </div>
-            <div className="p-2.5 rounded-lg bg-white border border-red-100 space-y-1">
-              <span className="font-bold text-red-900 block">Kontrol HPP & Konsistensi Rasa</span>
-              <p className="text-[#645D55] leading-relaxed">
-                Penyimpangan gramatur sambal ({'>'}37g) atau jamur ({'>'}53g) berdampak langsung pada kebocoran Food Cost margin outlet hingga 3.2% per bulan.
-              </p>
-            </div>
-            <div className="p-2.5 rounded-lg bg-white border border-red-100 space-y-1">
-              <span className="font-bold text-red-900 block">Protokol Kalibrasi</span>
-              <p className="text-[#645D55] leading-relaxed">
-                Setiap shift pagi wajib melakukan kalibrasi termometer probe menggunakan air mendidih (100°C) dan tara nol timbangan digital sebelum shift dibuka.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          SECTION 3: EVALUASI JOBDESK & STASIUN (5S KEBERSIHAN VS KERJASAMA TIM)
-          ========================================================================= */}
-      <section id="sec-jobdesk" className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E1DA] pb-3">
-          <div>
-            <h3 className="font-black text-base text-[#181411] flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-800">
-                <ClipboardCheck size={18} />
-              </div>
-              <span>3. Evaluasi Jobdesk & Stasiun: 5S Kebersihan vs Kerjasama Tim</span>
+        <div className="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+          <div className="pb-3 border-b border-slate-100">
+            <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+              Distribusi Status Kelulusan
             </h3>
-            <p className="text-xs text-[#645D55] mt-1">
-              Data penilaian per-jobdesk dan stasiun kerja tim untuk mengukur sanitasi 5S dan koordinasi calling out shift.
+            <p className="text-xs text-slate-500 mt-0.5">
+              Proporsi hasil praktik berdasarkan batas KKM 70
             </p>
           </div>
-          <span className="text-xs font-semibold text-[#645D55]">
-            {stationJobdeskAnalytics.totalStationLogs} Sesi Observasi Stasiun
-          </span>
-        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-8 bg-[#FAF8F5] p-5 rounded-xl border border-[#E6E1DA] space-y-3">
-            <div className="flex items-center justify-between text-xs font-bold text-[#181411]">
-              <span>Grafik Performa Stasiun: 5S Kebersihan vs Kerjasama Tim vs Skor Komposit</span>
-              <span className="text-[#96171B] font-bold">Garis KKM: 85</span>
-            </div>
-
-            <div className="h-72 w-full">
+          <div className="h-[210px] w-full">
+            {graduationPieData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={stationJobdeskAnalytics.chartData}
-                  margin={{ top: 15, right: 15, left: -10, bottom: 20 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6E1DA" />
-                  <XAxis dataKey="stasiunShort" stroke="#645D55" fontSize={11} fontWeight="bold" />
-                  <YAxis domain={[60, 100]} stroke="#645D55" fontSize={10} unit=" p" />
-                  <Tooltip
-                    formatter={(val: any, name: any, item: any) => [
-                      `${val} Poin (${item.payload.desc})`,
-                      name === 'skor5S' ? '5S Kebersihan & Sanitasi' : name === 'skorKerjasama' ? 'Kerjasama Tim & Komunikasi' : 'Skor Komposit Stasiun'
-                    ]}
-                    contentStyle={{ backgroundColor: '#181411', color: '#fff', borderRadius: '10px', fontSize: '11px' }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
-                  <Bar name="5S Kebersihan (50%)" dataKey="skor5S" fill="#D97706" radius={[4, 4, 0, 0]} />
-                  <Bar name="Kerjasama Tim (50%)" dataKey="skorKerjasama" fill="#4F46E5" radius={[4, 4, 0, 0]} />
-                  <Bar name="Skor Komposit Stasiun" dataKey="skorKomposit" fill="#96171B" radius={[4, 4, 0, 0]} />
-                </BarChart>
+                <PieChart>
+                  <Pie
+                    data={graduationPieData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={52}
+                    outerRadius={82}
+                    paddingAngle={2}
+                  >
+                    {graduationPieData.map((entry, idx) => (
+                      <Cell key={`grad-pie-${idx}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '11px' }} />
+                </PieChart>
               </ResponsiveContainer>
-            </div>
-          </div>
-
-          <div className="lg:col-span-4 space-y-3">
-            <div className="p-4 rounded-xl bg-white border border-[#E6E1DA] space-y-3 shadow-2xs">
-              <span className="font-bold text-xs text-[#181411] block">Capaian Rata-Rata Seluruh Stasiun:</span>
-              
-              <div className="space-y-2">
-                <div className="p-3 rounded-lg bg-amber-50/50 border border-amber-200 flex items-center justify-between">
-                  <div>
-                    <span className="text-[10.5px] text-[#645D55] block">Rata-Rata 5S Kebersihan</span>
-                    <span className="text-xs font-bold text-amber-900">Seiri, Seiton, Seiso, Seiketsu, Shitsuke</span>
-                  </div>
-                  <span className="text-xl font-black font-mono text-amber-800">{stationJobdeskAnalytics.avgOverall5S}</span>
-                </div>
-
-                <div className="p-3 rounded-lg bg-indigo-50/50 border border-indigo-200 flex items-center justify-between">
-                  <div>
-                    <span className="text-[10.5px] text-[#645D55] block">Rata-Rata Kerjasama Tim</span>
-                    <span className="text-xs font-bold text-indigo-900">Calling "Yes Chef" & Handover</span>
-                  </div>
-                  <span className="text-xl font-black font-mono text-indigo-800">{stationJobdeskAnalytics.avgOverallKerjasama}</span>
-                </div>
+            ) : (
+              <div className="h-full flex items-center justify-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+                Belum ada data kelulusan.
               </div>
-
-              <p className="text-[10.5px] text-[#645D55] leading-relaxed">
-                Stasiun 2 (Fryer & Breading) memiliki beban sanitasi tertinggi karena remahan tepung dan ceceran minyak yang harus dibersihkan berkala saat jeda batch.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Operational Storytelling Box 3 */}
-        <div className="p-4 rounded-xl bg-gradient-to-r from-emerald-50/70 via-stone-50 to-white border border-emerald-200 space-y-2 text-xs">
-          <div className="flex items-center gap-2 font-bold text-emerald-950">
-            <Info size={16} className="text-emerald-700 shrink-0" />
-            <span className="text-xs uppercase tracking-wider">Penjelasan & Keterangan Evaluasi Stasiun & Jobdesk:</span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1 text-[11px] text-[#181411]">
-            <div className="p-2.5 rounded-lg bg-white border border-emerald-100 space-y-1">
-              <span className="font-bold text-emerald-900 block">Pemisahan Penilaian Tim vs Individu</span>
-              <p className="text-[#645D55] leading-relaxed">
-                Kerjasama dan kebersihan dinilai di level stasiun kerja karena merupakan kerja kolektif shift. Hal ini mencegah kru saling menyalahkan dan memupuk budaya gotong royong HARA.
-              </p>
-            </div>
-            <div className="p-2.5 rounded-lg bg-white border border-emerald-100 space-y-1">
-              <span className="font-bold text-emerald-900 block">Budaya Vokal "Yes Chef"</span>
-              <p className="text-[#645D55] leading-relaxed">
-                Respon aktif "Yes Chef" atau "Siap" memangkas miskomunikasi antrean hingga 40% saat jam rush hour antara stasiun kasir, geprek sambal, dan fryer.
-              </p>
-            </div>
-            <div className="p-2.5 rounded-lg bg-white border border-emerald-100 space-y-1">
-              <span className="font-bold text-emerald-900 block">Standar Clean As You Go</span>
-              <p className="text-[#645D55] leading-relaxed">
-                Setiap stasiun wajib menerapkan 5S berkala. Kain lap 4 warna baku HARA harus selalu basah steril dan diganti larutan sanitasi setiap 2 jam operasional.
-              </p>
-            </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* =========================================================================
-          SECTION 4: DIAGNOSTIK KRU INDIVIDU & RADAR 5 ASPEK
-          ========================================================================= */}
-      <section id="sec-kru" className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E1DA] pb-3">
+      {/* TABEL RINGKASAN PER PRODUK */}
+      <section className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
-            <h3 className="font-black text-base text-[#181411] flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-purple-50 text-purple-800">
-                <Users size={18} />
-              </div>
-              <span>4. Diagnostik Kru Individu & Radar Capaian Kompetensi Baku</span>
+            <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+              Rincian Nilai per Produk ({productAnalytics.length})
             </h3>
-            <p className="text-xs text-[#645D55] mt-1">
-              Pemetaan penguasaan kompetensi kru per stasiun kerja untuk menentukan kesiapan mandiri atau kebutuhan remedial terbimbing.
+            <p className="text-xs text-slate-500 mt-0.5">
+              Detail komponen Prosedur, Waktu, Knowledge, serta ketepatan waktu tiap produk
             </p>
           </div>
-
-          <div className="relative">
-            <Search size={14} className="absolute left-3 top-2.5 text-[#645D55]" />
+          <div className="relative w-full sm:w-64">
+            <Search size={14} className="absolute left-3 top-2.5 text-slate-400" />
             <input
               type="text"
-              placeholder="Cari kru / outlet..."
-              value={searchKru}
-              onChange={(e) => setSearchKru(e.target.value)}
-              className="w-52 p-1.5 pl-8 rounded-xl border border-[#E6E1DA] text-xs focus:outline-none focus:border-[#96171B] bg-white"
+              value={searchProduct}
+              onChange={(e) => setSearchProduct(e.target.value)}
+              placeholder="Cari nama produk..."
+              className="w-full min-h-[36px] pl-8 pr-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#96171B]"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-5 bg-[#FAF8F5] p-5 rounded-xl border border-[#E6E1DA] flex flex-col items-center">
-            <div className="w-full flex items-center justify-between text-xs font-bold text-[#181411] mb-2">
-              <span>Radar Capaian Kompetensi Onboarding</span>
-              <span className="text-[10px] text-amber-900 bg-amber-100 font-mono px-2 py-0.5 rounded">KKM: 85</span>
-            </div>
-            <div className="h-68 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <RadarChart cx="50%" cy="50%" outerRadius="68%" data={radar5DimensiData}>
-                  <PolarGrid stroke="#E6E1DA" />
-                  <PolarAngleAxis dataKey="subject" tick={{ fill: '#181411', fontSize: 10, fontWeight: 'bold' }} />
-                  <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#645D55" fontSize={9} />
-                  <Radar name="Ambang KKM 85" dataKey="kkm" stroke="#D97706" fill="#F59E0B" fillOpacity={0.12} />
-                  <Radar name="Rata-Rata Capaian Kru" dataKey="score" stroke="#96171B" fill="#96171B" fillOpacity={0.3} />
-                  <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                </RadarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {radar5DimensiData.map((crit) => (
-              <div key={crit.subject} className="p-3.5 rounded-xl bg-white border border-[#E6E1DA] space-y-2 text-xs shadow-2xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#181411]">{crit.subject}</span>
-                  <span className={`font-mono font-black ${crit.score >= 85 ? 'text-emerald-700' : 'text-rose-700'}`}>
-                    {crit.score} / 100
-                  </span>
-                </div>
-                <div className="w-full bg-[#FAF8F5] h-2.5 rounded-full overflow-hidden border border-[#E6E1DA]">
-                  <div
-                    className={`h-full ${crit.score >= 85 ? 'bg-emerald-600' : 'bg-[#96171B]'}`}
-                    style={{ width: `${crit.score}%` }}
-                  />
-                </div>
-                <div className="flex items-center justify-between text-[10px] text-[#645D55]">
-                  <span>Target Standar KKM: 85</span>
-                  <span className={crit.score >= 85 ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold'}>
-                    {crit.score >= 85 ? '✓ Memenuhi Standar' : '! Perlu Peningkatan'}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Tabel Diagnostik Kru */}
-        <div className="overflow-x-auto border border-[#E6E1DA] rounded-xl shadow-2xs">
+        <div className="overflow-x-auto border border-slate-200 rounded-xl">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#FAF8F5] font-bold text-[#645D55] uppercase text-[10px] border-b border-[#E6E1DA]">
+            <thead className="bg-slate-50 text-slate-600 uppercase text-[10px] font-bold border-b border-slate-200">
               <tr>
-                <th className="p-3">Rank</th>
-                <th className="p-3">Nama Kru</th>
-                <th className="p-3">Outlet & Divisi</th>
-                <th className="p-3 text-center">Produk Diuji</th>
-                <th className="p-3 text-center">Rata-Rata Skor</th>
-                <th className="p-3">Catatan / Remedial</th>
-                <th className="p-3 text-center">Status Kelulusan</th>
-                <th className="p-3 text-center">Aksi Cepat</th>
+                <th className="p-3">Nama Produk</th>
+                <th className="p-3">Stasiun</th>
+                <th className="p-3 text-center">Sesi</th>
+                <th className="p-3 text-center">Prosedur</th>
+                <th className="p-3 text-center">Waktu</th>
+                <th className="p-3 text-center">Knowledge</th>
+                <th className="p-3 text-center">Rata-Rata</th>
+                <th className="p-3 text-center">Tepat Waktu</th>
+                {onSelectProductForPractice && <th className="p-3 text-right">Aksi</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6E1DA]">
-              {crewDiagnostics.length === 0 ? (
+            <tbody className="divide-y divide-slate-200">
+              {productAnalytics.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="p-6 text-center text-gray-500 italic">
-                    Belum ada data evaluasi praktik kru yang tersimpan. Lakukan evaluasi pada tab Onboarding.
+                  <td colSpan={9} className="p-8 text-center text-slate-500">
+                    Belum ada produk yang dinilai pada filter ini.
                   </td>
                 </tr>
               ) : (
-                crewDiagnostics.map((c, idx) => (
-                  <tr key={`${c.kruId}-${idx}`} className={`hover:bg-[#FAF8F5] transition-colors ${c.statusPredikat === 'Remedial Kritis' ? 'bg-rose-50/20' : ''}`}>
-                    <td className="p-3 font-bold text-[#645D55]">#{idx + 1}</td>
-                    <td className="p-3 font-bold text-[#181411]">
-                      {c.nama}
-                    </td>
-                    <td className="p-3 text-[#645D55]">
-                      <span className="font-bold text-[#181411]">{c.outletKode}</span> • {c.divisi}
-                    </td>
-                    <td className="p-3 text-center text-[#645D55] font-mono">
-                      {c.totalProdukDiuji} Menu
-                    </td>
-                    <td className="p-3 text-center font-mono font-bold">
-                      <span className={c.avgSkor >= 85 && !c.hasCriticalFail ? 'text-emerald-700' : c.avgSkor >= 80 ? 'text-amber-700' : 'text-rose-700'}>
-                        {c.avgSkor}
-                      </span>
-                    </td>
-                    <td className="p-3">
-                      {c.failedProds.length > 0 ? (
-                        <div className="flex flex-wrap gap-1">
-                          {c.failedProds.map((fp, i) => (
-                            <span key={i} className="px-2 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200 font-bold text-[10px]">
-                              {fp}
-                            </span>
-                          ))}
-                        </div>
-                      ) : (
-                        <span className="text-emerald-700 font-bold text-[11px]">
-                          ✓ Nihil Deviasi
-                        </span>
+                productAnalytics.map((p) => (
+                  <tr key={p.nama} className="hover:bg-slate-50">
+                    <td className="p-3 font-bold text-slate-900">
+                      {p.nama}
+                      {p.tipe === 'gabungan' && (
+                        <span className="ml-2 text-[10px] font-semibold text-amber-800">(Gabungan)</span>
                       )}
                     </td>
-                    <td className="p-3 text-center">
-                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
-                        c.statusPredikat === 'Kompeten Mandiri'
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                          : c.statusPredikat === 'Lulus Pendampingan'
-                          ? 'bg-amber-50 text-amber-800 border-amber-200'
-                          : 'bg-rose-50 text-rose-800 border-rose-200'
-                      }`}>
-                        {c.statusPredikat}
+                    <td className="p-3 text-slate-600">{p.station}</td>
+                    <td className="p-3 text-center font-mono tabular-nums text-slate-700">{p.totalSesi}</td>
+                    <td className="p-3 text-center font-mono tabular-nums text-slate-700">{p.avgProsedur}</td>
+                    <td className="p-3 text-center font-mono tabular-nums text-slate-700">{p.avgWaktu}</td>
+                    <td className="p-3 text-center font-mono tabular-nums text-slate-700">{p.avgKnowledge}</td>
+                    <td className="p-3 text-center font-mono tabular-nums font-bold">
+                      <span className={p.avgSkor >= 85 ? 'text-emerald-700' : p.avgSkor >= 70 ? 'text-slate-900' : 'text-rose-700'}>
+                        {p.avgSkor}
                       </span>
                     </td>
-                    <td className="p-3 text-center">
-                      <div className="flex items-center justify-center gap-1.5">
-                        <button
-                          onClick={() => setSelectedCrewForReport({ kruNama: c.nama, kodeOutlet: c.outletKode })}
-                          className="px-2 py-1 rounded-lg bg-[#FAF8F5] hover:bg-slate-200 text-[#181411] border border-[#E6E1DA] text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
-                          title="Lihat Laporan Komprehensif Kru"
-                        >
-                          <FileText size={12} className="text-[#96171B]" />
-                          <span>Laporan</span>
-                        </button>
-                        <button
-                          onClick={() => setSelectedCrewForCert({
-                            kruNama: c.nama,
-                            kodeOutlet: c.outletKode,
-                            skorAkhir: c.avgSkor,
-                            statusKelulusan: c.statusPredikat,
-                          })}
-                          className="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
-                          title="Buka Sertifikat Kelulusan"
-                        >
-                          <Award size={12} className="text-emerald-700" />
-                          <span>Sertifikat</span>
-                        </button>
-                      </div>
+                    <td className="p-3 text-center font-mono tabular-nums text-slate-700">
+                      {p.hasTiming ? `${p.onTimeRate}%` : '—'}
                     </td>
+                    {onSelectProductForPractice && (
+                      <td className="p-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => onSelectProductForPractice(p.nama)}
+                          className="text-xs font-semibold text-[#96171B] hover:underline cursor-pointer"
+                        >
+                          Uji Produk
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}
             </tbody>
           </table>
         </div>
-
-        {/* Operational Storytelling Box 4 */}
-        <div className="p-4 rounded-xl bg-gradient-to-r from-purple-50/70 via-stone-50 to-white border border-purple-200 space-y-2 text-xs">
-          <div className="flex items-center gap-2 font-bold text-purple-950">
-            <Info size={16} className="text-purple-700 shrink-0" />
-            <span className="text-xs uppercase tracking-wider">Penjelasan & Keterangan Kesiapan Mandiri Kru:</span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1 text-[11px] text-[#181411]">
-            <div className="p-2.5 rounded-lg bg-white border border-purple-100 space-y-1">
-              <span className="font-bold text-purple-900 block">Kriteria Kompeten Mandiri (Skor ≥85)</span>
-              <p className="text-[#645D55] leading-relaxed">
-                Kru dengan skor rata-rata minimal 85 tanpa pelanggaran titik kritis diizinkan memegang stasiun secara mandiri saat solo shift atau rush hour di outlet.
-              </p>
-            </div>
-            <div className="p-2.5 rounded-lg bg-white border border-purple-100 space-y-1">
-              <span className="font-bold text-purple-900 block">Lulus Pendampingan (Skor 80-84)</span>
-              <p className="text-[#645D55] leading-relaxed">
-                Kru wajib didampingi senior crew (buddy system) selama 7 hari pertama kerja di outlet penempatan sebelum diperbolehkan bekerja sendiri.
-              </p>
-            </div>
-            <div className="p-2.5 rounded-lg bg-white border border-purple-100 space-y-1">
-              <span className="font-bold text-purple-900 block">Prosedur Remedial Kritis (Skor {'<'}80)</span>
-              <p className="text-[#645D55] leading-relaxed">
-                Kru wajib mengulang sesi uji praktik pada produk yang gagal dengan pengawasan langsung trainer RnD sebelum sertifikat diterbitkan.
-              </p>
-            </div>
-          </div>
-        </div>
       </section>
 
-      {/* =========================================================================
-          SECTION 5: ANALISIS PRE-TEST VS POST-TEST KNOWLEDGE & N-GAIN
-          ========================================================================= */}
-      <section id="sec-knowledge" className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E1DA] pb-3">
-          <div>
-            <h3 className="font-black text-base text-[#181411] flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-amber-50 text-amber-800">
-                <BookOpen size={18} />
-              </div>
-              <span>5. Evaluasi Pengetahuan: Pre-Test vs Post-Test & Efektivitas N-Gain</span>
+      {/* TABEL DIAGNOSTIK PESERTA & CATATAN TRAINER */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-8 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <h3 className="font-['Outfit'] font-bold text-base text-slate-900 flex items-center gap-2">
+                <Users size={16} className="text-[#96171B]" />
+                <span>Diagnostik Peserta ({crewDiagnostics.length})</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Klik Rapor untuk melihat detail nilai &amp; sertifikat kelulusan tiap kru
+              </p>
+            </div>
+            <div className="relative w-full sm:w-56">
+              <Search size={14} className="absolute left-3 top-2.5 text-slate-400" />
+              <input
+                type="text"
+                value={searchKru}
+                onChange={(e) => setSearchKru(e.target.value)}
+                placeholder="Cari peserta / outlet..."
+                className="w-full min-h-[36px] pl-8 pr-3 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#96171B]"
+              />
+            </div>
+          </div>
+
+          <div className="overflow-x-auto border border-slate-200 rounded-xl">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-slate-600 uppercase text-[10px] font-bold border-b border-slate-200">
+                <tr>
+                  <th className="p-3">Peserta &amp; Outlet</th>
+                  <th className="p-3 text-center">Produk</th>
+                  <th className="p-3 text-center">50 / 30 / 20</th>
+                  <th className="p-3 text-center">Skor Akhir</th>
+                  <th className="p-3 text-center">Status</th>
+                  <th className="p-3 text-right">Rapor</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {crewDiagnostics.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="p-8 text-center text-slate-500">
+                      Belum ada data peserta pada filter ini.
+                    </td>
+                  </tr>
+                ) : (
+                  crewDiagnostics.slice(0, 20).map((c) => (
+                    <tr key={c.kruId + c.nama} className="hover:bg-slate-50">
+                      <td className="p-3">
+                        <div className="font-bold text-slate-900">{c.nama}</div>
+                        <div className="text-[11px] text-slate-500">{c.outlet}</div>
+                      </td>
+                      <td className="p-3 text-center font-mono tabular-nums text-slate-700">
+                        {c.totalProdukDiuji}
+                      </td>
+                      <td className="p-3 text-center font-mono tabular-nums text-slate-600">
+                        {c.avgProsedur} · {c.avgWaktu} · {c.avgKnowledge}
+                      </td>
+                      <td className="p-3 text-center font-mono tabular-nums font-bold">
+                        <span className={c.avgSkor >= 85 ? 'text-emerald-700' : c.avgSkor >= 70 ? 'text-slate-900' : 'text-rose-700'}>
+                          {c.avgSkor}
+                        </span>
+                      </td>
+                      <td className="p-3 text-center">
+                        <span
+                          className={`font-semibold text-[11px] ${
+                            c.statusPredikat === 'Kompeten Mandiri'
+                              ? 'text-emerald-700'
+                              : c.statusPredikat === 'Lulus Pendampingan'
+                              ? 'text-amber-700'
+                              : 'text-rose-700'
+                          }`}
+                        >
+                          {c.statusPredikat}
+                        </span>
+                      </td>
+                      <td className="p-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedCrewForReport({ kruNama: c.nama, kodeOutlet: c.outlet })
+                          }
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#96171B] hover:underline cursor-pointer"
+                        >
+                          <Eye size={13} />
+                          <span>Rapor</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Catatan Kebersihan & Kerjasama Trainer Terbaru */}
+        <div className="lg:col-span-4 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-3">
+          <div className="pb-3 border-b border-slate-100">
+            <h3 className="font-['Outfit'] font-bold text-base text-slate-900 flex items-center gap-2">
+              <FileText size={16} className="text-[#96171B]" />
+              <span>Catatan Kebersihan &amp; Tim</span>
             </h3>
-            <p className="text-xs text-[#645D55] mt-1">
-              Mengukur daya serap materi SOP dan teori keamanan pangan HARA sebelum dan sesudah modul kelas onboarding.
+            <p className="text-xs text-slate-500 mt-0.5">
+              Catatan trainer saja (tidak dihitung ke skor nilai)
             </p>
           </div>
-          <span className="px-3 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold">
-            Indeks N-Gain: {knowledgeAnalysis.nGain} ({knowledgeAnalysis.nGainCategory})
-          </span>
-        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-7 bg-[#FAF8F5] p-5 rounded-xl border border-[#E6E1DA]">
-            <div className="flex items-center justify-between text-xs font-bold text-[#181411] mb-2">
-              <span>Distribusi Nilai Kru (% Peserta)</span>
-              <span className="text-xs text-[#645D55]">Pre: {knowledgeAnalysis.preAvg} → Post: {knowledgeAnalysis.postAvg}</span>
+          {recentTrainerNotes.length === 0 ? (
+            <div className="py-10 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+              Belum ada catatan kebersihan atau kerjasama tim tersimpan.
             </div>
-            <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={knowledgeAnalysis.distribution} margin={{ top: 10, right: 20, left: -10, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6E1DA" />
-                  <XAxis dataKey="rentang" stroke="#645D55" fontSize={10} />
-                  <YAxis stroke="#645D55" fontSize={10} unit="%" />
-                  <Tooltip
-                    formatter={(val: any) => [`${val}% Kru`, 'Persentase']}
-                    contentStyle={{ backgroundColor: '#181411', color: '#fff', borderRadius: '10px', fontSize: '11px' }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
-                  <Bar name="Pre-Test (Sebelum)" dataKey="pre" fill="#645D55" radius={[4, 4, 0, 0]} />
-                  <Bar name="Post-Test (Sesudah)" dataKey="post" fill="#96171B" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 space-y-3">
-            <div className="p-4 rounded-xl bg-white border border-[#E6E1DA] space-y-3 shadow-2xs">
-              <div className="text-xs font-bold text-[#181411]">Hasil Uji Pengetahuan (Knowledge SOP)</div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="p-3 rounded-lg bg-[#FAF8F5] border border-[#E6E1DA]">
-                  <span className="text-[10px] text-[#645D55] block">Rata-Rata Pre-Test</span>
-                  <span className="text-xl font-black text-[#645D55]">{knowledgeAnalysis.preAvg}</span>
-                  <span className="text-[10px] text-rose-700 block mt-0.5">Pemahaman Awal Rendah</span>
+          ) : (
+            <div className="space-y-2.5">
+              {recentTrainerNotes.map((n) => (
+                <div key={n.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-slate-900 truncate">{n.subjek}</span>
+                    <span className="text-[10.5px] text-slate-500 shrink-0 tabular-nums">{n.tanggal}</span>
+                  </div>
+                  <div className="text-[11px] font-semibold text-[#96171B]">
+                    {n.tipe} · {n.stasiun}
+                  </div>
+                  <p className="text-slate-700 leading-relaxed">{n.isi}</p>
                 </div>
-                <div className="p-3 rounded-lg bg-emerald-50/50 border border-emerald-200">
-                  <span className="text-[10px] text-emerald-800 block">Rata-Rata Post-Test</span>
-                  <span className="text-xl font-black text-emerald-800">{knowledgeAnalysis.postAvg}</span>
-                  <span className="text-[10px] text-emerald-700 block mt-0.5">Kompeten Lulus KKM</span>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-lg bg-amber-50/60 border border-amber-200 text-xs space-y-1">
-                <div className="flex items-center justify-between font-bold text-amber-950">
-                  <span>Rumus Indeks N-Gain Hake</span>
-                  <span className="font-mono text-xs">{knowledgeAnalysis.nGain}</span>
-                </div>
-                <p className="text-[11px] text-[#645D55]">
-                  Indeks g = (Post - Pre) / (100 - Pre). Kategori g ≥ 0.7 membuktikan materi kurikulum 3 hari sangat efektif diserap kru.
-                </p>
-              </div>
+              ))}
             </div>
-          </div>
-        </div>
-
-        {/* Operational Storytelling Box 5 */}
-        <div className="p-4 rounded-xl bg-gradient-to-r from-amber-50/70 via-stone-50 to-white border border-amber-200 space-y-2 text-xs">
-          <div className="flex items-center gap-2 font-bold text-amber-950">
-            <Info size={16} className="text-amber-700 shrink-0" />
-            <span className="text-xs uppercase tracking-wider">Penjelasan & Keterangan Daya Serap Pengetahuan:</span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1 text-[11px] text-[#181411]">
-            <div className="p-2.5 rounded-lg bg-white border border-amber-100 space-y-1">
-              <span className="font-bold text-amber-900 block">Pertumbuhan Pemahaman (+30.2 Poin)</span>
-              <p className="text-[#645D55] leading-relaxed">
-                Mayoritas peserta baru awalnya belum memahami rasio air beras dan standar holding time. Setelah simulasi lab RnD, skor melonjak signifikan ke rata-rata 88.6.
-              </p>
-            </div>
-            <div className="p-2.5 rounded-lg bg-white border border-amber-100 space-y-1">
-              <span className="font-bold text-amber-900 block">Efektivitas Metode Praktik Langsung</span>
-              <p className="text-[#645D55] leading-relaxed">
-                Metode 70% praktik langsung dan 30% teori terbukti 2.4 kali lebih efektif dibanding pemaparan slide pasif di kelas.
-              </p>
-            </div>
-            <div className="p-2.5 rounded-lg bg-white border border-amber-100 space-y-1">
-              <span className="font-bold text-amber-900 block">Tindak Lanjut OJT</span>
-              <p className="text-[#645D55] leading-relaxed">
-                Pemahaman lisan ini diuji kembali melalui kuis mingguan di modul OJT 30 Hari pada stasiun kerja masing-masing.
-              </p>
-            </div>
-          </div>
+          )}
         </div>
       </section>
 
@@ -1476,12 +1471,12 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
             );
             const avg = crewRecords.length > 0
               ? Number((crewRecords.reduce((s, r) => s + r.skor_akhir, 0) / crewRecords.length).toFixed(1))
-              : 88;
+              : 0;
             setSelectedCrewForCert({
               kruNama: selectedCrewForReport.kruNama,
               kodeOutlet: selectedCrewForReport.kodeOutlet,
               skorAkhir: avg,
-              statusKelulusan: avg >= 85 ? 'Kompeten Mandiri' : 'Lulus Pendampingan',
+              statusKelulusan: avg >= 85 ? 'Kompeten Mandiri' : avg >= 70 ? 'Lulus Pendampingan' : 'Remedial',
             });
             setSelectedCrewForReport(null);
           }}

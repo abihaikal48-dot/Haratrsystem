@@ -381,7 +381,7 @@ export function hitungPenilaianObjektifOnboarding(params: {
     } else if (skorKebersihan < 75) {
       rekomendasiPerbaikan = `Tingkatkan kedisiplinan 5S, pastikan APD terpasang rapi dan area kerja bebas ceceran minyak/darah ayam mentah.`;
     } else if (skorTim < 75) {
-      rekomendasiPerbaikan = `Tingkatkan komunikasi vokal (callout) shift antar stasiun dan koordinasi serah terima pesanan ke kasir/geprek.`;
+      rekomendasiPerbaikan = `Tingkatkan koordinasi dan komunikasi antar rekan di stasiun saat mengoper pesanan ke bagian kasir atau penyajian.`;
     } else if (skorKnowledge < 75) {
       rekomendasiPerbaikan = `Review kembali buku saku SOP stasiun, batas shelf-life produk matang, dan prinsip food safety HACCP.`;
     } else {

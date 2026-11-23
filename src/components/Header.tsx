@@ -2,10 +2,11 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Menu, Search, Bell, Building2,
   ChevronDown, Check, LogOut,
-  CheckCheck, Lock, Users
+  CheckCheck, Lock, Users, RefreshCw
 } from 'lucide-react';
 import { AppUser, Outlet, TNA, KartuKeluhan, HasilUjianKruMingguan, LogAktivitas } from '../types';
 import { getSupabaseStatus, subscribeSupabaseStatus, SupabaseStatus, testSupabaseConnection } from '../lib/supabase';
+import { checkServerStatus, forceSyncAllNow } from '../lib/serverSync';
 import { db } from '../lib/storage';
 import { HaraLogo } from './HaraLogo';
 
@@ -41,6 +42,8 @@ export const Header: React.FC<HeaderProps> = ({
   const [showOutletDropdown, setShowOutletDropdown] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [supabaseStatus, setSupabaseStatus] = useState<SupabaseStatus>(() => getSupabaseStatus());
+  const [serverProxyOnline, setServerProxyOnline] = useState<boolean>(false);
+  const [isManualSyncing, setIsManualSyncing] = useState<boolean>(false);
   const [readNotifIds, setReadNotifIds] = useState<Set<string>>(new Set());
   const [notifTick, setNotifTick] = useState(0);
 
@@ -51,15 +54,23 @@ export const Header: React.FC<HeaderProps> = ({
     let isMounted = true;
     const checkPing = async () => {
       try {
-        await testSupabaseConnection();
+        const [directRes, srvStatus] = await Promise.all([
+          testSupabaseConnection().catch(() => ({ success: false })),
+          checkServerStatus().catch(() => ({ online: false, supabaseConfigured: false })),
+        ]);
+        if (isMounted) {
+          setServerProxyOnline(Boolean(srvStatus.online && srvStatus.supabaseConfigured));
+          if (directRes.success || (srvStatus.online && srvStatus.supabaseConfigured)) {
+            setSupabaseStatus('connected');
+          }
+        }
       } catch {
         // Status updated via subscribeSupabaseStatus
       }
-      void isMounted;
     };
 
     checkPing();
-    const interval = setInterval(checkPing, 45000);
+    const interval = setInterval(checkPing, 30000);
 
     return () => {
       isMounted = false;
@@ -68,6 +79,22 @@ export const Header: React.FC<HeaderProps> = ({
       clearInterval(interval);
     };
   }, []);
+
+  const handleManualSync = async () => {
+    if (isManualSyncing) return;
+    setIsManualSyncing(true);
+    try {
+      const res = await forceSyncAllNow();
+      if (res.connected) {
+        setSupabaseStatus('connected');
+        setServerProxyOnline(true);
+      }
+    } finally {
+      setTimeout(() => setIsManualSyncing(false), 450);
+    }
+  };
+
+  const isCloudOnline = supabaseStatus === 'connected' || serverProxyOnline;
 
   // Notifications State derived dynamically from DB records
   const [notifFilter, setNotifFilter] = useState<'ALL' | 'UNREAD'>('ALL');
@@ -153,16 +180,16 @@ export const Header: React.FC<HeaderProps> = ({
       : outlets.find((o) => o.kode_outlet === selectedOutletCode)?.nama_outlet || selectedOutletCode;
 
   return (
-    <header className="sticky top-2 sm:top-3 z-30 max-w-7xl w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] mx-auto my-2 sm:my-3 px-3.5 sm:px-5 py-2 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between gap-2 select-none transition-all">
+    <header className="sticky top-0 md:top-3 z-30 max-w-7xl w-full md:w-[calc(100%-2rem)] mx-auto md:my-3 px-3 sm:px-5 h-14 md:h-auto md:py-2 bg-white/95 backdrop-blur-md md:rounded-2xl border-b md:border border-slate-200 flex items-center justify-between gap-2 select-none transition-all">
       {/* Zone 1 (Kiri): Menu trigger mobile + Brand badge + Outlet Selector */}
-      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <button
           type="button"
-          className="md:hidden p-2 text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer transition-colors shrink-0"
+          className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer transition-colors shrink-0"
           onClick={onOpenMobileSidebar}
           aria-label="Buka Menu Navigasi"
         >
-          <Menu size={18} />
+          <Menu size={19} />
         </button>
 
         {/* Brand Mini Capsule for Desktop */}
@@ -178,11 +205,11 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => setShowOutletDropdown(!showOutletDropdown)}
-            className="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+            className="min-h-[40px] md:min-h-[34px] flex items-center gap-1.5 sm:gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors cursor-pointer whitespace-nowrap"
             title="Ubah Filter Cakupan Outlet"
           >
             <Building2 size={13} className="text-[#96171B] shrink-0" />
-            <span className="max-w-[130px] sm:max-w-[190px] truncate">
+            <span className="max-w-[120px] sm:max-w-[190px] truncate">
               {selectedOutletName}
             </span>
             <ChevronDown size={12} className="text-slate-400 shrink-0" />
@@ -240,10 +267,10 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={onOpenCommandPalette}
-          className="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs text-slate-600 font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="min-h-[44px] min-w-[44px] md:min-h-[34px] md:min-w-0 flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs text-slate-600 font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
           title="Buka Pencarian Cepat (Ctrl+K)"
         >
-          <Search size={13} className="text-slate-400 shrink-0" />
+          <Search size={14} className="text-slate-400 shrink-0" />
           <span className="hidden sm:inline text-xs">Cari modul...</span>
           <kbd className="hidden md:inline bg-white px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 text-slate-400 font-mono">
             ⌘K
@@ -263,21 +290,22 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         )}
 
-        {/* Passive Read-Only Connection Status Indicator (Zero clickable DB access) */}
-        <div
+        {/* Live Cloud Sync Indicator & Manual Refresh Trigger */}
+        <button
+          type="button"
+          onClick={handleManualSync}
+          disabled={isManualSyncing}
           aria-live="polite"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-600 select-none whitespace-nowrap shrink-0"
+          className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition-colors cursor-pointer whitespace-nowrap shrink-0"
           title={
-            supabaseStatus === 'connected'
-              ? 'Status Jaringan Cloud: Online'
-              : supabaseStatus === 'connecting'
-              ? 'Status Jaringan Cloud: Menyambungkan'
-              : 'Status Jaringan Cloud: Offline'
+            isCloudOnline
+              ? 'Terhubung ke Supabase Cloud · Klik untuk sinkronkan data terbaru'
+              : 'Menyambungkan ke database cloud · Klik untuk coba ulang'
           }
         >
           <span
             className={`w-2 h-2 rounded-full shrink-0 ${
-              supabaseStatus === 'connected'
+              isCloudOnline
                 ? 'bg-emerald-500'
                 : supabaseStatus === 'connecting'
                 ? 'bg-amber-500'
@@ -285,9 +313,13 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           />
           <span className="hidden sm:inline font-semibold text-slate-700">
-            {supabaseStatus === 'connected' ? 'Online' : supabaseStatus === 'connecting' ? 'Sync' : 'Offline'}
+            {isManualSyncing ? 'Menyinkron...' : isCloudOnline ? 'Terhubung' : 'Offline'}
           </span>
-        </div>
+          <RefreshCw
+            size={12}
+            className={`text-slate-400 shrink-0 ${isManualSyncing ? 'animate-spin text-[#96171B]' : ''}`}
+          />
+        </button>
 
         {/* Notification Bell */}
         <div className="relative">

@@ -6,6 +6,7 @@ import {
   Info, ShieldCheck, User, Users, Store, Zap, RefreshCw,
   Thermometer, Scale, BookOpen, Plus, Sparkles,
   Edit2, Edit3, Save, Trash2, Layers, HelpCircle, Eye, Printer, ChevronRight,
+  ChevronLeft, ChevronDown, ArrowUp, ArrowDown, UserPlus,
   ClipboardCheck, Building2, Flame, Download, GraduationCap,
   ExternalLink, FileSpreadsheet, Copy
 } from 'lucide-react';
@@ -19,6 +20,11 @@ import {
   buildAdjustTimerFields,
   tickTimerFields
 } from '../../lib/timerPersistence';
+import {
+  calculateOnboardingPracticeScore,
+  computeComposite503020,
+  SCORING_WEIGHT_VERSION
+} from '../../lib/onboardingScoring';
 import {
   Kru, Outlet, Division, OnboardingBatch,
   PenilaianPraktikOnboardingProduk, PenilaianJobdeskStasiun,
@@ -40,6 +46,8 @@ import {
 } from '../../data/haraObjectiveRubrics';
 import { MiniCertificateModal } from './MiniCertificateModal';
 import { CrewOnboardingReportModal } from './CrewOnboardingReportModal';
+import { TrainerNotesTab } from './TrainerNotesTab';
+import { PracticeAnalyticsCharts } from './PracticeAnalyticsCharts';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import {
   syncPenilaianToGoogleSheets,
@@ -207,6 +215,8 @@ export interface ProductPracticeState {
   suhuMinyakProbe: number;
   gramaturAktual: number;
   catatanTrainer?: string;
+  catatanKebersihan?: string;
+  catatanKerjasama?: string;
   waktuMulai?: string;
 }
 
@@ -219,7 +229,7 @@ export interface AssessmentSessionTab {
   outletCode: string;
   day: 'Day 1' | 'Day 2';
   batch: string;
-  station: 'Station 1' | 'Station 2' | 'Station 3' | 'All Crew';
+  station: 'Station 1' | 'Station 2';
   productNama: string;
   productQueue?: string[];
   currentProductIndex?: number;
@@ -236,6 +246,8 @@ export interface AssessmentSessionTab {
   skorKebersihan?: number;
   skorKerjasama?: number;
   catatanTrainer: string;
+  catatanKebersihan?: string;
+  catatanKerjasama?: string;
   productNotes?: Record<string, string>;
   productStates?: Record<string, ProductPracticeState>;
   isSaved?: boolean;
@@ -245,11 +257,12 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
   selectedOutletCode,
   onOpenFullAuditLog,
 }) => {
-  // Navigation Sub-Tab: 'produk' vs 'riwayat' vs 'jobdesk' vs 'tim' vs 'analitik_outlet' with resilient localStorage persistence
+  // Navigation Sub-Tab: 'produk' | 'jobdesk' (Catatan Trainer Kebersihan & Tim) | 'riwayat' | 'analitik_outlet'
   const [activeSubTab, setActiveSubTab] = useState<'produk' | 'riwayat' | 'jobdesk' | 'tim' | 'analitik_outlet'>(() => {
     try {
       const saved = localStorage.getItem('hara_onboarding_active_subtab');
-      if (saved && ['produk', 'riwayat', 'jobdesk', 'tim', 'analitik_outlet'].includes(saved)) {
+      if (saved === 'tim') return 'jobdesk';
+      if (saved && ['produk', 'riwayat', 'jobdesk', 'analitik_outlet'].includes(saved)) {
         return saved as any;
       }
     } catch {}
@@ -475,12 +488,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       timerBaseSeconds: 0,
       timerStartedAt: null,
       isTimerRunning: false,
-      suhuMinyakProbe: prodDef.targetSuhuMinyak || 160,
+      suhuMinyakProbe: 0,
       gramaturAktual: prodDef.targetGramatur || 0,
       stepChecklist: prodDef.langkahSOP.map(s => ({ nomor: s.nomor, langkah: s.teks, tercapai: true, isKritis: s.isKritis })),
       knowledgeAnswers: { 0: true, 1: true, 2: true, 3: true, 4: true },
       skorKnowledge: 100,
       catatanTrainer: '',
+      catatanKebersihan: '',
+      catatanKerjasama: '',
       productNotes: {},
       isSaved: false,
     }];
@@ -540,6 +555,30 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
   const [productSearchQuery, setProductSearchQuery] = useState('');
   const [pickerDayFilter, setPickerDayFilter] = useState<'ALL' | 'Day 1' | 'Day 2'>('ALL');
   const [pickerStationFilter, setPickerStationFilter] = useState<string>('ALL');
+  const [pickerTypeFilter, setPickerTypeFilter] = useState<'ALL' | 'satuan' | 'gabungan'>('ALL');
+
+  // Custom Produk Gabungan Builder State (di dalam Pilih & Atur Menu SOP)
+  const [isGabunganBuilderOpen, setIsGabunganBuilderOpen] = useState(false);
+  const [gabunganSelectedIds, setGabunganSelectedIds] = useState<string[]>([]);
+  const [gabunganCustomName, setGabunganCustomName] = useState('');
+  const [gabunganStation, setGabunganStation] = useState<'Station 1' | 'Station 2'>('Station 1');
+  const [gabunganDay, setGabunganDay] = useState<'Day 1' | 'Day 2'>('Day 1');
+  const [gabunganTargetMenit, setGabunganTargetMenit] = useState<number>(15);
+
+  // Catatan Trainer (Kebersihan & Kerjasama - Non-Skor) Standalone Form State
+  const [noteKebersihanInput, setNoteKebersihanInput] = useState('');
+  const [noteKerjasamaInput, setNoteKerjasamaInput] = useState('');
+  const [noteTargetMode, setNoteTargetMode] = useState<'individu' | 'tim'>('individu');
+
+  // Upgraded Safe Participant Switcher & Searchable Participant Picker States
+  const [isCrewPickerOpen, setIsCrewPickerOpen] = useState(false);
+  const [crewPickerMode, setCrewPickerMode] = useState<'replace' | 'new_tab'>('replace');
+  const [crewPickerSearch, setCrewPickerSearch] = useState('');
+  const [crewPickerFilter, setCrewPickerFilter] = useState<'ALL' | 'UNASSESSED' | 'UNOPENED'>('ALL');
+  const [isSessionSwitcherOpen, setIsSessionSwitcherOpen] = useState(false);
+  const [sessionSwitcherSearch, setSessionSwitcherSearch] = useState('');
+  const [batchCrewSearch, setBatchCrewSearch] = useState('');
+  const [batchCrewFilter, setBatchCrewFilter] = useState<'ALL' | 'UNOPENED' | 'UNASSESSED'>('ALL');
 
   // Google Sheet Link & Sync Modal State
   const [isSheetLinkModalOpen, setIsSheetLinkModalOpen] = useState(false);
@@ -558,7 +597,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
   const [newProdName, setNewProdName] = useState('');
   const [newProdKode, setNewProdKode] = useState('');
   const [newProdDay, setNewProdDay] = useState<'Day 1' | 'Day 2'>('Day 1');
-  const [newProdStation, setNewProdStation] = useState<'Station 1' | 'Station 2' | 'Station 3' | 'All Crew'>('Station 1');
+  const [newProdStation, setNewProdStation] = useState<'Station 1' | 'Station 2'>('Station 1');
   const [newProdDivisi, setNewProdDivisi] = useState<Division>('Kitchen');
   const [newProdStdDetik, setNewProdStdDetik] = useState(300);
   const [newProdDeskripsi, setNewProdDeskripsi] = useState('');
@@ -827,12 +866,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       timerBaseSeconds: 0,
       timerStartedAt: null,
       isTimerRunning: false,
-      suhuMinyakProbe: prodDef.targetSuhuMinyak || 160,
+      suhuMinyakProbe: 0,
       gramaturAktual: prodDef.targetGramatur || 0,
       stepChecklist: getInitialStepsForProduct(prodDef.nama),
       knowledgeAnswers: { 0: true, 1: true, 2: true, 3: true, 4: true },
       skorKnowledge: 100,
       catatanTrainer: '',
+      catatanKebersihan: '',
+      catatanKerjasama: '',
       productNotes: {},
       productStates: {},
       isSaved: false,
@@ -1059,9 +1100,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       stepChecklist: activeChecklist,
       knowledgeAnswers: activeSession.knowledgeAnswers,
       skorKnowledge: activeSession.skorKnowledge,
-      suhuMinyakProbe: activeSession.suhuMinyakProbe,
+      suhuMinyakProbe: 0,
       gramaturAktual: activeSession.gramaturAktual,
       catatanTrainer: activeSession.catatanTrainer,
+      catatanKebersihan: activeSession.catatanKebersihan || '',
+      catatanKerjasama: activeSession.catatanKerjasama || '',
     };
 
     const updatedProductStates: Record<string, ProductPracticeState> = {
@@ -1098,7 +1141,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       productNama: targetProd.nama,
       day: targetProd.day,
       batch: targetProd.batch,
-      station: targetProd.station,
+      station: targetProd.station === 'Station 2' ? 'Station 2' : 'Station 1',
       timerSeconds: nextTimerSeconds,
       timerBaseSeconds: nextTimerBaseSeconds,
       timerStartedAt: nextTimerStartedAt,
@@ -1106,9 +1149,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       stepChecklist: nextSteps,
       knowledgeAnswers: targetState ? targetState.knowledgeAnswers : { 0: true, 1: true, 2: true, 3: true, 4: true },
       skorKnowledge: targetState ? targetState.skorKnowledge : 100,
-      suhuMinyakProbe: targetState ? targetState.suhuMinyakProbe : (targetProd.targetSuhuMinyak || 160),
+      suhuMinyakProbe: 0,
       gramaturAktual: targetState ? targetState.gramaturAktual : (targetProd.targetGramatur || 0),
       catatanTrainer: targetState ? (targetState.catatanTrainer || '') : (activeSession.productNotes?.[targetProd.nama] || ''),
+      catatanKebersihan: targetState ? (targetState.catatanKebersihan || '') : '',
+      catatanKerjasama: targetState ? (targetState.catatanKerjasama || '') : '',
       productStates: updatedProductStates,
       isSaved: false,
     });
@@ -1116,14 +1161,9 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     showToast(`Beralih ke: ${targetProd.nama} ${nextIsTimerRunning ? '(Timer berjalan)' : ''}`);
   };
 
-  // Hapus menu dari antrean produk secara aman, presisi dan sinkron
-  const handleRemoveProductFromQueue = (idxToRemove: number, e?: React.MouseEvent) => {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
+  // Eksekusi penghapusan menu dari antrean produk secara aman & sinkron
+  const executeRemoveProductFromQueue = (idxToRemove: number) => {
     if (!activeSession) return;
-
     const currentQueue = activeSession.productQueue && activeSession.productQueue.length > 0
       ? [...activeSession.productQueue]
       : [activeSession.productNama];
@@ -1139,13 +1179,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     const newQueue = currentQueue.filter((_, qIdx) => qIdx !== idxToRemove);
     const currentActiveIdx = activeSession.currentProductIndex || 0;
 
-    // Jika yang dihapus adalah produk yang sedang aktif diuji
     if (idxToRemove === currentActiveIdx || removedProductName === activeSession.productNama) {
       const nextIdx = Math.min(idxToRemove, newQueue.length - 1);
       const nextProdName = newQueue[nextIdx];
       switchSessionProduct(nextProdName, nextIdx, newQueue);
     } else {
-      // Jika yang dihapus produk lain dalam antrean
       const newActiveIdx = newQueue.indexOf(activeSession.productNama);
       updateActiveSession({
         productQueue: newQueue,
@@ -1153,7 +1191,220 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       });
     }
 
-    showToast(`Menu "${removedProductName}" berhasil dihapus dari antrean.`);
+    showToast(`Menu "${removedProductName}" dihapus dari antrean.`);
+  };
+
+  // Hapus menu dari antrean dengan proteksi konfirmasi jika timer sudah berjalan
+  const handleRemoveProductFromQueue = (idxToRemove: number, e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (!activeSession) return;
+
+    const currentQueue = activeSession.productQueue && activeSession.productQueue.length > 0
+      ? [...activeSession.productQueue]
+      : [activeSession.productNama];
+
+    if (currentQueue.length <= 1) {
+      showToast('Minimal harus ada 1 menu SOP dalam antrean praktik.');
+      return;
+    }
+    if (idxToRemove < 0 || idxToRemove >= currentQueue.length) return;
+
+    const targetName = currentQueue[idxToRemove];
+    const isCurrentProd = targetName === activeSession.productNama;
+    const savedProdState = activeSession.productStates?.[targetName];
+    const elapsedSecs = isCurrentProd
+      ? activeSession.timerSeconds
+      : (savedProdState?.timerSeconds || 0);
+    const isRunning = isCurrentProd
+      ? activeSession.isTimerRunning
+      : Boolean(savedProdState?.isTimerRunning);
+
+    if (elapsedSecs > 0 || isRunning) {
+      setConfirmModalConfig({
+        isOpen: true,
+        title: `Hapus Menu "${targetName}" dari Antrean?`,
+        message: `Menu ini sudah memiliki catatan waktu stopwatch (${formatTime(elapsedSecs)})${isRunning ? ' dan timer masih berjalan' : ''}. Menghapusnya akan mengeluarkan menu dari antrean aktif peserta.`,
+        detailText: 'Data nilai yang sudah pernah disimpan ke riwayat tetap aman.',
+        onConfirm: () => {
+          executeRemoveProductFromQueue(idxToRemove);
+          setConfirmModalConfig(prev => ({ ...prev, isOpen: false }));
+        },
+      });
+      return;
+    }
+
+    executeRemoveProductFromQueue(idxToRemove);
+  };
+
+  // Ubah urutan antrean produk (Naik / Turun) secara aman
+  const handleMoveProductInQueue = (idx: number, direction: -1 | 1) => {
+    if (!activeSession) return;
+    const currentQueue = activeSession.productQueue && activeSession.productQueue.length > 0
+      ? [...activeSession.productQueue]
+      : [activeSession.productNama];
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= currentQueue.length) return;
+
+    const swapped = [...currentQueue];
+    [swapped[idx], swapped[targetIdx]] = [swapped[targetIdx], swapped[idx]];
+    const newActiveIdx = swapped.indexOf(activeSession.productNama);
+
+    updateActiveSession({
+      productQueue: swapped,
+      currentProductIndex: newActiveIdx >= 0 ? newActiveIdx : 0,
+    });
+  };
+
+  // Terapkan paket preset menu SOP dalam 1 klik (Day 1 / Day 2 / Station 1 / Station 2 / Gabungan)
+  const handleApplyProductPreset = (presetKey: 'DAY1' | 'DAY2' | 'ST1' | 'ST2' | 'GABUNGAN') => {
+    if (!activeSession) return;
+    const matched = allAvailableProducts.filter((p) => {
+      if (presetKey === 'DAY1') return p.day === 'Day 1' && (p.tipeProduk || 'satuan') === 'satuan';
+      if (presetKey === 'DAY2') return p.day === 'Day 2' && (p.tipeProduk || 'satuan') === 'satuan';
+      if (presetKey === 'ST1') return p.station === 'Station 1';
+      if (presetKey === 'ST2') return p.station === 'Station 2';
+      if (presetKey === 'GABUNGAN') return p.tipeProduk === 'gabungan';
+      return false;
+    });
+    if (matched.length === 0) return;
+
+    const currentQueue = activeSession.productQueue && activeSession.productQueue.length > 0
+      ? [...activeSession.productQueue]
+      : [activeSession.productNama];
+    const toAdd = matched.map((m) => m.nama).filter((n) => !currentQueue.includes(n));
+    if (toAdd.length === 0) {
+      showToast('Semua menu dalam paket ini sudah ada di antrean.');
+      return;
+    }
+    const mergedQueue = [...currentQueue, ...toAdd];
+    updateActiveSession({ productQueue: mergedQueue });
+    showToast(`${toAdd.length} menu SOP ditambahkan ke antrean (${mergedQueue.length} total).`);
+  };
+
+  // Buat Produk Gabungan Custom (menggabungkan 2+ produk satuan menjadi 1 paket uji terpadu)
+  const handleCreateCustomGabunganProduct = () => {
+    const selectedItems = allAvailableProducts.filter(
+      (p) => gabunganSelectedIds.includes(p.id) && (p.tipeProduk || 'satuan') === 'satuan'
+    );
+    if (selectedItems.length < 2) {
+      showToast('Pilih minimal 2 produk satuan untuk digabungkan.');
+      return;
+    }
+
+    const defaultCombinedName = `Gabungan: ${selectedItems.map((i) => i.nama).join(' + ')}`;
+    const finalName = gabunganCustomName.trim() || defaultCombinedName;
+    const totalDetik = Math.max(60, Math.round((gabunganTargetMenit || 10) * 60));
+
+    // Gabungkan langkah SOP & pertanyaan knowledge dari seluruh komponen produk
+    const mergedSteps: { nomor: number; teks: string; isKritis?: boolean }[] = [];
+    let stepCounter = 1;
+    selectedItems.forEach((item) => {
+      const topSteps = (item.langkahSOP || []).filter((s) => s.isKritis).slice(0, 2);
+      const fallbackSteps = topSteps.length > 0 ? topSteps : (item.langkahSOP || []).slice(0, 2);
+      fallbackSteps.forEach((st) => {
+        mergedSteps.push({
+          nomor: stepCounter++,
+          teks: `[${item.nama}] ${st.teks}`,
+          isKritis: Boolean(st.isKritis),
+        });
+      });
+    });
+
+    const mergedQuestions = selectedItems
+      .flatMap((item) => (item.autoQuestions || []).slice(0, 1).map((q) => ({
+        tanya: `[${item.nama}] ${q.tanya}`,
+        kunci: q.kunci,
+      })))
+      .slice(0, 4);
+
+    const mergedTitikKritis = selectedItems.flatMap((item) => (item.titikKritis || []).slice(0, 2));
+
+    const newGabungan: OnboardingProductItem = {
+      id: `gab-custom-${Date.now()}`,
+      nama: finalName,
+      kode: `HC-GAB-${gabunganStation === 'Station 1' ? 'S1' : 'S2'}-${String(customProducts.length + 1).padStart(2, '0')}`,
+      day: gabunganDay,
+      batch: gabunganDay === 'Day 1' ? 'Batch 1' : 'Batch 2',
+      station: gabunganStation,
+      stationLabel: gabunganStation,
+      tipeProduk: 'gabungan',
+      komponenProduk: selectedItems.map((i) => i.nama),
+      divisi: selectedItems[0].divisi || 'Kitchen',
+      stdDetik: totalDetik,
+      targetWaktuMenit: Number((totalDetik / 60).toFixed(1)),
+      requiresOilTemp: false,
+      requiresGramatur: selectedItems.some((i) => i.requiresGramatur),
+      deskripsi: `Simulasi produk gabungan ${selectedItems.length} menu di ${gabunganStation}: ${selectedItems.map((i) => i.nama).join(', ')}.`,
+      titikKritis: mergedTitikKritis,
+      langkahSOP: mergedSteps,
+      autoQuestions: mergedQuestions.length > 0 ? mergedQuestions : [
+        {
+          tanya: `Apa prioritas urutan pengerjaan pada paket gabungan ${selectedItems.map((i) => i.nama).join(' + ')}?`,
+          kunci: 'Dahulukan proses dengan durasi pemasakan terlama agar seluruh menu matang tepat waktu dan disajikan hangat bersamaan.',
+        },
+      ],
+      tahapanWaktu: {
+        persiapanDetik: Math.round(totalDetik * 0.2),
+        prosesMasakDetik: Math.round(totalDetik * 0.65),
+        finishingPlatingDetik: Math.round(totalDetik * 0.15),
+        persiapanMenit: Number(((totalDetik * 0.2) / 60).toFixed(1)),
+        prosesMasakMenit: Number(((totalDetik * 0.65) / 60).toFixed(1)),
+        finishingPlatingMenit: Number(((totalDetik * 0.15) / 60).toFixed(1)),
+        keterangan: `Simulasi gabungan ${selectedItems.length} menu (${Math.round(totalDetik / 60)} menit total)`,
+      },
+    };
+
+    const updatedCustom = [...customProducts, newGabungan];
+    setCustomProducts(updatedCustom);
+    db.setTable('bank_sop_products', updatedCustom);
+    import('../../lib/supabase').then(({ syncRecordToSupabase }) => {
+      syncRecordToSupabase('bank_sop_products', newGabungan).catch(() => {});
+    }).catch(() => {});
+
+    // Tambahkan langsung ke antrean dan jadikan produk aktif
+    if (activeSession) {
+      const existingQueue = activeSession.productQueue && activeSession.productQueue.length > 0
+        ? [...activeSession.productQueue]
+        : [activeSession.productNama];
+      const nextQueue = existingQueue.includes(newGabungan.nama)
+        ? existingQueue
+        : [...existingQueue, newGabungan.nama];
+      updateActiveSession({
+        productQueue: nextQueue,
+        currentProductIndex: nextQueue.indexOf(newGabungan.nama),
+        productNama: newGabungan.nama,
+        day: newGabungan.day,
+        batch: newGabungan.batch,
+        station: newGabungan.station,
+        timerSeconds: 0,
+        timerBaseSeconds: 0,
+        timerStartedAt: null,
+        isTimerRunning: false,
+        stepChecklist: newGabungan.langkahSOP.map((s) => ({
+          nomor: s.nomor,
+          langkah: s.teks,
+          tercapai: true,
+          isKritis: s.isKritis,
+        })),
+        knowledgeAnswers: { 0: true, 1: true, 2: true, 3: true },
+        skorKnowledge: 100,
+        suhuMinyakProbe: 0,
+        gramaturAktual: 0,
+        catatanTrainer: '',
+        catatanKebersihan: '',
+        catatanKerjasama: '',
+        isSaved: false,
+      });
+    }
+
+    setGabunganSelectedIds([]);
+    setGabunganCustomName('');
+    setIsGabunganBuilderOpen(false);
+    setIsProductPickerOpen(false);
+    showToast(`Produk gabungan "${newGabungan.nama}" dibuat & siap diuji!`);
   };
 
   // Format Time mm:ss
@@ -1171,13 +1422,15 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
         const matchName = p.nama.toLowerCase().includes(q);
         const matchStation = p.stationLabel.toLowerCase().includes(q);
         const matchDesc = p.deskripsi.toLowerCase().includes(q);
-        if (!matchName && !matchStation && !matchDesc) return false;
+        const matchKomponen = (p.komponenProduk || []).some((k) => k.toLowerCase().includes(q));
+        if (!matchName && !matchStation && !matchDesc && !matchKomponen) return false;
       }
       if (pickerDayFilter !== 'ALL' && p.day !== pickerDayFilter) return false;
       if (pickerStationFilter !== 'ALL' && p.station !== pickerStationFilter) return false;
+      if (pickerTypeFilter !== 'ALL' && (p.tipeProduk || 'satuan') !== pickerTypeFilter) return false;
       return true;
     });
-  }, [allAvailableProducts, productSearchQuery, pickerDayFilter, pickerStationFilter]);
+  }, [allAvailableProducts, productSearchQuery, pickerDayFilter, pickerStationFilter, pickerTypeFilter]);
 
   // Add new concurrent session tab
   const handleAddNewSession = () => {
@@ -1219,18 +1472,82 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     setSelectedBatchCrewIds([]);
   };
 
-  // Close a session tab
-  const handleCloseSession = (sessionId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
+  // Close a session tab safely with confirmation so swiping/switching never accidentally deletes a participant
+  const handleCloseSession = (sessionId: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
     if (sessions.length <= 1) {
       showToast('Minimal harus ada 1 sesi penilaian aktif.');
       return;
     }
-    const remaining = sessions.filter(s => s.id !== sessionId);
-    setSessions(remaining);
-    if (activeTabId === sessionId) {
-      setActiveTabId(remaining[0].id);
+    const target = sessions.find(s => s.id === sessionId);
+    if (!target) return;
+    const displayName = target.isManualName
+      ? (target.manualNameInput.trim() || 'Peserta Mandiri')
+      : target.namaKru;
+
+    setConfirmModalConfig({
+      isOpen: true,
+      title: `Tutup Tab Peserta "${displayName}"?`,
+      message: target.isTimerRunning
+        ? `Timer peserta ini sedang berjalan (${formatTime(target.timerSeconds)}). Yakin ingin menutup tab penilaian ini?`
+        : target.timerSeconds > 0 && !target.isSaved
+        ? `Draft stopwatch (${formatTime(target.timerSeconds)}) untuk "${target.productNama}" belum disimpan. Yakin ingin menutup tab ini?`
+        : `Tab sesi untuk ${displayName} akan ditutup dari daftar aktif.`,
+      detailText: 'Penilaian yang sudah disimpan ke riwayat tidak akan terhapus.',
+      onConfirm: () => {
+        setSessions(prev => {
+          if (prev.length <= 1) return prev;
+          const remaining = prev.filter(s => s.id !== sessionId);
+          if (activeTabId === sessionId && remaining.length > 0) {
+            setActiveTabId(remaining[0].id);
+          }
+          return remaining;
+        });
+        setIsSessionSwitcherOpen(false);
+        showToast(`Tab peserta "${displayName}" ditutup.`);
+        setConfirmModalConfig(prev => ({ ...prev, isOpen: false }));
+      },
+    });
+  };
+
+  // Switch active participant tab cleanly with Prev/Next navigation
+  const handleStepSession = (delta: -1 | 1) => {
+    if (sessions.length <= 1) return;
+    const curIdx = sessions.findIndex(s => s.id === activeTabId);
+    if (curIdx < 0) return;
+    const nextIdx = (curIdx + delta + sessions.length) % sessions.length;
+    setActiveTabId(sessions[nextIdx].id);
+  };
+
+  // Select a crew member from the upgraded Searchable Participant Picker Modal
+  const handleSelectCrewFromPicker = (k: Kru, mode: 'replace' | 'new_tab') => {
+    const existingTab = sessions.find(s => !s.isManualName && s.kruId === k.id);
+    if (mode === 'new_tab') {
+      if (existingTab) {
+        setActiveTabId(existingTab.id);
+        setIsCrewPickerOpen(false);
+        showToast(`Beralih ke tab aktif ${k.nama_kru}.`);
+        return;
+      }
+      const currentProduct = activeSession?.productNama || allAvailableProducts[0]?.nama || 'Nasi 4 Cup';
+      const newSess = createNewSession(k, currentProduct);
+      setSessions(prev => [...prev, newSess]);
+      setActiveTabId(newSess.id);
+      setIsCrewPickerOpen(false);
+      showToast(`Tab baru dibuka untuk ${k.nama_kru}.`);
+      return;
     }
+
+    // Replace active session's participant
+    updateActiveSession({
+      isManualName: false,
+      manualNameInput: '',
+      kruId: k.id,
+      namaKru: k.nama_kru,
+      outletCode: k.kode_outlet,
+    });
+    setIsCrewPickerOpen(false);
+    showToast(`Peserta aktif diganti ke ${k.nama_kru}.`);
   };
 
   // =========================================================================
@@ -1470,108 +1787,31 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
   };
 
   // =========================================================================
-  // KALKULASI SKOR INDIVIDU (PROSEDUR 40%, WAKTU AKUMULASI 30%, KNOWLEDGE 30%)
+  // KALKULASI SKOR INDIVIDU BAKU (PROSEDUR 50%, WAKTU SOS 30%, KNOWLEDGE SOP 20%)
+  // Knowledge terikat langsung pada langkah prosedur & batas titik kritis
   // =========================================================================
   const calculatedScores = useMemo(() => {
     if (!activeSession || !currentProductDef) {
-      return {
-        skorProsedur: 100,
-        skorWaktu: 100,
-        skorKnowledge: 100,
-        skorAkhir: 100,
-        isKompetenMandiri: true,
-        isLulusPendampingan: false,
-        isRemedial: false,
-        statusKelulusan: 'KOMPETEN MANDIRI',
-        hasTitikKritisViolation: false,
-        failedCriticalPoints: [] as string[],
-        timeDiff: 0,
-      };
+      return calculateOnboardingPracticeScore({
+        checklist: [],
+        actualSeconds: 0,
+        targetSeconds: 300,
+        knowledgeAnswers: {},
+        rawKnowledgeFallback: 100,
+      });
     }
 
-    // 1. Prosedur Langkah SOP (Bobot: 40%) - Strictly based on activeChecklist of currentProductDef
-    const totalSteps = activeChecklist.length;
-    const passedSteps = activeChecklist.filter(s => s.tercapai).length;
-    let skorProsedur = totalSteps > 0 ? Math.round((passedSteps / totalSteps) * 100) : 100;
-
-    // Check critical point violations
-    const missedKritis = activeChecklist.filter(s => s.isKritis && !s.tercapai);
-    const failedCriticalPoints = missedKritis.map(m => m.langkah);
-
-    // Suhu fryer critical check (jika ada)
-    if (currentProductDef.requiresOilTemp && currentProductDef.targetSuhuMinyak) {
-      const tempDiff = Math.abs((activeSession.suhuMinyakProbe || 0) - currentProductDef.targetSuhuMinyak);
-      if (tempDiff > 5) {
-        failedCriticalPoints.push(`Deviasi Suhu Fryer (${activeSession.suhuMinyakProbe}°C vs Target ${currentProductDef.targetSuhuMinyak}°C)`);
-      }
-    }
-
-    const hasTitikKritisViolation = failedCriticalPoints.length > 0;
-    if (hasTitikKritisViolation) {
-      skorProsedur = Math.min(skorProsedur, 60);
-    }
-
-    // 2. Kecepatan Waktu Akumulasi SOS (Bobot: 40%) - Strict Curve
-    const targetDetik = currentProductDef.stdDetik;
-    const actualDetik = activeSession.timerSeconds;
-    const timeDiff = actualDetik - targetDetik;
-    let skorWaktu = 100;
-    if (actualDetik > targetDetik && targetDetik > 0) {
-      const overSec = actualDetik - targetDetik;
-      const overPct = (overSec / targetDetik) * 100;
-      // Deduct 2 points for every 1% delay over target time
-      skorWaktu = Math.max(0, Math.round(100 - overPct * 2));
-    }
-
-    // 3. Knowledge SOP Lisan (Bobot: 20%)
-    const skorKnowledge = activeSession.skorKnowledge;
-
-    // Nilai Sikap 5S & Kerjasama Tim
-    const skorKebersihan = activeSession.skorKebersihan ?? 90;
-    const skorKerjaSama = activeSession.skorKerjasama ?? 90;
-    const subskorTeknis = Math.round(skorProsedur * 0.40 + skorWaktu * 0.40 + skorKnowledge * 0.20);
-    const subskorSikap = Math.round((skorKebersihan * 0.5) + (skorKerjaSama * 0.5));
-
-    // Nilai Akhir Komposit: Prosedur 40% + Waktu SOS 40% + Knowledge 20% = 100%
-    let skorAkhir = Math.round(
-      skorProsedur * 0.40 +
-      skorWaktu * 0.40 +
-      skorKnowledge * 0.20
-    );
-
-    if (hasTitikKritisViolation) {
-      skorAkhir = Math.min(skorAkhir, 69);
-    }
-
-    const isKompetenMandiri = skorAkhir >= 85 && !hasTitikKritisViolation;
-    const isLulusKompeten = skorAkhir >= 70 && skorAkhir < 85 && !hasTitikKritisViolation;
-    const isRemedial = skorAkhir < 70 || hasTitikKritisViolation;
-
-    const statusKelulusan = isKompetenMandiri
-      ? 'LULUS MAHIR (GRADE A)'
-      : isLulusKompeten
-      ? 'LULUS KOMPETEN (KKM ≥ 70)'
-      : 'WAJIB REMEDIAL (< 70)';
-
-    return {
-      skorProsedur,
-      skorWaktu,
-      skorKnowledge,
-      skorKebersihan,
-      skorKerjaSama,
-      skorKeaktifan: 90,
-      skorKetepatan: skorProsedur,
-      subskorTeknis,
-      subskorSikap,
-      skorAkhir,
-      isKompetenMandiri,
-      isLulusKompeten,
-      isRemedial,
-      statusKelulusan,
-      hasTitikKritisViolation,
-      failedCriticalPoints,
-      timeDiff,
-    };
+    return calculateOnboardingPracticeScore({
+      checklist: activeChecklist,
+      actualSeconds: activeSession.timerSeconds,
+      targetSeconds: currentProductDef.stdDetik,
+      knowledgeAnswers: activeSession.knowledgeAnswers || {},
+      rawKnowledgeFallback: activeSession.skorKnowledge,
+      product: currentProductDef,
+      suhuMinyakProbe: activeSession.suhuMinyakProbe,
+      skorKebersihan: activeSession.skorKebersihan ?? 90,
+      skorKerjasama: activeSession.skorKerjasama ?? 90,
+    });
   }, [activeSession, currentProductDef, activeChecklist]);
 
   // Handle Save / Submit Individual Assessment (Otomatis menyelesaikan/menghentikan timer produk yang dinilai)
@@ -1589,6 +1829,17 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     const matchedKru = candidateKrus.find(k => k.id === activeSession.kruId) || kruList.find(k => k.id === activeSession.kruId);
     const targetOutletPenempatan = resolveRealOutletName(getCandidatePlacement(effectiveKruNama, matchedKru?.outlet_penempatan || matchedKru?.kode_outlet || 'Gito Gati'));
 
+    const cleanKebersihanNote = (activeSession.catatanKebersihan || '').trim();
+    const cleanKerjasamaNote = (activeSession.catatanKerjasama || '').trim();
+    const baseCatatan = (activeSession.catatanTrainer || '').trim();
+    const mergedCatatanParts: string[] = [];
+    if (baseCatatan) mergedCatatanParts.push(baseCatatan);
+    if (cleanKebersihanNote) mergedCatatanParts.push(`Kebersihan: ${cleanKebersihanNote}`);
+    if (cleanKerjasamaNote) mergedCatatanParts.push(`Kerjasama: ${cleanKerjasamaNote}`);
+    const finalCatatan = mergedCatatanParts.length > 0
+      ? mergedCatatanParts.join(' | ')
+      : (calculatedScores.isKompetenMandiri ? 'Praktik rapi dan sesuai SOP.' : 'Dibutuhkan pendampingan lanjutan.');
+
     const newRecord: PenilaianPraktikOnboardingProduk = {
       id: `prak-${Date.now()}`,
       tanggal: tanggalUji,
@@ -1603,33 +1854,44 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       divisi: currentProductDef.divisi,
       day: activeSession.day,
       batch_name: activeSession.batch,
-      station: activeSession.station,
-      station_label: currentProductDef.stationLabel,
+      station: currentProductDef.station,
+      station_label: currentProductDef.station,
       produk_nama: activeSession.productNama,
+      tipe_produk: currentProductDef.tipeProduk || 'satuan',
+      produk_gabungan_items: currentProductDef.komponenProduk,
       waktu_detik: actualTimerSeconds,
       target_detik: currentProductDef.stdDetik,
-      suhu_minyak_aktual: currentProductDef.requiresOilTemp ? activeSession.suhuMinyakProbe : 0,
+      suhu_minyak_aktual: 0,
       gramatur_aktual: currentProductDef.requiresGramatur ? activeSession.gramaturAktual : 0,
+      bobot_versi: SCORING_WEIGHT_VERSION,
       skor_prosedur: calculatedScores.skorProsedur,
       skor_waktu: calculatedScores.skorWaktu,
+      skor_knowledge_awal: calculatedScores.skorKnowledgeAwal,
       skor_knowledge: calculatedScores.skorKnowledge,
+      penalti_knowledge_kritis: calculatedScores.knowledgeCappedByCritical,
       subskor_teknis: calculatedScores.subskorTeknis,
-      skor_kebersihan: calculatedScores.skorKebersihan,
-      skor_kerjasama: calculatedScores.skorKerjaSama,
-      skor_keaktifan: 90,
-      skor_ketepatan: calculatedScores.skorProsedur,
-      subskor_sikap: calculatedScores.subskorSikap,
       skor_akhir: calculatedScores.skorAkhir,
       status: calculatedScores.statusKelulusan,
       status_kelulusan: calculatedScores.statusKelulusan,
       gagal_titik_kritis: calculatedScores.hasTitikKritisViolation,
       titik_kritis_gagal_detail: calculatedScores.failedCriticalPoints,
+      knowledge_questions: calculatedScores.linkedQuestions.map((lq) => ({
+        question: lq.tanya,
+        answerKey: lq.kunci,
+        passed: activeSession.knowledgeAnswers?.[lq.index] ?? true,
+        linkedStepNomor: lq.linkedStepNomor ?? undefined,
+        linkedStepTeks: lq.linkedStepTeks ?? undefined,
+        isLinkedKritis: lq.isLinkedKritis,
+      })),
       penilai_nama: finalPenilai,
-      catatan: activeSession.catatanTrainer || (calculatedScores.isKompetenMandiri ? 'Praktik sangat rapi dan sesuai SOP.' : 'Dibutuhkan pendampingan lanjutan.'),
+      catatan: finalCatatan,
+      catatan_kebersihan: cleanKebersihanNote || undefined,
+      catatan_kerjasama: cleanKerjasamaNote || undefined,
       checklist_langkah: (activeChecklist || []).map(s => ({
         nomor: s.nomor,
         langkah: s.langkah,
         tercapai: !!s.tercapai,
+        isKritis: !!s.isKritis,
       })),
       created_at: new Date().toISOString(),
     };
@@ -1641,9 +1903,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
         stepChecklist: activeChecklist,
         knowledgeAnswers: activeSession.knowledgeAnswers,
         skorKnowledge: activeSession.skorKnowledge,
-        suhuMinyakProbe: activeSession.suhuMinyakProbe,
+        suhuMinyakProbe: 0,
         gramaturAktual: activeSession.gramaturAktual,
         catatanTrainer: activeSession.catatanTrainer,
+        catatanKebersihan: activeSession.catatanKebersihan || '',
+        catatanKerjasama: activeSession.catatanKerjasama || '',
       }),
       ...stoppedFields,
     };
@@ -1708,9 +1972,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       stepChecklist: activeChecklist,
       knowledgeAnswers: activeSession.knowledgeAnswers,
       skorKnowledge: activeSession.skorKnowledge,
-      suhuMinyakProbe: activeSession.suhuMinyakProbe,
+      suhuMinyakProbe: 0,
       gramaturAktual: activeSession.gramaturAktual,
       catatanTrainer: activeSession.catatanTrainer,
+      catatanKebersihan: activeSession.catatanKebersihan || '',
+      catatanKerjasama: activeSession.catatanKerjasama || '',
     };
 
     const updatedProductStates = {
@@ -1735,8 +2001,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
         productNama: nextProdDef.nama,
         day: nextProdDef.day,
         batch: nextProdDef.batch,
-        station: nextProdDef.station,
-        suhuMinyakProbe: nextSavedState ? nextSavedState.suhuMinyakProbe : (nextProdDef.targetSuhuMinyak || 160),
+        station: nextProdDef.station === 'Station 2' ? 'Station 2' : 'Station 1',
+        suhuMinyakProbe: 0,
         gramaturAktual: nextSavedState ? nextSavedState.gramaturAktual : (nextProdDef.targetGramatur || 0),
         stepChecklist: resolveStepsForProduct(nextProdDef, nextSavedState?.stepChecklist),
         knowledgeAnswers: nextSavedState ? nextSavedState.knowledgeAnswers : { 0: true, 1: true, 2: true, 3: true, 4: true },
@@ -1746,6 +2012,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
         timerStartedAt: nextTimerStartedAt,
         isTimerRunning: nextIsTimerRunning,
         catatanTrainer: nextSavedState ? (nextSavedState.catatanTrainer || '') : (activeSession.productNotes?.[nextProdDef.nama] || ''),
+        catatanKebersihan: nextSavedState ? (nextSavedState.catatanKebersihan || '') : '',
+        catatanKerjasama: nextSavedState ? (nextSavedState.catatanKerjasama || '') : '',
         isSaved: false,
         completedProducts: newCompleted,
         productStates: updatedProductStates,
@@ -1771,8 +2039,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       }
       if (historyStatusFilter !== 'ALL') {
         if (historyStatusFilter === 'GRADE_A' && !item.status.includes('GRADE A') && item.skor_akhir < 85) return false;
-        if (historyStatusFilter === 'GRADE_B' && !item.status.includes('GRADE B') && (item.skor_akhir < 75 || item.skor_akhir >= 85)) return false;
-        if (historyStatusFilter === 'REMEDIAL' && !item.status.includes('REMEDIAL') && !item.gagal_titik_kritis && item.skor_akhir >= 75) return false;
+        if (historyStatusFilter === 'GRADE_B' && !item.status.includes('GRADE B') && (item.skor_akhir < 70 || item.skor_akhir >= 85)) return false;
+        if (historyStatusFilter === 'REMEDIAL' && !item.status.includes('REMEDIAL') && !item.gagal_titik_kritis && item.skor_akhir >= 70) return false;
       }
       if (historySearchQuery.trim()) {
         const q = historySearchQuery.toLowerCase();
@@ -1893,16 +2161,16 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       batch_id: selectedBatchId !== 'ALL' ? selectedBatchId : (candidateKru.batch_id || ''),
       batch_name: batchObj ? batchObj.nama_batch : 'Onboarding Reguler',
       kode_outlet: selectedOutletCode !== 'ALL' ? selectedOutletCode : candidateKru.kode_outlet,
-      station: formSikapStation,
-      skor_grooming: skorGrooming,
-      skor_sanitasi: skorSanitasi,
-      skor_keaktifan: skorKeaktifan,
+      station: formSikapStation.includes('2') ? 'Station 2' : 'Station 1',
+      skor_grooming: 0,
+      skor_sanitasi: 0,
+      skor_keaktifan: 0,
       skor_k3_disiplin: 0,
-      skor_kerapian_alat: skorKerapianAlat,
-      skor_total: skorTotalSikap,
-      predikat: predikatSikap,
-      status: statusSikap,
-      catatan: formCatatanSikap.trim() || 'Observasi kebersihan, keaktifan, dan sikap kerja telah direkam.',
+      skor_kerapian_alat: 0,
+      skor_total: 0,
+      predikat: 'Baik',
+      status: 'Lulus',
+      catatan: formCatatanSikap.trim() || 'Catatan kebersihan area kerja telah direkam trainer.',
       penilai_nama: finalPenilai,
       created_at: new Date().toISOString(),
     };
@@ -1910,7 +2178,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     db.savePenilaianSikapKebersihanKru(newRecord);
     setSikapList(db.getPenilaianSikapKebersihanKru());
     setFormCatatanSikap('');
-    showToast(`Penilaian sikap & kebersihan "${candidateKru.nama_kru}" berhasil disimpan! Skor: ${skorTotalSikap}`);
+    showToast(`Catatan kebersihan untuk "${candidateKru.nama_kru}" tersimpan!`);
   };
 
   const handleOpenDeleteSikapModal = (item: PenilaianSikapKebersihanKru) => {
@@ -1971,24 +2239,25 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     const finalPenilai = isCustomPenilai ? (customPenilai.trim() || 'Haikal') : namaPenilai;
     const batchObj = batches.find(b => b.id === selectedBatchId);
 
+    const normalizedSt: 'Station 1' | 'Station 2' = selectedTimStation.includes('2') ? 'Station 2' : 'Station 1';
     const newRecord: PenilaianTimStasiun = {
       id: `pts-${Date.now()}`,
       tanggal: tanggalUji,
       batch_id: selectedBatchId !== 'ALL' ? selectedBatchId : '',
       batch_name: batchObj ? batchObj.nama_batch : 'Onboarding Kantor Lempongsari',
       kode_outlet: 'Kantor Lempongsari',
-      stasiun: selectedTimStation,
+      stasiun: normalizedSt,
       anggota_kru_ids: selectedKrus.map(k => k.id),
       anggota_kru_nama: selectedKrus.map(k => k.nama_kru),
-      skor_ritme_kecepatan: timScoreRitme,
-      skor_komunikasi_koordinasi: timScoreKomunikasi,
-      skor_kebersihan_sanitasi: timScoreKebersihan,
-      skor_kepatuhan_sop: timScoreSOP,
-      skor_handover_estafet: timScoreHandover,
-      skor_total: timScoreTotal,
-      predikat: timPredikat,
+      skor_ritme_kecepatan: 0,
+      skor_komunikasi_koordinasi: 0,
+      skor_kebersihan_sanitasi: 0,
+      skor_kepatuhan_sop: 0,
+      skor_handover_estafet: 0,
+      skor_total: 0,
+      predikat: 'Baik',
       ceklis_tim: { ...timCeklis },
-      catatan_trainer: timCatatan.trim() || `Koordinasi tim ${selectedTimStation} berlangsung solid dan tertib.`,
+      catatan_trainer: timCatatan.trim() || `Catatan koordinasi tim ${normalizedSt} telah direkam trainer.`,
       penilai_nama: finalPenilai,
       created_at: new Date().toISOString(),
     };
@@ -1996,7 +2265,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     db.savePenilaianTimStasiun(newRecord);
     setTimList(db.getPenilaianTimStasiun());
     setTimCatatan('');
-    showToast(`Penilaian tim "${selectedTimStation}" berhasil disimpan! Skor: ${timScoreTotal}`);
+    showToast(`Catatan kerjasama tim "${normalizedSt}" tersimpan!`);
   };
 
   const handleDeletePenilaianTim = (id: string) => {
@@ -2038,12 +2307,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           timerBaseSeconds: 0,
           timerStartedAt: null,
           isTimerRunning: false,
-          suhuMinyakProbe: prodDef.targetSuhuMinyak || 160,
+          suhuMinyakProbe: 0,
           gramaturAktual: prodDef.targetGramatur || 0,
           stepChecklist: getInitialStepsForProduct(prodDef.nama),
           knowledgeAnswers: { 0: true, 1: true, 2: true, 3: true, 4: true },
           skorKnowledge: 100,
           catatanTrainer: '',
+          catatanKebersihan: '',
+          catatanKerjasama: '',
           productNotes: {},
           isSaved: false,
         };
@@ -2082,99 +2353,39 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       )}
 
       {/* ===================================================================
-          SUB-TAB NAVIGATION BAR: PRAKTIK PRODUK, PENILAIAN TIM, DETAIL SIKAP, RIWAYAT & PESERTA
+          SUB-TAB NAVIGATION BAR: PRAKTIK PRODUK, CATATAN TRAINER, REKAPITULASI & ANALITIK OUTLET
           =================================================================== */}
-      <div className="p-1.5 bg-[#FAF8F5] rounded-2xl border border-[#E6E1DA] shadow-xs">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth w-full">
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('produk')}
-            className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeSubTab === 'produk'
-                ? 'bg-[#96171B] text-white shadow-xs'
-                : 'text-[#645D55] hover:text-[#181411] hover:bg-white/80'
-            }`}
-          >
-            <UtensilsCrossed size={14} />
-            <span>Praktik Produk (SOP & Timer)</span>
-            <span className={`text-[10px] px-2 py-0.5 rounded-md font-mono ${
-              activeSubTab === 'produk' ? 'bg-white/20 text-white' : 'bg-stone-200 text-[#645D55]'
-            }`}>
-              Individu
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('jobdesk')}
-            className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeSubTab === 'jobdesk'
-                ? 'bg-[#96171B] text-white shadow-xs'
-                : 'text-[#645D55] hover:text-[#181411] hover:bg-white/80'
-            }`}
-          >
-            <ClipboardCheck size={14} />
-            <span>Kebersihan & Sikap Kru</span>
-            <span className={`text-[10px] px-2 py-0.5 rounded-md font-mono ${
-              activeSubTab === 'jobdesk' ? 'bg-white/20 text-white' : 'bg-stone-200 text-[#645D55]'
-            }`}>
-              5S & Higiene
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('tim')}
-            className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeSubTab === 'tim'
-                ? 'bg-[#96171B] text-white shadow-xs'
-                : 'text-[#645D55] hover:text-[#181411] hover:bg-white/80'
-            }`}
-          >
-            <Users size={14} />
-            <span>Kerjasama Tim (Station 1 & 2)</span>
-            <span className={`text-[10px] px-2 py-0.5 rounded-md font-mono ${
-              activeSubTab === 'tim' ? 'bg-white/20 text-white' : 'bg-stone-200 text-[#645D55]'
-            }`}>
-              {filteredTimList.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('riwayat')}
-            className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeSubTab === 'riwayat'
-                ? 'bg-[#96171B] text-white shadow-xs'
-                : 'text-[#645D55] hover:text-[#181411] hover:bg-white/80'
-            }`}
-          >
-            <FileText size={14} />
-            <span>Rekapitulasi Nilai Terpadu</span>
-            <span className={`text-[10px] px-2 py-0.5 rounded-md font-mono ${
-              activeSubTab === 'riwayat' ? 'bg-white/20 text-white' : 'bg-stone-200 text-[#645D55]'
-            }`}>
-              {filteredHistoryList.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('analitik_outlet')}
-            className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeSubTab === 'analitik_outlet'
-                ? 'bg-[#96171B] text-white shadow-xs'
-                : 'text-[#645D55] hover:text-[#181411] hover:bg-white/80'
-            }`}
-          >
-            <Store size={14} />
-            <span>Analitik Outlet Penempatan</span>
-            <span className={`text-[10px] px-2 py-0.5 rounded-md font-mono ${
-              activeSubTab === 'analitik_outlet' ? 'bg-white/20 text-white' : 'bg-red-50 text-[#96171B] font-bold'
-            }`}>
-              {candidateKrus.length > 0 ? candidateKrus.length : 12} Kru
-            </span>
-          </button>
+      <div className="p-1.5 bg-white rounded-2xl border border-slate-200 shadow-2xs">
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth w-full">
+          {[
+            { id: 'produk' as const, label: 'Praktik Produk', icon: UtensilsCrossed, suffix: '' },
+            { id: 'jobdesk' as const, label: 'Catatan Trainer (Kebersihan & Tim)', icon: ClipboardCheck, suffix: `(${filteredSikapList.length + filteredTimList.length})` },
+            { id: 'riwayat' as const, label: 'Rekapitulasi Nilai', icon: FileText, suffix: `(${filteredHistoryList.length})` },
+            { id: 'analitik_outlet' as const, label: 'Analitik Outlet', icon: Store, suffix: `(${candidateKrus.length > 0 ? candidateKrus.length : 12})` },
+          ].map((t) => {
+            const Icon = t.icon;
+            const isAct = activeSubTab === t.id || (t.id === 'jobdesk' && activeSubTab === 'tim');
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActiveSubTab(t.id)}
+                className={`min-h-[40px] shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                  isAct
+                    ? 'bg-[#96171B] text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                }`}
+              >
+                <Icon size={14} />
+                <span>{t.label}</span>
+                {t.suffix && (
+                  <span className={`font-mono tabular-nums text-[11px] ${isAct ? 'text-white/85' : 'text-slate-400'}`}>
+                    {t.suffix}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -2334,120 +2545,284 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           =================================================================== */}
       {activeSubTab === 'produk' && (
         <div className="w-full space-y-5">
-          {/* CONCURRENT MULTI-KRU TABS & CANDIDATE SELECTOR RIBBON */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
-            {/* Multi-Session Tabs Bar */}
-            <div className="flex items-center justify-between gap-3 overflow-x-auto pb-0.5">
-              <div className="flex items-center gap-1.5 overflow-x-auto py-0.5">
+          {/* CONCURRENT MULTI-KRU SAFE SWITCHER & CANDIDATE/PRODUCT SELECTOR RIBBON */}
+          <div className="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
+            {/* Row 1: Safe Participant Navigation Bar (ZERO inline delete X inside swipeable tabs!) */}
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {/* Left: Prev/Next + Searchable Quick Switcher Dropdown */}
+                <div className="flex items-center gap-1.5 relative">
+                  <button
+                    type="button"
+                    onClick={() => handleStepSession(-1)}
+                    disabled={sessions.length <= 1}
+                    className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border text-xs font-bold transition-colors ${
+                      sessions.length > 1
+                        ? 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer'
+                        : 'border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed'
+                    }`}
+                    title="Peserta Sebelumnya"
+                    aria-label="Peserta Sebelumnya"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSessionSwitcherSearch('');
+                      setIsSessionSwitcherOpen((prev) => !prev);
+                    }}
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 inline-flex items-center gap-2 cursor-pointer transition-colors"
+                    title="Cari & Pindah Peserta Terbuka"
+                  >
+                    <Users size={14} className="text-[#96171B] shrink-0" />
+                    <span className="tabular-nums">
+                      Peserta {Math.max(1, sessions.findIndex(s => s.id === activeTabId) + 1)}/{sessions.length}
+                    </span>
+                    <ChevronDown size={14} className="text-slate-400 shrink-0" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleStepSession(1)}
+                    disabled={sessions.length <= 1}
+                    className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border text-xs font-bold transition-colors ${
+                      sessions.length > 1
+                        ? 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer'
+                        : 'border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed'
+                    }`}
+                    title="Peserta Berikutnya"
+                    aria-label="Peserta Berikutnya"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+
+                  {/* Searchable Open-Tabs Quick Switcher Popover */}
+                  {isSessionSwitcherOpen && (
+                    <div className="absolute left-0 top-12 z-40 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl border border-slate-200 shadow-xl p-3 space-y-2.5">
+                      <div className="flex items-center justify-between pb-1.5 border-b border-slate-100">
+                        <span className="text-xs font-bold text-slate-900">
+                          Pindah Cepat Tab Peserta ({sessions.length})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setIsSessionSwitcherOpen(false)}
+                          className="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+
+                      {sessions.length > 3 && (
+                        <div className="relative">
+                          <Search size={13} className="absolute left-2.5 top-2.5 text-slate-400" />
+                          <input
+                            type="text"
+                            value={sessionSwitcherSearch}
+                            onChange={(e) => setSessionSwitcherSearch(e.target.value)}
+                            placeholder="Cari nama peserta di tab aktif..."
+                            className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:border-[#96171B] outline-none"
+                            autoFocus
+                          />
+                        </div>
+                      )}
+
+                      <div className="max-h-60 overflow-y-auto space-y-1">
+                        {sessions
+                          .filter((s) => {
+                            if (!sessionSwitcherSearch.trim()) return true;
+                            const nm = s.isManualName ? s.manualNameInput : s.namaKru;
+                            return nm.toLowerCase().includes(sessionSwitcherSearch.toLowerCase());
+                          })
+                          .map((sess, sIdx) => {
+                            const isAct = sess.id === activeTabId;
+                            const nm = sess.isManualName
+                              ? (sess.manualNameInput.trim() || `Peserta ${sIdx + 1}`)
+                              : sess.namaKru;
+                            const plc = getCandidatePlacement(nm);
+                            return (
+                              <button
+                                key={sess.id}
+                                type="button"
+                                onClick={() => {
+                                  setActiveTabId(sess.id);
+                                  setIsSessionSwitcherOpen(false);
+                                }}
+                                className={`w-full min-h-[44px] px-3 py-2 rounded-xl text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                                  isAct
+                                    ? 'bg-slate-900 text-white'
+                                    : 'bg-white hover:bg-slate-50 text-slate-800 border border-slate-100'
+                                }`}
+                              >
+                                <div className="min-w-0">
+                                  <div className="font-bold text-xs truncate">{nm}</div>
+                                  <div className={`text-[10.5px] truncate ${isAct ? 'text-slate-300' : 'text-slate-500'}`}>
+                                    {plc} · {sess.productNama}
+                                  </div>
+                                </div>
+                                <div className="text-right shrink-0 font-mono tabular-nums text-[10.5px]">
+                                  {sess.isTimerRunning ? (
+                                    <span className={isAct ? 'text-amber-300 font-bold' : 'text-amber-700 font-bold'}>
+                                      {formatTime(sess.timerSeconds)}
+                                    </span>
+                                  ) : sess.isSaved ? (
+                                    <span className={isAct ? 'text-emerald-300' : 'text-emerald-700'}>Tersimpan</span>
+                                  ) : (
+                                    <span className={isAct ? 'text-slate-400' : 'text-slate-400'}>Siap</span>
+                                  )}
+                                </div>
+                              </button>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Right: Separated Safe Actions (Open Batch, Add Tab, Confirmed Close Active Tab) */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBatchCrewSearch('');
+                      setBatchCrewFilter('ALL');
+                      setBatchCrewModalOpen(true);
+                    }}
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    title="Buka banyak kru sekaligus dari daftar batch"
+                  >
+                    <Users size={14} className="text-[#96171B]" />
+                    <span>Buka Sekaligus</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCrewPickerMode('new_tab');
+                      setCrewPickerSearch('');
+                      setCrewPickerFilter('ALL');
+                      setIsCrewPickerOpen(true);
+                    }}
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[#96171B]/30 bg-red-50/50 text-[#96171B] hover:bg-red-50 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    title="Tambah tab peserta baru"
+                  >
+                    <UserPlus size={14} />
+                    <span>+ Tab Peserta</span>
+                  </button>
+
+                  {sessions.length > 1 && activeSession && (
+                    <button
+                      type="button"
+                      onClick={(e) => handleCloseSession(activeSession.id, e)}
+                      className="min-h-[40px] px-3 py-1.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      title="Tutup tab peserta yang sedang aktif (dengan konfirmasi aman)"
+                    >
+                      <Trash2 size={13} />
+                      <span className="hidden sm:inline">Tutup Tab</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Swipe-Safe Participant Tab Strip (ONLY switches active participant — NEVER deletes on tap/swipe!) */}
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
                 {sessions.map((sess, idx) => {
                   const isActive = sess.id === activeTabId;
                   const displayName = sess.isManualName
                     ? (sess.manualNameInput.trim() || `Peserta ${idx + 1}`)
                     : sess.namaKru;
                   const placement = getCandidatePlacement(displayName);
+                  const doneCount = (sess.completedProducts || []).length;
 
                   return (
-                    <div
+                    <button
                       key={sess.id}
+                      type="button"
                       onClick={() => setActiveTabId(sess.id)}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all border shrink-0 ${
+                      className={`min-h-[48px] px-3.5 py-2 rounded-xl text-left transition-all border shrink-0 flex items-center gap-2.5 cursor-pointer select-none ${
                         isActive
-                          ? 'bg-[#181411] text-white border-[#181411] shadow-2xs'
-                          : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                          ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                          : 'bg-slate-50/80 text-slate-700 border-slate-200 hover:bg-white hover:border-slate-300'
                       }`}
                     >
-                      <span className={`w-2 h-2 rounded-full shrink-0 ${
-                        sess.isTimerRunning
-                          ? 'bg-amber-400 animate-pulse'
-                          : sess.isSaved
-                          ? 'bg-emerald-400'
-                          : 'bg-slate-300'
-                      }`} />
+                      <span
+                        className={`w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0 ${
+                          isActive
+                            ? 'bg-[#96171B] text-white'
+                            : sess.isTimerRunning
+                            ? 'bg-amber-100 text-amber-800'
+                            : sess.isSaved
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {sess.isSaved ? '✓' : idx + 1}
+                      </span>
 
-                      <div className="flex flex-col text-left">
-                        <span className="truncate max-w-[130px] font-bold">{displayName}</span>
-                        <span className={`text-[9.5px] truncate max-w-[130px] ${isActive ? 'text-slate-300' : 'text-slate-500'}`}>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold truncate max-w-[140px] flex items-center gap-1.5">
+                          <span className="truncate">{displayName}</span>
+                          {sess.isTimerRunning && (
+                            <span className="font-mono tabular-nums text-[10px] text-amber-400 shrink-0">
+                              {formatTime(sess.timerSeconds)}
+                            </span>
+                          )}
+                        </div>
+                        <div className={`text-[10.5px] truncate max-w-[150px] ${isActive ? 'text-slate-300' : 'text-slate-500'}`}>
                           {placement} · {sess.productNama}
-                        </span>
+                          {doneCount > 0 ? ` (${doneCount} selesai)` : ''}
+                        </div>
                       </div>
-
-                      {sessions.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={(e) => handleCloseSession(sess.id, e)}
-                          className="p-0.5 hover:bg-neutral-700/50 rounded text-slate-400 hover:text-white transition-colors"
-                          title="Tutup tab ini"
-                        >
-                          <X size={11} />
-                        </button>
-                      )}
-                    </div>
+                    </button>
                   );
                 })}
               </div>
-
-              {/* Action Buttons: Add Single / Batch Crew */}
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setBatchCrewModalOpen(true)}
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
-                  title="Buka banyak kru sekaligus dari master kru"
-                >
-                  <Users size={13} className="text-[#96171B]" />
-                  <span>Buka Sekaligus</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleAddNewSession}
-                  className="px-2.5 py-1.5 rounded-lg border border-dashed border-[#96171B] bg-red-50/40 text-[#96171B] hover:bg-red-50 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer"
-                >
-                  <Plus size={13} />
-                  <span>+ Kru</span>
-                </button>
-              </div>
             </div>
 
-            {/* Active Session Kru & SOP Product Ribbon (Single Unified Row) */}
+            {/* Row 2: Active Session Kru Selector & Safe SOP Product Queue */}
             {activeSession && (() => {
               const queue = activeSession.productQueue && activeSession.productQueue.length > 0
                 ? activeSession.productQueue
                 : [activeSession.productNama];
               const currentIdx = activeSession.currentProductIndex || 0;
-              const activePlacement = getCandidatePlacement(activeSession.isManualName ? activeSession.manualNameInput : activeSession.namaKru);
+              const activeDisplayName = activeSession.isManualName
+                ? (activeSession.manualNameInput.trim() || 'Peserta Mandiri')
+                : activeSession.namaKru;
+              const activePlacement = getCandidatePlacement(activeDisplayName);
 
               return (
-                <div className="pt-2 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                  {/* Left: Kru Selector & Real Placement Outlet */}
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <div className="w-8 h-8 rounded-full bg-[#96171B] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                      {((activeSession.isManualName ? activeSession.manualNameInput : activeSession.namaKru) || 'K')[0].toUpperCase()}
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {!activeSession.isManualName ? (
-                        <select
-                          value={activeSession.kruId}
-                          onChange={(e) => {
-                            const selectedK = candidateKrus.find(k => k.id === e.target.value);
-                            if (selectedK) {
-                              updateActiveSession({
-                                kruId: selectedK.id,
-                                namaKru: selectedK.nama_kru,
-                                outletCode: selectedK.kode_outlet,
-                              });
-                            }
-                          }}
-                          className="py-1 px-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:border-[#96171B] outline-none max-w-[200px] truncate"
-                        >
-                          {candidateKrus.map((k) => (
-                            <option key={k.id} value={k.id}>
-                              {k.nama_kru} ({k.kode_outlet})
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
+                <div className="pt-3.5 border-t border-slate-100 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
+                  {/* Left: Upgraded Searchable Participant Selector Trigger */}
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {!activeSession.isManualName ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCrewPickerMode('replace');
+                          setCrewPickerSearch('');
+                          setCrewPickerFilter('ALL');
+                          setIsCrewPickerOpen(true);
+                        }}
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-[#96171B]/50 flex items-center gap-2.5 text-left transition-colors cursor-pointer"
+                        title="Klik untuk memilih atau mengganti peserta dari daftar searchable"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-[#96171B] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                          {(activeDisplayName || 'K')[0].toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-bold text-xs text-slate-900 truncate max-w-[180px] flex items-center gap-1.5">
+                            <span className="truncate">{activeDisplayName}</span>
+                            <ChevronDown size={13} className="text-slate-400 shrink-0" />
+                          </div>
+                          <div className="text-[11px] text-slate-500 flex items-center gap-1 truncate">
+                            <Store size={11} className="text-[#96171B] shrink-0" />
+                            <span>Penempatan: <strong className="text-slate-700">{activePlacement}</strong></span>
+                          </div>
+                        </div>
+                      </button>
+                    ) : (
+                      <div className="flex items-center gap-2">
                         <input
                           type="text"
                           value={activeSession.manualNameInput}
@@ -2459,106 +2834,111 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                               outletCode: 'Kantor Lempongsari',
                             });
                           }}
-                          placeholder="Nama lengkap kru..."
-                          className="py-1 px-2.5 rounded-lg border border-red-300 text-xs font-bold text-slate-800 bg-red-50/20 focus:border-[#96171B] outline-none"
+                          placeholder="Ketik nama lengkap kru..."
+                          className="min-h-[42px] px-3 py-1.5 rounded-xl border border-red-300 text-xs font-bold text-slate-800 bg-red-50/20 focus:border-[#96171B] outline-none"
                         />
-                      )}
+                      </div>
+                    )}
 
-                      {/* Outlet Penempatan Riil Badge */}
-                      <span className="px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 border border-stone-200 text-[11px] font-semibold flex items-center gap-1">
-                        <Store size={11} className="text-[#96171B]" />
-                        <span>Penempatan: <strong>{activePlacement}</strong></span>
-                      </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        updateActiveSession({
+                          isManualName: !activeSession.isManualName,
+                          manualNameInput: activeSession.isManualName ? '' : activeSession.namaKru,
+                        });
+                      }}
+                      className="min-h-[36px] px-2.5 rounded-lg text-[11px] text-[#96171B] font-semibold hover:bg-red-50 cursor-pointer transition-colors"
+                    >
+                      {activeSession.isManualName ? 'Pilih dari Daftar' : 'Ketik Manual'}
+                    </button>
+                  </div>
 
+                  {/* Right: Active SOP Product, Quick Prev/Next & Safe Queue Switcher (ZERO inline X!) */}
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-wrap">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {/* Prominent Button: Pilih & Atur Menu SOP */}
                       <button
                         type="button"
                         onClick={() => {
-                          updateActiveSession({
-                            isManualName: !activeSession.isManualName,
-                            manualNameInput: activeSession.isManualName ? '' : activeSession.namaKru,
-                          });
+                          setProductSearchQuery('');
+                          setIsProductPickerOpen(true);
                         }}
-                        className="text-[10.5px] text-[#96171B] font-semibold hover:underline cursor-pointer"
+                        className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#96171B] hover:bg-[#7D1216] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer shrink-0"
+                        title="Pilih, tambah paket preset, urutkan, atau hapus menu SOP"
                       >
-                        {activeSession.isManualName ? 'Pilih Master' : 'Ketik Manual'}
+                        <UtensilsCrossed size={14} />
+                        <span>Pilih &amp; Atur Menu SOP</span>
+                        <span className="text-[10.5px] bg-white/20 px-1.5 py-0.5 rounded-md font-mono tabular-nums">
+                          {queue.length}
+                        </span>
                       </button>
+
+                      {/* Prev/Next Product Quick Buttons */}
+                      {queue.length > 1 && (
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const prevIdx = (currentIdx - 1 + queue.length) % queue.length;
+                              switchSessionProduct(queue[prevIdx], prevIdx);
+                            }}
+                            className="min-h-[40px] min-w-[36px] flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer"
+                            title="Menu Sebelumnya"
+                            aria-label="Menu Sebelumnya"
+                          >
+                            <ChevronLeft size={15} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextIdx = (currentIdx + 1) % queue.length;
+                              switchSessionProduct(queue[nextIdx], nextIdx);
+                            }}
+                            className="min-h-[40px] min-w-[36px] flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer"
+                            title="Menu Berikutnya"
+                            aria-label="Menu Berikutnya"
+                          >
+                            <ChevronRight size={15} />
+                          </button>
+                        </div>
+                      )}
                     </div>
-                  </div>
 
-                  {/* Right: Active SOP, Target Menit & Unified Button "Pilih & Atur Menu SOP" */}
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    {/* Active Product Name & Target */}
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50/60 border border-red-100">
-                      <span className="text-[10px] font-mono font-bold bg-[#96171B] text-white px-1.5 py-0.2 rounded">
-                        {currentProductDef.kode}
-                      </span>
-                      <span className="font-bold text-xs text-slate-900">{currentProductDef.nama}</span>
-                      <span className="text-[10.5px] text-slate-500">
-                        • Target: <strong className="text-slate-800">{(currentProductDef.stdDetik / 60).toFixed(1)} menit</strong>
-                      </span>
-                    </div>
-
-                    {/* Unified Button "Pilih & Atur Menu SOP" */}
-                    <button
-                      type="button"
-                      onClick={() => setIsProductPickerOpen(true)}
-                      className="px-3 py-1.5 rounded-lg bg-[#96171B] hover:bg-[#7D1216] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer shrink-0"
-                      title="Pilih & Atur SOP Produk yang dinilai"
-                    >
-                      <UtensilsCrossed size={13} />
-                      <span>Pilih & Atur Menu SOP</span>
-                      <span className="text-[10px] bg-white/20 px-1.5 py-0.2 rounded font-mono">
-                        {queue.length}
-                      </span>
-                    </button>
-
-                    {/* Queue Quick Switcher Chips */}
-                    <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+                    {/* Swipe-Safe Product Queue Chips (ONLY switches active product — NEVER deletes on swipe!) */}
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full">
                       {queue.map((prodName, pIdx) => {
                         const isCurrent = pIdx === currentIdx;
                         const completedRecord = (activeSession.completedProducts || []).find(cp => cp.productNama === prodName);
                         const isDone = !!completedRecord;
 
                         return (
-                          <div
+                          <button
                             key={`${prodName}-${pIdx}`}
-                            className={`shrink-0 px-2 py-1 rounded-md text-[11px] font-semibold transition-all flex items-center gap-1 border ${
+                            type="button"
+                            onClick={() => switchSessionProduct(prodName, pIdx)}
+                            className={`min-h-[38px] shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 border cursor-pointer select-none ${
                               isCurrent
                                 ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
                                 : isDone
-                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100/70'
+                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white'
                             }`}
+                            title={`Beralih ke ${prodName}`}
                           >
-                            <button
-                              type="button"
-                              onClick={() => switchSessionProduct(prodName, pIdx)}
-                              className="flex items-center gap-1 cursor-pointer text-left"
-                              title={`Beralih ke ${prodName}`}
+                            <span
+                              className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono tabular-nums ${
+                                isCurrent
+                                  ? 'bg-white/20 text-white'
+                                  : isDone
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-slate-200 text-slate-700'
+                              }`}
                             >
-                              <span className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] font-mono ${
-                                isCurrent ? 'bg-white/20 text-white' : isDone ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'
-                              }`}>
-                                {isDone ? '✓' : pIdx + 1}
-                              </span>
-                              <span className="truncate max-w-[110px]">{prodName}</span>
-                            </button>
-
-                            {queue.length > 1 && (
-                              <button
-                                type="button"
-                                onClick={(e) => handleRemoveProductFromQueue(pIdx, e)}
-                                className={`ml-0.5 p-0.5 rounded transition-colors cursor-pointer ${
-                                  isCurrent
-                                    ? 'hover:bg-white/20 text-white/70 hover:text-white'
-                                    : 'hover:bg-rose-100 text-slate-400 hover:text-rose-600'
-                                }`}
-                                title={`Hapus "${prodName}" dari antrean`}
-                              >
-                                <X size={11} />
-                              </button>
-                            )}
-                          </div>
+                              {isDone ? '✓' : pIdx + 1}
+                            </span>
+                            <span className="truncate max-w-[125px]">{prodName}</span>
+                          </button>
                         );
                       })}
                     </div>
@@ -2859,24 +3239,27 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     </div>
                   </div>
 
-                  {/* Parameter Teknis Kondisional (Suhu Fryer / Gramatur) */}
-                  {currentProductDef.requiresOilTemp && (
-                    <div className="p-2.5 rounded-lg border border-slate-200 bg-red-50/20 flex items-center justify-between gap-3 text-xs">
-                      <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                        <Thermometer size={14} className="text-[#96171B]" />
-                        <span>Suhu Fryer (°C):</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-red-100 text-[#96171B]">
-                          Target {currentProductDef.targetSuhuMinyak}°C
+                  {/* Info Produk Gabungan / Gramatur (Tanpa Penilaian Suhu Minyak) */}
+                  {currentProductDef.tipeProduk === 'gabungan' && currentProductDef.komponenProduk && currentProductDef.komponenProduk.length > 0 && (
+                    <div className="p-3 rounded-xl border border-amber-200 bg-amber-50/50 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-amber-950 text-[11px] uppercase tracking-wider">
+                          Produk Gabungan ({currentProductDef.komponenProduk.length} Menu)
+                        </span>
+                        <span className="text-[10.5px] font-bold text-slate-700 font-mono">
+                          {currentProductDef.station}
                         </span>
                       </div>
-                      <input
-                        type="number"
-                        value={activeSession.suhuMinyakProbe}
-                        onChange={(e) => updateActiveSession({ suhuMinyakProbe: Number(e.target.value) })}
-                        className="w-20 p-1 rounded-md border border-slate-200 text-xs font-bold font-mono text-center outline-none focus:border-[#96171B]"
-                        min="100"
-                        max="220"
-                      />
+                      <div className="flex flex-wrap gap-1.5">
+                        {currentProductDef.komponenProduk.map((item) => (
+                          <span
+                            key={item}
+                            className="px-2 py-0.5 rounded-md bg-white border border-amber-200 text-[11px] font-semibold text-slate-800"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -2919,64 +3302,37 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between py-1">
+                  <div className="flex items-center justify-between py-1 gap-3">
                     <div>
-                      <div className="text-4xl font-black font-mono tracking-tight text-white">
+                      <div className="text-4xl font-black font-mono tabular-nums tracking-tight text-white">
                         {calculatedScores.skorAkhir}
                         <span className="text-sm font-normal text-slate-400 ml-1">/ 100</span>
                       </div>
-                      <span className="text-[10.5px] text-slate-400">KKM Standar: 70 Poin</span>
+                      <span className="text-[10.5px] text-slate-400">Standar Bobot 50/30/20 · KKM 70</span>
                     </div>
 
-                    {/* 3-Pillar Breakdown */}
-                    <div className="space-y-1 text-[11px] font-mono text-slate-300 text-right">
-                      <div>Prosedur (40%): <strong className="text-white">{calculatedScores.skorProsedur}</strong></div>
-                      <div>Waktu SOS (40%): <strong className="text-white">{calculatedScores.skorWaktu}</strong></div>
-                      <div>Knowledge (20%): <strong className="text-white">{calculatedScores.skorKnowledge}</strong></div>
+                    {/* 3-Pillar Breakdown (50 / 30 / 20) */}
+                    <div className="space-y-1 text-[11px] font-mono tabular-nums text-slate-300 text-right">
+                      <div>Prosedur (50%): <strong className="text-white">{calculatedScores.skorProsedur}</strong></div>
+                      <div>Waktu SOS (30%): <strong className="text-white">{calculatedScores.skorWaktu}</strong></div>
+                      <div>
+                        Knowledge (20%):{' '}
+                        <strong className={calculatedScores.knowledgeCappedByCritical ? 'text-amber-300' : 'text-white'}>
+                          {calculatedScores.skorKnowledge}
+                        </strong>
+                      </div>
                     </div>
                   </div>
 
                   {/* Titik Kritis Warning */}
                   {calculatedScores.hasTitikKritisViolation && (
-                    <div className="p-2 rounded-lg bg-rose-950/70 border border-rose-800 text-rose-200 text-xs flex items-center gap-1.5">
-                      <ShieldAlert size={14} className="shrink-0 text-rose-400" />
-                      <span>Pelanggaran Titik Kritis: Status otomatis Remedial.</span>
+                    <div className="p-2.5 rounded-lg bg-rose-950/70 border border-rose-800 text-rose-200 text-xs flex items-start gap-2">
+                      <ShieldAlert size={15} className="shrink-0 text-rose-400 mt-0.5" />
+                      <span>
+                        Pelanggaran Titik Kritis: Skor Prosedur &amp; Knowledge dibatasi maks. 60, Skor Akhir maks. 69 (Remedial otomatis).
+                      </span>
                     </div>
                   )}
-                </div>
-
-                {/* INFO PEMISAHAN PENILAIAN KEBERSIHAN & KERJASAMA */}
-                <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs space-y-2">
-                  <div className="flex items-center justify-between text-amber-950 font-bold">
-                    <span className="flex items-center gap-1.5">
-                      <Sparkles size={13} className="text-[#96171B]" />
-                      <span>Penilaian Kebersihan & Kerjasama Tim</span>
-                    </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-900 font-bold uppercase tracking-wider">
-                      Terpisah
-                    </span>
-                  </div>
-                  <p className="text-[11.5px] text-amber-900/90 leading-relaxed">
-                    Sesuai instruksi operasional, evaluasi <strong>Kebersihan & Higiene 5S</strong> serta <strong>Kerjasama Tim</strong> dinilai terpisah melalui tab di atas, kemudian otomatis direkap menjadi <strong>1 Nilai Terpadu (100%)</strong> pada tab <strong>Rekapitulasi Nilai</strong>.
-                  </p>
-                  <div className="flex items-center gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setActiveSubTab('jobdesk')}
-                      className="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-950 text-[11px] font-bold hover:bg-amber-100 transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
-                    >
-                      <ClipboardCheck size={12} className="text-[#96171B]" />
-                      <span>Buka Form Kebersihan 5S ↗</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveSubTab('tim')}
-                      className="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-950 text-[11px] font-bold hover:bg-amber-100 transition-colors flex items-center gap-1 cursor-pointer shadow-2xs"
-                    >
-                      <Users size={12} className="text-emerald-700" />
-                      <span>Buka Form Kerjasama Tim ↗</span>
-                    </button>
-                  </div>
                 </div>
               </div>
 
@@ -3006,42 +3362,42 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         ✓ Centang Semua
                       </button>
                       <span className="text-slate-300">|</span>
-                      <span className="text-[10.5px] font-bold text-[#96171B] font-mono">
-                        Bobot: 40%
+                      <span className="text-[10.5px] font-bold text-[#96171B] font-mono tabular-nums">
+                        Bobot: 50%
                       </span>
                     </div>
                   </div>
 
                   {/* Scrollable Step Items Container */}
-                  <div className="max-h-[340px] overflow-y-auto pr-1 space-y-1.5">
+                  <div className="max-h-[380px] overflow-y-auto pr-1 space-y-2">
                     {activeChecklist.map((step) => (
                       <div
                         key={step.nomor}
                         onClick={() => handleToggleStep(step.nomor)}
-                        className={`p-2.5 rounded-lg border transition-all flex items-start gap-2.5 cursor-pointer ${
+                        className={`min-h-[48px] p-3 rounded-xl border transition-all flex items-start gap-3 cursor-pointer ${
                           step.tercapai
                             ? 'bg-white border-slate-200 hover:border-emerald-300'
-                            : 'bg-rose-50/40 border-rose-200'
+                            : 'bg-rose-50/50 border-rose-200'
                         }`}
                       >
-                        <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                        <div className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                           step.tercapai
                             ? 'bg-emerald-600 text-white border-emerald-600'
                             : 'bg-white border-rose-300 text-transparent'
                         }`}>
-                          <Check size={11} strokeWidth={3} />
+                          <Check size={12} strokeWidth={3} />
                         </div>
 
                         <div className="flex-1 text-xs">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-slate-900">#{step.nomor}</span>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-bold text-slate-900 font-mono tabular-nums">#{step.nomor}</span>
                             {step.isKritis && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                              <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
                                 TITIK KRITIS
                               </span>
                             )}
                           </div>
-                          <p className={`mt-0.5 leading-relaxed text-[11.5px] ${
+                          <p className={`mt-0.5 leading-relaxed text-xs ${
                             step.tercapai ? 'text-slate-800' : 'text-rose-800 line-through'
                           }`}>
                             {step.langkah}
@@ -3052,51 +3408,89 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   </div>
                 </div>
 
-                {/* KNOWLEDGE SOP LISAN QUESTIONS (20%) */}
-                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-4 text-xs">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                    <span className="font-bold text-slate-800 text-sm">Knowledge SOP Lisan (Bobot: 20%)</span>
-                    <span className="text-sm font-mono font-bold text-[#96171B]">
-                      {activeSession.skorKnowledge} / 100
-                    </span>
+                {/* KNOWLEDGE SOP LISAN QUESTIONS (20% — TERIKAT PROSEDUR & TITIK KRITIS) */}
+                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                    <div>
+                      <span className="font-bold text-slate-900 text-sm font-['Outfit'] block">
+                        Knowledge SOP Terikat Prosedur (Bobot: 20%)
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        Tiap soal tersinkron ke langkah SOP produk; kegagalan titik kritis otomatis membatasi skor Knowledge ≤ 60.
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-sm font-mono tabular-nums font-bold text-[#96171B] block">
+                        {calculatedScores.skorKnowledge} / 100
+                      </span>
+                      {calculatedScores.knowledgeCappedByCritical && (
+                        <span className="text-[10px] font-semibold text-rose-700">
+                          Dibatasi ≤60 (awal {calculatedScores.skorKnowledgeAwal})
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="space-y-2 pt-0.5">
-                    {currentProductDef.autoQuestions.map((q, qIdx) => {
-                      const isPassed = activeSession.knowledgeAnswers[qIdx] ?? true;
+                  <div className="space-y-2.5 pt-0.5">
+                    {calculatedScores.linkedQuestions.map((lq) => {
+                      const isPassed = activeSession.knowledgeAnswers[lq.index] ?? true;
                       return (
-                        <div key={qIdx} className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
-                          <div className="flex-1 min-w-0">
-                            <span className="font-semibold text-slate-800 text-[11.5px] block truncate">
-                              {qIdx + 1}. {q.tanya}
+                        <div
+                          key={lq.index}
+                          className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
+                            lq.linkedStepFailed
+                              ? 'border-rose-200 bg-rose-50/40'
+                              : 'border-slate-200 bg-slate-50/70'
+                          }`}
+                        >
+                          <div className="flex-1 min-w-0 space-y-1">
+                            <div className="flex items-center gap-2 flex-wrap text-[10.5px]">
+                              {lq.linkedStepNomor !== null && (
+                                <span
+                                  className={`font-semibold ${
+                                    lq.linkedStepFailed
+                                      ? 'text-rose-700'
+                                      : lq.isLinkedKritis
+                                      ? 'text-amber-800'
+                                      : 'text-slate-500'
+                                  }`}
+                                >
+                                  Sinkron Langkah #{lq.linkedStepNomor}
+                                  {lq.isLinkedKritis ? ' · Titik Kritis' : ''}
+                                  {lq.linkedStepFailed ? ' · Belum Tercapai di Praktik' : ''}
+                                </span>
+                              )}
+                            </div>
+                            <span className="font-semibold text-slate-900 text-xs block leading-snug">
+                              {lq.index + 1}. {lq.tanya}
                             </span>
-                            <span className="text-[10px] text-slate-500 block truncate">
-                              Kunci: {q.kunci}
+                            <span className="text-[11px] text-slate-600 block leading-snug">
+                              Kunci SOP: {lq.kunci}
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-1 shrink-0">
+                          <div className="flex items-center gap-1.5 shrink-0">
                             <button
                               type="button"
-                              onClick={() => handleToggleKnowledgeQuestion(qIdx, true)}
-                              className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold cursor-pointer transition-all ${
+                              onClick={() => handleToggleKnowledgeQuestion(lq.index, true)}
+                              className={`min-h-[44px] sm:min-h-[34px] flex-1 sm:flex-none px-3.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${
                                 isPassed
                                   ? 'bg-emerald-600 text-white shadow-2xs'
                                   : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
                               }`}
                             >
-                              ✓ Benar
+                              ✓ Paham
                             </button>
                             <button
                               type="button"
-                              onClick={() => handleToggleKnowledgeQuestion(qIdx, false)}
-                              className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold cursor-pointer transition-all ${
+                              onClick={() => handleToggleKnowledgeQuestion(lq.index, false)}
+                              className={`min-h-[44px] sm:min-h-[34px] flex-1 sm:flex-none px-3.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${
                                 !isPassed
                                   ? 'bg-rose-600 text-white shadow-2xs'
                                   : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
                               }`}
                             >
-                              ✕ Salah
+                              ✕ Belum
                             </button>
                           </div>
                         </div>
@@ -3105,26 +3499,65 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   </div>
                 </div>
 
-                {/* CATATAN ASESOR / TRAINER */}
-                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-2 text-xs">
-                  <label className="font-bold text-slate-700 text-[11px] uppercase tracking-wider block">
-                    Catatan Evaluasi Trainer:
-                  </label>
-                  <textarea
-                    value={activeSession.catatanTrainer || ''}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      const pNotes = { ...(activeSession.productNotes || {}) };
-                      pNotes[activeSession.productNama] = val;
-                      updateActiveSession({
-                        catatanTrainer: val,
-                        productNotes: pNotes,
-                      });
-                    }}
-                    placeholder={`Catatan untuk ${currentProductDef.nama}...`}
-                    rows={2}
-                    className="w-full p-2 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#96171B]"
-                  />
+                {/* CATATAN TRAINER: KEBERSIHAN, KERJASAMA & EVALUASI UMUM (NON-NILAI) */}
+                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4 text-xs">
+                  <div className="pb-2.5 border-b border-slate-100">
+                    <h3 className="font-['Outfit'] font-bold text-sm text-slate-900">
+                      Catatan Trainer
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Catatan kebersihan dan kerjasama hanya untuk pegangan trainer, tidak memengaruhi nilai akhir 50/30/20.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="font-semibold text-slate-700 text-xs block mb-1.5">
+                        Kebersihan Meja &amp; Alat (Opsional)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={activeSession.catatanKebersihan || ''}
+                        onChange={(e) => updateActiveSession({ catatanKebersihan: e.target.value })}
+                        placeholder="Contoh: Meja rapi, alat masak bersih, seragam dan celemek lengkap..."
+                        className="w-full p-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#96171B] resize-y"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="font-semibold text-slate-700 text-xs block mb-1.5">
+                        Kerjasama Tim di {currentProductDef.station} (Opsional)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={activeSession.catatanKerjasama || ''}
+                        onChange={(e) => updateActiveSession({ catatanKerjasama: e.target.value })}
+                        placeholder="Contoh: Kompak dengan rekan, saling bantu saat ramai, koordinasi lancar..."
+                        className="w-full p-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#96171B] resize-y"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="font-semibold text-slate-700 text-xs block mb-1.5">
+                      Catatan Evaluasi Menu ({currentProductDef.nama})
+                    </label>
+                    <textarea
+                      value={activeSession.catatanTrainer || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const pNotes = { ...(activeSession.productNotes || {}) };
+                        pNotes[activeSession.productNama] = val;
+                        updateActiveSession({
+                          catatanTrainer: val,
+                          productNotes: pNotes,
+                        });
+                      }}
+                      placeholder={`Tulis saran atau catatan khusus untuk praktik ${currentProductDef.nama}...`}
+                      rows={2}
+                      className="w-full p-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#96171B] resize-y"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -3143,40 +3576,39 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             const placement = getCandidatePlacement(effName);
 
             return (
-              <div className="sticky bottom-2 z-30 bg-white/95 backdrop-blur-md border border-[#E6E1DA] py-3.5 px-5 sm:px-6 flex flex-wrap items-center justify-between gap-3 shadow-md rounded-2xl">
+              <div className="sticky bottom-16 md:bottom-2 z-30 bg-white/95 backdrop-blur-md border border-slate-200 py-3 px-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md rounded-2xl">
                 {/* Left: Summary of active evaluation */}
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="font-bold text-slate-800">{effName}</span>
-                  <span className="text-slate-400">•</span>
+                <div className="flex items-center gap-2 text-xs flex-wrap">
+                  <span className="font-bold text-slate-900">{effName}</span>
+                  <span className="text-slate-400">·</span>
                   <span className="text-slate-600">{placement}</span>
-                  <span className="text-slate-400">•</span>
+                  <span className="text-slate-400">·</span>
                   <span className="font-bold text-[#96171B]">{currentProductDef.nama}</span>
-                  <span className="text-slate-400">•</span>
-                  <span className="font-mono font-bold text-slate-900">
-                    Skor: {calculatedScores.skorAkhir} ({calculatedScores.statusKelulusan})
+                  <span className="text-slate-400">·</span>
+                  <span className="font-mono tabular-nums font-bold text-slate-900">
+                    Skor {calculatedScores.skorAkhir} ({calculatedScores.statusKelulusan})
                   </span>
                 </div>
 
                 {/* Right: Action Buttons */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={handleSaveAssessment}
-                    className="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-xs transition-colors cursor-pointer"
+                    className="min-h-[44px] sm:min-h-[38px] flex-1 sm:flex-none px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-xs transition-colors cursor-pointer"
                     title="Simpan menu ini saja tanpa berpindah"
                   >
-                    Simpan Menu Saja
+                    Simpan Menu
                   </button>
 
                   <button
                     type="button"
                     onClick={handleSaveAndAdvanceProduct}
-                    className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[44px] sm:min-h-[38px] flex-1 sm:flex-none px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <CheckCircle2 size={15} />
                     <span>
-                      {hasNext ? 'Simpan & Lanjut Menu Berikutnya ➔' : 'Simpan & Selesaikan Sesi Kru'}
+                      {hasNext ? 'Simpan & Lanjut' : 'Simpan & Selesai'}
                     </span>
                   </button>
 
@@ -3195,17 +3627,17 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         divisi: currentProductDef.divisi,
                         day: activeSession.day,
                         batch_name: activeSession.batch,
-                        station: activeSession.station,
-                        station_label: currentProductDef.stationLabel,
+                        station: currentProductDef.station,
+                        station_label: currentProductDef.station,
                         produk_nama: activeSession.productNama,
+                        tipe_produk: currentProductDef.tipeProduk || 'satuan',
+                        produk_gabungan_items: currentProductDef.komponenProduk,
                         waktu_detik: resolveLiveElapsedSeconds(activeSession),
                         target_detik: currentProductDef.stdDetik,
-                        suhu_minyak_aktual: currentProductDef.requiresOilTemp ? activeSession.suhuMinyakProbe : 0,
+                        suhu_minyak_aktual: 0,
                         gramatur_aktual: currentProductDef.requiresGramatur ? activeSession.gramaturAktual : 0,
                         skor_prosedur: calculatedScores.skorProsedur,
                         skor_waktu: calculatedScores.skorWaktu,
-                        skor_kebersihan: 90,
-                        skor_kerjasama: 90,
                         skor_knowledge: calculatedScores.skorKnowledge,
                         skor_akhir: calculatedScores.skorAkhir,
                         status: calculatedScores.statusKelulusan,
@@ -3213,6 +3645,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         titik_kritis_gagal_detail: calculatedScores.failedCriticalPoints,
                         penilai_nama: finalPenilai,
                         catatan: activeSession.catatanTrainer || (calculatedScores.isKompetenMandiri ? 'Praktik sangat rapi dan sesuai SOP.' : 'Dibutuhkan pendampingan lanjutan.'),
+                        catatan_kebersihan: activeSession.catatanKebersihan || undefined,
+                        catatan_kerjasama: activeSession.catatanKerjasama || undefined,
                         checklist_langkah: (activeChecklist || []).map(s => ({
                           nomor: s.nomor,
                           langkah: s.langkah,
@@ -3235,7 +3669,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       )}
 
       {/* ===================================================================
-          SUB-TAB 2: RIWAYAT & RAPOR EVALUASI ONBOARDING TERPADU (2 PILAR)
+          SUB-TAB 2: REKAPITULASI NILAI PRAKTIK ONBOARDING (50/30/20 + CATATAN TRAINER)
           =================================================================== */}
       {activeSubTab === 'riwayat' && (
         <div className="w-full space-y-5">
@@ -3244,13 +3678,13 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E6E1DA] pb-4">
               <div>
                 <span className="text-[11px] font-bold text-[#96171B] uppercase tracking-wider block">
-                  Rekapitulasi Evaluasi Kru • Standar KKM 75
+                  Rekapitulasi Evaluasi Kru · Standar Bobot 50/30/20 · KKM 70
                 </span>
                 <h3 className="text-lg font-black text-[#181411] tracking-tight mt-0.5">
-                  Riwayat Penilaian Terpadu 2 Pilar (Teknis 50% & Sikap 50%)
+                  Rekapitulasi Nilai Praktik Produk (Station 1 &amp; Station 2)
                 </h3>
                 <p className="text-xs text-[#645D55] mt-1 leading-relaxed">
-                  Menampilkan hasil observasi SOP, waktu akumulasi SOS, ujian knowledge lisan, kebersihan 5S, kerja sama tim, keaktifan, dan presisi gramasi/suhu.
+                  Menampilkan hasil penilaian Prosedur Kerja (50%), Waktu SOS (30%), dan Knowledge SOP (20%) untuk produk satuan maupun gabungan, disertai catatan kebersihan &amp; kerjasama dari trainer.
                 </p>
               </div>
 
@@ -3309,10 +3743,10 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               const total = filteredHistoryList.length;
               const sumScores = filteredHistoryList.reduce((acc, curr) => acc + curr.skor_akhir, 0);
               const avgScore = total > 0 ? (sumScores / total).toFixed(1) : '0';
-              const passedCount = filteredHistoryList.filter(item => item.skor_akhir >= 75 && !item.gagal_titik_kritis).length;
+              const passedCount = filteredHistoryList.filter(item => item.skor_akhir >= 70 && !item.gagal_titik_kritis).length;
               const passPct = total > 0 ? Math.round((passedCount / total) * 100) : 0;
               const gradeACount = filteredHistoryList.filter(item => item.skor_akhir >= 85 && !item.gagal_titik_kritis).length;
-              const remedialCount = filteredHistoryList.filter(item => item.skor_akhir < 75 || item.gagal_titik_kritis).length;
+              const remedialCount = filteredHistoryList.filter(item => item.skor_akhir < 70 || item.gagal_titik_kritis).length;
 
               return (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
@@ -3325,11 +3759,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
                     <span className="text-[10px] font-bold text-amber-900 uppercase block">Rata-rata Komposit</span>
                     <span className="text-2xl font-black text-[#96171B] font-mono mt-0.5 block">{avgScore}</span>
-                    <span className="text-[10px] text-amber-800">Skor Komposit (KKM 75)</span>
+                    <span className="text-[10px] text-amber-800">Skor 50/30/20 (KKM 70)</span>
                   </div>
 
                   <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
-                    <span className="text-[10px] font-bold text-emerald-800 uppercase block">Kelulusan (≥75)</span>
+                    <span className="text-[10px] font-bold text-emerald-800 uppercase block">Kelulusan (≥70)</span>
                     <span className="text-2xl font-black text-emerald-900 font-mono mt-0.5 block">
                       {passPct}%
                     </span>
@@ -3339,7 +3773,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200">
                     <span className="text-[10px] font-bold text-rose-800 uppercase block">Remedial Kritis</span>
                     <span className="text-2xl font-black text-rose-900 font-mono mt-0.5 block">{remedialCount}</span>
-                    <span className="text-[10px] text-rose-700">&lt; 75 atau titik kritis</span>
+                    <span className="text-[10px] text-rose-700">&lt; 70 atau titik kritis</span>
                   </div>
                 </div>
               );
@@ -3398,85 +3832,203 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 >
                   <option value="ALL">Semua Status</option>
                   <option value="GRADE_A">Grade A (Mahir ≥85)</option>
-                  <option value="GRADE_B">Grade B (Kompeten 75-84.9)</option>
-                  <option value="REMEDIAL">Remedial (&lt;75 / Kritis)</option>
+                  <option value="GRADE_B">Grade B (Kompeten 70-84.9)</option>
+                  <option value="REMEDIAL">Remedial (&lt;70 / Kritis)</option>
                 </select>
               </div>
             </div>
 
-            {/* Table */}
-            <div className="overflow-x-auto border border-[#E6E1DA] rounded-xl">
+            {/* Mobile Responsive Card List (< md) */}
+            <div className="md:hidden space-y-3">
+              {filteredHistoryList.length === 0 ? (
+                <div className="p-8 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+                  Belum ada riwayat penilaian praktik yang cocok dengan filter.
+                </div>
+              ) : (
+                filteredHistoryList.map((item) => {
+                  const comp = computeComposite503020(
+                    item.skor_prosedur ?? item.skor_langkah_sop ?? item.skor_akhir,
+                    item.skor_waktu ?? 85,
+                    item.skor_knowledge ?? 85,
+                    Boolean(item.gagal_titik_kritis)
+                  );
+                  const isGradeA = comp.skorAkhir >= 85 && !item.gagal_titik_kritis;
+                  const isPass = comp.skorAkhir >= 70 && !item.gagal_titik_kritis;
+
+                  return (
+                    <div key={item.id} className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h5 className="font-bold text-sm text-slate-900 truncate">{item.nama_kru}</h5>
+                          <p className="text-[11px] text-slate-500">
+                            {getFullOutletName(item.outlet_penempatan || item.nama_outlet || item.kode_outlet)} · {item.tanggal}
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <span className="text-lg font-black font-mono tabular-nums text-[#96171B] block leading-none">
+                            {comp.skorAkhir}
+                          </span>
+                          <span
+                            className={`text-[10px] font-bold ${
+                              isGradeA ? 'text-emerald-700' : isPass ? 'text-sky-700' : 'text-rose-700'
+                            }`}
+                          >
+                            {isGradeA ? 'Grade A' : isPass ? 'Kompeten' : 'Remedial'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="text-xs text-slate-700 font-semibold flex items-center flex-wrap gap-1.5">
+                        <span>{item.produk_nama}</span>
+                        {item.tipe_produk === 'gabungan' && (
+                          <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold">Gabungan</span>
+                        )}
+                        <span className="font-normal text-slate-500 font-mono tabular-nums">
+                          ({formatDecimalMinutes(item.waktu_detik)} / {formatDecimalMinutes(item.target_detik)})
+                        </span>
+                      </div>
+                      {(item.catatan_kebersihan || item.catatan_kerjasama) && (
+                        <div className="text-[11px] text-slate-600 bg-amber-50/50 border border-amber-100 rounded-lg px-2.5 py-1.5 space-y-0.5">
+                          {item.catatan_kebersihan && (
+                            <p><strong className="text-emerald-800">Kebersihan:</strong> {item.catatan_kebersihan}</p>
+                          )}
+                          {item.catatan_kerjasama && (
+                            <p><strong className="text-blue-800">Kerjasama:</strong> {item.catatan_kerjasama}</p>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-3 gap-2 text-center bg-slate-50 p-2 rounded-lg border border-slate-100 text-[11px] font-mono tabular-nums">
+                        <div>
+                          <span className="text-[9.5px] text-slate-500 block font-sans">Prosedur 50%</span>
+                          <strong className="text-slate-900">{comp.skorProsedur}</strong>
+                        </div>
+                        <div>
+                          <span className="text-[9.5px] text-slate-500 block font-sans">Waktu 30%</span>
+                          <strong className="text-slate-900">{comp.skorWaktu}</strong>
+                        </div>
+                        <div>
+                          <span className="text-[9.5px] text-slate-500 block font-sans">Know 20%</span>
+                          <strong className="text-slate-900">{comp.skorKnowledge}</strong>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-1 border-t border-slate-100">
+                        <span className="text-[11px] text-slate-500">Penilai: {item.penilai_nama || 'Trainer'}</span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => exportPenilaianPraktikProdukPDF(item)}
+                            className="min-h-[40px] px-3 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Download size={13} />
+                            <span>PDF</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenDeleteHistoryModal(item)}
+                            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-rose-200 text-rose-600 cursor-pointer"
+                            title="Hapus rekaman"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Desktop Dense Data Table (>= md) */}
+            <div className="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF8F5] font-bold text-[#645D55] uppercase text-[10px] border-b border-[#E6E1DA]">
+                <thead className="bg-slate-50 font-bold text-slate-600 uppercase text-[10px] border-b border-slate-200">
                   <tr>
-                    <th className="p-3">Tanggal & Sesi</th>
-                    <th className="p-3">Peserta Kru & Batch</th>
-                    <th className="p-3">Outlet & Station</th>
-                    <th className="p-3">Produk SOP & Waktu</th>
-                    <th className="p-3 text-center">Pilar 1: Teknis (50%)</th>
-                    <th className="p-3 text-center">Pilar 2: Sikap (50%)</th>
-                    <th className="p-3 text-center bg-red-50/50 text-[#96171B]">Skor Komposit</th>
+                    <th className="p-3">Tanggal &amp; Penilai</th>
+                    <th className="p-3">Peserta Kru &amp; Batch</th>
+                    <th className="p-3">Outlet &amp; Station</th>
+                    <th className="p-3">Produk SOP &amp; Waktu</th>
+                    <th className="p-3 text-center">Prosedur (50%)</th>
+                    <th className="p-3 text-center">Waktu (30%) · Know (20%)</th>
+                    <th className="p-3 text-center bg-red-50/50 text-[#96171B]">Skor Akhir</th>
                     <th className="p-3 text-center">Status Kelulusan</th>
                     <th className="p-3 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E6E1DA]">
+                <tbody className="divide-y divide-slate-200">
                   {filteredHistoryList.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="p-8 text-center text-gray-500 italic">
+                      <td colSpan={9} className="p-8 text-center text-slate-500">
                         Belum ada riwayat penilaian praktik yang cocok dengan filter.
                       </td>
                     </tr>
                   ) : (
                     filteredHistoryList.map((item) => {
-                      const isGradeA = item.skor_akhir >= 85 && !item.gagal_titik_kritis;
-                      const isPass = item.skor_akhir >= 75 && !item.gagal_titik_kritis;
-                      const pilar1 = item.subskor_teknis ?? Math.round((item.skor_prosedur * 0.4) + (item.skor_waktu * 0.3) + (item.skor_knowledge * 0.3));
-                      const pilar2 = item.subskor_sikap ?? Math.round((item.skor_kebersihan * 0.3) + (item.skor_kerjasama * 0.25) + ((item.skor_keaktifan ?? 85) * 0.25) + ((item.skor_ketepatan ?? 85) * 0.2));
+                      const comp = computeComposite503020(
+                        item.skor_prosedur ?? item.skor_langkah_sop ?? item.skor_akhir,
+                        item.skor_waktu ?? 85,
+                        item.skor_knowledge ?? 85,
+                        Boolean(item.gagal_titik_kritis)
+                      );
+                      const isGradeA = comp.skorAkhir >= 85 && !item.gagal_titik_kritis;
+                      const isPass = comp.skorAkhir >= 70 && !item.gagal_titik_kritis;
 
                       return (
-                        <tr key={item.id} className="hover:bg-[#FAF8F5] transition-colors">
+                        <tr key={item.id} className="hover:bg-slate-50 transition-colors">
                           <td className="p-3">
-                            <span className="font-bold text-[#181411] block">{item.tanggal}</span>
-                            <span className="text-[10px] text-[#645D55]">Penilai: {item.penilai_nama}</span>
+                            <span className="font-bold text-slate-900 font-mono tabular-nums block">{item.tanggal}</span>
+                            <span className="text-[10.5px] text-slate-500">{item.penilai_nama}</span>
                           </td>
                           <td className="p-3">
-                            <span className="font-extrabold text-[#181411] block">{item.nama_kru}</span>
-                            <span className="text-[10px] text-[#645D55]">{item.nama_batch || 'Onboarding'}</span>
+                            <span className="font-bold text-slate-900 block">{item.nama_kru}</span>
+                            <span className="text-[10.5px] text-slate-500">{item.nama_batch || 'Onboarding'}</span>
                           </td>
                           <td className="p-3">
-                            <span className="font-bold text-[#181411] block">{getFullOutletName(item.nama_outlet || item.kode_outlet)}</span>
-                            <span className="text-[10px] text-[#645D55]">{item.station_label || item.station}</span>
+                            <span className="font-semibold text-slate-900 block">{getFullOutletName(item.outlet_penempatan || item.nama_outlet || item.kode_outlet)}</span>
+                            <span className="text-[10.5px] text-slate-500">{item.station_label || item.station}</span>
                           </td>
                           <td className="p-3">
-                            <span className="font-bold text-[#181411] block">{item.produk_nama}</span>
-                            <span className="text-[10px] font-mono text-[#645D55]">
-                              Aktual: {formatDecimalMinutes(item.waktu_detik)} / Target: {formatDecimalMinutes(item.target_detik)}
+                            <span className="font-semibold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                              <span>{item.produk_nama}</span>
+                              {item.tipe_produk === 'gabungan' && (
+                                <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold">Gabungan</span>
+                              )}
                             </span>
+                            <span className="text-[10.5px] font-mono tabular-nums text-slate-500 block">
+                              {formatDecimalMinutes(item.waktu_detik)} / {formatDecimalMinutes(item.target_detik)}
+                            </span>
+                            {(item.catatan_kebersihan || item.catatan_kerjasama) && (
+                              <span className="text-[10px] text-slate-600 block mt-0.5 truncate max-w-[240px]" title={[item.catatan_kebersihan && `Kebersihan: ${item.catatan_kebersihan}`, item.catatan_kerjasama && `Kerjasama: ${item.catatan_kerjasama}`].filter(Boolean).join(' | ')}>
+                                {[item.catatan_kebersihan && `Kebersihan: ${item.catatan_kebersihan}`, item.catatan_kerjasama && `Tim: ${item.catatan_kerjasama}`].filter(Boolean).join(' · ')}
+                              </span>
+                            )}
                           </td>
-                          <td className="p-3 text-center font-mono">
-                            <span className="font-bold text-amber-900 block">{pilar1}</span>
-                            <span className="text-[9px] text-[#645D55]">SOP {item.skor_prosedur} • SOS {item.skor_waktu}</span>
+                          <td className="p-3 text-center font-mono tabular-nums">
+                            <span className="font-bold text-slate-900 block">{comp.skorProsedur}</span>
+                            <span className="text-[10px] text-slate-500">×50%</span>
                           </td>
-                          <td className="p-3 text-center font-mono">
-                            <span className="font-bold text-emerald-800 block">{pilar2}</span>
-                            <span className="text-[9px] text-[#645D55]">Bersih {item.skor_kebersihan} • Tim {item.skor_kerjasama}</span>
+                          <td className="p-3 text-center font-mono tabular-nums">
+                            <span className="font-bold text-slate-900 block">
+                              W {comp.skorWaktu} · K {comp.skorKnowledge}
+                            </span>
+                            <span className="text-[10px] text-slate-500">30% · 20%</span>
                           </td>
-                          <td className="p-3 text-center font-mono bg-red-50/30">
-                            <span className="font-black text-sm text-[#96171B] block">{item.skor_akhir}</span>
+                          <td className="p-3 text-center font-mono tabular-nums bg-red-50/30">
+                            <span className="font-black text-sm text-[#96171B] block">{comp.skorAkhir}</span>
                             {item.gagal_titik_kritis && (
-                              <span className="text-[9px] font-bold text-rose-700 block">Titik Kritis</span>
+                              <span className="text-[9.5px] font-bold text-rose-700 block">Titik Kritis</span>
                             )}
                           </td>
                           <td className="p-3 text-center">
                             <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
                               isGradeA
-                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                                 : isPass
-                                ? 'bg-blue-100 text-blue-800 border border-blue-300'
-                                : 'bg-rose-100 text-rose-800 border border-rose-300'
+                                ? 'bg-sky-50 text-sky-800 border border-sky-200'
+                                : 'bg-rose-50 text-rose-800 border border-rose-200'
                             }`}>
-                              {item.status || (isGradeA ? 'GRADE A' : isPass ? 'GRADE B' : 'REMEDIAL')}
+                              {comp.statusKelulusan}
                             </span>
                           </td>
                           <td className="p-3 text-right">
@@ -3484,7 +4036,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                               <button
                                 type="button"
                                 onClick={() => exportPenilaianPraktikProdukPDF(item)}
-                                className="p-1.5 rounded-lg text-neutral-600 hover:text-black hover:bg-neutral-100 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
                                 title="Unduh Lembar Evaluasi PDF"
                               >
                                 <Download size={14} />
@@ -3510,967 +4062,30 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
         </div>
       )}
 
-      {activeSubTab === 'jobdesk' && (
-        <div className="w-full space-y-5">
-          <div className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E1DA] pb-4">
-              <div>
-                <h3 className="text-base font-black text-[#181411] flex items-center gap-2">
-                  <ClipboardCheck size={20} className="text-[#96171B]" />
-                  <span>Formulir Penilaian Kebersihan & Sikap Kru (Individu)</span>
-                </h3>
-                <p className="text-xs text-[#645D55] mt-1">
-                  Evaluasi personal aspek higienis, sanitasi stasiun kerja, keaktifan, kepatuhan K3, dan kerapian alat per peserta onboarding.
-                </p>
-              </div>
-
-              {/* Combined Score Badge */}
-              <div className="flex items-center gap-2 shrink-0">
-                <div className="px-3.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] text-right">
-                  <span className="text-[10px] text-[#645D55] block uppercase font-bold">Skor Total Sikap</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl font-black font-mono text-[#96171B]">{skorTotalSikap} / 100</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
-                      statusSikap === 'Lulus' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-                    }`}>
-                      {predikatSikap}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Input Header: Pilih Kru & Stasiun */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-              <div>
-                <label className="block font-bold text-[#645D55] uppercase text-[10.5px] mb-1">
-                  Pilih Peserta Kru yang Dinilai:
-                </label>
-                <select
-                  value={selectedSikapKruId || (candidateKrus[0]?.id || kruList[0]?.id || '')}
-                  onChange={(e) => setSelectedSikapKruId(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-[#E6E1DA] bg-[#FAF8F5] font-bold text-[#181411] focus:outline-none focus:border-[#96171B]"
-                >
-                  {(candidateKrus.length > 0 ? candidateKrus : kruList).map((k) => (
-                    <option key={k.id} value={k.id}>
-                      {k.nama_kru} ({k.kode_outlet} • {k.divisi})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-bold text-[#645D55] uppercase text-[10.5px] mb-1">
-                  Stasiun Kerja Praktik:
-                </label>
-                <select
-                  value={formSikapStation}
-                  onChange={(e) => setFormSikapStation(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-[#E6E1DA] bg-[#FAF8F5] font-bold text-[#181411] focus:outline-none focus:border-[#96171B]"
-                >
-                  <option value="Station Kerja 1">Station Kerja 1 (SK 1: Preparation, Nasi, Panci, Marinasi)</option>
-                  <option value="Station Kerja 2">Station Kerja 2 (SK 2: Fryer, Crispy, Geprek, Sambal, Packing)</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Checklist 4 Dimensi Evaluasi Individu */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
-              {/* Dimensi 1: Grooming (25 Poin) */}
-              <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] space-y-3">
-                <div className="flex items-center justify-between border-b border-[#E6E1DA] pb-2">
-                  <div className="flex items-center gap-1.5 font-bold text-xs text-[#181411] uppercase tracking-wider">
-                    <User size={14} className="text-amber-600" />
-                    <span>1. Grooming & Higiene (25%)</span>
-                  </div>
-                  <span className="font-mono font-bold text-xs text-[#96171B]">{skorGrooming} / 25</span>
-                </div>
-                <div className="space-y-2 text-xs">
-                  <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                    <input
-                      type="checkbox"
-                      checked={formGrooming.apron_bersih}
-                      onChange={(e) => setFormGrooming(p => ({ ...p, apron_bersih: e.target.checked }))}
-                      className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                    />
-                    <div>
-                      <span className="font-bold text-[#181411] block">Apron Bersih & Rapi (+9)</span>
-                      <span className="text-[#645D55] text-[10.5px]">Apron tidak kotor berminyak, terikat kencang.</span>
-                    </div>
-                  </label>
-                  <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                    <input
-                      type="checkbox"
-                      checked={formGrooming.hairnet_topi_rapi}
-                      onChange={(e) => setFormGrooming(p => ({ ...p, hairnet_topi_rapi: e.target.checked }))}
-                      className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                    />
-                    <div>
-                      <span className="font-bold text-[#181411] block">Hairnet / Topi Rapi (+8)</span>
-                      <span className="text-[#645D55] text-[10.5px]">Rambut tertutup rapat tanpa helai keluar.</span>
-                    </div>
-                  </label>
-                  <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                    <input
-                      type="checkbox"
-                      checked={formGrooming.kuku_pendek_bersih}
-                      onChange={(e) => setFormGrooming(p => ({ ...p, kuku_pendek_bersih: e.target.checked }))}
-                      className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                    />
-                    <div>
-                      <span className="font-bold text-[#181411] block">Kuku Pendek & Bersih (+8)</span>
-                      <span className="text-[#645D55] text-[10.5px]">Tanpa cat kuku, cincin, gelang, atau jam tangan.</span>
-                    </div>
-                  </label>
-                </div>
-              </div>
-
-              {/* Dimensi 2: Sanitasi Meja Kerja (25 Poin) */}
-              <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] space-y-3">
-                <div className="flex items-center justify-between border-b border-[#E6E1DA] pb-2">
-                  <div className="flex items-center gap-1.5 font-bold text-xs text-[#181411] uppercase tracking-wider">
-                    <Sparkles size={14} className="text-emerald-600" />
-                    <span>2. Sanitasi Stasiun (25%)</span>
-                  </div>
-                  <span className="font-mono font-bold text-xs text-[#96171B]">{skorSanitasi} / 25</span>
-                </div>
-                <div className="space-y-2 text-xs">
-                  <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                    <input
-                      type="checkbox"
-                      checked={formSanitasi.clean_as_you_go}
-                      onChange={(e) => setFormSanitasi(p => ({ ...p, clean_as_you_go: e.target.checked }))}
-                      className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                    />
-                    <div>
-                      <span className="font-bold text-[#181411] block">Clean-as-you-go (+7)</span>
-                      <span className="text-[#645D55] text-[10.5px]">Meja stainless dilap bersih berkala setelah pakai.</span>
-                    </div>
-                  </label>
-                  <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                    <input
-                      type="checkbox"
-                      checked={formSanitasi.lantai_kering}
-                      onChange={(e) => setFormSanitasi(p => ({ ...p, lantai_kering: e.target.checked }))}
-                      className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                    />
-                    <div>
-                      <span className="font-bold text-[#181411] block">Lantai Stasiun Kering (+6)</span>
-                      <span className="text-[#645D55] text-[10.5px]">Bebas genangan air atau ceceran minyak fryer.</span>
-                    </div>
-                  </label>
-                  <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                    <input
-                      type="checkbox"
-                      checked={formSanitasi.buang_remahan_sampah}
-                      onChange={(e) => setFormSanitasi(p => ({ ...p, buang_remahan_sampah: e.target.checked }))}
-                      className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                    />
-                    <div>
-                      <span className="font-bold text-[#181411] block">Kelola Sampah & Remahan (+6)</span>
-                      <span className="text-[#645D55] text-[10.5px]">Remahan tepung disaring & dibuang tepat waktu.</span>
-                    </div>
-                  </label>
-                  <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                    <input
-                      type="checkbox"
-                      checked={formSanitasi.cegah_kontaminasi}
-                      onChange={(e) => setFormSanitasi(p => ({ ...p, cegah_kontaminasi: e.target.checked }))}
-                      className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                    />
-                    <div>
-                      <span className="font-bold text-[#181411] block">Zero Cross-Contamination (+6)</span>
-                      <span className="text-[#645D55] text-[10.5px]">Pemisahan tegas wadah mentah vs produk matang.</span>
-                    </div>
-                  </label>
-                </div>
-              </div>
-
-              {/* Dimensi 3: Keaktifan & Inisiatif (25 Poin) */}
-              <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] space-y-3">
-                <div className="flex items-center justify-between border-b border-[#E6E1DA] pb-2">
-                  <div className="flex items-center gap-1.5 font-bold text-xs text-[#181411] uppercase tracking-wider">
-                    <Zap size={14} className="text-amber-500" />
-                    <span>3. Keaktifan & Inisiatif (25%)</span>
-                  </div>
-                  <span className="font-mono font-bold text-xs text-[#96171B]">{skorKeaktifan} / 25</span>
-                </div>
-                <div className="space-y-2 text-xs">
-                  <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                    <input
-                      type="checkbox"
-                      checked={formKeaktifan.proaktif_bertanya}
-                      onChange={(e) => setFormKeaktifan(p => ({ ...p, proaktif_bertanya: e.target.checked }))}
-                      className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                    />
-                    <div>
-                      <span className="font-bold text-[#181411] block">Proaktif & Responsif (+7)</span>
-                      <span className="text-[#645D55] text-[10.5px]">Cepat tanggap merespons arahan & sop trainer.</span>
-                    </div>
-                  </label>
-                  <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                    <input
-                      type="checkbox"
-                      checked={formKeaktifan.tanggap_rush}
-                      onChange={(e) => setFormKeaktifan(p => ({ ...p, tanggap_rush: e.target.checked }))}
-                      className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                    />
-                    <div>
-                      <span className="font-bold text-[#181411] block">Tanggap Jam Sibuk (+6)</span>
-                      <span className="text-[#645D55] text-[10.5px]">Tidak berdiam diri saat antrean pesanan masuk.</span>
-                    </div>
-                  </label>
-                  <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                    <input
-                      type="checkbox"
-                      checked={formKeaktifan.inisiatif_prep}
-                      onChange={(e) => setFormKeaktifan(p => ({ ...p, inisiatif_prep: e.target.checked }))}
-                      className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                    />
-                    <div>
-                      <span className="font-bold text-[#181411] block">Inisiatif Persiapan (+6)</span>
-                      <span className="text-[#645D55] text-[10.5px]">Mempersiapkan kemasan/bahan sebelum kosong.</span>
-                    </div>
-                  </label>
-                  <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                    <input
-                      type="checkbox"
-                      checked={formKeaktifan.sigap_rotasi}
-                      onChange={(e) => setFormKeaktifan(p => ({ ...p, sigap_rotasi: e.target.checked }))}
-                      className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                    />
-                    <div>
-                      <span className="font-bold text-[#181411] block">Sigap Saat Rotasi (+6)</span>
-                      <span className="text-[#645D55] text-[10.5px]">Adaptif dan cepat menyesuaikan di stasiun baru.</span>
-                    </div>
-                  </label>
-                </div>
-              </div>
-
-              {/* Dimensi 4: Kerapian Alat Kerja (25 Poin) */}
-              <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] space-y-3">
-                <div className="flex items-center justify-between border-b border-[#E6E1DA] pb-2">
-                  <div className="flex items-center gap-1.5 font-bold text-xs text-[#181411] uppercase tracking-wider">
-                    <UtensilsCrossed size={14} className="text-neutral-700" />
-                    <span>4. Kerapian Alat (25%)</span>
-                  </div>
-                  <span className="font-mono font-bold text-xs text-[#96171B]">{skorKerapianAlat} / 25</span>
-                </div>
-                <div className="space-y-2 text-xs">
-                  <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                    <input
-                      type="checkbox"
-                      checked={formKerapianAlat.penempatan_tong}
-                      onChange={(e) => setFormKerapianAlat(p => ({ ...p, penempatan_tong: e.target.checked }))}
-                      className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                    />
-                    <div>
-                      <span className="font-bold text-[#181411] block">Wadah Penjepit (Tong) (+9)</span>
-                      <span className="text-[#645D55] text-[10.5px]">Penjepit tidak ditaruh sembarangan di atas meja.</span>
-                    </div>
-                  </label>
-                  <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                    <input
-                      type="checkbox"
-                      checked={formKerapianAlat.tata_skimmer_baskom}
-                      onChange={(e) => setFormKerapianAlat(p => ({ ...p, tata_skimmer_baskom: e.target.checked }))}
-                      className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                    />
-                    <div>
-                      <span className="font-bold text-[#181411] block">Skimmer & Baskom (+8)</span>
-                      <span className="text-[#645D55] text-[10.5px]">Spider skimmer & baskom bumbu tersusun rapi.</span>
-                    </div>
-                  </label>
-                  <label className="flex items-start gap-2 p-2 rounded-lg bg-white border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                    <input
-                      type="checkbox"
-                      checked={formKerapianAlat.botol_saus_bersih}
-                      onChange={(e) => setFormKerapianAlat(p => ({ ...p, botol_saus_bersih: e.target.checked }))}
-                      className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                    />
-                    <div>
-                      <span className="font-bold text-[#181411] block">Botol Saus Bersih (+8)</span>
-                      <span className="text-[#645D55] text-[10.5px]">Squeeze bottle tertutup & dilap tanpa belepotan.</span>
-                    </div>
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            {/* Catatan Trainer & Tombol Simpan */}
-            <div className="space-y-3 pt-2">
-              <div>
-                <label className="block font-bold text-[#645D55] uppercase text-[10.5px] mb-1">
-                  Catatan Evaluasi Sikap & Masukan Trainer:
-                </label>
-                <textarea
-                  rows={2}
-                  value={formCatatanSikap}
-                  onChange={(e) => setFormCatatanSikap(e.target.value)}
-                  placeholder="Contoh: Kru sangat proaktif dan disiplin menjaga kebersihan meja stasiun fryer, perlu mempertahankan kerapian apron..."
-                  className="w-full p-2.5 rounded-xl border border-[#E6E1DA] text-xs bg-white focus:outline-none focus:border-[#96171B]"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={handleSaveSikapKru}
-                  className="px-5 py-2.5 rounded-xl bg-[#96171B] hover:bg-[#7D1216] text-white text-xs font-bold flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
-                >
-                  <Save size={15} />
-                  <span>Simpan Penilaian Sikap ({skorTotalSikap} Poin)</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* TABEL RIWAYAT PENILAIAN KEBERSIHAN & SIKAP KRU (INDIVIDU) */}
-          <div className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E1DA] pb-3">
-              <div>
-                <h4 className="font-bold text-sm text-[#181411] flex items-center gap-2">
-                  <Sparkles size={16} className="text-[#96171B]" />
-                  <span>Riwayat Penilaian Kebersihan & Sikap Kru ({filteredSikapList.length} Catatan)</span>
-                </h4>
-                <p className="text-xs text-[#645D55]">Rekam jejak grooming, sanitasi, keaktifan, K3, dan kerapian alat per individu kru</p>
-              </div>
-
-              <div className="flex items-center gap-2 text-xs">
-                <span className="text-[#645D55] font-semibold text-[11px]">Filter Kru:</span>
-                <select
-                  value={sikapFilterKru}
-                  onChange={(e) => setSikapFilterKru(e.target.value)}
-                  className="p-1.5 rounded-lg border border-[#E6E1DA] text-xs font-semibold bg-white focus:outline-none focus:border-[#96171B]"
-                >
-                  <option value="ALL">Semua Peserta Kru</option>
-                  {kruList.map((k) => (
-                    <option key={k.id} value={k.id}>{k.nama_kru}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto border border-[#E6E1DA] rounded-xl">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF8F5] font-bold text-[#645D55] uppercase text-[10px] border-b border-[#E6E1DA]">
-                  <tr>
-                    <th className="p-3">Tanggal & Stasiun</th>
-                    <th className="p-3">Nama Kru</th>
-                    <th className="p-3 text-center">Grooming (20)</th>
-                    <th className="p-3 text-center">Sanitasi (25)</th>
-                    <th className="p-3 text-center">Keaktifan (25)</th>
-                    <th className="p-3 text-center">K3 & Alat (30)</th>
-                    <th className="p-3 text-center">Total Skor</th>
-                    <th className="p-3">Catatan & Penilai</th>
-                    <th className="p-3 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E6E1DA]">
-                  {filteredSikapList.length === 0 ? (
-                    <tr>
-                      <td colSpan={9} className="p-4 text-center text-gray-500 italic">
-                        Belum ada data evaluasi sikap & kebersihan untuk filter ini.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredSikapList.map((item) => (
-                      <tr key={item.id} className="hover:bg-[#FAF8F5] transition-colors">
-                        <td className="p-3">
-                          <span className="font-bold text-[#181411] block">{item.tanggal}</span>
-                          <span className="text-[10px] text-[#645D55]">
-                            {item.station}
-                          </span>
-                        </td>
-                        <td className="p-3 font-semibold text-[#181411]">
-                          <span className="block font-bold">{item.nama_kru}</span>
-                          <span className="text-[10px] text-[#645D55]">{item.batch_name}</span>
-                        </td>
-                        <td className="p-3 text-center font-mono font-bold">
-                          <span className={item.skor_grooming >= 15 ? 'text-emerald-700' : 'text-amber-700'}>
-                            {item.skor_grooming}
-                          </span>
-                        </td>
-                        <td className="p-3 text-center font-mono font-bold">
-                          <span className={item.skor_sanitasi >= 20 ? 'text-emerald-700' : 'text-amber-700'}>
-                            {item.skor_sanitasi}
-                          </span>
-                        </td>
-                        <td className="p-3 text-center font-mono font-bold">
-                          <span className={item.skor_keaktifan >= 20 ? 'text-emerald-700' : 'text-amber-700'}>
-                            {item.skor_keaktifan}
-                          </span>
-                        </td>
-                        <td className="p-3 text-center font-mono font-bold text-stone-700">
-                          {item.skor_k3_disiplin + item.skor_kerapian_alat}
-                        </td>
-                        <td className="p-3 text-center">
-                          <span className="font-mono font-black text-sm text-[#96171B] block">
-                            {item.skor_total}
-                          </span>
-                          <span className={`text-[9.5px] font-bold ${item.status === 'Lulus' ? 'text-emerald-700' : 'text-amber-700'}`}>
-                            {item.predikat}
-                          </span>
-                        </td>
-                        <td className="p-3 text-[#645D55] max-w-xs">
-                          <p className="truncate">{item.catatan}</p>
-                          <span className="text-[10px] opacity-70">Penilai: {item.penilai_nama}</span>
-                        </td>
-                        <td className="p-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenDeleteSikapModal(item)}
-                            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                            title="Hapus penilaian sikap"
-                          >
-                            <Trash2 size={15} />
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ===================================================================
-          SUB-TAB: PENILAIAN TIM STASIUN (STATION KERJA 1 & STATION KERJA 2)
-          =================================================================== */}
-      {activeSubTab === 'tim' && (
-        <div className="w-full space-y-5">
-          {/* Header Card Evaluasi Tim */}
-          <div className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E6E1DA] pb-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold text-[#96171B] uppercase tracking-wider">
-                    Modul Evaluasi Kolaborasi & Koordinasi Lapangan
-                  </span>
-                  <span className="px-2 py-0.5 rounded-md bg-stone-100 text-[#181411] text-[10px] font-bold border border-[#E6E1DA]">
-                    Kantor Lempongsari
-                  </span>
-                </div>
-                <h3 className="text-lg font-black text-[#181411] tracking-tight mt-0.5">
-                  Penilaian Kerja Sama Tim Stasiun Kerja (Station 1 & Station 2)
-                </h3>
-                <p className="text-xs text-[#645D55] mt-1 leading-relaxed">
-                  Evaluasi ritme flow kerja tanpa hambatan (bottleneck), respon komunikasi vokal, disiplin sanitasi meja & alat bersama, serta kelancaran estafet serah terima produk antar stasiun.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <div className="text-right">
-                  <span className="text-[10px] font-bold text-[#645D55] uppercase block">Total Nilai Tim</span>
-                  <span className="text-2xl font-black text-[#96171B] font-mono leading-none">{timScoreTotal}</span>
-                </div>
-                <div className="px-3 py-1.5 rounded-xl border border-neutral-200 bg-[#FAF8F5]">
-                  <span className={`text-xs font-bold ${
-                    timScoreTotal >= 85 ? 'text-emerald-700' : timScoreTotal >= 75 ? 'text-blue-700' : 'text-amber-700'
-                  }`}>
-                    {timPredikat}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Pemilihan Stasiun Kerja */}
-            <div className="space-y-2">
-              <label className="text-[11px] font-bold text-[#645D55] uppercase tracking-wider block">
-                1. Pilih Stasiun Kerja yang Diobservasi:
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setSelectedTimStation('Station 1')}
-                  className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
-                    selectedTimStation === 'Station 1' || selectedTimStation === 'Station Kerja 1'
-                      ? 'border-[#96171B] bg-red-50/40 ring-2 ring-[#96171B]/20'
-                      : 'border-[#E6E1DA] bg-white hover:border-neutral-400'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-extrabold text-base text-[#181411]">Station 1</span>
-                    {(selectedTimStation === 'Station 1' || selectedTimStation === 'Station Kerja 1') && (
-                      <span className="px-2.5 py-1 rounded-full bg-[#96171B] text-white text-[11px] font-bold">Aktif Dinilai</span>
-                    )}
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedTimStation('Station 2')}
-                  className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
-                    selectedTimStation === 'Station 2' || selectedTimStation === 'Station Kerja 2'
-                      ? 'border-[#96171B] bg-red-50/40 ring-2 ring-[#96171B]/20'
-                      : 'border-[#E6E1DA] bg-white hover:border-neutral-400'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-extrabold text-base text-[#181411]">Station 2</span>
-                    {(selectedTimStation === 'Station 2' || selectedTimStation === 'Station Kerja 2') && (
-                      <span className="px-2.5 py-1 rounded-full bg-[#96171B] text-white text-[11px] font-bold">Aktif Dinilai</span>
-                    )}
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            {/* Pemilihan Anggota Tim */}
-            <div className="space-y-2 pt-2">
-              <div className="flex items-center justify-between">
-                <label className="text-[11px] font-bold text-[#645D55] uppercase tracking-wider block">
-                  2. Pilih Kru yang Bertugas di {selectedTimStation} ({selectedTimKruIds.length} Terpilih):
-                </label>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const allIds = candidateKrus.map(k => k.id);
-                      setSelectedTimKruIds(allIds);
-                    }}
-                    className="text-[11px] text-[#96171B] font-semibold hover:underline cursor-pointer"
-                  >
-                    Pilih Semua
-                  </button>
-                  <span className="text-stone-300">•</span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedTimKruIds([])}
-                    className="text-[11px] text-gray-500 hover:underline cursor-pointer"
-                  >
-                    Kosongkan
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-2 border border-[#E6E1DA] rounded-xl bg-[#FAF8F5]">
-                {candidateKrus.map((kru) => {
-                  const isChecked = selectedTimKruIds.includes(kru.id);
-                  return (
-                    <label
-                      key={kru.id}
-                      className={`flex items-center gap-2 p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
-                        isChecked
-                          ? 'border-[#96171B] bg-white font-bold text-[#181411]'
-                          : 'border-transparent hover:bg-white text-[#645D55]'
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedTimKruIds(p => [...p, kru.id]);
-                          } else {
-                            setSelectedTimKruIds(p => p.filter(id => id !== kru.id));
-                          }
-                        }}
-                        className="w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                      />
-                      <span className="truncate">{kru.nama_kru}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 3. Ceklis Evaluasi Kerjasama Tim Stasiun */}
-            <div className="space-y-2 pt-2">
-              <label className="text-[11px] font-bold text-[#645D55] uppercase tracking-wider block">
-                3. Ceklis Observasi Operasional Tim:
-              </label>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                  <input
-                    type="checkbox"
-                    checked={timCeklis.ritme_tanpa_bottleneck}
-                    onChange={(e) => setTimCeklis(p => ({ ...p, ritme_tanpa_bottleneck: e.target.checked }))}
-                    className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                  />
-                  <div>
-                    <span className="font-bold text-[#181411] block">Ritme Kerja Mengalir Tanpa Bottleneck</span>
-                    <span className="text-[#645D55] text-[10.5px]">Tidak ada penumpukan antrean masakan atau pesanan mandek di stasiun.</span>
-                  </div>
-                </label>
-
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                  <input
-                    type="checkbox"
-                    checked={timCeklis.komunikasi_vokal_lancar}
-                    onChange={(e) => setTimCeklis(p => ({ ...p, komunikasi_vokal_lancar: e.target.checked }))}
-                    className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                  />
-                  <div>
-                    <span className="font-bold text-[#181411] block">Respon Vokal Jelas ("Yes Chef" / "Siap")</span>
-                    <span className="text-[#645D55] text-[10.5px]">Komunikasi antar kru terdengar jelas saat order masuk dan peringatan bahaya panas.</span>
-                  </div>
-                </label>
-
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                  <input
-                    type="checkbox"
-                    checked={timCeklis.meja_alat_bersih_5s}
-                    onChange={(e) => setTimCeklis(p => ({ ...p, meja_alat_bersih_5s: e.target.checked }))}
-                    className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                  />
-                  <div>
-                    <span className="font-bold text-[#181411] block">Kebersihan 5S & Sanitasi Bersama</span>
-                    <span className="text-[#645D55] text-[10.5px]">Meja stainless segera dilap setelah proses selesai dan ceceran minyak/tepung diseka.</span>
-                  </div>
-                </label>
-
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                  <input
-                    type="checkbox"
-                    checked={timCeklis.alat_kembali_ke_tempat}
-                    onChange={(e) => setTimCeklis(p => ({ ...p, alat_kembali_ke_tempat: e.target.checked }))}
-                    className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                  />
-                  <div>
-                    <span className="font-bold text-[#181411] block">Disiplin Tata Letak Peralatan</span>
-                    <span className="text-[#645D55] text-[10.5px]">Penjepit, solet, cobek, dan baskom diletakkan kembali pada posisi semula.</span>
-                  </div>
-                </label>
-
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                  <input
-                    type="checkbox"
-                    checked={timCeklis.zero_kontaminasi_silang}
-                    onChange={(e) => setTimCeklis(p => ({ ...p, zero_kontaminasi_silang: e.target.checked }))}
-                    className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                  />
-                  <div>
-                    <span className="font-bold text-[#181411] block">Pencegahan Kontaminasi Silang</span>
-                    <span className="text-[#645D55] text-[10.5px]">Tidak ada percampuran wadah ayam mentah dengan wadah saji matang.</span>
-                  </div>
-                </label>
-
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] cursor-pointer hover:border-neutral-400">
-                  <input
-                    type="checkbox"
-                    checked={timCeklis.handover_produk_mulus}
-                    onChange={(e) => setTimCeklis(p => ({ ...p, handover_produk_mulus: e.target.checked }))}
-                    className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                  />
-                  <div>
-                    <span className="font-bold text-[#181411] block">Handover Produk Antar Stasiun Mulus</span>
-                    <span className="text-[#645D55] text-[10.5px]">Serah terima ayam dari warmer ke stasiun geprek & packing teratur dan aman.</span>
-                  </div>
-                </label>
-
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] cursor-pointer hover:border-neutral-400 md:col-span-2">
-                  <input
-                    type="checkbox"
-                    checked={timCeklis.disiplin_fifo_holding}
-                    onChange={(e) => setTimCeklis(p => ({ ...p, disiplin_fifo_holding: e.target.checked }))}
-                    className="mt-0.5 w-4 h-4 rounded text-[#96171B] accent-[#96171B]"
-                  />
-                  <div>
-                    <span className="font-bold text-[#181411] block">Kepatuhan FIFO & Holding Time Makanan</span>
-                    <span className="text-[#645D55] text-[10.5px]">Ayam goreng pertama disajikan lebih dulu (FIFO) dan holding warmer maksimal terpantau.</span>
-                  </div>
-                </label>
-              </div>
-            </div>
-
-            {/* 4. Rubrik Objektif Level Perilaku Kerja Tim Stasiun */}
-            <div className="space-y-4 pt-2">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <label className="text-[11px] font-bold text-[#645D55] uppercase tracking-wider block">
-                    4. Rubrik Objektif Level Perilaku Tim ({selectedTimStation}):
-                  </label>
-                  <p className="text-xs text-[#645D55]">
-                    Pilih level perilaku kerja konkret (Level 1–4) per dimensi untuk penetapan skor objektif terstandar.
-                  </p>
-                </div>
-                <span className="text-[11px] text-stone-500 italic">
-                  *Klik level perilaku untuk set skor otomatis, atau geser slider untuk fine-tuning
-                </span>
-              </div>
-
-              <div className="space-y-4">
-                {[
-                  {
-                    id: 'ritme',
-                    title: '1. Ritme & Flow Kerja Bersama',
-                    bobot: '25%',
-                    score: timScoreRitme,
-                    setScore: setTimScoreRitme,
-                    levels: [
-                      { lvl: 4, val: 95, label: 'Level 4 (95)', tag: 'Sangat Mandiri', desc: 'Flow lancar tanpa jeda, serah terima cepat, proaktif saling back-up tanpa menunggu instruksi.' },
-                      { lvl: 3, val: 85, label: 'Level 3 (85)', tag: 'Standar SOP', desc: 'Ritme stabil sesuai target SOP, jeda kerja wajar, urutan tugas berjalan tertib.' },
-                      { lvl: 2, val: 70, label: 'Level 2 (70)', tag: 'Perlu Arahan', desc: 'Terjadi hambatan/antrean mandek di proses tertentu, kru canggung membagi beban tugas.' },
-                      { lvl: 1, val: 50, label: 'Level 1 (50)', tag: 'Kritis / Kurang', desc: 'Penumpukan parah, proses terhenti total, kru kebingungan menentukan prioritas alur.' },
-                    ]
-                  },
-                  {
-                    id: 'komunikasi',
-                    title: '2. Respon & Komunikasi Vokal',
-                    bobot: '25%',
-                    score: timScoreKomunikasi,
-                    setScore: setTimScoreKomunikasi,
-                    levels: [
-                      { lvl: 4, val: 95, label: 'Level 4 (95)', tag: 'Sangat Mandiri', desc: 'Callout order & peringatan bahaya panas lantang jelas, selalu ada feedback tegas ("Yes Chef" / "Siap").' },
-                      { lvl: 3, val: 85, label: 'Level 3 (85)', tag: 'Standar SOP', desc: 'Komunikasi vokal hadir teratur pada serah terima order dan info keselamatan kerja.' },
-                      { lvl: 2, val: 70, label: 'Level 2 (70)', tag: 'Perlu Arahan', desc: 'Suara pelan/ragu, sering lupa membalas callout rekan, koordinasi saat rush terlambat.' },
-                      { lvl: 1, val: 50, label: 'Level 1 (50)', tag: 'Kritis / Kurang', desc: 'Hening pasif, tidak ada komunikasi antar kru, memicu salah pesanan dan bahaya kerja.' },
-                    ]
-                  },
-                  {
-                    id: 'kebersihan',
-                    title: '3. Kebersihan 5S & Sanitasi Bersama',
-                    bobot: '20%',
-                    score: timScoreKebersihan,
-                    setScore: setTimScoreKebersihan,
-                    levels: [
-                      { lvl: 4, val: 95, label: 'Level 4 (95)', tag: 'Sangat Mandiri', desc: '"Clean as you go" sempurna, meja stainless & alat diseka seketika pasca pakai, lantai bebas minyak.' },
-                      { lvl: 3, val: 85, label: 'Level 3 (85)', tag: 'Standar SOP', desc: 'Meja & peralatan dibersihkan berkala setiap selesai tahapan, sanitasi terjaga rapi.' },
-                      { lvl: 2, val: 70, label: 'Level 2 (70)', tag: 'Perlu Arahan', desc: 'Ceceran minyak/tepung dibiarkan sampai ditegur trainer baru mulai dibersihkan.' },
-                      { lvl: 1, val: 50, label: 'Level 1 (50)', tag: 'Kritis / Kurang', desc: 'Area kerja kotor dan licin, melanggar higiene sanitasi makanan di stasiun.' },
-                    ]
-                  },
-                  {
-                    id: 'sop',
-                    title: '4. Kepatuhan Standar SOP Bersama',
-                    bobot: '15%',
-                    score: timScoreSOP,
-                    setScore: setTimScoreSOP,
-                    levels: [
-                      { lvl: 4, val: 95, label: 'Level 4 (95)', tag: 'Sangat Mandiri', desc: 'Seluruh kru di stasiun disiplin mematuhi titik kritis SOP (suhu, gramatur, resting) tanpa deviasi.' },
-                      { lvl: 3, val: 85, label: 'Level 3 (85)', tag: 'Standar SOP', desc: 'Eksekusi SOP sesuai prosedur baku, takaran bumbu & urutan kerja dikerjakan benar.' },
-                      { lvl: 2, val: 70, label: 'Level 2 (70)', tag: 'Perlu Arahan', desc: 'Ada langkah minor yang dilompati atau tidak terstandar saat operasional berlangsung.' },
-                      { lvl: 1, val: 50, label: 'Level 1 (50)', tag: 'Kritis / Kurang', desc: 'Pelanggaran titik kritis SOP yang berisiko merusak kualitas produk atau keselamatan.' },
-                    ]
-                  },
-                  {
-                    id: 'handover',
-                    title: '5. Handover Produk & Estafet Antar Kru',
-                    bobot: '15%',
-                    score: timScoreHandover,
-                    setScore: setTimScoreHandover,
-                    levels: [
-                      { lvl: 4, val: 95, label: 'Level 4 (95)', tag: 'Sangat Mandiri', desc: 'Serah terima produk dari penggorengan / peracikan ke packaging sangat mulus, rapi, dan cepat.' },
-                      { lvl: 3, val: 85, label: 'Level 3 (85)', tag: 'Standar SOP', desc: 'Handover teratur sesuai urutan nomor order pelanggan dan disiplin FIFO.' },
-                      { lvl: 2, val: 70, label: 'Level 2 (70)', tag: 'Perlu Arahan', desc: 'Sering salah ambil porsi atau produk tertukar saat serah terima antar kru.' },
-                      { lvl: 1, val: 50, label: 'Level 1 (50)', tag: 'Kritis / Kurang', desc: 'Estafet kacau, produk jatuh/rusak saat dioper, kemasan penyok, atau FIFO diabaikan.' },
-                    ]
-                  }
-                ].map((dim) => {
-                  const activeLevel = dim.levels.find(l => {
-                    if (l.lvl === 4 && dim.score >= 90) return true;
-                    if (l.lvl === 3 && dim.score >= 80 && dim.score < 90) return true;
-                    if (l.lvl === 2 && dim.score >= 65 && dim.score < 80) return true;
-                    if (l.lvl === 1 && dim.score < 65) return true;
-                    return false;
-                  }) || dim.levels[1];
-
-                  return (
-                    <div key={dim.id} className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] space-y-3">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="font-extrabold text-sm text-[#181411]">{dim.title}</span>
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-200 text-stone-700">
-                            Bobot: {dim.bobot}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
-                            dim.score >= 85 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' :
-                            dim.score >= 75 ? 'bg-blue-100 text-blue-800 border border-blue-300' :
-                            'bg-amber-100 text-amber-800 border border-amber-300'
-                          }`}>
-                            {activeLevel.tag}
-                          </span>
-                          <span className="font-mono font-black text-base text-[#96171B] w-9 text-right">
-                            {dim.score}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Level Rubric Buttons */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                        {dim.levels.map((lvl) => {
-                          const isLevelActive = activeLevel.lvl === lvl.lvl;
-                          return (
-                            <button
-                              key={lvl.lvl}
-                              type="button"
-                              onClick={() => dim.setScore(lvl.val)}
-                              className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
-                                isLevelActive
-                                  ? 'bg-white border-[#96171B] shadow-2xs ring-2 ring-[#96171B]/20'
-                                  : 'bg-white/70 border-[#E6E1DA] hover:bg-white hover:border-neutral-400'
-                              }`}
-                            >
-                              <div className="flex items-center justify-between w-full">
-                                <span className={`text-[11px] font-extrabold ${isLevelActive ? 'text-[#96171B]' : 'text-[#181411]'}`}>
-                                  {lvl.label}
-                                </span>
-                                <span className={`text-[9.5px] px-1.5 py-0.5 rounded font-bold ${
-                                  lvl.lvl === 4 ? 'bg-emerald-50 text-emerald-700' :
-                                  lvl.lvl === 3 ? 'bg-blue-50 text-blue-700' :
-                                  lvl.lvl === 2 ? 'bg-amber-50 text-amber-700' :
-                                  'bg-rose-50 text-rose-700'
-                                }`}>
-                                  {lvl.tag}
-                                </span>
-                              </div>
-                              <p className="text-[10.5px] text-[#645D55] leading-relaxed">
-                                {lvl.desc}
-                              </p>
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {/* Fine-Tuning Slider Bar */}
-                      <div className="flex items-center gap-3 pt-1">
-                        <span className="text-[10px] text-stone-400 font-bold uppercase shrink-0">Fine-Tune Nilai:</span>
-                        <input
-                          type="range"
-                          min={50}
-                          max={100}
-                          value={dim.score}
-                          onChange={(e) => dim.setScore(Number(e.target.value))}
-                          className="w-full accent-[#96171B] cursor-pointer"
-                        />
-                        <span className="font-mono text-xs font-bold text-[#181411] shrink-0 w-8 text-right">
-                          {dim.score}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Catatan Evaluasi & Tombol Simpan */}
-            <div className="space-y-3 pt-2">
-              <div>
-                <label className="block font-bold text-[#645D55] uppercase text-[10.5px] mb-1">
-                  Catatan Evaluasi Kerja Sama Tim Pelatih:
-                </label>
-                <textarea
-                  rows={2}
-                  value={timCatatan}
-                  onChange={(e) => setTimCatatan(e.target.value)}
-                  placeholder="Contoh: Kerja sama Station 1 sangat solid, koordinasi dropping ayam serempak, perlu peningkatan komunikasi stok tepung..."
-                  className="w-full p-2.5 rounded-xl border border-[#E6E1DA] text-xs bg-white focus:outline-none focus:border-[#96171B]"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={handleSavePenilaianTim}
-                  className="px-5 py-2.5 rounded-xl bg-[#96171B] hover:bg-[#7D1216] text-white text-xs font-bold flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
-                >
-                  <Save size={15} />
-                  <span>Simpan Penilaian Tim ({timScoreTotal} Poin)</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* TABEL RIWAYAT PENILAIAN TIM STASIUN */}
-          <div className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E1DA] pb-3">
-              <div>
-                <h4 className="font-bold text-sm text-[#181411] flex items-center gap-2">
-                  <Users size={16} className="text-[#96171B]" />
-                  <span>Riwayat Penilaian Tim Stasiun ({filteredTimList.length} Catatan)</span>
-                </h4>
-                <p className="text-xs text-[#645D55]">Rekam jejak evaluasi kolaborasi tim Station 1 & Station 2 di Kantor Lempongsari</p>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto border border-[#E6E1DA] rounded-xl">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF8F5] font-bold text-[#645D55] uppercase text-[10px] border-b border-[#E6E1DA]">
-                  <tr>
-                    <th className="p-3">Tanggal & Stasiun</th>
-                    <th className="p-3">Anggota Tim Terlibat</th>
-                    <th className="p-3 text-center">Ritme (25)</th>
-                    <th className="p-3 text-center">Komunikasi (25)</th>
-                    <th className="p-3 text-center">5S (20)</th>
-                    <th className="p-3 text-center">SOP (15)</th>
-                    <th className="p-3 text-center">Handover (15)</th>
-                    <th className="p-3 text-center">Skor Total</th>
-                    <th className="p-3">Catatan & Penilai</th>
-                    <th className="p-3 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E6E1DA]">
-                  {filteredTimList.length === 0 ? (
-                    <tr>
-                      <td colSpan={10} className="p-4 text-center text-gray-500 italic">
-                        Belum ada data evaluasi kerja sama tim stasiun yang tersimpan untuk filter batch ini.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredTimList.map((item) => (
-                      <tr key={item.id} className="hover:bg-[#FAF8F5] transition-colors">
-                        <td className="p-3">
-                          <span className="font-bold text-[#181411] block">{item.tanggal}</span>
-                          <span className="text-[10px] text-[#96171B] font-bold">{item.stasiun}</span>
-                        </td>
-                        <td className="p-3 max-w-xs font-semibold text-[#181411]">
-                          <span className="block font-bold truncate">
-                            {item.anggota_kru_nama?.join(', ') || 'Tim Kru'}
-                          </span>
-                          <span className="text-[10px] text-[#645D55]">
-                            {item.batch_name || 'Kantor Lempongsari'}
-                          </span>
-                        </td>
-                        <td className="p-3 text-center font-mono font-bold text-stone-700">
-                          {item.skor_ritme_kecepatan}
-                        </td>
-                        <td className="p-3 text-center font-mono font-bold text-stone-700">
-                          {item.skor_komunikasi_koordinasi}
-                        </td>
-                        <td className="p-3 text-center font-mono font-bold text-stone-700">
-                          {item.skor_kebersihan_sanitasi}
-                        </td>
-                        <td className="p-3 text-center font-mono font-bold text-stone-700">
-                          {item.skor_kepatuhan_sop}
-                        </td>
-                        <td className="p-3 text-center font-mono font-bold text-stone-700">
-                          {item.skor_handover_estafet}
-                        </td>
-                        <td className="p-3 text-center">
-                          <span className="font-mono font-black text-sm text-[#96171B] block">
-                            {item.skor_total}
-                          </span>
-                          <span className="text-[9.5px] font-bold text-emerald-700">
-                            {item.predikat}
-                          </span>
-                        </td>
-                        <td className="p-3 text-[#645D55] max-w-xs">
-                          <p className="truncate">{item.catatan_trainer}</p>
-                          <span className="text-[10px] opacity-70">Penilai: {item.penilai_nama}</span>
-                        </td>
-                        <td className="p-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => handleDeletePenilaianTim(item.id)}
-                            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                            title="Hapus penilaian tim"
-                          >
-                            <Trash2 size={15} />
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+      {(activeSubTab === 'jobdesk' || activeSubTab === 'tim') && (
+        <TrainerNotesTab
+          candidateKrus={candidateKrus}
+          kruList={kruList}
+          selectedSikapKruId={selectedSikapKruId}
+          setSelectedSikapKruId={setSelectedSikapKruId}
+          formSikapStation={formSikapStation}
+          setFormSikapStation={setFormSikapStation}
+          formCatatanSikap={formCatatanSikap}
+          setFormCatatanSikap={setFormCatatanSikap}
+          handleSaveSikapKru={handleSaveSikapKru}
+          handleOpenDeleteSikapModal={handleOpenDeleteSikapModal}
+          filteredSikapList={filteredSikapList}
+          selectedTimStation={selectedTimStation}
+          setSelectedTimStation={setSelectedTimStation}
+          selectedTimKruIds={selectedTimKruIds}
+          setSelectedTimKruIds={setSelectedTimKruIds}
+          timCatatan={timCatatan}
+          setTimCatatan={setTimCatatan}
+          handleSavePenilaianTim={handleSavePenilaianTim}
+          handleDeletePenilaianTim={handleDeletePenilaianTim}
+          filteredTimList={filteredTimList}
+          filteredHistoryList={filteredHistoryList}
+        />
       )}
 
       {/* ===================================================================
@@ -4522,50 +4137,64 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           });
 
           const totalUji = matched.length;
-          const avgTeknis = totalUji > 0
-            ? Math.round(matched.reduce((acc, curr) => acc + (curr.skor_akhir || 0), 0) / totalUji)
-            : c.defaultTeknis;
-
-          const avg5S = totalUji > 0
-            ? Math.round(matched.reduce((acc, curr) => acc + (curr.skor_kebersihan ?? curr.subskor_sikap ?? 88), 0) / totalUji)
-            : c.default5S;
-
-          const avgTim = totalUji > 0
-            ? Math.round(matched.reduce((acc, curr) => acc + (curr.skor_kerjasama ?? 88), 0) / totalUji)
-            : c.defaultTim;
+          const avgProsedur = totalUji > 0
+            ? Math.round(matched.reduce((acc, curr) => acc + (curr.skor_prosedur ?? curr.skor_langkah_sop ?? curr.skor_akhir ?? 0), 0) / totalUji)
+            : 0;
+          const avgWaktu = totalUji > 0
+            ? Math.round(matched.reduce((acc, curr) => acc + (curr.skor_waktu ?? curr.skor_kecepatan ?? 0), 0) / totalUji)
+            : 0;
+          const avgKnowledge = totalUji > 0
+            ? Math.round(matched.reduce((acc, curr) => acc + (curr.skor_knowledge ?? 0), 0) / totalUji)
+            : 0;
 
           const sosPass = totalUji > 0
             ? matched.filter(m => (m.waktu_detik ?? m.durasi_detik ?? 0) <= (m.target_detik ?? m.standar_durasi_detik ?? 9999)).length
-            : 1;
-          const sosPct = totalUji > 0 ? Math.round((sosPass / totalUji) * 100) : 88;
+            : 0;
+          const sosPct = totalUji > 0 ? Math.round((sosPass / totalUji) * 100) : 0;
 
-          const skorKomposit = Math.round((avgTeknis * 0.70) + (avg5S * 0.15) + (avgTim * 0.15));
-          const isOke = skorKomposit >= 75;
+          const skorKomposit = totalUji > 0
+            ? Math.round(matched.reduce((acc, curr) => acc + (curr.skor_akhir || 0), 0) / totalUji)
+            : 0;
+          const isOke = totalUji > 0 && skorKomposit >= 70;
+
+          const latestTrainerNote =
+            matched.find((m) => m.catatan_kebersihan || m.catatan_kerjasama)?.catatan_kebersihan ||
+            matched.find((m) => m.catatan_kerjasama)?.catatan_kerjasama ||
+            sikapList.find((s) => (s.nama_kru || '').toLowerCase().includes(cNameLower))?.catatan ||
+            '';
 
           return {
             ...c,
             lokasiTC: 'Kantor Lempongsari',
             totalUji,
-            avgTeknis,
-            avg5S,
-            avgTim,
+            avgTeknis: avgProsedur,
+            avg5S: avgWaktu,
+            avgTim: avgKnowledge,
             sosPct,
             skorKomposit,
             isOke,
-            statusLabel: isOke ? 'OKE • SIAP OPERASIONAL' : 'KURANG • BUTUH SUPERVISI',
-            rekomendasi: isOke
+            latestTrainerNote,
+            statusLabel: totalUji === 0 ? 'BELUM DIUJI' : isOke ? 'OKE • SIAP OPERASIONAL' : 'KURANG • BUTUH SUPERVISI',
+            rekomendasi: latestTrainerNote
+              ? `Catatan Trainer: ${latestTrainerNote}`
+              : totalUji === 0
+              ? 'Belum ada sesi praktik tercatat pada batch ini.'
+              : isOke
               ? (skorKomposit >= 85
-                  ? 'Performa sangat baik (Grade A). SOP teknis, standar kebersihan 5S, dan ritme SOS telah memenuhi standar untuk langsung bertugas mandiri.'
-                  : 'Lulus KKM standar (Grade B). Disarankan supervisi ringan 3 hari pertama pada saat peak rush hour.')
-              : 'Skor komposit masih di bawah KKM 75. Butuh pendampingan intensif & review ulang SOP kritis sebelum bertugas tanpa trainer.'
+                  ? 'Performa sangat baik. Prosedur kerja, waktu, dan pemahaman SOP sudah memenuhi standar untuk bekerja mandiri.'
+                  : 'Lulus KKM 70. Disarankan pendampingan ringan pada awal shift di outlet penempatan.')
+              : 'Nilai masih di bawah KKM 70. Perlu latihan ulang dan review langkah SOP utama.'
           };
         });
 
-        // Metrik Ringkasan
+        // Metrik Ringkasan (hanya hitung rata-rata dari peserta yang sudah diuji)
         const totalOutlet = outletRows.length;
-        const totalOke = outletRows.filter(r => r.isOke).length;
-        const totalKurang = totalOutlet - totalOke;
-        const rataRataKomposit = Math.round(outletRows.reduce((acc, r) => acc + r.skorKomposit, 0) / (totalOutlet || 1));
+        const evaluatedRows = outletRows.filter(r => r.totalUji > 0);
+        const totalOke = evaluatedRows.filter(r => r.isOke).length;
+        const totalKurang = evaluatedRows.length - totalOke;
+        const rataRataKomposit = evaluatedRows.length > 0
+          ? Math.round(evaluatedRows.reduce((acc, r) => acc + r.skorKomposit, 0) / evaluatedRows.length)
+          : 0;
 
         // Filter rows
         const filteredOutletRows = outletRows.filter(row => {
@@ -4589,13 +4218,13 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             'Lokasi Pelatihan (TC)',
             'Outlet Penempatan',
             'Total Uji SOP',
-            'Rata-rata Skor Teknis SOP',
-            'Rata-rata Skor Kebersihan 5S',
-            'Rata-rata Skor Kerjasama Tim',
+            'Rata-rata Prosedur (50%)',
+            'Rata-rata Waktu SOS (30%)',
+            'Rata-rata Knowledge (20%)',
             'Kepatuhan Waktu SOS (%)',
-            'Skor Komposit Akhir (KKM 75)',
+            'Skor Akhir 50/30/20 (KKM 70)',
             'Status Kesiapan Outlet',
-            'Catatan Rekomendasi Supervisi'
+            'Catatan Trainer (Kebersihan & Kerjasama)'
           ];
 
           const rows = outletRows.map((r, idx) => [
@@ -4658,14 +4287,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       Training Center (TC): Kantor Lempongsari
                     </span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                      KKM Kelulusan: 75.0 Poin
+                      Bobot 50/30/20 · KKM 70
                     </span>
                   </div>
                   <h3 className="text-xl font-black text-[#181411] tracking-tight">
                     Analitik Kinerja Onboarding per Outlet Penempatan
                   </h3>
                   <p className="text-xs text-[#645D55] mt-1 leading-relaxed max-w-3xl">
-                    Pemetaan kesiapan <strong>{totalOutlet} kru onboarding</strong> yang sedang menjalani pelatihan di <strong>Kantor Lempongsari</strong> untuk penempatan riil ke outlet HARA Chicken ({selectedBatchId === 'ALL' ? 'Semua Batch' : (batches.find(b => b.id === selectedBatchId)?.nama_batch || 'Batch 3-4 November 2026')}). Sistem mendeteksi otomatis outlet mana yang kru-nya sudah <strong>Oke (Siap Operasional)</strong> dan mana yang masih <strong>Kurang (Butuh Supervisi)</strong>.
+                    Pemetaan kesiapan <strong>{totalOutlet} kru onboarding</strong> yang sedang menjalani pelatihan di <strong>Kantor Lempongsari</strong> berdasarkan bobot nilai praktik <strong>Prosedur 50% · Waktu 30% · Knowledge 20%</strong>. Kebersihan &amp; kerjasama tampil sebagai catatan trainer.
                   </p>
                 </div>
 
@@ -4685,49 +4314,55 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
                 <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-[#645D55] uppercase tracking-wider">Total Outlet Penempatan</span>
+                    <span className="text-[11px] font-bold text-[#645D55] uppercase tracking-wider">Total Peserta / Outlet</span>
                     <Building2 size={16} className="text-[#645D55]" />
                   </div>
-                  <span className="text-2xl font-black text-[#181411] font-mono mt-1 block">12</span>
+                  <span className="text-2xl font-black text-[#181411] font-mono mt-1 block">{totalOutlet}</span>
                   <span className="text-[11px] text-[#645D55]">Lokasi TC: Kantor Lempongsari</span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">Outlet Siap Operasional</span>
+                    <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">Siap Operasional</span>
                     <CheckCircle2 size={16} className="text-emerald-600" />
                   </div>
                   <span className="text-2xl font-black text-emerald-900 font-mono mt-1 block">
-                    {totalOke} <span className="text-xs font-normal text-emerald-700">({Math.round((totalOke / totalOutlet) * 100)}%)</span>
+                    {totalOke} <span className="text-xs font-normal text-emerald-700">({Math.round((totalOke / (totalOutlet || 1)) * 100)}%)</span>
                   </span>
-                  <span className="text-[11px] text-emerald-700 font-semibold">Status OKE • Nilai ≥ 75</span>
+                  <span className="text-[11px] text-emerald-700 font-semibold">Status OKE • Nilai ≥ 70</span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-rose-50/70 border border-rose-200">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-rose-800 uppercase tracking-wider">Outlet Butuh Supervisi</span>
+                    <span className="text-[11px] font-bold text-rose-800 uppercase tracking-wider">Butuh Supervisi</span>
                     <AlertTriangle size={16} className="text-rose-600" />
                   </div>
                   <span className="text-2xl font-black text-rose-900 font-mono mt-1 block">
-                    {totalKurang} <span className="text-xs font-normal text-rose-700">({Math.round((totalKurang / totalOutlet) * 100)}%)</span>
+                    {totalKurang} <span className="text-xs font-normal text-rose-700">({Math.round((totalKurang / (totalOutlet || 1)) * 100)}%)</span>
                   </span>
-                  <span className="text-[11px] text-rose-700 font-semibold">Status KURANG • Nilai &lt; 75</span>
+                  <span className="text-[11px] text-rose-700 font-semibold">Status KURANG • Nilai &lt; 70</span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-amber-900 uppercase tracking-wider">Rata-rata Komposit</span>
+                    <span className="text-[11px] font-bold text-amber-900 uppercase tracking-wider">Rata-rata Nilai</span>
                     <Award size={16} className="text-amber-600" />
                   </div>
                   <span className="text-2xl font-black text-amber-950 font-mono mt-1 block">
                     {rataRataKomposit} <span className="text-xs font-normal text-amber-800">/ 100</span>
                   </span>
-                  <span className="text-[11px] text-amber-800">Teknis 70% + 5S 15% + Tim 15%</span>
+                  <span className="text-[11px] text-amber-800">Prosedur 50% · Waktu 30% · Know 20%</span>
                 </div>
               </div>
+            </div>
 
+            {/* Grafik Analitik Lengkap: Per Outlet, Per Produk, Waktu & Station 1/2 */}
+            <PracticeAnalyticsCharts assessments={filteredHistoryList} />
+
+            {/* Tabel Detail Peserta per Outlet */}
+            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
               {/* Filter & Search Bar */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div className="relative flex-1">
                   <Search size={15} className="absolute left-3.5 top-3 text-neutral-400" />
                   <input
@@ -4788,13 +4423,15 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
             </div>
 
-            {/* List / Grid of 12 Outlets */}
+            {/* List / Grid of Outlets */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredOutletRows.map((row) => (
                 <div
                   key={row.id}
                   className={`p-5 rounded-2xl bg-white border transition-all shadow-xs flex flex-col justify-between gap-4 ${
-                    row.isOke
+                    row.totalUji === 0
+                      ? 'border-slate-200 hover:border-slate-300'
+                      : row.isOke
                       ? 'border-[#E6E1DA] hover:border-emerald-400'
                       : 'border-rose-300 bg-rose-50/20 hover:border-rose-400'
                   }`}
@@ -4808,7 +4445,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                             {row.outlet}
                           </span>
                           <span className="text-[10px] text-[#645D55] font-mono">
-                            NIK: {row.id}
+                            {row.totalUji} menu dinilai
                           </span>
                         </div>
                         <h4 className="text-base font-black text-[#181411] mt-1.5 flex items-center gap-2">
@@ -4824,51 +4461,61 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       <div className="shrink-0 text-right">
                         <span
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black tracking-wide border shadow-2xs ${
-                            row.isOke
+                            row.totalUji === 0
+                              ? 'bg-slate-100 text-slate-600 border-slate-200'
+                              : row.isOke
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                               : 'bg-rose-50 text-rose-800 border-rose-200'
                           }`}
                         >
-                          {row.isOke ? <CheckCircle2 size={14} className="text-emerald-600" /> : <AlertTriangle size={14} className="text-rose-600" />}
-                          <span>{row.isOke ? 'OKE / SIAP' : 'KURANG / SUPERVISI'}</span>
+                          {row.totalUji === 0 ? (
+                            <Clock size={14} className="text-slate-500" />
+                          ) : row.isOke ? (
+                            <CheckCircle2 size={14} className="text-emerald-600" />
+                          ) : (
+                            <AlertTriangle size={14} className="text-rose-600" />
+                          )}
+                          <span>
+                            {row.totalUji === 0 ? 'BELUM DIUJI' : row.isOke ? 'OKE / SIAP' : 'KURANG / SUPERVISI'}
+                          </span>
                         </span>
                         <div className="text-[10px] text-[#645D55] font-mono mt-1">
-                          Skor: <strong className="text-[#181411] text-xs font-black">{row.skorKomposit}</strong> / 100
+                          Skor: <strong className="text-[#181411] text-xs font-black">{row.totalUji > 0 ? row.skorKomposit : '—'}</strong> / 100
                         </div>
                       </div>
                     </div>
 
-                    {/* Breakdown Score Pills */}
+                    {/* Breakdown Score 50 / 30 / 20 */}
                     <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E6E1DA]">
                       <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
-                        <span className="text-[10px] font-bold text-[#645D55] uppercase block">Teknis SOP (70%)</span>
+                        <span className="text-[10px] font-bold text-[#645D55] uppercase block">Prosedur (50%)</span>
                         <div className="flex items-baseline justify-between mt-1">
                           <span className="text-base font-black text-[#181411] font-mono">{row.avgTeknis}</span>
-                          <span className="text-[10px] text-[#645D55]">{row.totalUji} menu</span>
+                          <span className="text-[10px] text-[#645D55]">{row.totalUji} uji</span>
                         </div>
                       </div>
 
                       <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
-                        <span className="text-[10px] font-bold text-[#645D55] uppercase block">5S Grooming (15%)</span>
+                        <span className="text-[10px] font-bold text-[#645D55] uppercase block">Waktu (30%)</span>
                         <div className="flex items-baseline justify-between mt-1">
                           <span className="text-base font-black text-[#181411] font-mono">{row.avg5S}</span>
-                          <span className="text-[10px] text-emerald-700 font-semibold">Standar</span>
+                          <span className="text-[10px] text-emerald-700 font-semibold">{row.sosPct}% SOS</span>
                         </div>
                       </div>
 
                       <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
-                        <span className="text-[10px] font-bold text-[#645D55] uppercase block">Kerjasama Tim (15%)</span>
+                        <span className="text-[10px] font-bold text-[#645D55] uppercase block">Knowledge (20%)</span>
                         <div className="flex items-baseline justify-between mt-1">
                           <span className="text-base font-black text-[#181411] font-mono">{row.avgTim}</span>
-                          <span className="text-[10px] text-blue-700 font-semibold">Solid</span>
+                          <span className="text-[10px] text-blue-700 font-semibold">SOP</span>
                         </div>
                       </div>
                     </div>
 
-                    {/* Recommendation / Observation Notes */}
+                    {/* Catatan Trainer (Kebersihan & Kerjasama) */}
                     <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] text-xs">
                       <span className="text-[10px] font-bold text-[#96171B] uppercase tracking-wider block mb-0.5">
-                        Analisis & Rekomendasi Supervisi:
+                        Catatan Trainer (Kebersihan &amp; Kerjasama):
                       </span>
                       <p className="text-[#181411] leading-relaxed text-[11px]">
                         {row.rekomendasi}
@@ -4909,7 +4556,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
 
       {/* ===================================================================
-          MODAL UNIFIKASI: PILIH & ATUR MENU SOP PRAKTIK
+          MODAL UNIFIKASI: PILIH & ATUR MENU SOP PRAKTIK (PRESET + REORDER + SAFE REMOVE)
           =================================================================== */}
       {isProductPickerOpen && activeSession && (() => {
         const queue = activeSession.productQueue && activeSession.productQueue.length > 0
@@ -4917,41 +4564,43 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           : [activeSession.productNama];
 
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
-            <div className="bg-white rounded-2xl border border-[#E6E1DA] shadow-2xl max-w-2xl w-full max-h-[88vh] flex flex-col text-[#181411] animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col text-slate-900 overflow-hidden">
               {/* Modal Header */}
-              <div className="px-5 py-3.5 border-b border-[#E6E1DA] flex items-center justify-between shrink-0 bg-white">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-rose-50 text-[#96171B] flex items-center justify-center border border-rose-100">
-                    <UtensilsCrossed size={16} />
+              <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-red-50 text-[#96171B] flex items-center justify-center border border-red-100 shrink-0">
+                    <UtensilsCrossed size={17} />
                   </div>
                   <div>
-                    <h3 className="font-black text-sm text-[#181411]">Pilih & Atur Menu SOP Praktik</h3>
-                    <p className="text-[11px] text-[#645D55]">
-                      Peserta: <strong className="text-[#181411]">{activeSession.namaKru}</strong> • Penempatan: <strong className="text-[#181411]">{resolveRealOutletName(activeSession.outletCode)}</strong>
+                    <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                      Pilih &amp; Atur Menu SOP Praktik
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Peserta: <strong className="text-slate-800">{activeSession.namaKru}</strong> · Penempatan: <strong className="text-slate-800">{resolveRealOutletName(activeSession.outletCode)}</strong>
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsProductPickerOpen(false)}
-                  className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors cursor-pointer"
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              {/* SECTION 1: ANTREAN MENU AKTIF (URUTAN LIST) */}
-              <div className="p-3.5 border-b border-[#E6E1DA] bg-[#FAF8F5] shrink-0 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#645D55] uppercase tracking-wider flex items-center gap-1.5">
+              {/* SECTION 1: ANTREAN MENU AKTIF (URUTKAN & HAPUS AMAN) */}
+              <div className="p-4 border-b border-slate-200 bg-slate-50 shrink-0 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
                     <Layers size={13} className="text-[#96171B]" />
-                    <span>Daftar Menu yang Sedang Diujikan ({queue.length} Menu):</span>
+                    <span>Antrean Aktif ({queue.length} Menu)</span>
                   </span>
-                  <span className="text-[10px] text-[#645D55]">Klik menu untuk beralih aktif</span>
+                  <span className="text-[11px] text-slate-500">Gunakan ↑↓ untuk urutkan · Klik untuk aktifkan</span>
                 </div>
 
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
                   {queue.map((item, idx) => {
                     const isCurrent = item === activeSession.productNama;
                     const completedRecord = (activeSession.completedProducts || []).find(cp => cp.productNama === item);
@@ -4960,127 +4609,297 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     return (
                       <div
                         key={`${item}-${idx}`}
-                        className={`shrink-0 pl-2 pr-1.5 py-1 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
+                        className={`px-3 py-2 rounded-xl text-xs border transition-colors flex items-center justify-between gap-2 ${
                           isCurrent
-                            ? 'bg-[#96171B] text-white border-[#96171B] shadow-2xs'
+                            ? 'bg-slate-900 text-white border-slate-900'
                             : isDone
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                            : 'bg-white text-[#181411] border-[#E6E1DA] hover:border-neutral-400'
+                            ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                            : 'bg-white text-slate-800 border-slate-200'
                         }`}
                       >
                         <button
                           type="button"
                           onClick={() => switchSessionProduct(item, idx)}
-                          className="flex items-center gap-1.5 cursor-pointer text-left"
+                          className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
                         >
-                          <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono ${
-                            isCurrent ? 'bg-white/20 text-white' : isDone ? 'bg-emerald-600 text-white' : 'bg-neutral-200 text-neutral-700'
-                          }`}>
+                          <span
+                            className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 ${
+                              isCurrent
+                                ? 'bg-[#96171B] text-white'
+                                : isDone
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-slate-200 text-slate-700'
+                            }`}
+                          >
                             {isDone ? '✓' : idx + 1}
                           </span>
-                          <span className="truncate max-w-[160px] font-bold">{item}</span>
+                          <span className="font-bold truncate">{item}</span>
                           {isCurrent && (
-                            <span className="text-[9px] bg-white/20 px-1 py-0.2 rounded font-normal">Aktif</span>
+                            <span className="text-[10px] text-slate-300 font-normal shrink-0">· Aktif</span>
                           )}
                         </button>
 
-                        {queue.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={(e) => handleRemoveProductFromQueue(idx, e)}
-                            className={`p-1 rounded-md transition-all cursor-pointer ${
-                              isCurrent
-                                ? 'hover:bg-white/20 text-white/90'
-                                : 'hover:bg-rose-50 text-neutral-400 hover:text-rose-600'
-                            }`}
-                            title={`Hapus "${item}" dari antrean`}
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        )}
+                        <div className="flex items-center gap-1 shrink-0">
+                          {queue.length > 1 && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={idx === 0}
+                                onClick={() => handleMoveProductInQueue(idx, -1)}
+                                className={`p-1.5 rounded-lg transition-colors ${
+                                  idx === 0
+                                    ? 'opacity-30 cursor-not-allowed'
+                                    : isCurrent
+                                    ? 'hover:bg-white/15 text-white cursor-pointer'
+                                    : 'hover:bg-slate-100 text-slate-600 cursor-pointer'
+                                }`}
+                                title="Geser ke atas"
+                              >
+                                <ArrowUp size={13} />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={idx === queue.length - 1}
+                                onClick={() => handleMoveProductInQueue(idx, 1)}
+                                className={`p-1.5 rounded-lg transition-colors ${
+                                  idx === queue.length - 1
+                                    ? 'opacity-30 cursor-not-allowed'
+                                    : isCurrent
+                                    ? 'hover:bg-white/15 text-white cursor-pointer'
+                                    : 'hover:bg-slate-100 text-slate-600 cursor-pointer'
+                                }`}
+                                title="Geser ke bawah"
+                              >
+                                <ArrowDown size={13} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => handleRemoveProductFromQueue(idx, e)}
+                                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                                  isCurrent
+                                    ? 'hover:bg-rose-500/30 text-rose-200 hover:text-white'
+                                    : 'hover:bg-rose-50 text-slate-400 hover:text-rose-600'
+                                }`}
+                                title={`Hapus "${item}" dari antrean`}
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
                 </div>
+
+                {/* 1-Tap Preset Packs (Station 1, Station 2, Satuan & Gabungan) */}
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+                  <span className="text-[10.5px] font-bold text-slate-500 shrink-0">Paket Cepat:</span>
+                  {[
+                    { key: 'DAY1' as const, label: '+ Satuan Day 1' },
+                    { key: 'DAY2' as const, label: '+ Satuan Day 2' },
+                    { key: 'ST1' as const, label: '+ Station 1' },
+                    { key: 'ST2' as const, label: '+ Station 2' },
+                    { key: 'GABUNGAN' as const, label: '+ Semua Gabungan' },
+                  ].map((preset) => (
+                    <button
+                      key={preset.key}
+                      type="button"
+                      onClick={() => handleApplyProductPreset(preset.key)}
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white hover:bg-red-50 border border-slate-200 hover:border-[#96171B]/40 text-[11px] font-semibold text-slate-700 hover:text-[#96171B] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setIsGabunganBuilderOpen((v) => !v)}
+                    className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                      isGabunganBuilderOpen
+                        ? 'bg-[#96171B] text-white border-[#96171B]'
+                        : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
+                    }`}
+                  >
+                    {isGabunganBuilderOpen ? 'Tutup Builder Gabungan' : '+ Buat Gabungan Custom'}
+                  </button>
+                </div>
+
+                {/* CUSTOM GABUNGAN BUILDER PANEL */}
+                {isGabunganBuilderOpen && (
+                  <div className="mt-2 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <span className="font-bold text-amber-950 block">Buat Sesi Produk Gabungan Custom</span>
+                        <span className="text-[11px] text-amber-800">
+                          Centang 2+ produk satuan untuk digabung menjadi 1 paket ujian terpadu (SOP &amp; knowledge otomatis tergabung).
+                        </span>
+                      </div>
+                      <span className="font-mono font-bold text-[11px] px-2 py-0.5 rounded bg-white border border-amber-200 text-amber-900 shrink-0">
+                        {gabunganSelectedIds.length} dipilih
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                      <input
+                        type="text"
+                        value={gabunganCustomName}
+                        onChange={(e) => setGabunganCustomName(e.target.value)}
+                        placeholder="Nama paket (otomatis jika kosong)"
+                        className="sm:col-span-2 min-h-[36px] px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white text-xs focus:outline-none focus:border-[#96171B]"
+                      />
+                      <select
+                        value={gabunganStation}
+                        onChange={(e) => setGabunganStation(e.target.value as 'Station 1' | 'Station 2')}
+                        className="min-h-[36px] px-2 py-1.5 rounded-lg border border-amber-200 bg-white text-xs font-semibold"
+                      >
+                        <option value="Station 1">Station 1</option>
+                        <option value="Station 2">Station 2</option>
+                      </select>
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="number"
+                          min={2}
+                          max={120}
+                          value={gabunganTargetMenit}
+                          onChange={(e) => setGabunganTargetMenit(Number(e.target.value))}
+                          className="w-full min-h-[36px] px-2 py-1.5 rounded-lg border border-amber-200 bg-white text-xs font-mono font-bold text-center"
+                        />
+                        <span className="text-[11px] font-semibold text-amber-900 shrink-0">mnt</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 rounded-lg bg-white border border-amber-200">
+                      {allAvailableProducts
+                        .filter((p) => (p.tipeProduk || 'satuan') === 'satuan')
+                        .map((p) => {
+                          const picked = gabunganSelectedIds.includes(p.id);
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onClick={() => {
+                                const nextIds = picked
+                                  ? gabunganSelectedIds.filter((id) => id !== p.id)
+                                  : [...gabunganSelectedIds, p.id];
+                                setGabunganSelectedIds(nextIds);
+                                const totalSec = allAvailableProducts
+                                  .filter((item) => nextIds.includes(item.id))
+                                  .reduce((acc, item) => acc + (item.stdDetik || 300), 0);
+                                if (totalSec > 0) {
+                                  setGabunganTargetMenit(Math.max(2, Math.round(totalSec / 60)));
+                                }
+                              }}
+                              className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                                picked
+                                  ? 'bg-[#96171B] text-white border-[#96171B]'
+                                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                              }`}
+                            >
+                              {picked ? '✓ ' : '+ '}{p.nama} ({p.station === 'Station 2' ? 'St 2' : 'St 1'})
+                            </button>
+                          );
+                        })}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <select
+                        value={gabunganDay}
+                        onChange={(e) => setGabunganDay(e.target.value as 'Day 1' | 'Day 2')}
+                        className="min-h-[34px] px-2.5 py-1 rounded-lg border border-amber-200 bg-white text-xs font-semibold"
+                      >
+                        <option value="Day 1">Day 1</option>
+                        <option value="Day 2">Day 2</option>
+                      </select>
+
+                      <button
+                        type="button"
+                        disabled={gabunganSelectedIds.length < 2}
+                        onClick={handleCreateCustomGabunganProduct}
+                        className={`min-h-[36px] px-4 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                          gabunganSelectedIds.length >= 2
+                            ? 'bg-[#96171B] hover:bg-[#7D1216] text-white cursor-pointer'
+                            : 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                        }`}
+                      >
+                        Simpan &amp; Uji Gabungan ({gabunganSelectedIds.length})
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {/* SECTION 2: SEARCH & FILTER SOP BANK */}
-              <div className="p-3 border-b border-[#E6E1DA] bg-white space-y-2 shrink-0">
+              {/* SECTION 2: SEARCH & FILTER SOP BANK (STATION 1 & 2 + SATUAN / GABUNGAN) */}
+              <div className="p-3.5 border-b border-slate-200 bg-white space-y-2.5 shrink-0">
                 <div className="relative">
-                  <Search size={14} className="absolute left-3 top-2.5 text-neutral-400" />
+                  <Search size={15} className="absolute left-3 top-3 text-slate-400" />
                   <input
                     type="text"
                     value={productSearchQuery}
                     onChange={(e) => setProductSearchQuery(e.target.value)}
-                    placeholder="Ketik nama SOP produk (misal: Nasi, Crispy, Sambal, Esteh)..."
-                    className="w-full pl-8 pr-8 py-2 bg-[#FAF8F5] rounded-lg border border-[#E6E1DA] text-xs font-medium focus:outline-none focus:border-[#96171B] focus:bg-white transition-all"
+                    placeholder="Cari nama menu satuan atau paket gabungan..."
+                    className="w-full min-h-[42px] pl-9 pr-9 py-2 bg-slate-50 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#96171B] focus:bg-white transition-all"
                     autoFocus
                   />
                   {productSearchQuery && (
                     <button
                       type="button"
                       onClick={() => setProductSearchQuery('')}
-                      className="absolute right-2.5 top-2 text-neutral-400 hover:text-neutral-700 text-xs cursor-pointer"
+                      className="absolute right-2.5 top-2.5 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
                     >
-                      <X size={13} />
+                      <X size={14} />
                     </button>
                   )}
                 </div>
 
-                {/* Station Filter Pills */}
-                <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar text-xs">
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setPickerStationFilter('ALL')}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                        pickerStationFilter === 'ALL'
-                          ? 'bg-[#181411] text-white shadow-2xs'
-                          : 'bg-[#FAF8F5] text-[#645D55] hover:bg-neutral-200'
-                      }`}
-                    >
-                      Semua
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPickerStationFilter('Station 1')}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                        pickerStationFilter === 'Station 1'
-                          ? 'bg-[#96171B] text-white shadow-2xs'
-                          : 'bg-[#FAF8F5] text-[#645D55] hover:bg-neutral-200'
-                      }`}
-                    >
-                      Stasiun 1 (Nasi & Minum)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPickerStationFilter('Station 2')}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                        pickerStationFilter === 'Station 2'
-                          ? 'bg-[#96171B] text-white shadow-2xs'
-                          : 'bg-[#FAF8F5] text-[#645D55] hover:bg-neutral-200'
-                      }`}
-                    >
-                      Stasiun 2 (Fryer & Ayam)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPickerStationFilter('Station 3')}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                        pickerStationFilter === 'Station 3'
-                          ? 'bg-[#96171B] text-white shadow-2xs'
-                          : 'bg-[#FAF8F5] text-[#645D55] hover:bg-neutral-200'
-                      }`}
-                    >
-                      Stasiun 3 (Sambal & Pack)
-                    </button>
+                {/* Station (Hanya Station 1 & 2), Tipe Produk (Satuan / Gabungan) & Hari */}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                    {[
+                      { id: 'ALL', label: 'Semua' },
+                      { id: 'Station 1', label: 'Station 1' },
+                      { id: 'Station 2', label: 'Station 2' },
+                    ].map((st) => (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => setPickerStationFilter(st.id)}
+                        className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                          pickerStationFilter === st.id
+                            ? 'bg-slate-900 text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {st.label}
+                      </button>
+                    ))}
                   </div>
 
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-100 border border-slate-200">
+                      {[
+                        { id: 'ALL' as const, label: 'Semua Tipe' },
+                        { id: 'satuan' as const, label: 'Satuan' },
+                        { id: 'gabungan' as const, label: 'Gabungan' },
+                      ].map((tp) => (
+                        <button
+                          key={tp.id}
+                          type="button"
+                          onClick={() => setPickerTypeFilter(tp.id)}
+                          className={`min-h-[30px] px-2.5 py-0.5 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                            pickerTypeFilter === tp.id
+                              ? 'bg-white text-[#96171B] shadow-2xs'
+                              : 'text-slate-600 hover:text-slate-900'
+                          }`}
+                        >
+                          {tp.label}
+                        </button>
+                      ))}
+                    </div>
+
                     <select
                       value={pickerDayFilter}
                       onChange={(e) => setPickerDayFilter(e.target.value as any)}
-                      className="px-2 py-1 bg-[#FAF8F5] border border-[#E6E1DA] rounded-lg text-[11px] font-semibold text-[#181411] focus:outline-none"
+                      className="min-h-[34px] px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none shrink-0"
                     >
                       <option value="ALL">Semua Hari</option>
                       <option value="Day 1">Day 1</option>
@@ -5090,72 +4909,62 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 </div>
               </div>
 
-              {/* Compact Scannable List */}
-              <div className="overflow-y-auto max-h-[50vh] divide-y divide-[#E6E1DA]">
+              {/* Scannable Touch-Friendly Product List */}
+              <div className="overflow-y-auto flex-1 divide-y divide-slate-100">
                 {filteredModalProducts.length === 0 ? (
-                  <div className="text-center py-10 text-[#645D55]">
+                  <div className="text-center py-10 text-slate-500">
                     <UtensilsCrossed size={28} className="mx-auto mb-2 opacity-30 text-[#96171B]" />
-                    <p className="text-xs font-bold">Produk SOP tidak ditemukan</p>
-                    <p className="text-[11px] mt-0.5">Silakan ganti kata kunci atau filter stasiun</p>
+                    <p className="text-xs font-bold text-slate-700">Produk SOP tidak ditemukan</p>
+                    <p className="text-[11px] mt-0.5">Silakan ubah kata kunci atau filter stasiun/tipe</p>
                   </div>
                 ) : (
                   filteredModalProducts.map(prod => {
                     const isSelected = activeSession.productNama === prod.nama;
                     const isInQueue = queue.includes(prod.nama);
+                    const isGabungan = prod.tipeProduk === 'gabungan';
+                    const critSteps = (prod.langkahSOP || []).filter((s) => s.isKritis).length;
 
                     return (
                       <div
                         key={prod.id}
-                        className={`px-4 py-2.5 transition-colors flex items-center justify-between gap-3 hover:bg-neutral-50 ${
-                          isSelected ? 'bg-rose-50/70 border-l-4 border-l-[#96171B]' : 'bg-white'
+                        className={`px-4 py-3 transition-colors flex items-center justify-between gap-3 ${
+                          isSelected ? 'bg-red-50/50' : 'bg-white hover:bg-slate-50'
                         }`}
                       >
-                        <div className="flex items-start gap-2.5 sm:gap-3 flex-1 min-w-0">
-                          <span className="px-2 py-1 rounded-md text-[10px] font-bold font-mono bg-stone-100 text-stone-800 border border-stone-200 shrink-0 mt-0.5">
-                            {prod.station.replace('Station ', 'ST-')}
-                          </span>
-
-                          <div className="flex-1 min-w-0">
-                            {/* Baris 1: NAMA PRODUK JELAS, TEBAL, TIDAK TERPOTONG */}
-                            <div className="font-black text-sm sm:text-base text-[#181411] leading-snug break-words">
-                              {prod.nama || (prod as any).judul_sop || (prod as any).produk_nama || (prod as any).judul || prod.kode || 'Produk Standar SOP'}
-                            </div>
-
-                            {/* Baris 2: KODE PRODUK, STATUS BADGE, & INFORMASI SOP */}
-                            <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                              <span className="text-[10px] text-[#645D55] font-mono font-bold bg-stone-100 px-1.5 py-0.5 rounded border border-stone-200">
-                                {prod.kode || (prod as any).kode_sop || ''}
-                              </span>
-                              {isSelected && (
-                                <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-[#96171B] text-white">
-                                  Sedang Aktif
-                                </span>
-                              )}
-                              {isInQueue && !isSelected && (
-                                <span className="px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-stone-200 text-stone-800">
-                                  Di Antrean
-                                </span>
-                              )}
-                              <span className="text-[10.5px] font-semibold text-amber-800">
-                                {prod.day}
-                              </span>
-                              <span className="text-[10.5px] text-stone-400">•</span>
-                              <span className="text-[10.5px] font-mono font-medium text-[#645D55]">
-                                Target: {(prod.stdDetik / 60).toFixed(1)} mnt ({prod.stdDetik}s)
-                              </span>
-                              {prod.requiresOilTemp && (
-                                <>
-                                  <span className="text-[10.5px] text-stone-400">•</span>
-                                  <span className="text-[10.5px] text-rose-700 font-semibold font-mono">
-                                    Fryer {prod.targetSuhuMinyak}°C
-                                  </span>
-                                </>
-                              )}
-                            </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-bold text-sm text-slate-900 leading-snug break-words">
+                              {prod.nama || prod.kode || 'Produk Standar SOP'}
+                            </span>
+                            <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${
+                              isGabungan
+                                ? 'bg-amber-100 text-amber-900 border border-amber-200'
+                                : 'bg-slate-100 text-slate-600'
+                            }`}>
+                              {isGabungan ? 'Gabungan' : 'Satuan'}
+                            </span>
+                          </div>
+                          {isGabungan && prod.komponenProduk && prod.komponenProduk.length > 0 && (
+                            <p className="text-[11px] text-slate-600 mt-0.5 truncate">
+                              Isi paket: {prod.komponenProduk.join(' · ')}
+                            </p>
+                          )}
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[11px] text-slate-500 font-mono tabular-nums">
+                            <span className="font-bold text-slate-700">{prod.station}</span>
+                            <span>·</span>
+                            <span>{prod.day}</span>
+                            <span>·</span>
+                            <span>Target {(prod.stdDetik / 60).toFixed(1)} mnt</span>
+                            {critSteps > 0 && (
+                              <>
+                                <span>·</span>
+                                <span className="text-rose-700 font-semibold">{critSteps} titik kritis</span>
+                              </>
+                            )}
                           </div>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0 pl-1">
+                        <div className="flex items-center gap-1.5 shrink-0">
                           {!isInQueue && (
                             <button
                               type="button"
@@ -5164,8 +4973,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                                 updateActiveSession({ productQueue: newQueue });
                                 showToast(`"${prod.nama}" ditambahkan ke antrean.`);
                               }}
-                              className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#FAF8F5] border border-[#E6E1DA] hover:border-neutral-400 text-[#181411] transition-all cursor-pointer whitespace-nowrap"
-                              title="Tambahkan ke daftar antrean"
+                              className="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-800 transition-colors cursor-pointer whitespace-nowrap"
                             >
                               + Antrean
                             </button>
@@ -5177,13 +4985,13 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                               switchSessionProduct(prod.nama);
                               setIsProductPickerOpen(false);
                             }}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                            className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                               isSelected
-                                ? 'bg-emerald-600 text-white shadow-2xs'
-                                : 'bg-[#96171B] hover:bg-[#7D1216] text-white shadow-2xs'
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-[#96171B] hover:bg-[#7D1216] text-white'
                             }`}
                           >
-                            {isSelected ? 'Sedang Diuji' : 'Jadikan Aktif'}
+                            {isSelected ? 'Sedang Aktif' : 'Pilih & Uji'}
                           </button>
                         </div>
                       </div>
@@ -5192,13 +5000,15 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 )}
               </div>
 
-              {/* Modal Footer Summary */}
-              <div className="px-4 py-2.5 border-t border-[#E6E1DA] bg-[#FAF8F5] flex items-center justify-between text-[11px] text-[#645D55] shrink-0">
-                <span>{queue.length} menu siap diujikan • Menampilkan {filteredModalProducts.length} produk SOP</span>
+              {/* Modal Footer */}
+              <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-600 shrink-0">
+                <span className="tabular-nums">
+                  <strong>{queue.length}</strong> menu di antrean · {filteredModalProducts.length} produk tersedia
+                </span>
                 <button
                   type="button"
                   onClick={() => setIsProductPickerOpen(false)}
-                  className="px-3 py-1 rounded-lg bg-neutral-200 hover:bg-neutral-300 text-neutral-800 text-xs font-bold transition-colors cursor-pointer"
+                  className="min-h-[38px] px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer"
                 >
                   Selesai
                 </button>
@@ -5209,138 +5019,389 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       })()}
 
       {/* ===================================================================
-          MODAL: BUKA BANYAK KRU SEKALIGUS (SIMULTANEOUS BATCH OBSERVE)
+          MODAL: SEARCHABLE PARTICIPANT PICKER (GANTI PESERTA / + TAB BARU)
           =================================================================== */}
-      {batchCrewModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-xl w-full max-h-[85vh] overflow-hidden flex flex-col shadow-2xl border border-[#E6E1DA] animate-in fade-in zoom-in-95">
-            <div className="p-4 border-b border-[#E6E1DA] flex items-center justify-between bg-stone-50">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-[#96171B]/10 text-[#96171B]">
-                  <Users size={18} />
+      {isCrewPickerOpen && (() => {
+        const assessedCounts = new Map<string, number>();
+        historyList.forEach((h) => {
+          const k = (h.nama_kru || '').toLowerCase().trim();
+          assessedCounts.set(k, (assessedCounts.get(k) || 0) + 1);
+        });
+
+        const filteredCandidates = candidateKrus.filter((k) => {
+          const isOpen = sessions.some((s) => !s.isManualName && s.kruId === k.id);
+          const count = assessedCounts.get(k.nama_kru.toLowerCase().trim()) || 0;
+          if (crewPickerFilter === 'UNOPENED' && isOpen) return false;
+          if (crewPickerFilter === 'UNASSESSED' && count > 0) return false;
+          if (crewPickerSearch.trim()) {
+            const q = crewPickerSearch.toLowerCase();
+            const outName = resolveRealOutletName(k.kode_outlet).toLowerCase();
+            return (
+              k.nama_kru.toLowerCase().includes(q) ||
+              outName.includes(q) ||
+              (k.divisi || '').toLowerCase().includes(q)
+            );
+          }
+          return true;
+        });
+
+        return (
+          <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+            <div className="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] overflow-hidden flex flex-col shadow-2xl border border-slate-200">
+              <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-white">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-red-50 text-[#96171B] border border-red-100 flex items-center justify-center shrink-0">
+                    <UserPlus size={17} />
+                  </div>
+                  <div>
+                    <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                      {crewPickerMode === 'new_tab' ? 'Buka Tab Peserta Baru' : 'Pilih Peserta untuk Tab Ini'}
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Cari berdasarkan nama peserta atau outlet penempatan
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-bold text-sm text-[#181411]">
-                    Buka Penilaian Banyak Kru Sekaligus
-                  </h3>
-                  <p className="text-[11px] text-[#645D55]">
-                    Pilih kru yang sedang diobservasi bersamaan di stasiun. Setiap kru akan dibuatkan tab tersendiri.
-                  </p>
+                <button
+                  type="button"
+                  onClick={() => setIsCrewPickerOpen(false)}
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="p-3.5 border-b border-slate-200 bg-slate-50 space-y-2.5">
+                <div className="relative">
+                  <Search size={15} className="absolute left-3 top-3 text-slate-400" />
+                  <input
+                    type="text"
+                    value={crewPickerSearch}
+                    onChange={(e) => setCrewPickerSearch(e.target.value)}
+                    placeholder="Ketik nama peserta atau outlet penempatan..."
+                    className="w-full min-h-[42px] pl-9 pr-9 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium focus:border-[#96171B] outline-none"
+                    autoFocus
+                  />
+                  {crewPickerSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setCrewPickerSearch('')}
+                      className="absolute right-2.5 top-2.5 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {[
+                    { id: 'ALL' as const, label: `Semua (${candidateKrus.length})` },
+                    { id: 'UNOPENED' as const, label: 'Belum Dibuka Tab' },
+                    { id: 'UNASSESSED' as const, label: 'Belum Ada Nilai' },
+                  ].map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setCrewPickerFilter(f.id)}
+                      className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        crewPickerFilter === f.id
+                          ? 'bg-slate-900 text-white'
+                          : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setBatchCrewModalOpen(false)}
-                className="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-200 transition-colors"
-              >
-                <X size={18} />
-              </button>
-            </div>
 
-            <div className="p-3 bg-[#FAF8F5] border-b border-[#E6E1DA] flex items-center justify-between text-xs">
-              <span className="font-bold text-[#645D55]">
-                {selectedBatchCrewIds.length} kru terpilih
-              </span>
-              <div className="flex items-center gap-2">
+              <div className="p-3.5 overflow-y-auto flex-1 space-y-2">
+                {filteredCandidates.length === 0 ? (
+                  <div className="py-10 text-center text-xs text-slate-500">
+                    Tidak ada peserta yang cocok dengan pencarian Anda.
+                  </div>
+                ) : (
+                  filteredCandidates.map((k) => {
+                    const isCurrent = activeSession && !activeSession.isManualName && activeSession.kruId === k.id;
+                    const isOpen = sessions.some((s) => !s.isManualName && s.kruId === k.id);
+                    const doneCount = assessedCounts.get(k.nama_kru.toLowerCase().trim()) || 0;
+                    const realOut = resolveRealOutletName(k.kode_outlet);
+
+                    return (
+                      <div
+                        key={k.id}
+                        className={`p-3 rounded-xl border flex items-center justify-between gap-3 transition-colors ${
+                          isCurrent
+                            ? 'bg-red-50/50 border-[#96171B]/50'
+                            : 'bg-white border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="font-bold text-sm text-slate-900 truncate">{k.nama_kru}</div>
+                          <div className="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
+                            <span>{realOut}</span>
+                            <span>·</span>
+                            <span>{k.divisi}</span>
+                            {doneCount > 0 && (
+                              <>
+                                <span>·</span>
+                                <span className="text-emerald-700 font-semibold">{doneCount} menu dinilai</span>
+                              </>
+                            )}
+                            {isOpen && (
+                              <>
+                                <span>·</span>
+                                <span className="text-slate-700 font-semibold">Tab aktif</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {crewPickerMode === 'replace' && (
+                            <button
+                              type="button"
+                              onClick={() => handleSelectCrewFromPicker(k, 'new_tab')}
+                              className="min-h-[38px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer whitespace-nowrap"
+                              title="Buka peserta ini di tab baru tanpa mengganti tab saat ini"
+                            >
+                              + Tab
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleSelectCrewFromPicker(k, crewPickerMode)}
+                            className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#96171B] hover:bg-[#7D1216] text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+                          >
+                            {crewPickerMode === 'new_tab'
+                              ? isOpen ? 'Buka Tabnya' : 'Buka Tab'
+                              : isCurrent ? 'Aktif' : 'Pilih'}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
                 <button
                   type="button"
                   onClick={() => {
-                    const allIds = candidateKrus.map(k => k.id);
-                    setSelectedBatchCrewIds(allIds);
+                    updateActiveSession({ isManualName: true, manualNameInput: '' });
+                    setIsCrewPickerOpen(false);
                   }}
-                  className="px-2.5 py-1 rounded bg-white border border-[#E6E1DA] text-[11px] font-bold text-[#181411] hover:bg-stone-100"
+                  className="text-xs font-semibold text-[#96171B] hover:underline cursor-pointer"
                 >
-                  Pilih Semua ({candidateKrus.length})
+                  Atau ketik nama peserta manual →
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSelectedBatchCrewIds([])}
-                  className="px-2.5 py-1 rounded bg-white border border-[#E6E1DA] text-[11px] font-bold text-stone-600 hover:bg-stone-100"
+                  onClick={() => setIsCrewPickerOpen(false)}
+                  className="min-h-[38px] px-4 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
                 >
-                  Kosongkan
+                  Tutup
                 </button>
               </div>
             </div>
+          </div>
+        );
+      })()}
 
-            <div className="p-4 overflow-y-auto space-y-2 flex-1 max-h-[50vh]">
-              {candidateKrus.map(kru => {
-                const isSelected = selectedBatchCrewIds.includes(kru.id);
-                const isAlreadyOpen = sessions.some(s => s.kruId === kru.id);
+      {/* ===================================================================
+          MODAL: BUKA BANYAK KRU SEKALIGUS (SEARCHABLE + STATUS FILTER)
+          =================================================================== */}
+      {batchCrewModalOpen && (() => {
+        const assessedCounts = new Map<string, number>();
+        historyList.forEach((h) => {
+          const k = (h.nama_kru || '').toLowerCase().trim();
+          assessedCounts.set(k, (assessedCounts.get(k) || 0) + 1);
+        });
 
-                return (
-                  <div
-                    key={kru.id}
-                    onClick={() => {
-                      if (isSelected) {
-                        setSelectedBatchCrewIds(prev => prev.filter(id => id !== kru.id));
-                      } else {
-                        setSelectedBatchCrewIds(prev => [...prev, kru.id]);
-                      }
-                    }}
-                    className={`p-3 rounded-xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
-                      isSelected
-                        ? 'bg-red-50/50 border-[#96171B]'
-                        : isAlreadyOpen
-                        ? 'bg-stone-50 border-[#E6E1DA]'
-                        : 'bg-white border-[#E6E1DA] hover:border-stone-400'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
-                        isSelected
-                          ? 'bg-[#96171B] text-white border-[#96171B]'
-                          : 'bg-white border-stone-300'
-                      }`}>
-                        {isSelected && <Check size={12} strokeWidth={3} />}
-                      </div>
-                      <div>
-                        <div className="font-bold text-xs text-[#181411] flex items-center gap-1.5">
-                          <span>{kru.nama_kru}</span>
-                          {isAlreadyOpen && (
-                            <span className="text-[9px] font-semibold bg-stone-200 text-stone-700 px-1.5 py-0.2 rounded">
-                              Sudah Dibuka
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[11px] text-[#645D55]">
-                          {kru.kode_outlet} • Divisi {kru.divisi}
-                        </div>
-                      </div>
-                    </div>
+        const visibleBatchCrews = candidateKrus.filter((kru) => {
+          const isOpen = sessions.some(s => s.kruId === kru.id);
+          const count = assessedCounts.get(kru.nama_kru.toLowerCase().trim()) || 0;
+          if (batchCrewFilter === 'UNOPENED' && isOpen) return false;
+          if (batchCrewFilter === 'UNASSESSED' && count > 0) return false;
+          if (batchCrewSearch.trim()) {
+            const q = batchCrewSearch.toLowerCase();
+            return (
+              kru.nama_kru.toLowerCase().includes(q) ||
+              resolveRealOutletName(kru.kode_outlet).toLowerCase().includes(q)
+            );
+          }
+          return true;
+        });
 
-                    <span className="text-[10px] font-mono text-[#645D55]">
-                      {kru.id}
-                    </span>
+        return (
+          <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+            <div className="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] overflow-hidden flex flex-col shadow-2xl border border-slate-200">
+              <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-white">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-red-50 text-[#96171B] border border-red-100 flex items-center justify-center shrink-0">
+                    <Users size={18} />
                   </div>
-                );
-              })}
-            </div>
+                  <div>
+                    <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                      Buka Penilaian Banyak Kru Sekaligus
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Centang peserta yang sedang diobservasi bersamaan di stasiun.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setBatchCrewModalOpen(false)}
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                >
+                  <X size={18} />
+                </button>
+              </div>
 
-            <div className="p-4 border-t border-[#E6E1DA] flex items-center justify-between bg-stone-50">
-              <button
-                type="button"
-                onClick={() => setBatchCrewModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-stone-600 hover:text-stone-900 transition-colors"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleOpenSelectedBatchCrews}
-                disabled={selectedBatchCrewIds.length === 0}
-                className={`px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition-all ${
-                  selectedBatchCrewIds.length > 0
-                    ? 'bg-[#96171B] hover:bg-[#7D1216] text-white cursor-pointer'
-                    : 'bg-stone-300 text-stone-500 cursor-not-allowed'
-                }`}
-              >
-                <Users size={14} />
-                <span>Buka {selectedBatchCrewIds.length} Kru Sekaligus</span>
-              </button>
+              <div className="p-3.5 bg-slate-50 border-b border-slate-200 space-y-2.5">
+                <div className="relative">
+                  <Search size={15} className="absolute left-3 top-3 text-slate-400" />
+                  <input
+                    type="text"
+                    value={batchCrewSearch}
+                    onChange={(e) => setBatchCrewSearch(e.target.value)}
+                    placeholder="Cari nama peserta atau outlet penempatan..."
+                    className="w-full min-h-[42px] pl-9 pr-9 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium focus:border-[#96171B] outline-none"
+                  />
+                  {batchCrewSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setBatchCrewSearch('')}
+                      className="absolute right-2.5 top-2.5 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    {[
+                      { id: 'ALL' as const, label: 'Semua' },
+                      { id: 'UNOPENED' as const, label: 'Belum Dibuka' },
+                      { id: 'UNASSESSED' as const, label: 'Belum Dinilai' },
+                    ].map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setBatchCrewFilter(f.id)}
+                        className={`min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                          batchCrewFilter === f.id
+                            ? 'bg-slate-900 text-white'
+                            : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedBatchCrewIds(visibleBatchCrews.map(k => k.id))}
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer"
+                    >
+                      Pilih Tampil ({visibleBatchCrews.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedBatchCrewIds([])}
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                    >
+                      Kosongkan
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-3.5 overflow-y-auto space-y-2 flex-1">
+                {visibleBatchCrews.length === 0 ? (
+                  <div className="py-10 text-center text-xs text-slate-500">
+                    Tidak ada peserta pada filter ini.
+                  </div>
+                ) : (
+                  visibleBatchCrews.map(kru => {
+                    const isSelected = selectedBatchCrewIds.includes(kru.id);
+                    const isAlreadyOpen = sessions.some(s => s.kruId === kru.id);
+                    const doneCount = assessedCounts.get(kru.nama_kru.toLowerCase().trim()) || 0;
+
+                    return (
+                      <button
+                        key={kru.id}
+                        type="button"
+                        onClick={() => {
+                          if (isSelected) {
+                            setSelectedBatchCrewIds(prev => prev.filter(id => id !== kru.id));
+                          } else {
+                            setSelectedBatchCrewIds(prev => [...prev, kru.id]);
+                          }
+                        }}
+                        className={`w-full min-h-[52px] p-3 rounded-xl border transition-all flex items-center justify-between gap-3 text-left cursor-pointer ${
+                          isSelected
+                            ? 'bg-red-50/50 border-[#96171B]'
+                            : isAlreadyOpen
+                            ? 'bg-slate-50 border-slate-200'
+                            : 'bg-white border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                            isSelected
+                              ? 'bg-[#96171B] text-white border-[#96171B]'
+                              : 'bg-white border-slate-300'
+                          }`}>
+                            {isSelected && <Check size={12} strokeWidth={3} />}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-bold text-xs text-slate-900 truncate">
+                              {kru.nama_kru}
+                            </div>
+                            <div className="text-[11px] text-slate-500 truncate">
+                              {resolveRealOutletName(kru.kode_outlet)} · {kru.divisi}
+                              {doneCount > 0 ? ` · ${doneCount} menu dinilai` : ''}
+                              {isAlreadyOpen ? ' · Sudah dibuka' : ''}
+                            </div>
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="px-5 py-3.5 border-t border-slate-200 flex items-center justify-between bg-slate-50">
+                <button
+                  type="button"
+                  onClick={() => setBatchCrewModalOpen(false)}
+                  className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition-colors cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={handleOpenSelectedBatchCrews}
+                  disabled={selectedBatchCrewIds.length === 0}
+                  className={`min-h-[42px] px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
+                    selectedBatchCrewIds.length > 0
+                      ? 'bg-[#96171B] hover:bg-[#7D1216] text-white cursor-pointer'
+                      : 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                  }`}
+                >
+                  <Users size={14} />
+                  <span>Buka {selectedBatchCrewIds.length} Kru Sekaligus</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Mini Certificate Modal */}
       {certificateData && (

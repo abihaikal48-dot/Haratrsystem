@@ -160,7 +160,10 @@ export async function syncPenilaianToGoogleSheets(
   const skorKnowledge = penilaian.skor_knowledge ?? 85;
   const skorKebersihan = penilaian.skor_kebersihan ?? 90;
   const skorKerjasama = penilaian.skor_kerjasama ?? 90;
-  const totalSkor = penilaian.skor_akhir ?? penilaian.total_skor ?? Math.round((skorLangkah * 0.4) + (skorWaktu * 0.4) + (skorKnowledge * 0.2));
+  const totalSkor =
+    penilaian.skor_akhir ??
+    penilaian.total_skor ??
+    Math.round(skorLangkah * 0.5 + skorWaktu * 0.3 + skorKnowledge * 0.2);
   const kelulusan = penilaian.status_kelulusan || penilaian.status || (totalSkor >= 70 ? 'Lulus Kompeten' : 'Perlu Remedial');
   const trainer = penilaian.penilai_nama || penilaian.nama_trainer || penilaian.trainer_nama || 'Trainer HARA';
   const catatan = penilaian.catatan || penilaian.catatan_evaluasi || '-';
@@ -284,8 +287,8 @@ export function exportPenilaianToCSV(data: PenilaianPraktikOnboardingProduk[], f
     'Durasi Aktual (Menit)',
     'Target SOS (Menit)',
     'Status Kecepatan',
-    'Skor Teknis SOP (40%)',
-    'Skor Waktu SOS (40%)',
+    'Skor Prosedur Kerja SOP (50%)',
+    'Skor Waktu SOS (30%)',
     'Skor Knowledge SOP (20%)',
     'Skor Sikap 5S & Kebersihan',
     'Skor Kerjasama Tim',
@@ -311,7 +314,10 @@ export function exportPenilaianToCSV(data: PenilaianPraktikOnboardingProduk[], f
     const skorKnowledge = item.skor_knowledge ?? 85;
     const skorKebersihan = item.skor_kebersihan ?? 90;
     const skorKerjasama = item.skor_kerjasama ?? 90;
-    const totalSkor = item.skor_akhir ?? item.total_skor ?? Math.round((skorLangkah * 0.4) + (skorWaktu * 0.4) + (skorKnowledge * 0.2));
+    const totalSkor =
+      item.skor_akhir ??
+      item.total_skor ??
+      Math.round(skorLangkah * 0.5 + skorWaktu * 0.3 + skorKnowledge * 0.2);
     const kelulusan = item.status_kelulusan || item.status || (totalSkor >= 70 ? 'Lulus' : 'Remedial');
     const trainer = item.penilai_nama || item.nama_trainer || item.trainer_nama || 'Trainer HARA';
     const catatan = item.catatan || item.catatan_evaluasi || '-';

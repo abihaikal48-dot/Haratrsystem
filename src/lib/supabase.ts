@@ -31,7 +31,9 @@ function getEnvAnonKey(): string {
 function getStoredUrl(): string {
   try {
     const local = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEYS.URL)?.trim() : '';
-    return local || getEnvUrl() || DEFAULT_SUPABASE_URL;
+    const envUrl = getEnvUrl();
+    if (local && local.startsWith('http')) return local;
+    return envUrl || DEFAULT_SUPABASE_URL;
   } catch {
     return getEnvUrl() || DEFAULT_SUPABASE_URL;
   }
@@ -40,7 +42,18 @@ function getStoredUrl(): string {
 function getStoredAnonKey(): string {
   try {
     const local = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEYS.ANON_KEY)?.trim() : '';
-    return local || getEnvAnonKey() || DEFAULT_SUPABASE_ANON_KEY;
+    const envKey = getEnvAnonKey();
+    const defaultUrl = getEnvUrl() || DEFAULT_SUPABASE_URL;
+    const currentUrl = getStoredUrl();
+    // Auto-heal stale/legacy anon key if pointing to official project
+    if (local && currentUrl === defaultUrl && local !== (envKey || DEFAULT_SUPABASE_ANON_KEY)) {
+      if (local.startsWith('eyJ') || local.length < 24) {
+        const freshKey = envKey || DEFAULT_SUPABASE_ANON_KEY;
+        localStorage.setItem(STORAGE_KEYS.ANON_KEY, freshKey);
+        return freshKey;
+      }
+    }
+    return local || envKey || DEFAULT_SUPABASE_ANON_KEY;
   } catch {
     return getEnvAnonKey() || DEFAULT_SUPABASE_ANON_KEY;
   }
@@ -159,6 +172,27 @@ export async function testSupabaseConnection(
           message: 'Koneksi terhubung namun DITOLAK oleh Row Level Security (RLS error 42501). Jalankan skrip SQL Schema untuk menonaktifkan RLS atau memberi izin role anon.',
         };
       }
+      // Auto-heal: jika test menggunakan kredensial localStorage yang usang dan berbeda dengan default/env, coba kredensial resmi
+      const officialUrl = getEnvUrl() || DEFAULT_SUPABASE_URL;
+      const officialKey = getEnvAnonKey() || DEFAULT_SUPABASE_ANON_KEY;
+      if (!testUrl && !testKey && (targetUrl !== officialUrl || targetKey !== officialKey)) {
+        try {
+          const fallbackClient = createClient(officialUrl, officialKey);
+          const { error: fbErr } = await fallbackClient.from('app_store').select('key').limit(1);
+          if (!fbErr) {
+            if (typeof window !== 'undefined') {
+              localStorage.setItem(STORAGE_KEYS.URL, officialUrl);
+              localStorage.setItem(STORAGE_KEYS.ANON_KEY, officialKey);
+            }
+            activeClient = fallbackClient;
+            setStatus('connected');
+            return {
+              success: true,
+              message: 'Koneksi Supabase dipulihkan otomatis menggunakan kredensial resmi.',
+            };
+          }
+        } catch {}
+      }
       setStatus('error');
       return {
         success: false,
@@ -167,9 +201,9 @@ export async function testSupabaseConnection(
     }
 
     // 2. Uji Tulis & Hapus (Write & Delete Test) untuk memastikan input data berhasil
-    const testKey = 'test_connection_ping';
+    const pingKey = 'test_connection_ping';
     const { error: writeError } = await testClient.from('app_store').upsert({
-      key: testKey,
+      key: pingKey,
       value: { ping: 'ok', timestamp: new Date().toISOString() },
       updated_at: new Date().toISOString(),
     }, { onConflict: 'key' });
@@ -191,7 +225,7 @@ export async function testSupabaseConnection(
     }
 
     // Bersihkan test key
-    await testClient.from('app_store').delete().eq('key', testKey);
+    await testClient.from('app_store').delete().eq('key', pingKey);
 
     setStatus('connected');
     return {
@@ -629,6 +663,7 @@ export async function syncRowToSupabase(tableName: string, row: any): Promise<vo
     penilaian_onboarding_tc: 'penilaian_praktik_onboarding_produk',
     penilaian_sikap_kebersihan_kru: 'penilaian_sikap_kebersihan_kru',
     penilaian_jobdesk_stasiun: 'penilaian_jobdesk_stasiun',
+    penilaian_tim_stasiun: 'penilaian_tim_stasiun',
     penugasan_trainer: 'penugasan_trainer',
     attitude_hara: 'attitude_hara',
     bank_sop_products: 'bank_sop',
@@ -637,16 +672,19 @@ export async function syncRowToSupabase(tableName: string, row: any): Promise<vo
   const targetTable = validTableMap[tableName];
 
   try {
-    // 1. Simpan ke app_store fleksibel untuk data redundancy
+    // 1. Simpan ke app_store (canonical + sync_ key) agar selalu selaras dengan haratrsystem.site
     const fullTableData = db.getTable(tableName);
-    await supabase.from('app_store').upsert(
-      {
-        key: tableName,
-        value: fullTableData,
-        updated_at: new Date().toISOString(),
-      },
+    const nowIso = new Date().toISOString();
+    const { error: storeErr } = await supabase.from('app_store').upsert(
+      [
+        { key: tableName, value: fullTableData, updated_at: nowIso },
+        { key: `sync_${tableName}`, value: fullTableData, updated_at: nowIso },
+      ],
       { onConflict: 'key' }
     );
+    if (!storeErr) {
+      setStatus('connected');
+    }
 
     // 2. Simpan juga ke structured table jika didukung dengan sanitasi kolom
     // Kecualikan 'app_users' dari direct table upsert di client karena dilindungi kebijakan RLS
@@ -700,6 +738,7 @@ export async function deleteRowFromSupabase(tableName: string, id: string): Prom
     penilaian_onboarding_rnd: 'penilaian_praktik_onboarding_produk',
     penilaian_sikap_kebersihan_kru: 'penilaian_sikap_kebersihan_kru',
     penilaian_jobdesk_stasiun: 'penilaian_jobdesk_stasiun',
+    penilaian_tim_stasiun: 'penilaian_tim_stasiun',
     penugasan_trainer: 'penugasan_trainer',
     attitude_hara: 'attitude_hara',
   };
@@ -710,14 +749,14 @@ export async function deleteRowFromSupabase(tableName: string, id: string): Prom
     if (targetTable) {
       await supabase.from(targetTable).delete().eq('id', id);
     }
-    // Update snapshot di app_store
+    // Update snapshot di app_store (canonical + sync_ key)
     const fullTableData = db.getTable(tableName);
+    const nowIso = new Date().toISOString();
     await supabase.from('app_store').upsert(
-      {
-        key: tableName,
-        value: fullTableData,
-        updated_at: new Date().toISOString(),
-      },
+      [
+        { key: tableName, value: fullTableData, updated_at: nowIso },
+        { key: `sync_${tableName}`, value: fullTableData, updated_at: nowIso },
+      ],
       { onConflict: 'key' }
     );
   } catch (err) {
@@ -899,20 +938,45 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
       total += mergedList.length;
     };
 
-    // 1. Tarik dari app_store
+    // 1. Tarik dari app_store — kelompokkan berdasarkan key kanonis (hapus prefix sync_) dan ambil snapshot terbaru
     const { data: storeData } = await supabase.from('app_store').select('*');
+    const freshestSnapshots = new Map<string, { value: any; updatedAt: number; isCanonical: boolean }>();
     if (storeData && storeData.length > 0) {
       for (const item of storeData) {
         if (!item?.key) continue;
-        if (Array.isArray(item.value) && item.value.length > 0) {
-          mergeTableData(item.key, item.value);
-        } else if (item.key === 'settings' && item.value && typeof item.value === 'object') {
-          mergeTableData('settings', [item.value]);
+        const rawKey = String(item.key);
+        const isCanonical = !rawKey.startsWith('sync_');
+        const cleanKey = rawKey.replace(/^sync_/, '');
+        const ts = item.updated_at ? new Date(item.updated_at).getTime() : 0;
+        const prev = freshestSnapshots.get(cleanKey);
+
+        if (
+          !prev ||
+          ts > prev.updatedAt ||
+          (ts === prev.updatedAt && isCanonical && !prev.isCanonical)
+        ) {
+          freshestSnapshots.set(cleanKey, { value: item.value, updatedAt: ts, isCanonical });
         }
       }
+
+      for (const [cleanKey, entry] of freshestSnapshots.entries()) {
+        if (Array.isArray(entry.value)) {
+          // Gunakan snapshot cloud terbaru sebagai sumber otoritatif agar sinkron penuh dengan haratrsystem.site
+          db.setDirectLocalOnly(cleanKey, entry.value);
+          if (cleanKey === 'penilaian_praktik_onboarding_produk') {
+            db.setDirectLocalOnly('penilaian_onboarding_rnd', entry.value);
+            db.setDirectLocalOnly('penilaian_onboarding_tc', entry.value);
+          }
+          total += entry.value.length;
+        } else if (cleanKey === 'settings' && entry.value && typeof entry.value === 'object') {
+          db.setDirectLocalOnly('settings', [entry.value]);
+          total += 1;
+        }
+      }
+      setStatus('connected');
     }
 
-    // 2. Tarik tabel terstruktur utama
+    // 2. Tarik tabel terstruktur utama hanya jika belum ada snapshot app_store
     const tablesToPull = [
       'penilaian_praktik_onboarding_produk',
       'onboarding_batches',
@@ -923,6 +987,7 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
       'app_users',
       'penilaian_sikap_kebersihan_kru',
       'penilaian_jobdesk_stasiun',
+      'penilaian_tim_stasiun',
       'attitude_hara',
       'penugasan_trainer',
       'tna',
@@ -937,17 +1002,19 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
 
     for (const tbl of tablesToPull) {
       try {
+        const snapshot = freshestSnapshots.get(tbl);
         const { data, error } = await supabase.from(tbl).select('*').limit(1000);
         const rawLocalTbl = db.getTable<any>(tbl);
         const localData = Array.isArray(rawLocalTbl) ? rawLocalTbl : [];
         if (!error && Array.isArray(data) && data.length > 0) {
-          mergeTableData(tbl, data);
-          if (tbl === 'penilaian_praktik_onboarding_produk') {
-            mergeTableData('penilaian_onboarding_rnd', data);
-            mergeTableData('penilaian_onboarding_tc', data);
+          if (!snapshot || !Array.isArray(snapshot.value) || snapshot.value.length === 0) {
+            mergeTableData(tbl, data);
+            if (tbl === 'penilaian_praktik_onboarding_produk') {
+              mergeTableData('penilaian_onboarding_rnd', data);
+              mergeTableData('penilaian_onboarding_tc', data);
+            }
           }
-        } else if (!error && Array.isArray(data) && data.length === 0 && localData.length > 0) {
-          // Jika di Supabase masih kosong dan lokal memiliki data awal: OTOMATIS PUSH (seed)
+        } else if (!error && Array.isArray(data) && data.length === 0 && localData.length > 0 && !snapshot) {
           syncTableToSupabase(tbl, localData).catch(() => {});
         }
       } catch {
@@ -993,8 +1060,13 @@ export function initSupabaseRealtimeSync(): () => void {
         if (table === 'app_store') {
           const newRec = payload.new as any;
           if (newRec && newRec.key && Array.isArray(newRec.value)) {
-            db.setDirectLocalOnly(newRec.key, newRec.value);
-            db.notify(newRec.key);
+            const cleanKey = String(newRec.key).replace(/^sync_/, '');
+            db.setDirectLocalOnly(cleanKey, newRec.value);
+            if (cleanKey === 'penilaian_praktik_onboarding_produk') {
+              db.setDirectLocalOnly('penilaian_onboarding_rnd', newRec.value);
+              db.setDirectLocalOnly('penilaian_onboarding_tc', newRec.value);
+            }
+            db.notify(cleanKey);
             db.notify('*');
           }
           return;
@@ -1893,9 +1965,48 @@ export async function signInWithSupabaseAuth(
   const inputId = identifier.trim().toLowerCase();
   const inputPass = password.trim();
   const nowIso = new Date().toISOString();
-  const supabase = getSupabase();
 
-  // Resolve username -> email bila user mengetik username pendek (contoh: 'haikal')
+  // 1. PRIORITAS UTAMA: Autentikasi langsung melalui backend (/api/auth/login)
+  //    Server membaca tabel live public.app_users & Supabase Auth via Service Role Key (bebas blokir RLS)
+  try {
+    const authRes = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: inputId, password: inputPass }),
+    });
+
+    if (authRes.ok) {
+      const authData = await authRes.json();
+      if (authData.success && authData.user) {
+        const u = authData.user;
+        return {
+          success: true,
+          user: {
+            id: u.id,
+            nama: u.nama,
+            email: u.email,
+            role: u.role || 'Trainer',
+            kode_outlet: u.kode_outlet || 'Kantor Lempongsari',
+            status_aktif: 'Aktif',
+            created_at: u.created_at || nowIso,
+          },
+          authProvider: 'api_backend',
+        };
+      }
+    } else if (authRes.status === 400 || authRes.status === 401 || authRes.status === 403) {
+      // Penolakan resmi dari database Supabase -> hentikan segera, JANGAN fallback ke cache/password lama!
+      const errData = await authRes.json().catch(() => ({}));
+      return {
+        success: false,
+        message: errData.message || 'Kata sandi atau email yang Anda masukkan tidak sesuai dengan Supabase.',
+      };
+    }
+  } catch {
+    // Hanya lanjut fallback di bawah jika server API benar-benar tidak terjangkau (jaringan offline)
+  }
+
+  // 2. Fallback langsung ke Supabase Client (khusus jika hosting statis tanpa route /api)
+  const supabase = getSupabase();
   const masterMatch = MASTER_STAFF_REGISTRY.find(
     (s) => s.email.toLowerCase() === inputId || s.username.toLowerCase() === inputId
   );
@@ -1906,10 +2017,8 @@ export async function signInWithSupabaseAuth(
       String(u.username || '').trim().toLowerCase() === inputId ||
       String(u.id || '').trim().toLowerCase() === `usr-${inputId}`
   );
-
   let resolvedEmail = localMatch?.email || masterMatch?.email || (inputId.includes('@') ? inputId : '');
 
-  // 1. Coba query profil dari tabel public.app_users terlebih dahulu untuk memetakan username & email resmi
   let cloudUsers: any[] = [];
   if (supabase) {
     try {
@@ -1930,206 +2039,60 @@ export async function signInWithSupabaseAuth(
     resolvedEmail = String(matchedCloud.email).trim().toLowerCase();
   }
 
-  // 2. Autentikasi nyata via Supabase Auth (signInWithPassword)
-  if (supabase && resolvedEmail) {
-    try {
-      const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
-        email: resolvedEmail,
-        password: inputPass,
-      });
-
-      if (!authErr && authData?.user) {
-        const meta = authData.user.user_metadata || {};
-        const profile = matchedCloud || localMatch || masterMatch;
-        const userObj = {
-          id: profile?.id || `usr-${authData.user.id.slice(0, 8)}`,
-          nama: profile?.nama || meta.nama || resolvedEmail.split('@')[0],
-          email: resolvedEmail,
-          role: profile?.role || meta.role || 'Trainer',
-          kode_outlet: profile?.kode_outlet || meta.kode_outlet || 'Kantor Lempongsari',
-          status_aktif: 'Aktif' as const,
-          created_at: profile?.created_at || authData.user.created_at || nowIso,
-        };
-
-        // Catat auth_uid ke app_users (non-blocking)
-        supabase
-          .from('app_users')
-          .upsert(
-            {
-              id: userObj.id,
-              email: userObj.email,
-              username: userObj.email.split('@')[0],
-              nama: userObj.nama,
-              role: userObj.role,
-              kode_outlet: userObj.kode_outlet,
-              auth_uid: authData.user.id,
-              status_aktif: true,
-              updated_at: nowIso,
-            },
-            { onConflict: 'id' }
-          )
-          .then(() => {}, () => {});
-
-        supabase
-          .from('log_aktivitas')
-          .insert({
-            id: 'log-' + Date.now(),
-            user_nama: userObj.nama,
-            tipe: 'LOGIN',
-            modul: 'Supabase Auth',
-            deskripsi: `Login berhasil via Supabase Auth oleh ${userObj.nama} (${userObj.role}).`,
-            created_at: nowIso,
-          })
-          .then(() => {}, () => {});
-
-        return { success: true, user: userObj, authProvider: 'supabase_auth' };
-      }
-    } catch (err) {
-      console.warn('[Supabase Auth] signInWithPassword fallback check:', err);
-    }
-  }
-
-  // 3. Verifikasi via tabel app_users (jika akun belum di-provision di auth.users) & bridge signUp otomatis
   if (matchedCloud) {
-    if (matchedCloud.status_aktif === false) {
+    if (matchedCloud.status_aktif === false || String(matchedCloud.status_aktif || '').toLowerCase() === 'nonaktif') {
       return { success: false, message: 'Akun ini berstatus Nonaktif. Hubungi Administrator HQ.' };
     }
     const dbPass = String(matchedCloud.password_hash ?? matchedCloud.password ?? '').trim();
     if (dbPass && inputPass !== dbPass) {
       return { success: false, message: 'Kata sandi salah! Tidak sesuai dengan data akun Supabase.' };
     }
-
-    if (supabase && resolvedEmail && inputPass.length >= 6) {
-      supabase.auth
-        .signUp({
-          email: resolvedEmail,
-          password: inputPass,
-          options: {
-            data: {
-              nama: matchedCloud.nama,
-              role: matchedCloud.role,
-              kode_outlet: matchedCloud.kode_outlet || 'Kantor Lempongsari',
-            },
-          },
-        })
-        .then(() => {}, () => {});
-    }
-
-    const userObj = {
-      id: matchedCloud.id,
-      nama: matchedCloud.nama,
-      email: matchedCloud.email,
-      role: matchedCloud.role || 'Trainer',
-      kode_outlet: matchedCloud.kode_outlet || 'Kantor Lempongsari',
-      status_aktif: 'Aktif' as const,
-      created_at: matchedCloud.created_at || nowIso,
-    };
-
-    if (supabase) {
-      supabase
-        .from('log_aktivitas')
-        .insert({
-          id: 'log-' + Date.now(),
-          user_nama: userObj.nama,
-          tipe: 'LOGIN',
-          modul: 'Autentikasi',
-          deskripsi: `Login berhasil oleh ${userObj.nama} (${userObj.role}).`,
-          created_at: nowIso,
-        })
-        .then(() => {}, () => {});
-    }
-
-    return { success: true, user: userObj, authProvider: 'supabase_table' };
-  }
-
-  // 4. Hubungi API backend (/api/auth/login)
-  try {
-    const authRes = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifier: inputId, password: inputPass }),
-    });
-
-    if (authRes.ok) {
-      const authData = await authRes.json();
-      if (authData.success && authData.user) {
-        const u = authData.user;
-        if (supabase && u.email && inputPass.length >= 6) {
-          supabase.auth
-            .signUp({
-              email: u.email,
-              password: inputPass,
-              options: { data: { nama: u.nama, role: u.role, kode_outlet: u.kode_outlet || 'Kantor Lempongsari' } },
-            })
-            .then(() => {}, () => {});
-        }
-        return {
-          success: true,
-          user: {
-            id: u.id,
-            nama: u.nama,
-            email: u.email,
-            role: u.role || 'Trainer',
-            kode_outlet: u.kode_outlet || 'Kantor Lempongsari',
-            status_aktif: 'Aktif',
-            created_at: u.created_at || nowIso,
-          },
-          authProvider: 'api_backend',
-        };
-      }
-    } else if (authRes.status === 401) {
-      const errData = await authRes.json().catch(() => ({}));
-      return {
-        success: false,
-        message: errData.message || 'Kata sandi atau email yang Anda masukkan tidak sesuai.',
-      };
-    }
-  } catch {}
-
-  // 5. Fallback offline registry / akun lokal
-  if (masterMatch) {
-    const customPass = localMatch ? localStorage.getItem(`hara_user_pass_${localMatch.id}`) : null;
-    const expectedPass = customPass || masterMatch.defaultPass;
-    if (inputPass !== expectedPass) {
-      return { success: false, message: 'Kata sandi yang Anda masukkan tidak cocok.' };
-    }
-    const userObj = {
-      id: localMatch?.id || masterMatch.id,
-      nama: localMatch?.nama || masterMatch.nama,
-      email: masterMatch.email,
-      role: localMatch?.role || masterMatch.role,
-      kode_outlet: localMatch?.kode_outlet || masterMatch.kode_outlet,
-      status_aktif: 'Aktif' as const,
-      created_at: localMatch?.created_at || nowIso,
-    };
-    return { success: true, user: userObj, authProvider: 'local_registry' };
-  }
-
-  if (localMatch) {
-    const customPass = localStorage.getItem(`hara_user_pass_${localMatch.id}`);
-    if (!customPass || inputPass !== customPass) {
-      return { success: false, message: 'Kata sandi yang Anda masukkan tidak cocok.' };
-    }
     return {
       success: true,
       user: {
-        id: localMatch.id,
-        nama: localMatch.nama,
-        email: localMatch.email,
-        role: localMatch.role,
-        kode_outlet: localMatch.kode_outlet || 'Kantor Lempongsari',
+        id: matchedCloud.id,
+        nama: matchedCloud.nama,
+        email: matchedCloud.email,
+        role: matchedCloud.role || 'Trainer',
+        kode_outlet: matchedCloud.kode_outlet || 'Kantor Lempongsari',
         status_aktif: 'Aktif',
-        created_at: localMatch.created_at || nowIso,
+        created_at: matchedCloud.created_at || nowIso,
       },
-      authProvider: 'local_registry',
+      authProvider: 'supabase_table',
     };
   }
 
-  return { success: false, message: 'Akun dengan email atau username tersebut tidak terdaftar.' };
+  if (supabase && resolvedEmail) {
+    try {
+      const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
+        email: resolvedEmail,
+        password: inputPass,
+      });
+      if (!authErr && authData?.user) {
+        const meta = authData.user.user_metadata || {};
+        const profile = localMatch || masterMatch;
+        return {
+          success: true,
+          user: {
+            id: profile?.id || `usr-${authData.user.id.slice(0, 8)}`,
+            nama: profile?.nama || meta.nama || resolvedEmail.split('@')[0],
+            email: resolvedEmail,
+            role: profile?.role || meta.role || 'Trainer',
+            kode_outlet: profile?.kode_outlet || meta.kode_outlet || 'Kantor Lempongsari',
+            status_aktif: 'Aktif',
+            created_at: profile?.created_at || authData.user.created_at || nowIso,
+          },
+          authProvider: 'supabase_auth',
+        };
+      }
+    } catch {}
+  }
+
+  return { success: false, message: 'Server autentikasi tidak dapat memverifikasi akun ini. Periksa email dan kata sandi Anda.' };
 }
 
 /**
- * Mengubah kata sandi pada Supabase Auth + app_users + API backend.
+ * Mengubah kata sandi pada Supabase Database (public.app_users) & Supabase Auth melalui backend.
  */
 export async function changePasswordWithSupabaseAuth(
   identifier: string,
@@ -2137,9 +2100,27 @@ export async function changePasswordWithSupabaseAuth(
   newPass: string
 ): Promise<{ success: boolean; message: string }> {
   const targetIdClean = identifier.trim().toLowerCase();
+
+  // 1. PRIORITAS UTAMA: Ubah via backend /api/auth/change-password (memperbarui public.app_users & auth.users sekaligus)
+  try {
+    const apiRes = await fetch('/api/auth/change-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: targetIdClean, oldPass, newPass }),
+    });
+    const resData = await apiRes.json().catch(() => ({}));
+    if (apiRes.ok && resData.success) {
+      return { success: true, message: resData.message || 'Kata sandi berhasil diperbarui di Supabase!' };
+    }
+    if (apiRes.status === 400 || apiRes.status === 401 || apiRes.status === 404) {
+      return { success: false, message: resData.message || 'Gagal memperbarui kata sandi.' };
+    }
+  } catch {
+    // Fallback client-side hanya bila server backend tidak terjangkau
+  }
+
   const nowIso = new Date().toISOString();
   const supabase = getSupabase();
-
   if (supabase) {
     try {
       const { data: cloudUsers, error: fetchErr } = await supabase.from('app_users').select('*');
@@ -2152,9 +2133,8 @@ export async function changePasswordWithSupabaseAuth(
         );
 
         if (matchedUser) {
-          const currentCloudPass = String(matchedUser.password_hash ?? matchedUser.password ?? 'hara123').trim();
-          // Validasi bisa lewat password_hash di app_users atau login Supabase Auth langsung
-          let verified = oldPass === currentCloudPass;
+          const currentCloudPass = String(matchedUser.password_hash ?? '').trim();
+          let verified = Boolean(currentCloudPass) && oldPass === currentCloudPass;
           if (!verified && matchedUser.email) {
             const { error: checkAuthErr } = await supabase.auth.signInWithPassword({
               email: matchedUser.email,
@@ -2162,57 +2142,23 @@ export async function changePasswordWithSupabaseAuth(
             });
             verified = !checkAuthErr;
           }
-
           if (!verified) {
             return { success: false, message: 'Kata sandi saat ini salah atau tidak cocok.' };
           }
-
           const { error: updateErr } = await supabase
             .from('app_users')
             .update({ password_hash: newPass, updated_at: nowIso })
             .eq('id', matchedUser.id);
-
           if (updateErr) {
             return { success: false, message: `Gagal memperbarui kata sandi: ${updateErr.message}` };
           }
-
-          // Update juga pada Supabase Auth session jika tersedia
-          try {
-            if (matchedUser.email) {
-              await supabase.auth.signInWithPassword({ email: matchedUser.email, password: oldPass });
-              await supabase.auth.updateUser({ password: newPass });
-            }
-          } catch {}
-
-          localStorage.removeItem(`hara_user_pass_${matchedUser.id}`);
-          fetch('/api/auth/change-password', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ identifier: targetIdClean, oldPass, newPass }),
-          }).catch(() => {});
-
-          return { success: true, message: 'Kata sandi berhasil diperbarui di Supabase Auth & Database!' };
+          return { success: true, message: 'Kata sandi berhasil diperbarui di Supabase!' };
         }
       }
-    } catch (err: any) {
-      console.warn('[changePasswordWithSupabaseAuth] fallback:', err?.message);
-    }
+    } catch {}
   }
 
-  try {
-    const apiRes = await fetch('/api/auth/change-password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifier: targetIdClean, oldPass, newPass }),
-    });
-    const resData = await apiRes.json().catch(() => ({}));
-    if (apiRes.ok && resData.success) {
-      return { success: true, message: resData.message || 'Kata sandi berhasil diperbarui.' };
-    }
-    return { success: false, message: resData.message || 'Gagal memperbarui kata sandi.' };
-  } catch {
-    return { success: false, message: 'Server tidak terjangkau saat mengubah kata sandi.' };
-  }
+  return { success: false, message: 'Server tidak terjangkau saat mengubah kata sandi.' };
 }
 
 export async function signOutSupabaseAuth(): Promise<void> {

@@ -62,7 +62,9 @@ export const MASTER_STAFF_REGISTRY = [
 ];
 
 let cachedSupabase: SupabaseClient | null = null;
+let cachedSupabaseSig = '';
 let cachedAdminSupabase: SupabaseClient | null = null;
+let cachedAdminSig = '';
 let inMemoryFallbackStore: Record<string, any[]> = {};
 
 export function getServerSupabaseConfig() {
@@ -78,13 +80,15 @@ export function getServerSupabaseConfig() {
 }
 
 export function getServerSupabase(): SupabaseClient | null {
-  if (cachedSupabase) return cachedSupabase;
   const { url, key } = getServerSupabaseConfig();
   if (!url || !key || !url.startsWith('http')) return null;
+  const sig = `${url}::${key}`;
+  if (cachedSupabase && cachedSupabaseSig === sig) return cachedSupabase;
   try {
     cachedSupabase = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+    cachedSupabaseSig = sig;
     return cachedSupabase;
   } catch {
     return null;
@@ -92,13 +96,15 @@ export function getServerSupabase(): SupabaseClient | null {
 }
 
 export function getAdminSupabase(): SupabaseClient | null {
-  if (cachedAdminSupabase) return cachedAdminSupabase;
   const { url, key, hasServiceRole } = getServerSupabaseConfig();
   if (!hasServiceRole || !url || !key) return null;
+  const sig = `${url}::${key}`;
+  if (cachedAdminSupabase && cachedAdminSig === sig) return cachedAdminSupabase;
   try {
     cachedAdminSupabase = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+    cachedAdminSig = sig;
     return cachedAdminSupabase;
   } catch {
     return null;
@@ -179,8 +185,54 @@ export function sendJson(res: any, statusCode: number, data: any) {
   res.end(JSON.stringify(data));
 }
 
+function toNumOrNull(v: any): number | null {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+function toNumOrDefault(v: any, def: number): number {
+  if (v === null || v === undefined || v === '') return def;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : def;
+}
+
+function toIntOrNull(v: any): number | null {
+  if (v === null || v === undefined || v === '') return null;
+  if (typeof v === 'string') {
+    const m = v.match(/\d+/);
+    if (m) return parseInt(m[0], 10);
+  }
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.round(n) : null;
+}
+
+export const STRUCTURED_SQL_TABLES = new Set([
+  'outlets',
+  'kru',
+  'bank_sop',
+  'bank_soal',
+  'onboarding_batches',
+  'penilaian_praktik_onboarding_produk',
+  'hasil_ujian_mingguan',
+  'penilaian_sikap_kebersihan_kru',
+  'penilaian_jobdesk_stasiun',
+  'attitude_hara',
+  'kartu_keluhan',
+  'tna',
+  'rencana_training',
+  'observasi_lapangan',
+  'coaching_log',
+  'gap_analysis',
+  'ojt_monitoring',
+  'log_aktivitas',
+  'app_users',
+]);
+
 export function sanitizeRecordServerSide(table: string, record: any): any {
   if (!record || typeof record !== 'object') return {};
+  const nowIso = new Date().toISOString();
+  const todayStr = nowIso.split('T')[0];
   const cleanId = String(
     record.id || `rec-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`
   );
@@ -188,27 +240,42 @@ export function sanitizeRecordServerSide(table: string, record: any): any {
   if (table === 'outlets') {
     return {
       id: cleanId,
-      nama_outlet: record.nama_outlet || record.nama || 'Outlet HARA',
-      kode_outlet: record.kode_outlet || record.kode || cleanId,
+      kode_outlet: String(record.kode_outlet || record.kode || cleanId).trim(),
+      nama_outlet: String(record.nama_outlet || record.nama || 'Outlet HARA').trim(),
       alamat: record.alamat || '',
       kepala_outlet: record.kepala_outlet || record.manager || '',
       area_supervisor: record.area_supervisor || record.supervisor || '',
+      jumlah_kru: toNumOrDefault(record.jumlah_kru, 0),
+      status_operasional: record.status_operasional || 'Aktif',
       status_aktif: record.status_aktif || 'Aktif',
-      created_at: record.created_at || new Date().toISOString(),
+      created_at: record.created_at || nowIso,
+      updated_at: nowIso,
+      raw_data: record,
     };
   }
 
   if (table === 'kru') {
     return {
       id: cleanId,
-      nama_kru: record.nama_kru || record.nama || 'Kru HARA',
+      nama_kru: String(record.nama_kru || record.nama || 'Kru HARA').trim(),
       kode_outlet: record.kode_outlet || record.outletCode || 'Kantor Lempongsari',
+      nama_outlet: record.nama_outlet || record.kode_outlet || '',
       divisi: record.divisi || 'Kitchen',
       jabatan: record.jabatan || 'Crew Store',
+      posisi: record.posisi || record.jabatan || 'Crew Store',
       status_karyawan: record.status_karyawan || 'Karyawan Baru',
-      status_aktif: record.status_aktif || 'Aktif',
+      batch_id: record.batch_id || null,
+      shift: record.shift || null,
+      station_day1: record.station_day1 || null,
+      station_day2: record.station_day2 || null,
+      tanggal_masuk: record.tanggal_masuk || null,
+      tanggal_bergabung: record.tanggal_bergabung || record.tanggal_masuk || null,
+      level_kompetensi: record.level_kompetensi || null,
       catatan: record.catatan || '',
-      created_at: record.created_at || new Date().toISOString(),
+      status_aktif: record.status_aktif || 'Aktif',
+      created_at: record.created_at || nowIso,
+      updated_at: nowIso,
+      raw_data: record,
     };
   }
 
@@ -217,16 +284,46 @@ export function sanitizeRecordServerSide(table: string, record: any): any {
       id: cleanId,
       kode_sop: record.kode_sop || record.kode || '',
       judul_sop: record.judul_sop || record.judul || record.nama || '',
+      judul: record.judul || record.judul_sop || record.nama || '',
+      kategori: record.kategori || record.divisi || 'Kitchen',
       divisi: record.divisi || 'Kitchen',
       station: record.station || '',
-      durasi_standar_detik: Number(record.durasi_standar_detik || record.stdDetik || 300),
-      langkah: record.langkah || record.langkahSOP || [],
-      poin_kritis: record.poin_kritis || '',
+      durasi_standar_detik: toNumOrDefault(record.durasi_standar_detik ?? record.stdDetik, 300),
+      langkah: record.langkah || record.langkahSOP || record.langkah_langkah || [],
+      poin_kritis:
+        typeof record.poin_kritis === 'string'
+          ? record.poin_kritis
+          : Array.isArray(record.parameter_kritis)
+          ? record.parameter_kritis.join('; ')
+          : '',
       standar_waktu: record.standar_waktu || '',
-      alat_bahan: record.alat_bahan || '',
+      alat_bahan: record.alat_bahan || [],
       sumber: record.sumber || 'Standar Mutu HARA HQ',
-      status_aktif: record.status_aktif || 'Aktif',
-      created_at: record.created_at || new Date().toISOString(),
+      status_aktif: record.status_aktif || record.status || 'Aktif',
+      created_at: record.created_at || nowIso,
+      raw_data: record,
+    };
+  }
+
+  if (table === 'bank_soal') {
+    return {
+      id: cleanId,
+      nomor_soal: toIntOrNull(record.nomor_soal),
+      tipe_form: record.tipe_form || 'Ujian Mingguan',
+      minggu: record.minggu ? String(record.minggu) : null,
+      divisi: record.divisi || 'Kitchen',
+      modul: record.modul || record.topik || '',
+      topik: record.topik || record.modul || '',
+      pertanyaan: record.pertanyaan || 'Pertanyaan SOP',
+      opsi_a: record.opsi_a || '',
+      opsi_b: record.opsi_b || '',
+      opsi_c: record.opsi_c || '',
+      opsi_d: record.opsi_d || '',
+      jawaban_benar: record.jawaban_benar || 'A',
+      pembahasan_sop: record.pembahasan_sop || '',
+      rujukan_sop: record.rujukan_sop || '',
+      bobot: toNumOrDefault(record.bobot, 20),
+      created_at: record.created_at || nowIso,
     };
   }
 
@@ -235,56 +332,80 @@ export function sanitizeRecordServerSide(table: string, record: any): any {
       id: cleanId,
       nomor_batch: record.nomor_batch || record.kode || '',
       nama_batch: record.nama_batch || record.nama || 'Batch Onboarding',
-      tanggal_mulai: record.tanggal_mulai || record.tanggal || new Date().toISOString().split('T')[0],
-      tanggal_selesai: record.tanggal_selesai || record.tanggal || new Date().toISOString().split('T')[0],
-      kode_outlet_lokasi: record.kode_outlet_lokasi || record.kode_outlet || 'Kantor Lempongsari',
+      tanggal_mulai: record.tanggal_mulai || record.tanggal || todayStr,
+      tanggal_selesai: record.tanggal_selesai || record.tanggal_mulai || todayStr,
+      kode_outlet_lokasi: record.kode_outlet_lokasi || record.lokasi_tc || record.kode_outlet || 'Kantor Lempongsari',
+      lokasi_tc: record.lokasi_tc || record.kode_outlet_lokasi || 'Training Center Lempongsari',
       status: record.status || 'Berjalan',
-      kuota_min: Number(record.kuota_min || 11),
-      kuota_max: Number(record.kuota_max || 17),
+      kuota_min: toIntOrNull(record.kuota_min) ?? 11,
+      kuota_max: toIntOrNull(record.kuota_max) ?? 17,
       peserta: Array.isArray(record.peserta) ? record.peserta : [],
       lead_trainer: record.lead_trainer || 'Haikal Abi',
-      catatan_batch: record.catatan_batch || '',
-      created_at: record.created_at || new Date().toISOString(),
+      catatan_batch: record.catatan_batch || record.catatan || '',
+      catatan: record.catatan || record.catatan_batch || '',
+      created_at: record.created_at || nowIso,
+      updated_at: nowIso,
+      raw_data: record,
     };
   }
 
   if (table === 'penilaian_praktik_onboarding_produk') {
+    const waktuDetik = toNumOrDefault(record.waktu_detik ?? record.durasi_detik ?? record.timerSeconds, 0);
+    const targetDetik = toNumOrDefault(record.target_detik ?? record.targetDetik ?? record.standar_durasi_detik, 300);
+    const skorProsedur = toNumOrDefault(record.skor_prosedur ?? record.skor_langkah_sop, 0);
+    const skorWaktu = toNumOrDefault(record.skor_waktu ?? record.skor_kecepatan, 0);
+    const skorKnowledge = toNumOrDefault(record.skor_knowledge, 100);
+    const skorAkhir = toNumOrDefault(record.skor_akhir ?? record.total_skor, 0);
+    const statusText = record.status_kelulusan || record.status || 'Kompeten';
     return {
       id: cleanId,
-      tanggal: record.tanggal || new Date().toISOString().split('T')[0],
+      tanggal: record.tanggal || todayStr,
+      batch_id: record.batch_id || record.batchId || '',
+      batch_name: record.batch_name || record.nama_batch || record.batch || '',
+      nama_batch: record.nama_batch || record.batch_name || record.batch || '',
       kru_id: record.kru_id || record.kruId || '',
       nama_kru: record.nama_kru || record.namaKru || record.kru_nama || 'Peserta',
+      kru_nama: record.kru_nama || record.nama_kru || record.namaKru || 'Peserta',
       kode_outlet: record.kode_outlet || record.outletCode || 'Kantor Lempongsari',
-      nama_outlet: record.nama_outlet || record.outlet_penempatan || '',
-      batch_id: record.batch_id || record.batchId || '',
-      nama_batch: record.nama_batch || record.batch || '',
+      nama_outlet: record.nama_outlet || record.outlet_penempatan || record.outlet || '',
+      outlet: record.outlet || record.nama_outlet || record.kode_outlet || '',
+      outlet_penempatan: record.outlet_penempatan || record.nama_outlet || record.kode_outlet || '',
+      lokasi_tc: record.lokasi_tc || '',
       divisi: record.divisi || 'Kitchen',
-      produk_nama: record.produk_nama || record.productNama || record.nama_produk || 'Produk SOP',
+      produk_id: record.produk_id || record.productId || '',
+      produk_nama: record.produk_nama || record.productNama || record.nama_produk || record.produk || 'Produk SOP',
+      produk: record.produk || record.produk_nama || record.productNama || 'Produk SOP',
       kode_sop: record.kode_sop || record.kode || '',
       station: record.station || '',
       station_label: record.station_label || record.station || '',
+      posisi_stasiun: record.posisi_stasiun || record.station || '',
       day: record.day || 'Day 1',
-      waktu_detik: Number(record.waktu_detik || record.durasi_detik || record.timerSeconds || 0),
-      target_detik: Number(record.target_detik || record.targetDetik || 300),
-      suhu_minyak_probe: record.suhu_minyak_probe !== undefined ? Number(record.suhu_minyak_probe) : null,
-      gramatur_aktual:
-        record.gramatur_aktual !== undefined
-          ? Number(record.gramatur_aktual)
-          : record.gramaturAktual !== undefined
-          ? Number(record.gramaturAktual)
-          : null,
-      skor_prosedur: Number(record.skor_prosedur || 0),
-      skor_waktu: Number(record.skor_waktu || 0),
-      skor_knowledge: Number(record.skor_knowledge !== undefined ? record.skor_knowledge : 100),
-      skor_kebersihan: Number(record.skor_kebersihan || 90),
-      skor_kerjasama: Number(record.skor_kerjasama || 90),
-      skor_keaktifan: Number(record.skor_keaktifan || 90),
-      skor_ketepatan: Number(record.skor_ketepatan || 90),
-      subskor_teknis: Number(record.subskor_teknis || 0),
-      subskor_sikap: Number(record.subskor_sikap || 0),
-      skor_akhir: Number(record.skor_akhir || 0),
-      status_kelulusan: record.status_kelulusan || record.status || 'Kompeten',
-      status: record.status || record.status_kelulusan || 'Kompeten',
+      hari: toIntOrNull(record.hari ?? record.day),
+      waktu_detik: waktuDetik,
+      durasi_detik: waktuDetik,
+      target_detik: targetDetik,
+      standar_durasi_detik: targetDetik,
+      status_waktu: record.status_waktu || (waktuDetik > 0 && waktuDetik <= targetDetik ? 'Tepat Waktu' : 'Melebihi Target'),
+      suhu_minyak_probe: toNumOrNull(record.suhu_minyak_probe ?? record.suhu_minyak),
+      suhu_minyak: toNumOrNull(record.suhu_minyak ?? record.suhu_minyak_probe),
+      gramatur_aktual: toNumOrNull(record.gramatur_aktual ?? record.gramaturAktual),
+      gramatur_target: toNumOrNull(record.gramatur_target),
+      skor_prosedur: skorProsedur,
+      skor_langkah_sop: skorProsedur,
+      skor_langkah_teknis: skorProsedur,
+      skor_ketepatan: toNumOrDefault(record.skor_ketepatan, skorProsedur),
+      skor_waktu: skorWaktu,
+      skor_kecepatan: skorWaktu,
+      skor_knowledge: skorKnowledge,
+      skor_kebersihan: toNumOrDefault(record.skor_kebersihan, 0),
+      skor_kerjasama: toNumOrDefault(record.skor_kerjasama, 0),
+      skor_keaktifan: toNumOrDefault(record.skor_keaktifan, 0),
+      subskor_teknis: toNumOrDefault(record.subskor_teknis, skorAkhir),
+      subskor_sikap: toNumOrDefault(record.subskor_sikap, 0),
+      skor_akhir: skorAkhir,
+      total_skor: skorAkhir,
+      status_kelulusan: statusText,
+      status: statusText,
       gagal_titik_kritis: Boolean(record.gagal_titik_kritis),
       titik_kritis_gagal_detail: Array.isArray(record.titik_kritis_gagal_detail)
         ? record.titik_kritis_gagal_detail
@@ -292,41 +413,70 @@ export function sanitizeRecordServerSide(table: string, record: any): any {
       knowledge_questions: record.knowledge_questions || null,
       checklist_langkah: Array.isArray(record.checklist_langkah)
         ? record.checklist_langkah
-        : record.stepChecklist || [],
-      penilai_nama: record.penilai_nama || record.trainer_nama || 'Trainer HARA',
-      catatan: record.catatan || record.catatanTrainer || '',
-      catatan_trainer: record.catatan_trainer || record.catatan || '',
-      created_at: record.created_at || new Date().toISOString(),
+        : Array.isArray(record.stepChecklist)
+        ? record.stepChecklist
+        : [],
+      penilai_nama: record.penilai_nama || record.trainer_nama || record.nama_trainer || 'Trainer HARA',
+      nama_trainer: record.nama_trainer || record.penilai_nama || record.trainer_nama || 'Trainer HARA',
+      trainer_nama: record.trainer_nama || record.penilai_nama || record.nama_trainer || 'Trainer HARA',
+      catatan: record.catatan || record.catatan_trainer || record.catatanTrainer || '',
+      catatan_trainer: record.catatan_trainer || record.catatan || record.catatanTrainer || '',
+      catatan_evaluasi: record.catatan_evaluasi || record.catatan || '',
+      created_at: record.created_at || nowIso,
+      updated_at: nowIso,
+      raw_data: record,
+    };
+  }
+
+  if (table === 'hasil_ujian_mingguan') {
+    const skorVal = toNumOrDefault(record.skor ?? record.skor_akhir_komposit, 0);
+    return {
+      id: cleanId,
+      tanggal: record.tanggal || (record.tanggal_ujian ? String(record.tanggal_ujian).split('T')[0] : todayStr),
+      nama_kru: record.nama_kru || 'Peserta',
+      kru_id: record.kru_id || '',
+      kode_outlet: record.kode_outlet || record.nama_outlet || '',
+      divisi: record.divisi || 'Kitchen',
+      minggu_ke: toIntOrNull(record.minggu_ke) ?? 1,
+      tipe_ujian: record.tipe_ujian || 'Ujian Mingguan',
+      skor: skorVal,
+      skor_akhir_komposit: toNumOrDefault(record.skor_akhir_komposit, skorVal),
+      status_kelulusan: record.status_kelulusan || (skorVal >= 75 ? 'Lulus' : 'Remedial'),
+      jawaban_detail: record.jawaban_detail || record.detail_jawaban || {},
+      topik_salah: Array.isArray(record.topik_salah) ? record.topik_salah : [],
+      created_at: record.created_at || nowIso,
+      raw_data: record,
     };
   }
 
   if (table === 'penilaian_sikap_kebersihan_kru') {
     return {
       id: cleanId,
-      tanggal: record.tanggal || new Date().toISOString().split('T')[0],
+      tanggal: record.tanggal || todayStr,
       kru_id: record.kru_id || record.kruId || '',
       nama_kru: record.nama_kru || record.namaKru || 'Peserta',
       kode_outlet: record.kode_outlet || record.outletCode || '',
       nama_outlet: record.nama_outlet || '',
       batch_id: record.batch_id || record.batchId || '',
       shift: record.shift || 'Shift 1',
-      skor_grooming: Number(record.skor_grooming || 90),
-      skor_resik: Number(record.skor_resik || 90),
-      skor_attitude: Number(record.skor_attitude || 90),
-      skor_disiplin: Number(record.skor_disiplin || 90),
-      skor_total: Number(record.skor_total || 90),
+      skor_grooming: toNumOrDefault(record.skor_grooming, 90),
+      skor_resik: toNumOrDefault(record.skor_resik, 90),
+      skor_attitude: toNumOrDefault(record.skor_attitude, 90),
+      skor_disiplin: toNumOrDefault(record.skor_disiplin, 90),
+      skor_total: toNumOrDefault(record.skor_total, 90),
       status_kelulusan: record.status_kelulusan || 'Sangat Baik',
       checklist_detail: record.checklist_detail || [],
       catatan: record.catatan || '',
       penilai_nama: record.penilai_nama || 'Trainer',
-      created_at: record.created_at || new Date().toISOString(),
+      created_at: record.created_at || nowIso,
+      raw_data: record,
     };
   }
 
   if (table === 'penilaian_jobdesk_stasiun') {
     return {
       id: cleanId,
-      tanggal: record.tanggal || new Date().toISOString().split('T')[0],
+      tanggal: record.tanggal || todayStr,
       batch_id: record.batch_id || '',
       batch_name: record.batch_name || '',
       kode_outlet: record.kode_outlet || '',
@@ -335,32 +485,232 @@ export function sanitizeRecordServerSide(table: string, record: any): any {
       shift: record.shift || 'Shift 1',
       kru_names: Array.isArray(record.kru_names) ? record.kru_names : [],
       penilai_nama: record.penilai_nama || 'Trainer',
-      skor_5s_kebersihan: Number(record.skor_5s_kebersihan || 90),
+      skor_5s_kebersihan: toNumOrDefault(record.skor_5s_kebersihan, 90),
       detail_5s: record.detail_5s || {},
-      skor_kerjasama_komunikasi: Number(record.skor_kerjasama_komunikasi || 90),
+      skor_kerjasama_komunikasi: toNumOrDefault(record.skor_kerjasama_komunikasi, 90),
       detail_kerjasama: record.detail_kerjasama || {},
-      skor_akhir: Number(record.skor_akhir || record.skor_total || 90),
+      skor_akhir: toNumOrDefault(record.skor_akhir ?? record.skor_total, 90),
       catatan: record.catatan || '',
-      created_at: record.created_at || new Date().toISOString(),
+      created_at: record.created_at || nowIso,
+      raw_data: record,
+    };
+  }
+
+  if (table === 'attitude_hara') {
+    return {
+      id: cleanId,
+      tanggal: record.tanggal || todayStr,
+      kru_id: record.kru_id || '',
+      nama_kru: record.nama_kru || 'Kru HARA',
+      kode_outlet: record.kode_outlet || '',
+      divisi: record.divisi || 'Kitchen',
+      skor_h_higienis: toNumOrDefault(record.skor_h_higienis, 90),
+      skor_a_antusias: toNumOrDefault(record.skor_a_antusias, 90),
+      skor_r_resik: toNumOrDefault(record.skor_r_resik, 90),
+      skor_a_amanah: toNumOrDefault(record.skor_a_amanah, 90),
+      skor_rata_rata: toNumOrDefault(record.skor_rata_rata, 90),
+      checklist_items: record.checklist_items || {},
+      catatan_perilaku: record.catatan_perilaku || '',
+      created_at: record.created_at || nowIso,
+    };
+  }
+
+  if (table === 'kartu_keluhan') {
+    return {
+      id: cleanId,
+      tanggal_shift: record.tanggal_shift || record.tanggal || todayStr,
+      kode_outlet: record.kode_outlet || 'Kantor Lempongsari',
+      divisi: record.divisi || record.divisi_terkait || 'Kitchen',
+      tipe: record.tipe || record.sumber_keluhan || 'Internal',
+      jenis_keluhan: record.jenis_keluhan || record.keluhan || '',
+      deskripsi_keluhan: record.deskripsi_keluhan || record.keluhan || '',
+      nama_kru_terkait: record.nama_kru_terkait || record.pelapor || '',
+      faktor_penyebab: record.faktor_penyebab || record.akar_masalah || '',
+      tindakan_diambil: record.tindakan_diambil || record.tindakan_perbaikan || '',
+      tindak_lanjut_training: record.tindak_lanjut_training || '',
+      status: record.status || 'Dalam kajian',
+      created_at: record.created_at || nowIso,
+    };
+  }
+
+  if (table === 'tna') {
+    return {
+      id: cleanId,
+      tanggal: record.tanggal || todayStr,
+      kode_outlet: record.kode_outlet || '',
+      divisi: record.divisi || 'Kitchen',
+      sumber_temuan: record.sumber_temuan || '',
+      deskripsi_gap: record.deskripsi_gap || '',
+      jenis_gap: record.jenis_gap || '',
+      prioritas: record.prioritas || 'Sedang',
+      rencana_tindak_lanjut: record.rencana_tindak_lanjut || '',
+      status: record.status || 'Belum',
+      created_at: record.created_at || nowIso,
+    };
+  }
+
+  if (table === 'rencana_training') {
+    return {
+      id: cleanId,
+      tanggal_pelaksanaan: record.tanggal_pelaksanaan || todayStr,
+      kode_outlet: record.kode_outlet || '',
+      topik: record.topik || 'Pelatihan SOP',
+      tujuan_pembelajaran: record.tujuan_pembelajaran || '',
+      peserta: record.peserta || '',
+      metode: record.metode || '',
+      durasi: record.durasi || '',
+      alat_bantu: record.alat_bantu || '',
+      fasilitator: record.fasilitator || '',
+      status: record.status || 'Direncanakan',
+      created_at: record.created_at || nowIso,
+    };
+  }
+
+  if (table === 'observasi_lapangan') {
+    return {
+      id: cleanId,
+      tanggal_shift: record.tanggal_shift || record.tanggal || todayStr,
+      kode_outlet: record.kode_outlet || 'Kantor Lempongsari',
+      nama_kru: record.nama_kru || 'Kru HARA',
+      jabatan_kru: record.jabatan_kru || '',
+      divisi: record.divisi || 'Kitchen',
+      standar_sop_diamati: record.standar_sop_diamati || '',
+      evaluasi_teknis_sop: record.evaluasi_teknis_sop || '',
+      evaluasi_attitude_disiplin: record.evaluasi_attitude_disiplin || '',
+      hasil: record.hasil || '',
+      rekomendasi_tindak_lanjut: record.rekomendasi_tindak_lanjut || record.rencana_follow_up || '',
+      auditor: record.auditor || '',
+      catatan_detail: record.catatan_detail || '',
+      created_at: record.created_at || nowIso,
+    };
+  }
+
+  if (table === 'coaching_log') {
+    return {
+      id: cleanId,
+      tanggal: record.tanggal || todayStr,
+      kode_outlet: record.kode_outlet || '',
+      nama_kru: record.nama_kru || '',
+      goal: record.goal || '',
+      reality: record.reality || '',
+      options: record.options || '',
+      will: record.will || '',
+      hasil_follow_up: record.hasil_follow_up || '',
+      created_at: record.created_at || nowIso,
+    };
+  }
+
+  if (table === 'gap_analysis') {
+    return {
+      id: cleanId,
+      nama_kru: record.nama_kru || '',
+      divisi: record.divisi || 'Kitchen',
+      kode_outlet: record.kode_outlet || '',
+      kompetensi_dinilai: record.kompetensi_dinilai || '',
+      skor_standar: toNumOrDefault(record.skor_standar, 80),
+      skor_aktual: toNumOrDefault(record.skor_aktual, 0),
+      gap_score: toNumOrDefault(record.gap_score, 0),
+      rekomendasi: record.rekomendasi || '',
+      created_at: record.created_at || nowIso,
+    };
+  }
+
+  if (table === 'ojt_monitoring') {
+    return {
+      id: cleanId,
+      kru_id: record.kru_id || '',
+      nama_kru: record.nama_kru || '',
+      kode_outlet: record.kode_outlet || '',
+      batch_id: record.batch_id || '',
+      data: record.data && typeof record.data === 'object' ? record.data : record,
+      status: record.status || 'Berjalan',
+      created_at: record.created_at || nowIso,
+      updated_at: nowIso,
+    };
+  }
+
+  if (table === 'log_aktivitas') {
+    return {
+      id: cleanId,
+      user_nama: record.user_nama || 'Sistem',
+      aksi: record.aksi || record.tipe || record.tipe_aksi || 'AKSI',
+      tabel: record.tabel || record.modul || 'Sistem',
+      detail: record.detail || record.deskripsi || '',
+      created_at: record.created_at || record.timestamp || nowIso,
     };
   }
 
   if (table === 'app_users') {
-    return {
+    const out: Record<string, any> = {
       id: cleanId,
       nama: record.nama || 'Pengguna HARA',
       email: String(record.email || '').toLowerCase().trim(),
       username: record.username || (record.email ? String(record.email).split('@')[0] : cleanId),
-      password_hash: record.password_hash || record.password || 'hara123',
       role: record.role || 'Trainer',
       kode_outlet: record.kode_outlet || 'Kantor Lempongsari',
       status_aktif: record.status_aktif !== false && record.status_aktif !== 'Nonaktif' ? 'Aktif' : 'Nonaktif',
-      created_at: record.created_at || new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+      created_at: record.created_at || nowIso,
+      updated_at: nowIso,
     };
+    const pw = String(record.password_hash || record.password || '').trim();
+    if (pw) out.password_hash = pw;
+    if (Array.isArray(record.outlet_akses)) out.outlet_akses = record.outlet_akses;
+    if (Array.isArray(record.divisi_akses)) out.divisi_akses = record.divisi_akses;
+    return out;
   }
 
   return { id: cleanId, ...record };
+}
+
+export function stripUserSecrets(u: any) {
+  if (!u || typeof u !== 'object') return u;
+  const { password_hash: _ph, password: _pw, pin_akses: _pin, raw_data: rawData, ...rest } = u;
+  const safeRaw =
+    rawData && typeof rawData === 'object'
+      ? Object.fromEntries(
+          Object.entries(rawData).filter(
+            ([k]) => !k.toLowerCase().includes('password') && !k.toLowerCase().includes('secret')
+          )
+        )
+      : undefined;
+  return safeRaw ? { ...rest, raw_data: safeRaw } : rest;
+}
+
+export async function upsertStructuredRows(
+  supabase: SupabaseClient,
+  table: string,
+  records: any[]
+): Promise<{ ok: boolean; count: number; error?: string }> {
+  if (!STRUCTURED_SQL_TABLES.has(table) || !Array.isArray(records) || records.length === 0) {
+    return { ok: true, count: 0 };
+  }
+  const sanitizedList = records
+    .filter((r) => r && typeof r === 'object')
+    .map((r) => sanitizeRecordServerSide(table, r));
+
+  if (sanitizedList.length === 0) return { ok: true, count: 0 };
+
+  let working = sanitizedList;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { error } = await supabase.from(table).upsert(working, { onConflict: 'id' });
+    if (!error) {
+      return { ok: true, count: working.length };
+    }
+    // Auto-strip unknown column on PostgREST PGRST204 and retry cleanly
+    const colMatch = error.message?.match(/Could not find the '([^']+)' column/);
+    if (error.code === 'PGRST204' && colMatch?.[1]) {
+      const badCol = colMatch[1];
+      working = working.map((row) => {
+        const copy = { ...row };
+        delete copy[badCol];
+        return copy;
+      });
+      continue;
+    }
+    console.warn(`[Backend SQL Upsert Error] table=${table}:`, error.code, error.message);
+    return { ok: false, count: 0, error: error.message };
+  }
+  return { ok: false, count: 0, error: 'Retry limit reached' };
 }
 
 export const ALL_MANAGED_TABLES = [
@@ -494,23 +844,59 @@ export async function seedSupabaseMasterDataIfEmpty() {
 
     const { data: liveUsers } = await supabase.from('app_users').select('*');
     if (Array.isArray(liveUsers) && liveUsers.length > 0) {
-      const mergedMap = new Map<string, any>();
-      (store.app_users || []).forEach((u: any) => mergedMap.set(u.id, u));
-      liveUsers.forEach((u: any) => mergedMap.set(u.id, u));
-      store.app_users = Array.from(mergedMap.values());
+      // public.app_users is the single authoritative source of truth for user accounts.
+      // Strip password_hash before mirroring to app_store['app_users'] & local store.
+      store.app_users = liveUsers.map((u: any) => stripUserSecrets(u));
       changed = true;
     }
 
-    // Ensure app_users & settings are always mirrored in app_store
+    // Mirror sanitized user list & settings to app_store (never write plaintext passwords to app_store)
     try {
       await supabase.from('app_store').upsert(
         [
-          { key: 'app_users', value: store.app_users, updated_at: new Date().toISOString() },
+          { key: 'app_users', value: (store.app_users || []).map((u: any) => stripUserSecrets(u)), updated_at: new Date().toISOString() },
           { key: 'settings', value: store.settings, updated_at: new Date().toISOString() },
         ],
         { onConflict: 'key' }
       );
     } catch {}
+
+    // 3. Ensure live public.app_users accounts exist & are email-confirmed in Supabase Auth
+    const adminSupabase = getAdminSupabase();
+    if (adminSupabase && Array.isArray(liveUsers) && liveUsers.length > 0) {
+      try {
+        const { data: listData } = await adminSupabase.auth.admin.listUsers({ perPage: 200 });
+        const authByEmail = new Map<string, any>();
+        (listData?.users || []).forEach((au: any) => {
+          if (au.email) authByEmail.set(String(au.email).toLowerCase(), au);
+        });
+        for (const u of liveUsers) {
+          const em = String(u.email || '').trim().toLowerCase();
+          if (!em) continue;
+          const existingAuth = authByEmail.get(em);
+          const dbPass = String(u.password_hash || '').trim();
+          if (!existingAuth && dbPass.length >= 6) {
+            await adminSupabase.auth.admin
+              .createUser({
+                email: em,
+                password: dbPass,
+                email_confirm: true,
+                user_metadata: {
+                  nama: u.nama,
+                  role: u.role,
+                  kode_outlet: u.kode_outlet || 'Kantor Lempongsari',
+                },
+              })
+              .catch(() => {});
+          } else if (existingAuth && !existingAuth.email_confirmed_at) {
+            // Confirm unconfirmed accounts without clobbering any password change
+            await adminSupabase.auth.admin
+              .updateUserById(existingAuth.id, { email_confirm: true })
+              .catch(() => {});
+          }
+        }
+      } catch {}
+    }
 
     if (changed) writeServerStore(store);
     hasBootstrappedServer = true;
@@ -626,6 +1012,36 @@ export async function handleDbStatus(_req: any, res: any) {
   });
 }
 
+async function findLiveAppUser(supabase: SupabaseClient, cleanId: string): Promise<{ user: any | null; dbReachable: boolean }> {
+  const { data, error } = await supabase.from('app_users').select('*');
+  if (error || !Array.isArray(data)) {
+    return { user: null, dbReachable: false };
+  }
+  const matched =
+    data.find((u: any) => {
+      const em = String(u.email || '').trim().toLowerCase();
+      const un = String(u.username || '').trim().toLowerCase();
+      const id = String(u.id || '').trim().toLowerCase();
+      return em === cleanId || un === cleanId || id === `usr-${cleanId}` || id === cleanId;
+    }) || null;
+  return { user: matched, dbReachable: data.length > 0 };
+}
+
+async function verifyPasswordWithSupabaseAuth(email: string, password: string): Promise<boolean> {
+  const { url } = getServerSupabaseConfig();
+  const anonKey = (process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY).trim();
+  if (!url || !anonKey || !email || !password) return false;
+  try {
+    const tempClient = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data, error } = await tempClient.auth.signInWithPassword({ email, password });
+    return Boolean(!error && data?.user);
+  } catch {
+    return false;
+  }
+}
+
 export async function handleAuthLogin(req: any, res: any) {
   try {
     const body = await parseRequestBody(req);
@@ -640,63 +1056,184 @@ export async function handleAuthLogin(req: any, res: any) {
 
     const cleanId = String(identifier).trim().toLowerCase();
     const inputPass = String(password).trim();
+    const nowIso = new Date().toISOString();
     const supabase = getServerSupabase();
+    const adminSupabase = getAdminSupabase();
+
     let userFound: any = null;
+    let dbReachable = false;
 
     if (supabase) {
-      try {
-        const { data, error } = await supabase
-          .from('app_users')
-          .select('*')
-          .or(`email.ilike.${cleanId},username.ilike.${cleanId}`)
-          .limit(1);
+      const lookup = await findLiveAppUser(supabase, cleanId);
+      userFound = lookup.user;
+      dbReachable = lookup.dbReachable;
+    }
 
-        if (!error && data && data.length > 0) {
-          userFound = data[0];
-          const validPass = String(userFound.password_hash || userFound.password || '').trim();
-          if (inputPass !== validPass) {
-            return sendJson(res, 401, {
-              success: false,
-              message: 'Kata sandi tidak sesuai dengan database Supabase.',
-            });
-          }
-        }
-      } catch {}
-
-      // Fallback check inside app_store['app_users']
+    // When Supabase public.app_users is live & reachable, NEVER fall back to stale local caches or MASTER_STAFF_REGISTRY
+    if (dbReachable) {
       if (!userFound) {
+        return sendJson(res, 401, {
+          success: false,
+          message: 'Akun dengan email/username tersebut tidak terdaftar di database Supabase.',
+        });
+      }
+
+      const statusVal = userFound.status_aktif;
+      if (statusVal === false || String(statusVal || '').toLowerCase() === 'nonaktif') {
+        return sendJson(res, 403, {
+          success: false,
+          message: 'Akun ini berstatus Nonaktif di database Supabase. Hubungi Administrator HQ.',
+        });
+      }
+
+      const dbPass = String(userFound.password_hash ?? '').trim();
+      const rawMeta: Record<string, any> =
+        userFound.raw_data && typeof userFound.raw_data === 'object' ? { ...userFound.raw_data } : {};
+      const syncedPassword = typeof rawMeta.synced_password === 'string' ? rawMeta.synced_password : null;
+      const syncedAuthUpdatedAt =
+        typeof rawMeta.synced_auth_updated_at === 'string' ? rawMeta.synced_auth_updated_at : null;
+
+      // Inspect Supabase Auth user if Service Role is available
+      let authUser: any = null;
+      if (adminSupabase && userFound.email) {
         try {
-          const { data: storeRow } = await supabase
-            .from('app_store')
-            .select('value')
-            .eq('key', 'app_users')
-            .maybeSingle();
-          if (storeRow && Array.isArray(storeRow.value)) {
-            userFound = storeRow.value.find(
-              (u: any) =>
-                (u.email && String(u.email).toLowerCase().trim() === cleanId) ||
-                (u.username && String(u.username).toLowerCase().trim() === cleanId)
-            );
+          const { data: listData } = await adminSupabase.auth.admin.listUsers({ perPage: 200 });
+          authUser =
+            listData?.users?.find(
+              (au: any) => String(au.email || '').toLowerCase() === String(userFound.email).toLowerCase()
+            ) || null;
+          // Auto-confirm unconfirmed auth accounts so signInWithPassword works reliably
+          if (authUser && !authUser.email_confirmed_at) {
+            const { data: confirmed } = await adminSupabase.auth.admin.updateUserById(authUser.id, {
+              email_confirm: true,
+            });
+            if (confirmed?.user) authUser = confirmed.user;
           }
         } catch {}
       }
-    }
 
-    if (!userFound) {
-      const store = readServerStore();
-      const localUsers = store.app_users || [];
-      userFound = localUsers.find(
-        (u: any) =>
-          (u.email && u.email.toLowerCase() === cleanId) ||
-          (u.username && u.username.toLowerCase() === cleanId)
+      const tableEditorChanged = Boolean(syncedPassword && dbPass && dbPass !== syncedPassword);
+      const authDashboardChanged = Boolean(
+        !tableEditorChanged &&
+          authUser &&
+          syncedAuthUpdatedAt &&
+          authUser.updated_at &&
+          authUser.updated_at !== syncedAuthUpdatedAt
       );
+
+      let authenticated = false;
+      let passwordToSync = dbPass;
+
+      if (tableEditorChanged) {
+        // Admin edited password_hash directly in Supabase Table Editor -> strictly require new dbPass
+        authenticated = Boolean(dbPass) && inputPass === dbPass;
+        passwordToSync = dbPass;
+      } else if (authDashboardChanged && userFound.email) {
+        // Admin changed password directly in Supabase Authentication -> Users -> strictly verify via Auth
+        authenticated = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), inputPass);
+        passwordToSync = inputPass;
+      } else {
+        // Normal synced state (or first login before marker exists): public.app_users.password_hash is primary!
+        if (dbPass && inputPass === dbPass) {
+          authenticated = true;
+          passwordToSync = dbPass;
+        } else if (!dbPass && authUser && userFound.email) {
+          // Only if password_hash column in public.app_users is empty, verify against Supabase Auth
+          authenticated = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), inputPass);
+          passwordToSync = inputPass;
+        }
+      }
+
+      if (!authenticated) {
+        return sendJson(res, 401, {
+          success: false,
+          message: 'Kata sandi tidak sesuai dengan database Supabase.',
+        });
+      }
+
+      // Keep Supabase Auth (auth.users) & public.app_users 100% synchronized after verified login
+      let latestAuthUpdatedAt = authUser?.updated_at || syncedAuthUpdatedAt || null;
+      if (adminSupabase && userFound.email && passwordToSync.length >= 6) {
+        try {
+          if (!authUser) {
+            const { data: created } = await adminSupabase.auth.admin.createUser({
+              email: String(userFound.email).toLowerCase(),
+              password: passwordToSync,
+              email_confirm: true,
+              user_metadata: {
+                nama: userFound.nama,
+                role: userFound.role,
+                kode_outlet: userFound.kode_outlet || 'Kantor Lempongsari',
+              },
+            });
+            if (created?.user?.updated_at) latestAuthUpdatedAt = created.user.updated_at;
+          } else if (tableEditorChanged || !syncedPassword) {
+            const { data: updated } = await adminSupabase.auth.admin.updateUserById(authUser.id, {
+              password: passwordToSync,
+              email_confirm: true,
+            });
+            if (updated?.user?.updated_at) latestAuthUpdatedAt = updated.user.updated_at;
+          }
+        } catch {}
+      }
+
+      try {
+        const nextRaw = {
+          ...rawMeta,
+          synced_password: passwordToSync,
+          synced_auth_updated_at: latestAuthUpdatedAt,
+        };
+        await supabase!
+          .from('app_users')
+          .update({
+            password_hash: passwordToSync,
+            last_login: nowIso,
+            updated_at: nowIso,
+            raw_data: nextRaw,
+          })
+          .eq('id', userFound.id);
+      } catch {}
+
+      try {
+        await supabase!.from('log_aktivitas').insert({
+          id: 'log-' + Date.now(),
+          user_nama: userFound.nama,
+          aksi: 'LOGIN',
+          tabel: 'app_users',
+          detail: `Pengguna ${userFound.nama} (${userFound.role}) berhasil login via Supabase.`,
+          created_at: nowIso,
+        });
+      } catch {}
+
+      const safeUser = {
+        id: userFound.id,
+        nama: userFound.nama,
+        email: userFound.email,
+        role: userFound.role,
+        kode_outlet: userFound.kode_outlet || 'Kantor Lempongsari',
+        status_aktif: 'Aktif',
+        created_at: userFound.created_at || nowIso,
+      };
+
+      return sendJson(res, 200, {
+        success: true,
+        message: 'Login berhasil.',
+        user: safeUser,
+      });
     }
 
-    if (!userFound) {
-      userFound = MASTER_STAFF_REGISTRY.find(
+    // Offline fallback ONLY when Supabase is completely unreachable (no network / no credentials)
+    const store = readServerStore();
+    const localUsers = store.app_users || [];
+    userFound =
+      localUsers.find(
+        (u: any) =>
+          (u.email && String(u.email).toLowerCase() === cleanId) ||
+          (u.username && String(u.username).toLowerCase() === cleanId)
+      ) ||
+      MASTER_STAFF_REGISTRY.find(
         (u) => u.email.toLowerCase() === cleanId || u.username.toLowerCase() === cleanId
       );
-    }
 
     if (!userFound) {
       return sendJson(res, 401, {
@@ -705,76 +1242,26 @@ export async function handleAuthLogin(req: any, res: any) {
       });
     }
 
-    const validPass = String(userFound.password_hash || userFound.password || 'hara123').trim();
-    if (inputPass !== validPass) {
+    const validPass = String(userFound.password_hash || userFound.password || '').trim();
+    if (!validPass || inputPass !== validPass) {
       return sendJson(res, 401, {
         success: false,
         message: 'Kata sandi tidak cocok. Silakan coba kembali.',
       });
     }
 
-    const nowIso = new Date().toISOString();
-
-    // Sinkronkan juga ke Supabase Auth bila Service Role tersedia
-    const adminSupabase = getAdminSupabase();
-    if (adminSupabase && userFound.email) {
-      try {
-        const { data: listData } = await adminSupabase.auth.admin.listUsers({ perPage: 200 });
-        const existingAuth = listData?.users?.find(
-          (au: any) => au.email?.toLowerCase() === String(userFound.email).toLowerCase()
-        );
-        if (!existingAuth) {
-          await adminSupabase.auth.admin.createUser({
-            email: String(userFound.email).toLowerCase(),
-            password: validPass,
-            email_confirm: true,
-            user_metadata: {
-              nama: userFound.nama,
-              role: userFound.role,
-              kode_outlet: userFound.kode_outlet || 'Kantor Lempongsari',
-            },
-          });
-        }
-      } catch {}
-    }
-
-    if (supabase) {
-      try {
-        await supabase
-          .from('app_users')
-          .update({ last_login: nowIso, updated_at: nowIso })
-          .eq('id', userFound.id);
-      } catch {}
-      try {
-        await supabase.from('log_aktivitas').insert({
-          id: 'log-' + Date.now(),
-          tipe: 'LOGIN',
-          tipe_aksi: 'LOGIN',
-          modul: 'Autentikasi',
-          deskripsi: `Pengguna ${userFound.nama} (${userFound.role}) berhasil login via Supabase Backend.`,
-          detail: `Pengguna ${userFound.nama} (${userFound.role}) berhasil login via Supabase Backend.`,
-          user_nama: userFound.nama,
-          role: userFound.role,
-          created_at: nowIso,
-          timestamp: nowIso,
-        });
-      } catch {}
-    }
-
-    const safeUser = {
-      id: userFound.id,
-      nama: userFound.nama,
-      email: userFound.email,
-      role: userFound.role,
-      kode_outlet: userFound.kode_outlet || 'Kantor Lempongsari',
-      status_aktif: 'Aktif',
-      created_at: userFound.created_at || nowIso,
-    };
-
     return sendJson(res, 200, {
       success: true,
       message: 'Login berhasil.',
-      user: safeUser,
+      user: {
+        id: userFound.id,
+        nama: userFound.nama,
+        email: userFound.email,
+        role: userFound.role,
+        kode_outlet: userFound.kode_outlet || 'Kantor Lempongsari',
+        status_aktif: 'Aktif',
+        created_at: userFound.created_at || nowIso,
+      },
     });
   } catch (err: any) {
     return sendJson(res, 500, {
@@ -801,127 +1288,104 @@ export async function handleAuthChangePassword(req: any, res: any) {
     }
 
     const supabase = getServerSupabase();
-    let userFound: any = null;
-
-    if (supabase) {
-      try {
-        const { data } = await supabase
-          .from('app_users')
-          .select('*')
-          .or(`email.ilike.${cleanId},username.ilike.${cleanId}`)
-          .limit(1);
-        if (data && data.length > 0) userFound = data[0];
-      } catch {}
-
-      if (!userFound) {
-        try {
-          const { data: storeRow } = await supabase
-            .from('app_store')
-            .select('value')
-            .eq('key', 'app_users')
-            .maybeSingle();
-          if (storeRow && Array.isArray(storeRow.value)) {
-            userFound = storeRow.value.find(
-              (u: any) =>
-                (u.email && String(u.email).toLowerCase().trim() === cleanId) ||
-                (u.username && String(u.username).toLowerCase().trim() === cleanId)
-            );
-          }
-        } catch {}
-      }
+    const adminSupabase = getAdminSupabase();
+    if (!supabase) {
+      return sendJson(res, 503, {
+        success: false,
+        message: 'Database Supabase belum terhubung untuk mengubah kata sandi.',
+      });
     }
 
-    const store = readServerStore();
-    if (!userFound) {
-      const localUsers = store.app_users || [];
-      userFound = localUsers.find(
-        (u: any) =>
-          (u.email && u.email.toLowerCase() === cleanId) ||
-          (u.username && u.username.toLowerCase() === cleanId)
-      );
+    const { user: userFound, dbReachable } = await findLiveAppUser(supabase, cleanId);
+    if (!dbReachable) {
+      return sendJson(res, 503, {
+        success: false,
+        message: 'Tidak dapat terhubung ke tabel pengguna Supabase.',
+      });
     }
 
     if (!userFound) {
-      userFound = MASTER_STAFF_REGISTRY.find(
-        (u) => u.email.toLowerCase() === cleanId || u.username.toLowerCase() === cleanId
-      );
+      return sendJson(res, 404, { success: false, message: 'Pengguna tidak ditemukan di Supabase.' });
     }
 
-    if (!userFound) {
-      return sendJson(res, 404, { success: false, message: 'Pengguna tidak ditemukan.' });
+    const currentPass = String(userFound.password_hash ?? '').trim();
+    let oldVerified = Boolean(currentPass) && cleanOld === currentPass;
+    if (!oldVerified && userFound.email) {
+      oldVerified = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), cleanOld);
     }
 
-    const currentPass = String(userFound.password_hash || userFound.password || 'hara123').trim();
-    if (cleanOld !== currentPass) {
-      return sendJson(res, 401, { success: false, message: 'Kata sandi lama tidak cocok.' });
+    if (!oldVerified) {
+      return sendJson(res, 401, { success: false, message: 'Kata sandi saat ini tidak cocok.' });
     }
 
     const nowIso = new Date().toISOString();
+    let latestAuthUpdatedAt: string | null = null;
 
-    if (supabase) {
-      try {
-        await supabase
-          .from('app_users')
-          .update({ password_hash: cleanNew, updated_at: nowIso })
-          .eq('id', userFound.id);
-      } catch {}
-
-      try {
-        const { data: storeRow } = await supabase
-          .from('app_store')
-          .select('value')
-          .eq('key', 'app_users')
-          .maybeSingle();
-        if (storeRow && Array.isArray(storeRow.value)) {
-          const updatedList = storeRow.value.map((u: any) =>
-            u.id === userFound.id ? { ...u, password_hash: cleanNew, updated_at: nowIso } : u
-          );
-          await supabase
-            .from('app_store')
-            .upsert({ key: 'app_users', value: updatedList, updated_at: nowIso }, { onConflict: 'key' });
-        }
-      } catch {}
-
-      try {
-        await supabase.from('log_aktivitas').insert({
-          id: 'log-' + Date.now(),
-          tipe: 'UBAH',
-          tipe_aksi: 'UBAH',
-          modul: 'Keamanan',
-          deskripsi: `Kata sandi akun ${userFound.nama} berhasil diperbarui di Supabase.`,
-          detail: `Kata sandi akun ${userFound.nama} berhasil diperbarui di Supabase.`,
-          user_nama: userFound.nama,
-          role: userFound.role,
-          created_at: nowIso,
-          timestamp: nowIso,
-        });
-      } catch {}
-    }
-
-    const adminSupabase = getAdminSupabase();
     if (adminSupabase && userFound.email) {
       try {
         const { data: listData } = await adminSupabase.auth.admin.listUsers({ perPage: 200 });
         const existingAuth = listData?.users?.find(
-          (au: any) => au.email?.toLowerCase() === String(userFound.email).toLowerCase()
+          (au: any) => String(au.email || '').toLowerCase() === String(userFound.email).toLowerCase()
         );
         if (existingAuth) {
-          await adminSupabase.auth.admin.updateUserById(existingAuth.id, { password: cleanNew });
+          const { data: updated } = await adminSupabase.auth.admin.updateUserById(existingAuth.id, {
+            password: cleanNew,
+            email_confirm: true,
+          });
+          latestAuthUpdatedAt = updated?.user?.updated_at || null;
+        } else {
+          const { data: created } = await adminSupabase.auth.admin.createUser({
+            email: String(userFound.email).toLowerCase(),
+            password: cleanNew,
+            email_confirm: true,
+            user_metadata: {
+              nama: userFound.nama,
+              role: userFound.role,
+              kode_outlet: userFound.kode_outlet || 'Kantor Lempongsari',
+            },
+          });
+          latestAuthUpdatedAt = created?.user?.updated_at || null;
         }
       } catch {}
     }
 
-    if (!store.app_users) store.app_users = [];
-    const idx = store.app_users.findIndex((u: any) => u.id === userFound.id);
-    if (idx >= 0) {
-      store.app_users[idx].password_hash = cleanNew;
-      store.app_users[idx].updated_at = nowIso;
-    } else {
-      store.app_users.push({ ...userFound, password_hash: cleanNew, updated_at: nowIso });
-    }
-    writeServerStore(store);
+    const rawMeta =
+      userFound.raw_data && typeof userFound.raw_data === 'object' ? { ...userFound.raw_data } : {};
+    const { error: updateErr } = await supabase
+      .from('app_users')
+      .update({
+        password_hash: cleanNew,
+        updated_at: nowIso,
+        raw_data: {
+          ...rawMeta,
+          synced_password: cleanNew,
+          synced_auth_updated_at: latestAuthUpdatedAt,
+        },
+      })
+      .eq('id', userFound.id);
 
-    return sendJson(res, 200, { success: true, message: 'Kata sandi berhasil diperbarui.' });
+    if (updateErr) {
+      return sendJson(res, 500, {
+        success: false,
+        message: `Gagal menyimpan kata sandi ke Supabase: ${updateErr.message}`,
+      });
+    }
+
+    try {
+      await supabase.from('log_aktivitas').insert({
+        id: 'log-' + Date.now(),
+        user_nama: userFound.nama,
+        aksi: 'UBAH_PASSWORD',
+        tabel: 'app_users',
+        detail: `Kata sandi akun ${userFound.nama} berhasil diperbarui di Supabase.`,
+        created_at: nowIso,
+      });
+    } catch {}
+
+    return sendJson(res, 200, {
+      success: true,
+      message: 'Kata sandi berhasil diperbarui di Supabase Database & Auth.',
+    });
   } catch (err: any) {
     return sendJson(res, 500, {
       success: false,
@@ -951,33 +1415,75 @@ export async function handleDbInit(_req: any, res: any) {
     }
     const store = readServerStore();
     const supabase = getServerSupabase();
+    const { url: cfgUrl } = getServerSupabaseConfig();
+    const publicAnonKey = (process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY).trim();
+    let supabaseReadOk = false;
 
     if (supabase) {
-      // 1. Always read app_store first as primary cloud snapshot (works across all RLS configs)
+      // 1. Read app_store and pick the freshest authoritative snapshot per canonical key (between key & sync_key)
+      const freshestMap = new Map<string, { value: any; updatedAt: number; isCanonical: boolean }>();
       try {
         const { data: appData, error: appErr } = await supabase.from('app_store').select('*');
         if (!appErr && Array.isArray(appData)) {
+          supabaseReadOk = true;
           for (const row of appData) {
-            if (row.key && Array.isArray(row.value)) {
-              const cleanKey = String(row.key).replace(/^sync_/, '');
-              if (row.value.length > 0) {
-                store[cleanKey] = mergeArraysById(store[cleanKey] || [], row.value);
-              }
+            if (!row?.key || !Array.isArray(row.value)) continue;
+            const rawKey = String(row.key);
+            const isCanonical = !rawKey.startsWith('sync_');
+            const cleanKey = rawKey.replace(/^sync_/, '');
+            const ts = row.updated_at ? new Date(row.updated_at).getTime() : 0;
+            const prev = freshestMap.get(cleanKey);
+
+            // Pick strictly newer timestamp; on equal timestamp, prefer canonical key or larger array
+            if (
+              !prev ||
+              ts > prev.updatedAt ||
+              (ts === prev.updatedAt && (isCanonical && !prev.isCanonical))
+            ) {
+              freshestMap.set(cleanKey, { value: row.value, updatedAt: ts, isCanonical });
             }
+          }
+
+          // Apply authoritative cloud snapshots directly (so deletes from haratrsystem.site propagate cleanly)
+          for (const [cleanKey, entry] of freshestMap.entries()) {
+            store[cleanKey] = entry.value;
           }
         }
       } catch {}
 
-      // 2. Also merge structured tables so manual SQL rows are included
+      // 2. Pull structured SQL tables (public.app_users is ALWAYS authoritative over app_store['app_users'])
       for (const table of ALL_MANAGED_TABLES) {
-        if (table === 'settings') continue;
+        if (table === 'settings' || !STRUCTURED_SQL_TABLES.has(table)) continue;
         try {
           const { data, error } = await supabase.from(table).select('*').limit(1000);
           if (!error && Array.isArray(data) && data.length > 0) {
-            store[table] = mergeArraysById(store[table] || [], data);
+            if (table === 'app_users') {
+              // Strip passwords before returning to browser; public.app_users always wins
+              store.app_users = data.map((r: any) => stripUserSecrets(r));
+              continue;
+            }
+            const hydratedRows = data.map((r: any) =>
+              r?.raw_data && typeof r.raw_data === 'object' ? { ...r.raw_data, ...r } : r
+            );
+            const snapshot = freshestMap.get(table);
+            if (!snapshot || !Array.isArray(snapshot.value) || snapshot.value.length === 0) {
+              store[table] = hydratedRows;
+            } else {
+              const newerStructured = hydratedRows.filter((r: any) => {
+                const rTs = new Date(r.updated_at || r.created_at || 0).getTime();
+                return rTs > snapshot.updatedAt + 2000;
+              });
+              if (newerStructured.length > 0) {
+                store[table] = mergeArraysById(store[table] || [], newerStructured);
+              }
+            }
           }
         } catch {}
       }
+    }
+
+    if (Array.isArray(store.app_users)) {
+      store.app_users = store.app_users.map((u: any) => stripUserSecrets(u));
     }
 
     if (Array.isArray(store.outlets)) {
@@ -1002,8 +1508,8 @@ export async function handleDbInit(_req: any, res: any) {
     return sendJson(res, 200, {
       success: true,
       data: store,
-      supabaseConfig: null,
-      supabaseConnected: Boolean(supabase),
+      supabaseConfig: cfgUrl && publicAnonKey ? { url: cfgUrl, anonKey: publicAnonKey } : null,
+      supabaseConnected: Boolean(supabase && supabaseReadOk),
       googleSheetsWebhookUrl: sheetsWebhook,
       timestamp: new Date().toISOString(),
     });
@@ -1168,15 +1674,23 @@ export async function handleDbSync(req: any, res: any) {
     const supabase = getServerSupabase();
     const currentStore = readServerStore();
 
-    if ((!currentStore[table] || currentStore[table].length === 0) && supabase) {
+    // Always pull the latest cloud snapshot for this table first so edits from haratrsystem.site aren't clobbered
+    if (supabase) {
       try {
-        const { data: existingRow } = await supabase
+        const { data: existingRows } = await supabase
           .from('app_store')
-          .select('value')
-          .eq('key', table)
-          .maybeSingle();
-        if (existingRow && Array.isArray(existingRow.value)) {
-          currentStore[table] = existingRow.value;
+          .select('key, value, updated_at')
+          .in('key', [table, `sync_${table}`]);
+        if (Array.isArray(existingRows) && existingRows.length > 0) {
+          existingRows.sort((a: any, b: any) => {
+            const ta = a.updated_at ? new Date(a.updated_at).getTime() : 0;
+            const tb = b.updated_at ? new Date(b.updated_at).getTime() : 0;
+            if (tb !== ta) return tb - ta;
+            return a.key === table ? -1 : 1;
+          });
+          if (Array.isArray(existingRows[0]?.value)) {
+            currentStore[table] = existingRows[0].value;
+          }
         }
       } catch {}
     }
@@ -1234,24 +1748,43 @@ export async function handleDbSync(req: any, res: any) {
       }
 
       if (supabase) {
+        const nowIso = new Date().toISOString();
+        const storePayload =
+          table === 'app_users'
+            ? currentStore[table].map((u: any) => stripUserSecrets(u))
+            : currentStore[table];
+
         try {
           await supabase.from('app_store').upsert(
             [
-              { key: table, value: currentStore[table], updated_at: new Date().toISOString() },
-              { key: `sync_${table}`, value: currentStore[table], updated_at: new Date().toISOString() },
+              { key: table, value: storePayload, updated_at: nowIso },
+              { key: `sync_${table}`, value: storePayload, updated_at: nowIso },
             ],
             { onConflict: 'key' }
           );
         } catch {}
 
-        if (table !== 'settings' && table !== 'app_users') {
+        if (table === 'app_users') {
+          // Sync user profile edits / new users to public.app_users without overwriting existing passwords
           for (const rec of incomingRecords) {
-            if (!rec) continue;
-            const sanitized = sanitizeRecordServerSide(table, rec);
+            if (!rec?.id) continue;
             try {
-              await supabase.from(table).upsert(sanitized, { onConflict: 'id' });
+              const { data: existingRow } = await supabase
+                .from('app_users')
+                .select('id, password_hash')
+                .eq('id', rec.id)
+                .maybeSingle();
+              const sanitized = sanitizeRecordServerSide('app_users', rec);
+              if (existingRow && !rec.password_hash && !rec.password) {
+                delete sanitized.password_hash;
+              } else if (!existingRow && !sanitized.password_hash) {
+                sanitized.password_hash = 'hara123';
+              }
+              await supabase.from('app_users').upsert(sanitized, { onConflict: 'id' });
             } catch {}
           }
+        } else if (STRUCTURED_SQL_TABLES.has(table)) {
+          await upsertStructuredRows(supabase, table, incomingRecords);
         }
       }
 
@@ -1264,6 +1797,7 @@ export async function handleDbSync(req: any, res: any) {
     return sendJson(res, 200, {
       success: true,
       count: currentStore[table].length,
+      structuredSqlTable: STRUCTURED_SQL_TABLES.has(table),
       timestamp: new Date().toISOString(),
     });
   } catch (err: any) {

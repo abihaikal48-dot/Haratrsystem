@@ -1014,8 +1014,8 @@ export function exportPenilaianPraktikProdukPDF(
     doc,
     'LEMBAR EVALUASI PRAKTIK ONBOARDING PRODUK SOP',
     docNo,
-    item.nama_outlet || outlet?.nama_outlet || 'Hara Chicken Jatiasih',
-    item.kode_outlet || 'HC-JTS01',
+    item.outlet_penempatan || item.nama_outlet || outlet?.nama_outlet || 'Kantor Lempongsari',
+    item.kode_outlet && !/^HC-JTS01$/i.test(item.kode_outlet) ? item.kode_outlet : 'TC-HARA',
     safeDate
   );
 
@@ -1039,7 +1039,7 @@ export function exportPenilaianPraktikProdukPDF(
   const scoreKnowledge = safeScore(item.skor_knowledge, 85);
   const scoreKualitas = safeScore(item.skor_ketepatan, finalScore);
   const scoreKepatuhan = item.gagal_titik_kritis ? 60 : 95;
-  const scoreKebersihan = safeScore(item.skor_kebersihan, 90);
+  const scoreKomposit = finalScore;
 
   // 1. Identitas Kru & Produk Baku Box
   doc.setFillColor(...BG_WARM);
@@ -1102,12 +1102,12 @@ export function exportPenilaianPraktikProdukPDF(
   const cy = curY + 29;
   const radius = 20;
   const dimensions = [
-    { label: 'Prosedur SOP', score: scoreProsedur, angle: -Math.PI / 2 },
-    { label: 'Efisiensi Waktu', score: scoreWaktu, angle: -Math.PI / 6 },
-    { label: 'Knowledge Lisan', score: scoreKnowledge, angle: Math.PI / 6 },
+    { label: 'Prosedur (50%)', score: scoreProsedur, angle: -Math.PI / 2 },
+    { label: 'Waktu SOS (30%)', score: scoreWaktu, angle: -Math.PI / 6 },
+    { label: 'Knowledge (20%)', score: scoreKnowledge, angle: Math.PI / 6 },
     { label: 'Kualitas Produk', score: scoreKualitas, angle: Math.PI / 2 },
     { label: 'Kepatuhan Kritis', score: scoreKepatuhan, angle: (5 * Math.PI) / 6 },
-    { label: 'Higienitas/5S', score: scoreKebersihan, angle: (7 * Math.PI) / 6 },
+    { label: 'Skor Komposit', score: scoreKomposit, angle: (7 * Math.PI) / 6 },
   ];
 
   // Draw Concentric Hexagonal Grid Lines (20%, 40%, 60%, 80%, 100%)
@@ -1237,10 +1237,10 @@ export function exportPenilaianPraktikProdukPDF(
 
   if (checklistRows.length === 0) {
     checklistRows = [
-      ['1', `Verifikasi Prosedur & Langkah Eksekusi Produk: ${item.produk_nama || 'Produk Baku SOP'}`, (scoreProsedur >= 80 ? 'TERCAPAI (SOP)' : 'BELUM TERCAPAI')],
+      ['1', `Verifikasi Prosedur & Langkah Eksekusi Produk: ${item.produk_nama || 'Produk Baku SOP'}`, (scoreProsedur >= 70 ? 'TERCAPAI (SOP)' : 'BELUM TERCAPAI')],
       ['2', `Akurasi Waktu Stopwatch & Ritme Kerja (${durasiMin}m ${durasiSec}s vs Standar ${stdMin}m ${stdSec}s)`, (isOntime ? 'TERCAPAI (SOP)' : 'BELUM TERCAPAI')],
-      ['3', `Penguasaan Pengetahuan Kritis & Knowledge Oral Pertanyaan SOP`, (scoreKnowledge >= 80 ? 'TERCAPAI (SOP)' : 'BELUM TERCAPAI')],
-      ['4', `Kepatuhan Titik Kritis Mutu, Suhu Fryer / Gramasi & Higienitas`, (!item.gagal_titik_kritis ? 'TERCAPAI (SOP)' : 'BELUM TERCAPAI')],
+      ['3', `Penguasaan Pengetahuan Kritis & Knowledge Oral Pertanyaan SOP`, (scoreKnowledge >= 70 ? 'TERCAPAI (SOP)' : 'BELUM TERCAPAI')],
+      ['4', `Kepatuhan Titik Kritis Mutu & Standar Porsi/Gramasi`, (!item.gagal_titik_kritis ? 'TERCAPAI (SOP)' : 'BELUM TERCAPAI')],
     ];
   }
 
@@ -1276,27 +1276,35 @@ export function exportPenilaianPraktikProdukPDF(
     curY = 20;
   }
 
+  const noteParts: string[] = [];
+  const mainNote = item.catatan || item.catatan_trainer;
+  if (mainNote) noteParts.push(mainNote);
+  if (item.catatan_kebersihan) noteParts.push(`Kebersihan: ${item.catatan_kebersihan}`);
+  if (item.catatan_kerjasama) noteParts.push(`Kerjasama: ${item.catatan_kerjasama}`);
+  const trainerNoteText = noteParts.length > 0
+    ? noteParts.join(' | ')
+    : (
+      isLulus
+        ? 'Peserta mampu mengeksekusi tahapan produk sesuai SOP (50/30/20). Pertahankan konsistensi mutu.'
+        : 'Peserta membutuhkan bimbingan tambahan dan evaluasi ulang terkait titik kritis SOP.'
+    );
+  const splitNote = doc.splitTextToSize(trainerNoteText, pageWidth - 36);
+  const noteBoxHeight = Math.max(16, 8 + splitNote.length * 3.6);
   doc.setFillColor(...BG_WARM);
   doc.setDrawColor(220, 215, 205);
-  doc.roundedRect(14, curY, pageWidth - 28, 16, 1.5, 1.5, 'FD');
+  doc.roundedRect(14, curY, pageWidth - 28, noteBoxHeight, 1.5, 1.5, 'FD');
 
   doc.setFontSize(7.5);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(...BRAND_CRIMSON);
-  doc.text('CATATAN EVALUASI & TINDAK LANJUT INSTRUKTUR:', 18, curY + 4.5);
+  doc.text('CATATAN TRAINER (EVALUASI, KEBERSIHAN & KERJASAMA):', 18, curY + 4.5);
 
   doc.setFontSize(7);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(...TEXT_CHARCOAL);
-  const trainerNoteText = item.catatan || item.catatan_trainer || (
-    isLulus
-      ? 'Peserta mampu mengeksekusi tahapan produk sesuai SOP. Pertahankan konsistensi mutu dan kebersihan.'
-      : 'Peserta membutuhkan bimbingan tambahan dan evaluasi ulang terkait titik kritis SOP.'
-  );
-  const splitNote = doc.splitTextToSize(trainerNoteText, pageWidth - 36);
   doc.text(splitNote, 18, curY + 9);
 
-  curY += 21;
+  curY += noteBoxHeight + 5;
 
   // 5. Tanda Tangan
   if (curY + 28 > pageHeight - 14) {

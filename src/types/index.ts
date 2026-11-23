@@ -1103,11 +1103,12 @@ export type PDFOrientation = 'portrait' | 'landscape';
 export interface PenilaianPraktikOnboardingProduk {
   id: string;
   tanggal: string;
-  kru_id: string;
+  kru_id?: string;
   nama_kru: string;
   kode_outlet: string;
   nama_outlet?: string;
   lokasi_tc?: string; // Lokasi Pelatihan TC (Kantor Lempongsari)
+  lokasi_training?: string;
   outlet_penempatan?: string; // Outlet Penempatan Riil (Gito Gati, Glagahsari, dll)
   batch_id?: string;
   nama_batch?: string;
@@ -1116,7 +1117,8 @@ export interface PenilaianPraktikOnboardingProduk {
   kode_sop?: string;
   station?: string;
   
-  // 5 Dimensi Baku Sesuai PDF (Prosedur 30%, Waktu 20%, Kebersihan 15%, Kerjasama 15%, Knowledge 20%)
+  // 3 Pilar Praktik Produk Onboarding Baku (Prosedur 50%, Waktu SOS 30%, Knowledge SOP 20%)
+  bobot_versi?: '50-30-20' | string;
   day?: 'Day 1' | 'Day 2';
   batch_name?: string;
   station_label?: string;
@@ -1124,16 +1126,30 @@ export interface PenilaianPraktikOnboardingProduk {
   skor_waktu?: number;
   waktu_detik?: number;
   target_detik?: number;
+  status_kecepatan?: string;
   suhu_minyak_aktual?: number;
   gramatur_aktual?: number;
   penilai_nama?: string;
   catatan?: string;
+  catatan_kebersihan?: string;
+  catatan_kerjasama?: string;
+  tipe_produk?: 'satuan' | 'gabungan';
+  produk_gabungan_items?: string[];
   status?: string;
 
-  // Titik Kritis & Knowledge Auto-Check
+  // Titik Kritis & Knowledge Auto-Check (Tersinkronisasi dengan Langkah SOP)
   gagal_titik_kritis?: boolean;
   titik_kritis_gagal_detail?: string[];
-  knowledge_questions?: { question: string; answerKey: string; passed: boolean }[];
+  penalti_knowledge_kritis?: boolean;
+  skor_knowledge_awal?: number;
+  knowledge_questions?: {
+    question: string;
+    answerKey: string;
+    passed: boolean;
+    linkedStepNomor?: number;
+    linkedStepTeks?: string;
+    isLinkedKritis?: boolean;
+  }[];
 
   // Legacy & Alternate Aliases
   kru_nama?: string;
@@ -1158,7 +1174,7 @@ export interface PenilaianPraktikOnboardingProduk {
   suhu_minyak_probe?: number;
   skor_akhir: number;
   status_kelulusan?: string;
-  checklist_langkah?: { nomor: number; langkah: string; tercapai: boolean }[];
+  checklist_langkah?: { nomor: number; langkah: string; tercapai: boolean; isKritis?: boolean }[];
   catatan_trainer?: string;
   nama_trainer?: string;
   created_at: string;

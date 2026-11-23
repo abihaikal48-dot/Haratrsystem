@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
 import { Sidebar, NavTab, ROLE_PERMISSIONS, WorkspaceMode } from './components/Sidebar';
 import { Header } from './components/Header';
+import { BottomNav } from './components/BottomNav';
 import { DashboardView } from './components/DashboardView';
 import { CrudSection, FieldDef, ColumnDef } from './components/CrudSection';
 import { TrainingVsOperasionalView } from './components/analytics/TrainingVsOperasionalView';
@@ -44,11 +45,11 @@ import {
   autoSeedSupabaseIfEmpty,
   testSupabaseConnection,
   pullAllFromSupabase,
-  pushAllLocalDataToSupabase,
   initSupabasePresenceChannel,
   signOutSupabaseAuth,
 } from './lib/supabase';
 import { initClientDataFromServer, startAutoSyncPolling } from './lib/serverSync';
+import { runDataIntegrityRepair } from './lib/dataIntegrityRepair';
 import { AppUser, Outlet, Kru, BankSOP, Division, ActiveUserPresence } from './types';
 import {
   Sparkles, Calendar, Store, Users, BookOpen, Search,
@@ -134,7 +135,11 @@ export function App() {
   };
 
   useEffect(() => {
-    refreshAppData();
+    // Jalankan perbaikan data lokal idempoten (50/30/20, bersihkan batch kosong, rapikan outlet)
+    runDataIntegrityRepair({ pushToCloud: false })
+      .then(() => refreshAppData())
+      .catch(() => refreshAppData());
+
     const unsub = db.subscribe('*', refreshAppData);
 
     // Inisialisasi Supabase sebagai Database Cloud Utama
@@ -143,9 +148,9 @@ export function App() {
     if (isConfigured) {
       testSupabaseConnection().then((res) => {
         if (res.success) {
-          pullAllFromSupabase().then(() => {
+          pullAllFromSupabase().then(async () => {
+            await runDataIntegrityRepair({ pushToCloud: false }).catch(() => {});
             refreshAppData();
-            pushAllLocalDataToSupabase().catch(() => {});
           });
         }
       });
@@ -153,7 +158,7 @@ export function App() {
     }
 
     // Auto-sync berkala server proxy multi-perangkat (HP 1 & HP 2 otomatis sinkron seketika saat disimpan)
-    const stopAutoSync = startAutoSyncPolling(3500);
+    const stopAutoSync = startAutoSyncPolling(5000);
 
     const handleHashChange = () => {
       if (window.location.hash.startsWith('#ujian')) {
@@ -645,7 +650,7 @@ export function App() {
         />
 
         {/* Viewport Router with Global Page Motion */}
-        <main className="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl w-full mx-auto space-y-6 pb-12">
+        <main className="flex-1 p-3.5 sm:p-6 md:p-8 max-w-7xl w-full mx-auto space-y-6 pb-24 md:pb-12">
           <AnimatePresence mode="wait">
             <motion.div
               key={currentTab}
@@ -672,7 +677,7 @@ export function App() {
             <StationWorkspaceView
               onOpenStationExam={(station) => {
                 setDirectExamParams({
-                  outletCode: selectedOutletCode !== 'ALL' ? selectedOutletCode : 'HC-JTS01',
+                  outletCode: selectedOutletCode !== 'ALL' ? selectedOutletCode : (outlets[0]?.kode_outlet || 'Kantor Lempongsari'),
                   namaKru: 'Kru Lapangan',
                   divisi: station,
                 });
@@ -908,6 +913,13 @@ export function App() {
             </motion.div>
           </AnimatePresence>
         </main>
+
+        {/* Mobile Bottom Navigation (Training Workflow, md:hidden) */}
+        <BottomNav
+          currentTab={currentTab}
+          onSelectTab={setCurrentTab}
+          onOpenMenu={() => setMobileSidebarOpen(true)}
+        />
       </div>
 
       {/* Dedicated Interactive AI Action Modal */}

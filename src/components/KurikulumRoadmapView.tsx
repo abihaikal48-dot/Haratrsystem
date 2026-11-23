@@ -388,7 +388,6 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
         title="Pusat Onboarding Terpadu HARA Chicken"
         description="Master Kurikulum Baku 10 Materi (Total 25 Jam), Database Peserta Batch (11–17 Kru), Form Penilaian Praktik Produk SOP, dan Dashboard Analitik Diagnostik Kelulusan."
         icon={<GraduationCap size={20} />}
-        compact={activeSubTab === 'penilaian'}
         tabs={[
           { id: 'silabus', label: 'Silabus (3 Hari)', icon: BookOpen },
           { id: 'batches', label: 'Batch Kru & Peserta', icon: Users, count: batches.length },
@@ -468,7 +467,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                       <span className="text-[#645D55]">•</span>
                       <span>Lokasi Outlet: {activeBatch.kode_outlet_lokasi}</span>
                     </div>
-                    <h3 className="text-lg font-bold text-[#181411] mt-0.5">{activeBatch.nama_batch}</h3>
+                    <h3 className="font-['Outfit'] text-base sm:text-lg font-bold text-slate-900 tracking-tight mt-0.5">{activeBatch.nama_batch}</h3>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -604,10 +603,10 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
             <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6E1DA]">
                 <div>
-                  <h4 className="font-bold text-[#181411]">
+                  <h3 className="font-['Outfit'] text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                     Daftar Peserta Batch ({activeBatch.peserta.length} Personil)
-                  </h4>
-                  <p className="text-xs text-[#645D55]">
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Validasi absensi 10 sesi materi dan nilai Uji Praktik RnD 16 Jam
                   </p>
                 </div>
@@ -780,8 +779,8 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
           <div className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-[0_1px_3px_rgba(24,20,17,0.04)] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6E1DA]">
               <div>
-                <h3 className="font-bold text-[#181411]">Radar Otomatis Masa Kerja Kru (1 s.d. 45 Hari)</h3>
-                <p className="text-xs text-[#645D55]">
+                <h3 className="font-['Outfit'] text-base sm:text-lg font-bold text-slate-900 tracking-tight">Radar Otomatis Masa Kerja Kru (1 s.d. 45 Hari)</h3>
+                <p className="text-xs text-slate-500 mt-0.5">
                   Karyawan baru wajib mengikuti Onboarding 3 Hari. Karyawan lama dengan gap kompetensi direkomendasikan Retraining.
                 </p>
               </div>
@@ -881,10 +880,10 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
           <div className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-[0_1px_3px_rgba(24,20,17,0.04)] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6E1DA]">
               <div>
-                <h3 className="font-bold text-[#181411]">
+                <h3 className="font-['Outfit'] text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                   Matriks Absensi 10 Sesi & Penilaian Uji Praktik RnD 16 Jam
                 </h3>
-                <p className="text-xs text-[#645D55]">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Klik kotak checklist untuk mencatat kehadiran per sesi. Nilai Praktik RnD mencakup 8 jam Hari 2 dan 8 jam Hari 3.
                 </p>
               </div>
@@ -977,10 +976,10 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
         <div className="space-y-6">
           <div className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-[0_1px_3px_rgba(24,20,17,0.04)] space-y-6">
             <div>
-              <h3 className="font-bold text-[#181411]">
+              <h3 className="font-['Outfit'] text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                 Silabus Resmi Onboarding & Retraining Kru HARA Chicken Indonesia
               </h3>
-              <p className="text-xs text-[#645D55] mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Standarisasi 10 materi kurikulum (Total 25 Jam) dipandu oleh manajemen multidisiplin outlet
               </p>
             </div>
@@ -1041,26 +1040,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
           SUB-TAB 4: ANALITIK DIAGNOSTIK ONBOARDING MULTI-PERIODE
           =================================================================== */}
       {activeSubTab === 'analyst' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-3 p-3 bg-white rounded-2xl border border-[#E6E1DA] shadow-xs">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-xs text-[#181411]">
-                Dashboard Analitik Diagnostik & Evaluasi Kesiapan Kerja Kru
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setActiveSubTab('penilaian');
-                setPenilaianMode('produk');
-              }}
-              className="text-xs font-bold text-[#96171B] hover:underline flex items-center gap-1 px-3 py-1.5 cursor-pointer"
-            >
-              <span>← Buka Form Penilaian Praktik</span>
-            </button>
-          </div>
-
+        <div className="space-y-6">
           <OnboardingAnalyticsDashboard
             initialOutletCode={selectedOutletCode}
             onSelectProductForPractice={() => {

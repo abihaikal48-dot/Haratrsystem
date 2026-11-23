@@ -779,7 +779,7 @@ export const SupabaseConnectionModal: React.FC<SupabaseConnectionModalProps> = (
                   <p><span className="text-emerald-400">VITE_SUPABASE_URL</span> = https://proyek-anda.supabase.co</p>
                   <p><span className="text-emerald-400">VITE_SUPABASE_ANON_KEY</span> = sb_publishable_...</p>
                   <p><span className="text-sky-400">SUPABASE_URL</span> = https://proyek-anda.supabase.co</p>
-                  <p><span className="text-sky-400">SUPABASE_SERVICE_ROLE_KEY</span> = eyJhbGciOi... (Opsional untuk Admin API)</p>
+                  <p><span className="text-sky-400">SUPABASE_SERVICE_ROLE_KEY</span> = sb_secret_... / eyJhbGciOi... (Admin API &amp; RLS Bypass)</p>
                   <p><span className="text-amber-300">GEMINI_API_KEY</span> = AIzaSy... (Opsional untuk AI Advisor)</p>
                 </div>
               </div>

@@ -23,6 +23,7 @@ import {
 import { INITIAL_HASIL_UJIAN_MINGGUAN } from '../data/bankSoalMingguan';
 import { INITIAL_PENILAIAN_ONBOARDING_TC } from '../data/onboardingAssessmentData';
 import { DAFTAR_PESERTA_ONBOARDING_TC } from '../data/trainingCenterData';
+import { IMPORTED_ONBOARDING_PRACTICE_HISTORY } from '../data/importedOnboardingPracticeHistory';
 
 const STORAGE_KEYS = {
   OUTLETS: 'hara_pd_outlets_v2',
@@ -2960,7 +2961,32 @@ class StorageDatabase {
     this.ensureSeed(STORAGE_KEYS.PENILAIAN_PRAKTIK, INITIAL_PENILAIAN_PRAKTIK);
     this.ensureSeed(STORAGE_KEYS.PENILAIAN_LISAN, INITIAL_PENILAIAN_LISAN);
     this.ensureSeed(STORAGE_KEYS.PENILAIAN_ONBOARDING_TC, INITIAL_PENILAIAN_ONBOARDING_TC);
-    this.ensureSeed(STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK, INITIAL_PENILAIAN_PRAKTIK_PRODUK);
+    this.ensureSeed(STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK, IMPORTED_ONBOARDING_PRACTICE_HISTORY);
+    try {
+      const pdfMergeFlag = 'hara_pdf_343_practice_merged_v1';
+      if (!localStorage.getItem(pdfMergeFlag)) {
+        const existing = this.get<PenilaianPraktikOnboardingProduk[]>(
+          STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK,
+          []
+        );
+        const byId = new Map<string, PenilaianPraktikOnboardingProduk>();
+        IMPORTED_ONBOARDING_PRACTICE_HISTORY.forEach((rec) => {
+          byId.set(rec.id, rec);
+        });
+        existing.forEach((rec) => {
+          if (rec && rec.id && !byId.has(rec.id)) {
+            byId.set(rec.id, rec);
+          }
+        });
+        const merged = Array.from(byId.values()).sort((a, b) =>
+          String(b.tanggal || '').localeCompare(String(a.tanggal || ''))
+        );
+        localStorage.setItem(STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK, JSON.stringify(merged));
+        localStorage.setItem(pdfMergeFlag, new Date().toISOString());
+      }
+    } catch {
+      // ignore storage quota errors
+    }
     this.ensureSeed(STORAGE_KEYS.PENUGASAN_TRAINER, INITIAL_PENUGASAN_TRAINER);
     this.ensureSeed(STORAGE_KEYS.TRAINEE_OUTLET, INITIAL_TRAINEE_OUTLET);
     this.ensureSeed(STORAGE_KEYS.LAPORAN_TRAINER, INITIAL_LAPORAN_TRAINER);

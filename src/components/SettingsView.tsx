@@ -16,6 +16,11 @@ import {
   HARA_APPS_SCRIPT_TEMPLATE,
 } from '../lib/googleSheetSync';
 import { runAutoProvisionBackend, collectLocalManagedTables } from '../lib/serverSync';
+import {
+  runDataIntegrityRepair,
+  getLastDataRepairSummary,
+  DataRepairSummary,
+} from '../lib/dataIntegrityRepair';
 import { ModernOptionSelector } from './ModernOptionSelector';
 import { PageHeaderBanner } from './PageHeaderBanner';
 
@@ -38,6 +43,11 @@ export const SettingsView: React.FC = () => {
   const [saved, setSaved] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncStatusMsg, setSyncStatusMsg] = useState<string | null>(null);
+  const [isRepairingData, setIsRepairingData] = useState(false);
+  const [repairSummary, setRepairSummary] = useState<DataRepairSummary | null>(() =>
+    getLastDataRepairSummary()
+  );
+  const [repairMessage, setRepairMessage] = useState<string | null>(null);
 
   // Password change state
   const [currentPass, setCurrentPass] = useState('');
@@ -162,6 +172,22 @@ export const SettingsView: React.FC = () => {
       setSyncStatusMsg('Gagal menyinkronkan: ' + (e?.message || 'Error'));
     } finally {
       setIsSyncing(false);
+    }
+  };
+
+  const handleRunDataRepair = async () => {
+    setIsRepairingData(true);
+    setRepairMessage(null);
+    try {
+      const summary = await runDataIntegrityRepair({ force: true, pushToCloud: true });
+      setRepairSummary(summary);
+      setRepairMessage(
+        `Audit selesai: ${summary.recalculatedPracticeCount} skor praktik dihitung ulang (50/30/20), ${summary.removedEmptyBatchCount} batch kosong dibersihkan, ${summary.mergedDuplicateBatchCount} batch duplikat digabung, ${summary.normalizedOutletRecords} outlet dirapikan.`
+      );
+    } catch (err: any) {
+      setRepairMessage(`Gagal menjalankan perbaikan data: ${err?.message || 'Error tidak diketahui'}`);
+    } finally {
+      setIsRepairingData(false);
     }
   };
 
@@ -683,7 +709,7 @@ export const SettingsView: React.FC = () => {
               </div>
             )}
 
-            <div className="flex items-center justify-between pt-1">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
               <span className="text-[11px] text-stone-500">
                 Selaraskan data lokal perangkat dengan database Cloud Supabase kapan pun diperlukan.
               </span>
@@ -691,10 +717,76 @@ export const SettingsView: React.FC = () => {
                 type="button"
                 onClick={handlePushSupabase}
                 disabled={isSyncing}
-                className="px-4 py-2 bg-stone-900 hover:bg-stone-800 disabled:bg-stone-300 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
+                className="min-h-[42px] px-4 py-2 bg-stone-900 hover:bg-stone-800 disabled:bg-stone-300 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-all shrink-0"
               >
                 <RefreshCw size={13} className={isSyncing ? 'animate-spin' : ''} />
                 <span>{isSyncing ? 'Menyinkronkan...' : 'Sinkronkan Sekarang dengan Supabase'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Card 3: Audit & Perbaikan Integritas Data (50/30/20 + Pembersihan Batch & Outlet) */}
+          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <div className="flex items-center gap-2 text-slate-900 font-bold text-sm font-['Outfit']">
+                  <Database size={18} className="text-[#96171B]" />
+                  <span>Audit &amp; Perbaikan Data Lama (Bobot 50/30/20)</span>
+                </div>
+                <p className="text-xs text-slate-500 pt-0.5">
+                  Menghitung ulang skor praktik lama ke Prosedur 50% / Waktu 30% / Knowledge 20%, menghapus batch kosong/duplikat, dan merapikan nama outlet di lokal serta Supabase.
+                </p>
+              </div>
+            </div>
+
+            {repairMessage && (
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-start gap-2">
+                <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                <span>{repairMessage}</span>
+              </div>
+            )}
+
+            {repairSummary && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                <div>
+                  <span className="text-[10px] text-slate-500 block">Skor Dihitung Ulang</span>
+                  <strong className="font-mono tabular-nums text-slate-900 text-sm">
+                    {repairSummary.recalculatedPracticeCount}
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-500 block">Batch Kosong Dihapus</span>
+                  <strong className="font-mono tabular-nums text-slate-900 text-sm">
+                    {repairSummary.removedEmptyBatchCount}
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-500 block">Duplikat Digabung</span>
+                  <strong className="font-mono tabular-nums text-slate-900 text-sm">
+                    {repairSummary.mergedDuplicateBatchCount}
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-500 block">Outlet Dirapikan</span>
+                  <strong className="font-mono tabular-nums text-slate-900 text-sm">
+                    {repairSummary.normalizedOutletRecords}
+                  </strong>
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span className="text-[11px] text-slate-500">
+                Aman dijalankan berulang (idempoten) tanpa menghapus batch aktif maupun data peserta sah.
+              </span>
+              <button
+                type="button"
+                onClick={handleRunDataRepair}
+                disabled={isRepairingData}
+                className="min-h-[42px] px-4 py-2 bg-[#96171B] hover:bg-[#7A1216] disabled:opacity-50 text-white rounded-xl text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors shrink-0"
+              >
+                <RefreshCw size={14} className={isRepairingData ? 'animate-spin' : ''} />
+                <span>{isRepairingData ? 'Memperbaiki Data...' : 'Jalankan Audit & Perbaikan Data'}</span>
               </button>
             </div>
           </div>

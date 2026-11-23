@@ -21,7 +21,7 @@ import {
   handleGeminiTrainingPlan,
 } from './api/_lib/backend.ts';
 
-dotenv.config();
+dotenv.config({ override: true });
 
 seedSupabaseMasterDataIfEmpty().catch(() => {});
 
@@ -34,7 +34,12 @@ function haraSupabaseBackendPlugin(): Plugin {
           return next();
         }
 
-        res.setHeader('Access-Control-Allow-Origin', '*');
+        const origin = req.headers.origin;
+        const host = req.headers['x-forwarded-host'] || req.headers.host;
+        if (origin && host && (origin === `https://${host}` || origin === `http://${host}`)) {
+          res.setHeader('Access-Control-Allow-Origin', origin);
+          res.setHeader('Vary', 'Origin');
+        }
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE');
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 

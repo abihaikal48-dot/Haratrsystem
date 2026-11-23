@@ -5,7 +5,7 @@
  */
 
 import { db } from './storage';
-import { getSupabaseConfig, saveSupabaseCredentials, getSupabase } from './supabase';
+import { getSupabaseConfig, saveSupabaseCredentials, pullAllFromSupabase, testSupabaseConnection } from './supabase';
 
 let isSyncing = false;
 let lastSyncTimestamp: string | null = null;
@@ -138,11 +138,15 @@ export async function initClientDataFromServer(): Promise<boolean> {
       const data = json.data;
       let anyTableChanged = false;
 
-      // 1. Jika server menyediakan kredensial Supabase terpusat dan lokal belum punya, otomatis adopsi
+      // 1. Jika server menyediakan kredensial Supabase terpusat dan lokal belum sama, otomatis selaraskan
       if (json.supabaseConfig && json.supabaseConfig.url && json.supabaseConfig.anonKey) {
         const localCfg = getSupabaseConfig();
-        if (!localCfg.isConfigured) {
-          saveSupabaseCredentials(json.supabaseConfig.url, json.supabaseConfig.anonKey);
+        if (
+          !localCfg.isConfigured ||
+          localCfg.url !== json.supabaseConfig.url ||
+          localCfg.anonKey !== json.supabaseConfig.anonKey
+        ) {
+          saveSupabaseCredentials(json.supabaseConfig.url, json.supabaseConfig.anonKey).catch(() => {});
         }
       }
 
@@ -210,15 +214,30 @@ export async function initClientDataFromServer(): Promise<boolean> {
           }
 
           const localTable = db.getTable<any>(tableKey);
-          const { merged, changed } = mergeRecords(localTable, remoteTable, tableKey);
-          if (changed) {
-            db.setDirectLocalOnly(tableKey, merged);
-            if (tableKey === 'penilaian_praktik_onboarding_produk') {
-              db.setDirectLocalOnly('penilaian_onboarding_rnd', merged);
-              db.setDirectLocalOnly('penilaian_onboarding_tc', merged);
+          if (json.supabaseConnected && remoteTable.length > 0) {
+            // Saat Supabase live terhubung, jadikan snapshot cloud sebagai sumber utama agar edit/hapus antar web (termasuk haratrsystem.site) langsung sinkron
+            const localStr = JSON.stringify(localTable);
+            const remoteStr = JSON.stringify(remoteTable);
+            if (localStr !== remoteStr) {
+              db.setDirectLocalOnly(tableKey, remoteTable);
+              if (tableKey === 'penilaian_praktik_onboarding_produk') {
+                db.setDirectLocalOnly('penilaian_onboarding_rnd', remoteTable);
+                db.setDirectLocalOnly('penilaian_onboarding_tc', remoteTable);
+              }
+              db.notify(tableKey);
+              anyTableChanged = true;
             }
-            db.notify(tableKey);
-            anyTableChanged = true;
+          } else {
+            const { merged, changed } = mergeRecords(localTable, remoteTable, tableKey);
+            if (changed) {
+              db.setDirectLocalOnly(tableKey, merged);
+              if (tableKey === 'penilaian_praktik_onboarding_produk') {
+                db.setDirectLocalOnly('penilaian_onboarding_rnd', merged);
+                db.setDirectLocalOnly('penilaian_onboarding_tc', merged);
+              }
+              db.notify(tableKey);
+              anyTableChanged = true;
+            }
           }
         }
       }
@@ -350,6 +369,34 @@ export function startAutoSyncPolling(intervalMs: number = 2500): () => void {
 }
 
 export const startServerPollingSync = startAutoSyncPolling;
+
+/**
+ * Sinkronisasi paksa dua arah (Server Proxy + Supabase langsung)
+ */
+export async function forceSyncAllNow(): Promise<{ connected: boolean; totalRecords: number }> {
+  let connected = false;
+  let totalRecords = 0;
+
+  try {
+    await initClientDataFromServer();
+    const serverStatus = await checkServerStatus();
+    if (serverStatus.online && serverStatus.supabaseConfigured) {
+      connected = true;
+    }
+  } catch {}
+
+  try {
+    const conn = await testSupabaseConnection();
+    if (conn.success) {
+      connected = true;
+      const pulled = await pullAllFromSupabase();
+      totalRecords = pulled.totalRecords;
+    }
+  } catch {}
+
+  db.notify('*');
+  return { connected, totalRecords };
+}
 
 /**
  * Kirim rekaman penilaian ke Google Spreadsheet via Backend Proxy
