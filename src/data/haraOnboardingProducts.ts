@@ -36,7 +36,7 @@ export interface OnboardingProductItem {
 
 export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
   // =========================================================================
-  // DAY 1 - STATION 1
+  // DAY 1 - STATION 1 (NASI, MINUMAN, SUP, SAMBAL, GEPREK)
   // =========================================================================
   {
     id: 'd1-s1-nasi-4cup',
@@ -51,38 +51,38 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     targetWaktuMenit: 37.0,
     requiresOilTemp: false,
     requiresGramatur: false,
-    deskripsi: 'Penanakan nasi pulen 4 cup beras Miyako menggunakan rice cooker gas dengan rasio air 4:5 dan resting 15 menit.',
-    alatBahan: 'Alat: Rice Cooker Gas Miyako, Wadah Panci Nasi, Magicom Penghangat, Cup Takar Beras Miyako, Solet Plastik. Bahan: Beras merk Miyako 4 cup, Air bersih 5 cup.',
+    deskripsi: 'Memasak nasi 4 cup beras merk Miyako dengan rice cooker gas regulator biasa (rasio air 4:5), tombol api kiri dulu baru COOK kanan, diamkan 15 menit lalu pindah ke magicom (HC-SOP-11-PKP).',
+    alatBahan: 'Alat: Rice Cooker Gas Miyako (regulator biasa non-high pressure), Wadah Panci Nasi, Magicom Penghangat, Cup Takar Beras Miyako, Solet Plastik. Bahan: Beras merk Miyako 4 cup (maks 6 cup), Air bersih 5 cup.',
     titikKritis: [
-      'Rasio takaran air: 4 cup beras : 5 cup air bersih',
-      'Tekan tombol api kecil (kiri) dahulu sebelum menekan tombol COOK (kanan)',
-      'Resting tertutup minimal 15 menit pasca jegleg',
-      'Maksimal nasi berada di rice cooker gas 30 menit pasca matang'
+      'Cuci beras minimal 3 kali bilas hingga bersih',
+      'Perbandingan air Miyako: 3:4 | 4:5 | 5:6 | 6:8 (untuk 4 cup beras = 5 cup air)',
+      'Gunakan regulator gas biasa (bukan high pressure); tekan tombol api kecil (kiri) dulu baru tombol COOK ke bawah (kanan)',
+      'Diamkan 15 menit setelah jegleg sebelum pindah ke magicom (dilarang < 15 menit atau > 30 menit); cuci wadah rendam 20 mnt pakai solet plastik & busa spon kasar (dilarang busa kawat)'
     ],
     tahapanWaktu: {
       persiapanMenit: 5.0,
       prosesMasakMenit: 30.0,
-      finishingPlatingMenit: 0,
+      finishingPlatingMenit: 2.0,
       persiapanDetik: 300,
       prosesMasakDetik: 1800,
-      finishingPlatingDetik: 0,
-      keterangan: 'Prep: 5 mnt (Cuci beras 3x bilas, takar air) | Masak: 30 mnt (15 mnt masak gas + 15 mnt resting tanak lalu langsung pindah Magicom)'
+      finishingPlatingDetik: 120,
+      keterangan: 'Prep: 5 mnt (Cuci 3x bilas, takar air 4:5) | Masak & Resting: 30 mnt (Masak gas + 15 mnt diamkan) | Pindah Magicom: 2 mnt'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Periksa kebersihan wadah penanak nasi gas, pastikan tidak ada kerak nasi kering.' },
-      { nomor: 2, teks: 'Takar 4 cup beras merk Miyako rata bibir cup.' },
-      { nomor: 3, teks: 'Cuci bersih beras minimal 3 kali bilas di wadah terpisah hingga air cucian jernih, tiriskan.' },
-      { nomor: 4, teks: 'Masukkan beras ke panci rice cooker gas dan tambahkan 5 cup air bersih.', isKritis: true },
-      { nomor: 5, teks: 'Cek isi tabung gas dan buka tuas regulator gas.' },
-      { nomor: 6, teks: 'Tekan tombol api kecil (kiri) hingga pemantik menyala, lalu tekan tombol COOK ke bawah (kanan).', isKritis: true },
-      { nomor: 7, teks: 'Masak hingga tombol COOK otomatis kembali ke atas (jegleg, ~15 menit).' },
-      { nomor: 8, teks: 'Diamkan 15 menit dalam kondisi tertutup rapat agar nasi tanak sempurna.', isKritis: true },
-      { nomor: 9, teks: 'Pindahkan seluruh nasi ke dalam Magicom penghangat (colokkan stop kontak, tutup rapat).' }
+      { nomor: 1, teks: 'Periksa kebersihan wadah penanak nasi (bebas kerak kering), lalu ambil 4 cup beras merk Miyako (maksimal kapasitas masak 6 cup).' },
+      { nomor: 2, teks: 'Cuci bersih beras minimal 3 kali bilas hingga bersih.', isKritis: true },
+      { nomor: 3, teks: 'Masukkan beras ke dalam wadah rice cooker.' },
+      { nomor: 4, teks: 'Tambahkan air dengan perbandingan Miyako: 4 cup beras : 5 cup air (3:4, 4:5, 5:6, 6:8).', isKritis: true },
+      { nomor: 5, teks: 'Pastikan regulator gas biasa terpasang, cek isi tabung gas, lalu buka tuas saluran gas.' },
+      { nomor: 6, teks: 'Tekan tombol api kecil (sebelah kiri) terlebih dahulu, lalu tekan tombol COOK ke bawah (sebelah kanan) — dilarang menekan tombol kanan dulu.', isKritis: true },
+      { nomor: 7, teks: 'Tunggu hingga tombol COOK kembali ke posisi semula (berbunyi/jegleg).' },
+      { nomor: 8, teks: 'Biarkan sekitar 15 menit (tidak boleh langsung dipindahkan sebelum 15 menit, dan tidak boleh dibiarkan di rice cooker > 30 menit agar tidak keras).', isKritis: true },
+      { nomor: 9, teks: 'Pindahkan seluruh nasi ke dalam magicom penghangat (setelah selesai pakai, rendam wadah 20 mnt, bersihkan pakai solet plastik & busa spon kasar, dilarang busa kawat).' }
     ],
     autoQuestions: [
-      { tanya: 'Berapa rasio takaran air untuk 4 cup beras Miyako?', kunci: '4 cup beras : 5 cup air bersih.' },
-      { tanya: 'Mengapa dilarang menekan tombol COOK kanan sebelum tombol kiri?', kunci: 'Tombol kiri menyalakan pemantik api pengaman; jika tombol COOK ditekan duluan, gas menumpuk dan memicu letupan.' },
-      { tanya: 'Berapa durasi resting pasca jegleg sebelum nasi dipindahkan ke magicom?', kunci: 'Minimal 15 menit dalam kondisi tertutup rapat agar nasi tanak merata.' }
+      { tanya: 'Berapa perbandingan air untuk beras merk Miyako (3, 4, 5, dan 6 cup)?', kunci: '3 cup beras : 4 cup air | 4 cup : 5 cup | 5 cup : 6 cup | 6 cup : 8 cup.' },
+      { tanya: 'Urutan tombol mana yang wajib ditekan saat menyalakan rice cooker gas?', kunci: 'Tekan tombol api kecil sebelah kiri terlebih dahulu, baru tekan tombol COOK sebelah kanan ke bawah.' },
+      { tanya: 'Berapa lama nasi wajib didiamkan setelah tombol COOK jegleg sebelum dipindahkan ke magicom?', kunci: 'Sekitar 15 menit (dilarang langsung dipindah < 15 menit dan dilarang dibiarkan > 30 menit agar tidak keras).' }
     ]
   },
   {
@@ -98,35 +98,36 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     targetWaktuMenit: 40.0,
     requiresOilTemp: false,
     requiresGramatur: true,
-    targetGramatur: 250,
-    gramaturLabel: '250g biang teh / 10L',
-    deskripsi: 'Penyeduhan biang teh racikan manis 10 liter dalam panci stainless besar dengan resting seduh tertutup.',
-    alatBahan: 'Alat: Panci Stainless 12L, Gelas Ukur 1000 ml, Saringan Kain Halus, Sendok Pengaduk Besar, Dispenser Teh / Termos. Bahan: Racikan Biang Teh resmi HARA 250g, Gula Pasir 1.2 kg, Air bersih 10 Liter.',
+    targetGramatur: 80,
+    gramaturLabel: '1 bks teh (80g) + 1 kg gula / 10L (Dine In)',
+    deskripsi: 'Pembuatan Teh Hara Extra Dine In (total air 10 liter) sesuai HC-SOP-11-PKP: rebus 4 L air + 1 bungkus teh (80 gr) + 1 kg gula, diamkan 20 menit tertutup, saring ganda ke jumbo, tambah 6 L air matang (tanpa packing cup/sealer).',
+    alatBahan: 'Alat: Panci Rebus, Saringan Besar & Saringan Kecil, Jumbo Teh, Gelas Saji. Bahan: 1 bungkus teh (80 gr), Gula pasir 1 kg, Air 10 liter (4 L direbus + 6 L air matang), Es kristal.',
     titikKritis: [
-      'Gunakan air mendidih bergolak 100°C untuk ekstraksi aroma teh',
-      'Resting seduhan tertutup 15 menit agar warna dan sepat teh keluar pekat',
-      'Aduk gula pasir hingga larut sempurna tanpa endapan di dasar panci',
-      'Saring menggunakan saringan kain bersih agar tidak ada remah daun teh'
+      'Rebus 4 liter air mendidih bersama 1 bungkus teh (80 gr) dan 1 kg gula pasir',
+      'Diamkan tepat 20 menit dalam kondisi panci ditutup',
+      'Saring menggunakan saringan besar dan saringan kecil ke dalam jumbo, lalu tambah 6 L air matang (total 10 L untuk dine in)',
+      'Sajikan 200 ml air teh + es kristal di gelas; masa simpan di jumbo maksimal 12 jam (sisa tutup outlet pindah ke teko di showcase)'
     ],
     tahapanWaktu: {
-      persiapanMenit: 5.0,
-      prosesMasakMenit: 30.0,
-      finishingPlatingMenit: 5.0,
-      persiapanDetik: 300,
-      prosesMasakDetik: 1800,
-      finishingPlatingDetik: 300,
-      keterangan: 'Prep: 5 mnt (Didihkan air 10L) | Masak: 30 mnt (Seduh biang teh & larutkan gula, resting 15 mnt) | Saji: 5 mnt (Saring dan tuang ke dispenser teh)'
+      persiapanMenit: 8.0,
+      prosesMasakMenit: 25.0,
+      finishingPlatingMenit: 7.0,
+      persiapanDetik: 480,
+      prosesMasakDetik: 1500,
+      finishingPlatingDetik: 420,
+      keterangan: 'Prep: 8 mnt (Rebus 4 L air) | Seduh: 25 mnt (Masuk 80g teh & 1 kg gula, diamkan 20 mnt ditutup) | Saring & Saji: 7 mnt (Saring ganda + 6 L air matang ke jumbo)'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Didihkan 10 liter air bersih di panci stainless besar hingga bergolak (100°C).' },
-      { nomor: 2, teks: 'Masukkan racikan biang teh resmi HARA 250g ke dalam air mendidih, aduk perlahan.', isKritis: true },
-      { nomor: 3, teks: 'Matikan kompor, tutup panci rapat dan diamkan (resting) selama 15 menit.', isKritis: true },
-      { nomor: 4, teks: 'Masukkan 1.2 kg gula pasir, aduk cepat hingga seluruh butiran gula larut sempurna.' },
-      { nomor: 5, teks: 'Saring larutan teh menggunakan kain saringan steril ke dalam dispenser teh/termos saji.', isKritis: true }
+      { nomor: 1, teks: 'Rebus 4 liter air di dalam panci hingga mendidih.' },
+      { nomor: 2, teks: 'Masukkan 1 bungkus teh (80 gr) dan 1 kg gula pasir ke dalam air mendidih, aduk hingga gula larut.', isKritis: true },
+      { nomor: 3, teks: 'Matikan api, tutup panci rapat, dan diamkan selama 20 menit agar sari teh keluar sempurna.', isKritis: true },
+      { nomor: 4, teks: 'Saring air teh menggunakan saringan besar dan saringan kecil ke dalam jumbo.' },
+      { nomor: 5, teks: 'Tambahkan 6 liter air matang ke dalam jumbo (total 10 liter untuk Teh Hara Extra dine in), lalu aduk hingga merata.', isKritis: true },
+      { nomor: 6, teks: 'Penyajian: buat dadakan di gelas saji dengan es kristal dan 200 ml air teh (tanpa es penuhi air biasa; panas penuhi air panas; sisa tutup outlet pindah ke teko di showcase).' }
     ],
     autoQuestions: [
-      { tanya: 'Berapa gram biang teh dan gula pasir untuk takaran 10 liter teh?', kunci: '250 gram biang teh dan 1.2 kg gula pasir.' },
-      { tanya: 'Berapa lama masa resting seduhan teh sebelum disaring?', kunci: '15 menit dalam kondisi panci tertutup rapat.' }
+      { tanya: 'Berapa takaran bahan Teh Hara Extra untuk dine in (10 liter) sesuai SOP Pembuatan Minuman?', kunci: '1 bungkus teh (80 gr), gula pasir 1 kg, dan total air 10 liter (4 L direbus + 6 L air matang).' },
+      { tanya: 'Berapa lama teh didiamkan dalam panci tertutup dan berapa batas maksimal penyimpanan teh di jumbo?', kunci: 'Didiamkan 20 menit dalam panci tertutup; batas maksimal simpan di jumbo 12 jam (sisa saat tutup outlet pindah ke teko di showcase).' }
     ]
   },
   {
@@ -138,38 +139,40 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     station: 'Station 1',
     stationLabel: 'Station 1',
     divisi: 'Kitchen',
-    stdDetik: 2400,
-    targetWaktuMenit: 40.0,
+    stdDetik: 1800,
+    targetWaktuMenit: 30.0,
     requiresOilTemp: false,
     requiresGramatur: false,
-    deskripsi: 'Membuat kuah sup sayur kaldu gurih segar dengan takaran bumbu baku HARA dan sayuran potong presisi.',
-    alatBahan: 'Alat: Panci Sup Stainless, Sendok Sayur Besar, Pisau & Talenan Bersih, Kompor Gas. Bahan: Air bersih 5L, Bumbu Sup HARA, Wortel potong bulat, Kentang potong dadu, Kubis, Daun Bawang & Seledri.',
+    deskripsi: 'Memasak Sup Sayur 1 resep (baput 30g, kapulaga 6 butir, kol 600g, wortel 250g, seledri 3 btg, daun bawang 1 btg, mix garam 4,5 sdm, Royco ayam 2 sachet, air 6 L) sesuai HC-SOP-11-PKP.',
+    alatBahan: 'Alat: Panci Besar, Wajan Tumis, Cobek/Ulekan, Pisau & Talenan. Bahan: Bawang putih 30 gr, Kapulaga 6 butir, Kol 600 gr, Wortel 250 gr, Seledri 3 btg, Daun bawang 1 btg, Mix garam 4,5 sdm (67,5 gr), Royco ayam 2 sachet, Air 6 L (5 L rebus + 1 L tumis), Minyak goreng 5 sdm.',
     titikKritis: [
-      'Rebus wortel dan kentang terlebih dahulu hingga setengah empuk sebelum sayuran daun masuk',
-      'Masukkan bumbu sup kaldu saat air mendidih dan aduk rata',
-      'Sayuran daun (kubis, seledri) dimasukkan terakhir agar tidak overcooked/layu gelap',
-      'Jaga suhu kuah sup di panci penghangat minimal 65°C'
+      'Uleg bawang putih 30 gr dan kapulaga 6 butir, lalu tumis dengan 5 sdm minyak api kecil sampai harum',
+      'Tambahkan 1 L air ke tumisan hingga mendidih sebelum dituang ke panci rebusan 5 L air',
+      'Urutan sayur: wortel 250 gr rebus 2 menit -> kol 600 gr rebus 2 menit -> matikan api',
+      'Masukkan seledri 3 btg & daun bawang 1 btg setelah api dimatikan, lalu cicipi rasa'
     ],
     tahapanWaktu: {
       persiapanMenit: 10.0,
-      prosesMasakMenit: 25.0,
-      finishingPlatingMenit: 5.0,
+      prosesMasakMenit: 17.0,
+      finishingPlatingMenit: 3.0,
       persiapanDetik: 600,
-      prosesMasakDetik: 1500,
-      finishingPlatingDetik: 300,
-      keterangan: 'Prep: 10 mnt (Kupas & potong sayuran) | Masak: 25 mnt (Didihkan air, rebus sayur & bumbu kaldu) | Saji: 5 mnt (Cicipi rasa, tabur daun bawang)'
+      prosesMasakDetik: 1020,
+      finishingPlatingDetik: 180,
+      keterangan: 'Prep: 10 mnt (Cuci, potong sayur, uleg baput & kapulaga) | Masak: 17 mnt (Rebus 5 L air, tumis bumbu + 1 L air, masuk garam/Royco/wortel/kol) | Finishing: 3 mnt (Matikan api, masuk seledri & daun bawang, cicip)'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Kupas dan potong wortel bentuk bulat 0.5 cm dan kentang dadu 1.5 cm.' },
-      { nomor: 2, teks: 'Didihkan 5 liter air bersih di panci sup stainless.' },
-      { nomor: 3, teks: 'Masukkan potongan wortel dan kentang, rebus hingga setengah empuk (~10 menit).' },
-      { nomor: 4, teks: 'Masukkan bumbu sup kaldu resmi HARA, aduk merata dan cicipi keseimbangan rasa gurih.', isKritis: true },
-      { nomor: 5, teks: 'Masukkan irisan kubis, daun bawang, dan seledri 2 menit sebelum api dimatikan.', isKritis: true },
-      { nomor: 6, teks: 'Pindahkan ke wadah saji/warmer sup dan tutup rapat.' }
+      { nomor: 1, teks: 'Cuci bersih sayuran; potong wortel (250 gr) tipis bulat, kol (600 gr) kecil melebar, seledri (3 btg), dan daun bawang (1 btg).' },
+      { nomor: 2, teks: 'Uleg bawang putih (30 gr) dan kapulaga (6 butir) sampai halus.', isKritis: true },
+      { nomor: 3, teks: 'Rebus 5 liter air dalam panci besar.' },
+      { nomor: 4, teks: 'Tumis bumbu halus dengan 5 sdm takar minyak goreng menggunakan api kecil sampai harum.' },
+      { nomor: 5, teks: 'Tambahkan 1 liter air ke dalam tumisan bumbu (besarkan api) hingga mendidih, lalu tuang ke dalam panci rebusan 5 liter air dan tunggu mendidih.', isKritis: true },
+      { nomor: 6, teks: 'Tambahkan mix garam 4,5 sdm (67,5 gr) dan Royco ayam 2 sachet, aduk merata.' },
+      { nomor: 7, teks: 'Masukkan wortel (250 gr) tunggu 2 menit, lalu masukkan kol (600 gr) tunggu 2 menit.', isKritis: true },
+      { nomor: 8, teks: 'Matikan api, masukkan irisan seledri (3 btg) dan daun bawang (1 btg), aduk, cicipi rasa, lalu pindahkan ke Slow Cooker mode WARM (sisa closing dilarang dijual esok hari).', isKritis: true }
     ],
     autoQuestions: [
-      { tanya: 'Sayuran apa yang wajib direbus terlebih dahulu dalam pembuatan sup sayur?', kunci: 'Wortel dan kentang karena memiliki tekstur lebih keras dan membutuhkan waktu pematangan lebih lama.' },
-      { tanya: 'Kapan irisan kubis dan daun bawang dimasukkan?', kunci: '2 menit terakhir sebelum api dimatikan agar tetap renyah segar dan tidak layu kecokelatan.' }
+      { tanya: 'Apa bumbu halus yang wajib diuleg dan ditumis untuk Sup Sayur HARA?', kunci: 'Bawang putih 30 gr dan kapulaga 6 butir, ditumis dengan 5 sdm minyak api kecil lalu ditambah 1 L air mendidih.' },
+      { tanya: 'Bagaimana urutan waktu memasukkan wortel, kol, serta seledri dan daun bawang?', kunci: 'Wortel masuk 2 menit -> kol masuk 2 menit -> matikan api -> baru masukkan seledri dan daun bawang.' }
     ]
   },
   {
@@ -185,13 +188,13 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     targetWaktuMenit: 2.0,
     requiresOilTemp: false,
     requiresGramatur: false,
-    deskripsi: 'Uleg cabai rawit & bumbu 1ml takar di cobek batu, geprek ayam krispi hangat merata, sajikan dengan 2 slice timun.',
-    alatBahan: 'Alat: Cobek Batu & Ulekan, Solet Plastik, Capitan Ayam, Piring Dine-In / Box Take-Away. Bahan: 1 pcs Ayam krispi hangat, Cabai rawit segar, 1 ml bumbu geprek (1/4 sdt takar), 2 slice Timun segar.',
+    deskripsi: 'Sesuai HC-SOP-11-PKP (SOP Sendok Ukur & Platting Makanan): Ulek cabai rawit sesuai pesanan, sedikit tomat segar, dan 1 ml sendok ukur (1/4 sdt) bumbu geprek (mix garam & terasi) di cobek batu, geprek ayam krispi hangat memar merata, lalu platting di piring besar + 2 slice timun segar di samping ayam.',
+    alatBahan: 'Alat: Cobek Batu & Ulekan, Sendok Ukur 1 ml (1/4 sdt), Solet Plastik, Capitan Ayam, Piring Dine-In Besar. Bahan: 1 pcs Ayam krispi hangat, Cabai rawit segar sesuai pesanan, Sedikit tomat segar, Bumbu geprek 1 ml takar (mix garam & terasi), 2 slice Timun segar (tebal 0,5 cm).',
     titikKritis: [
-      'Gunakan sendok ukur 1 ml untuk bumbu geprek',
-      'Geprek ayam memar merata hingga sambal menyatu ke serat daging',
-      'Pindahkan ke piring/box menggunakan solet dengan rapi',
-      'Wajib sertakan 2 slice timun segar'
+      'Ulek cabai rawit sesuai pesanan + sedikit tomat segar + 1 ml sendok ukur (1/4 sdt) bumbu geprek (mix garam & terasi) di cobek batu hingga halus',
+      'Pesanan cabai 0 wajib konfirmasi cobek bekas cabai atau tunggu dicuci; geprek pisah konfirmasi ayam utuh atau digeprek',
+      'Geprek ayam krispi hangat di cobek secara mantap (memar merata hingga sambal menyatu tanpa hancur jadi bubur)',
+      'Platting rapi menggunakan solet ke piring besar + 2 slice timun segar diletakkan DI SAMPING ayam geprek'
     ],
     tahapanWaktu: {
       persiapanMenit: 0.5,
@@ -200,18 +203,19 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
       persiapanDetik: 30,
       prosesMasakDetik: 60,
       finishingPlatingDetik: 30,
-      keterangan: 'Prep: 30s (Cabai & bumbu 1ml) | Masak: 60s (Uleg sambal & geprek ayam) | Saji: 30s (Pindah ke piring/box + 2 timun)'
+      keterangan: 'Prep: 30 dtk (Cabai, tomat, 1 ml mix garam & terasi) | Uleg & Geprek: 60 dtk | Platting di piring + 2 slice timun: 30 dtk'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Masukkan cabai rawit sesuai pesanan dan 1 ml sendok takar bumbu geprek ke cobek batu, ulek halus.', isKritis: true },
-      { nomor: 2, teks: 'Ambil ayam krispi hangat dari warmer, letakkan di cobek batu.' },
-      { nomor: 3, teks: 'Geprek ayam hingga memar merata dan sambal meresap ke serat daging.', isKritis: true },
-      { nomor: 4, teks: 'Pindahkan ayam geprek ke piring dine-in atau box take-away beralas kertas nasi menggunakan solet.' },
-      { nomor: 5, teks: 'Tambahkan 2 slice timun segar di samping ayam.', isKritis: true }
+      { nomor: 1, teks: 'Siapkan cobek batu, ulekan, dan solet bersih kering (jika pesanan cabai 0, wajib konfirmasi bersedia pakai cobek bekas cabai atau tunggu dicuci bersih).' },
+      { nomor: 2, teks: 'Masukkan cabai rawit segar sesuai jumlah pesanan, sedikit tomat segar, dan 1 ml sendok ukur (1/4 sdt) bumbu geprek (mix garam & terasi) ke cobek batu, lalu ulek hingga halus.', isKritis: true },
+      { nomor: 3, teks: 'Ambil 1 pcs ayam krispi hangat dari warmer, letakkan di atas sambal di cobek, lalu geprek secara mantap (memar merata hingga sambal menyatu ke serat daging tanpa hancur jadi bubur).', isKritis: true },
+      { nomor: 4, teks: 'Pindahkan ayam geprek memakai solet ke piring dine in besar dengan rapi.', isKritis: true },
+      { nomor: 5, teks: 'Tambahkan 2 slice timun segar DI SAMPING ayam geprek di atas piring lalu sajikan segera.', isKritis: true }
     ],
     autoQuestions: [
-      { tanya: 'Berapa sendok takar bumbu geprek untuk 1 porsi Geprek Ori?', kunci: '1 ml sendok takar (1/4 sdt takar).' },
-      { tanya: 'Berapa slice timun yang wajib disertakan pada penyajian?', kunci: 'Wajib 2 slice timun segar.' }
+      { tanya: 'Apa komposisi bumbu ulek Geprek Ori dan ukuran sendok takar yang digunakan?', kunci: 'Cabai rawit segar sesuai pesanan, sedikit tomat segar, dan 1 ml sendok ukur (1/4 sdt) bumbu geprek (mix garam & terasi).' },
+      { tanya: 'Bagaimana standar platting Geprek Ori di atas piring saji?', kunci: 'Dipindahkan memakai solet ke piring besar dengan rapi lalu ditambahkan 2 slice timun segar di samping ayam geprek.' },
+      { tanya: 'Apa yang wajib dikonfirmasi jika pelanggan memesan Geprek cabai 0 atau sambal pisah?', kunci: 'Cabai 0 wajib konfirmasi bersedia pakai cobek bekas cabai atau tunggu dicuci; sambal pisah konfirmasi ayamnya mau utuhan atau tetap digeprek.' }
     ]
   },
   {
@@ -223,38 +227,39 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     station: 'Station 1',
     stationLabel: 'Station 1',
     divisi: 'Geprek',
-    stdDetik: 300,
-    targetWaktuMenit: 5.0,
+    stdDetik: 390,
+    targetWaktuMenit: 6.5,
     requiresOilTemp: false,
     requiresGramatur: false,
-    deskripsi: 'Ayam krispi dibakar 2x celup bumbu di grill pan bergaris, lalu digeprek di atas cobek berisi sambal.',
-    alatBahan: 'Alat: Wajan Grill Pan Bergerigi, Kompor Gas, Capitan Ayam Panjang, Cobek Batu & Ulekan, Solet. Bahan: 1 pcs Ayam krispi hangat, Bumbu Krisbar resmi HARA, Cabai rawit & bumbu geprek, 2 slice Timun segar.',
+    deskripsi: 'Sesuai HC-SOP-11-PKP (Ayam Krisbar & Platting Makanan): Panaskan grill pan krisbar api sedang, celup ayam krispi ke bumbu krisbar lalu bakar sampai kecokelatan (WAJIB 2x celup & 2x bakar), geprek di cobek sambal (cabai + tomat + 1 ml mix garam & terasi), platting di piring besar + 2 slice timun di samping ayam; cuci grill pan setiap 3x pemakaian pakai busa kasar (dilarang kawat).',
+    alatBahan: 'Alat: Kompor & Wajan Grill Pan Krisbar, Capitan Ayam, Wadah Bumbu Krisbar Bertutup, Saringan Bumbu, Cobek Batu & Ulekan, Sendok Ukur 1 ml, Solet, Piring Besar. Bahan: 1 pcs Ayam krispi matang, Bumbu Krisbar resmi HARA, Cabai rawit sesuai level, Sedikit tomat segar, Bumbu geprek 1 ml (mix garam & terasi), 2 slice Timun segar.',
     titikKritis: [
-      'Wajib 2x pencelupan bumbu krisbar dan 2x pembakaran di grill pan',
-      'Bakar hingga bumbu terkaramelisasi aromatik smokey tanpa gosong pahit',
-      'Geprek di cobek setelah proses grill selesai',
-      'Sertakan 2 slice timun segar'
+      'Panaskan grill pan krisbar api sedang & aduk perlahan bumbu krisbar; WAJIB 2x pencelupan ke bumbu krisbar dan 2x pembakaran di grill pan hingga kecokelatan harum',
+      'Geprek ayam krisbar di cobek bersama ulekan cabai rawit + sedikit tomat + 1 ml (1/4 sdt) bumbu geprek (mix garam & terasi)',
+      'Platting menggunakan solet di piring besar + 2 slice timun segar diletakkan DI SAMPING ayam',
+      'Perawatan wajib: saring bumbu krisbar setiap pergantian shift/closing/banyak remahan, tutup wadah selama pemakaian (terbuka simpan showcase, belum terbuka simpan freezer maks 1 bulan), dan cuci Grill Pan Krisbar setiap 3x pemakaian pakai air & busa kasar (DILARANG busa kawat)'
     ],
     tahapanWaktu: {
       persiapanMenit: 1.0,
-      prosesMasakMenit: 5.0,
+      prosesMasakMenit: 4.5,
       finishingPlatingMenit: 1.0,
       persiapanDetik: 60,
-      prosesMasakDetik: 300,
+      prosesMasakDetik: 270,
       finishingPlatingDetik: 60,
-      keterangan: 'Prep: 1 mnt (Panaskan grill pan, siapkan sambal di cobek) | Masak: 5 mnt (Celup 1 -> bakar -> celup 2 -> bakar -> geprek) | Saji: 1 mnt (Tata di piring + 2 timun)'
+      keterangan: 'Prep: 1 mnt (Panaskan grill pan & aduk bumbu) | Celup & Bakar 2x + Uleg & Geprek: 4.5 mnt | Platting piring + 2 slice timun: 1 mnt'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Panaskan wajan grill pan bergerigi di kompor dengan api sedang.' },
-      { nomor: 2, teks: 'Celupkan ayam krispi ke wadah bumbu krisbar (Pencelupan ke-1), lalu bakar di grill pan 1.5 menit.', isKritis: true },
-      { nomor: 3, teks: 'Angkat ayam, celupkan kembali ke bumbu krisbar (Pencelupan ke-2), lalu bakar ulang 1-1.5 menit hingga harum smokey terkaramelisasi.', isKritis: true },
-      { nomor: 4, teks: 'Siapkan ulegan sambal di cobek batu sesuai pesanan pelanggan.' },
-      { nomor: 5, teks: 'Pindahkan ayam krisbar panas ke cobek batu, geprek memar merata hingga sambal menyatu.', isKritis: true },
-      { nomor: 6, teks: 'Pindahkan ke piring/box saji beralas kertas nasi dan tambahkan 2 slice timun segar.' }
+      { nomor: 1, teks: 'Panaskan wajan Grill Pan Krisbar di atas kompor dengan api sedang; buka wadah bumbu krisbar dan aduk perlahan agar karamel tidak mengendap.' },
+      { nomor: 2, teks: 'Ambil ayam krispi matang dari warmer, celupkan seluruh permukaannya ke bumbu krisbar (pencelupan ke-1), lalu bakar di atas grill krisbar sampai berwarna kecokelatan.', isKritis: true },
+      { nomor: 3, teks: 'Angkat ayam, celupkan kembali ke wadah bumbu krisbar untuk kedua kalinya (WAJIB 2x pencelupan), lalu bakar kembali di grill pan hingga kecokelatan harum.', isKritis: true },
+      { nomor: 4, teks: 'Siapkan ulekan sambal di cobek batu: cabai rawit sesuai pesanan + sedikit tomat segar + 1 ml sendok ukur (1/4 sdt) bumbu geprek (mix garam & terasi), ulek halus.', isKritis: true },
+      { nomor: 5, teks: 'Pindahkan ayam krisbar panas ke cobek, geprek memar merata hingga sambal menyatu, lalu pindahkan pakai solet ke piring besar dan tambahkan 2 slice timun segar di samping ayam.', isKritis: true },
+      { nomor: 6, teks: 'Tutup kembali wadah bumbu krisbar agar tidak ada lalat masuk (saring tiap pergantian shift/closing/banyak remahan; terbuka simpan showcase, belum terbuka simpan freezer 1 bulan) dan cuci Grill Pan Krisbar setiap 3x pemakaian menggunakan air & busa kasar (DILARANG busa kawat).', isKritis: true }
     ],
     autoQuestions: [
-      { tanya: 'Berapa kali proses pencelupan bumbu yang wajib dilakukan pada menu Krisbar?', kunci: 'Wajib 2 kali pencelupan dan 2 kali pembakaran di atas grill pan.' },
-      { tanya: 'Kapan ayam krisbar digeprek?', kunci: 'Setelah selesai proses pembakaran ke-2 di grill pan, ayam dipindahkan ke cobek sambal lalu digeprek.' }
+      { tanya: 'Berapa kali pencelupan bumbu dan pembakaran yang wajib dilakukan pada Ayam Krisbar?', kunci: 'Wajib 2 kali pencelupan bumbu krisbar dan 2 kali pembakaran di grill pan hingga berwarna kecokelatan harum.' },
+      { tanya: 'Setiap berapa kali pemakaian Grill Pan Krisbar wajib dicuci dan alat cuci apa yang dilarang?', kunci: 'Setiap 3 kali pemakaian langsung dicuci menggunakan air dan busa kasar (dilarang keras menggunakan busa kawat).' },
+      { tanya: 'Di mana bumbu krisbar yang belum terbuka vs sudah terbuka wajib disimpan, dan kapan harus disaring?', kunci: 'Belum terbuka disimpan di freezer (tahan 1 bulan), sudah terbuka ditutup rapat di showcase; disaring setiap pergantian shift, closingan, atau saat banyak remahan.' }
     ]
   },
   {
@@ -270,13 +275,13 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     targetWaktuMenit: 7.0,
     requiresOilTemp: false,
     requiresGramatur: false,
-    deskripsi: 'Ayam digeprek di cobek batu, taruh mozarella lembaran di atas ayam SAAT DI COBEK, torching hingga meleleh harum.',
-    alatBahan: 'Alat: Cobek Batu & Ulekan, Gas Portable & Torch Burner, Solet Plastik Tahan Panas, Piring Saji / Box. Bahan: 1 pcs Ayam krispi hangat, Cabai rawit & bumbu geprek 1ml, Lembaran keju Mozarella pipih, 2 slice Timun segar.',
+    deskripsi: 'Sesuai HC-SOP-11-PKP (Preparasi Material & Platting Makanan): Ulek cabai + tomat + 1 ml bumbu geprek (mix garam & terasi), geprek ayam di cobek batu, letakkan lembaran mozarella pipih di atas ayam saat MASIH DI COBEK, torch hingga meleleh, angkat hati-hati pakai solet ke piring besar + 2 slice timun di samping ayam.',
+    alatBahan: 'Alat: Cobek Batu & Ulekan, Sendok Ukur 1 ml, Gas Portable & Torch, Solet, Piring Besar. Bahan: 1 pcs Ayam krispi hangat, Cabai rawit sesuai level, Sedikit tomat segar, Bumbu geprek 1 ml (mix garam & terasi), Lembaran Keju Mozarella pipih kotak (showcase), 2 slice Timun segar.',
     titikKritis: [
-      'Proses torching mozarella WAJIB dilakukan saat ayam MASIH DI ATAS COBEK BATU (dilarang di dalam box)',
-      'Dilarang keras mencairkan/thawing mozarella di dalam magicom nasi atau warmer',
-      'Pindahkan menggunakan solet secara perlahan agar lelehan keju tidak tumpah/rusak',
-      'Sertakan 2 slice timun segar'
+      'Preparasi Mozarella: setelah sedikit lentur giling pipih kotak -> simpan showcase -> gunting plastik pinggir agar mudah dibuka; DILARANG thawing di magicom, air panas, atau warmer ayam',
+      'Ulek cabai rawit + sedikit tomat + 1 ml bumbu geprek (mix garam & terasi), lalu geprek ayam merata di cobek batu',
+      'Torching mozarella WAJIB dilakukan saat ayam masih di atas cobek batu (dilarang torch di atas piring), lalu angkat pakai solet ke piring besar',
+      'Platting rapi di piring besar dengan posisi mozarella di atas ayam + 2 slice timun segar DI SAMPING ayam'
     ],
     tahapanWaktu: {
       persiapanMenit: 1.0,
@@ -285,24 +290,152 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
       persiapanDetik: 60,
       prosesMasakDetik: 270,
       finishingPlatingDetik: 90,
-      keterangan: 'Prep: 1 mnt (Siapkan cabai, bumbu, lembaran moza) | Masak: 4.5 mnt (Uleg sambal, geprek ayam, taruh moza, torching leleh di cobek) | Saji: 1.5 mnt (Pindah pakai solet + 2 timun)'
+      keterangan: 'Prep: 1 mnt | Uleg, Geprek & Torch di Cobek: 4.5 mnt | Angkat dgn Solet ke piring + 2 slice timun: 1.5 mnt'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Ulek cabai rawit dan 1 ml sendok takar bumbu geprek di cobek batu hingga halus.' },
-      { nomor: 2, teks: 'Ambil ayam krispi hangat, letakkan di cobek dan geprek memar merata.' },
-      { nomor: 3, teks: 'Letakkan lembaran keju mozarella pipih di atas ayam MASIH DI ATAS COBEK BATU.', isKritis: true },
-      { nomor: 4, teks: 'Nyalakan gas torch, arahkan api biru ke keju mozarella hingga meleleh lumer kecokelatan.', isKritis: true },
-      { nomor: 5, teks: 'Gunakan solet plastik untuk mengangkat ayam mozarella secara hati-hati ke atas piring saji / box kemasan.', isKritis: true },
-      { nomor: 6, teks: 'Tambahkan 2 slice timun segar di samping ayam.' }
+      { nomor: 1, teks: 'Siapkan lembaran mozarella pipih kotak dari showcase (DILARANG thawing mozarella di magicom, air panas, atau warmer ayam).' },
+      { nomor: 2, teks: 'Ulek cabai rawit sesuai pesanan, sedikit tomat segar, dan 1 ml sendok ukur (1/4 sdt) bumbu geprek (mix garam & terasi) di cobek batu hingga halus.' },
+      { nomor: 3, teks: 'Ambil ayam krispi hangat dari warmer, letakkan di cobek dan geprek memar merata.' },
+      { nomor: 4, teks: 'Letakkan lembaran keju mozarella di atas ayam SAAT MASIH DI COBEK BATU, nyalakan gas torch, dan bakar hingga mozarella meleleh lumer kecokelatan merata.', isKritis: true },
+      { nomor: 5, teks: 'Pindahkan ayam geprek mozarella menggunakan solet secara hati-hati (posisi mozarella di atas) ke piring besar.', isKritis: true },
+      { nomor: 6, teks: 'Tambahkan 2 slice timun segar di samping ayam lalu sajikan segera.', isKritis: true }
     ],
     autoQuestions: [
-      { tanya: 'Di mana proses torching keju Mozarella wajib dilakukan dan mengapa?', kunci: 'Wajib di atas cobek batu; dilarang di dalam box karena box karton/kertas akan terbakar dan menimbulkan bau gosong beracun.' },
-      { tanya: 'Cara apa saja yang dilarang keras untuk mencairkan keju Mozarella beku?', kunci: 'Dilarang mencairkan di dalam magicom nasi, direndam air panas, atau dimasukkan warmer ayam.' }
+      { tanya: 'Di mana proses torching keju Mozarella wajib dilakukan?', kunci: 'Wajib di atas cobek batu sebelum dipindahkan menggunakan solet ke piring saji.' },
+      { tanya: 'Tiga cara apa yang DILARANG KERAS untuk men-thawing keju Mozarella sesuai SOP Preparasi Material?', kunci: 'Dilarang men-thawing mozarella dengan cara dimasukkan ke magicom nasi, air panas, atau warmer ayam.' }
+    ]
+  },
+  {
+    id: 'd1-s3-sambal-1-variant',
+    nama: 'Sambal Bawang',
+    kode: 'HC-D1-S1-07',
+    day: 'Day 1',
+    batch: 'Batch 1',
+    station: 'Station 1',
+    stationLabel: 'Station 1',
+    divisi: 'Kitchen',
+    stdDetik: 1200,
+    targetWaktuMenit: 20.0,
+    requiresOilTemp: false,
+    requiresGramatur: true,
+    targetGramatur: 30,
+    gramaturLabel: '30g / porsi (1 resep = 6 porsi)',
+    deskripsi: 'Membuat Sambal Bawang 1 resep (6 porsi @30 gr): rawit merah 150 gr, baput 35 gr, mix garam 7 gr, goreng 200 ml minyak 3-5 mnt, uleg halus (DILARANG diblender), siram 60 ml minyak bekas goreng, sajikan di mangkuk/piring saji (HC-SOP-11-PKP).',
+    alatBahan: 'Alat: Pisau, Wajan, Cobek & Ulekan (dilarang blender), Mangkuk Stainless / Piring Saji, Timbangan Digital. Bahan (1 Resep = 6 Porsi): Cabai rawit merah 150 gr, Bawang putih 35 gr, Mix garam 7 gr, Minyak goreng bahan 200 ml, Minyak siram 60 ml.',
+    titikKritis: [
+      'Potong cabai rawit merah (150 gr) & baput (35 gr) jadi 2 bagian, goreng di 200 ml minyak api kecil 3-5 menit sampai layu',
+      'Uleg halus bersama 7 gr mix garam — DILARANG DIBLENDER',
+      'Panaskan 60 ml minyak bekas goreng bahan lalu siram ke sambal di mangkuk stainless, aduk rata & cicip',
+      '1 resep = 6 porsi (@30 gr/porsi); setelah dingin pindahkan ke wadah/mangkuk saji display showcase (resep mentah 3 hari; matang 8 jam suhu ruang / 2 hari showcase; pastikan tidak beku saat disajikan)'
+    ],
+    tahapanWaktu: {
+      persiapanMenit: 5.0,
+      prosesMasakMenit: 12.0,
+      finishingPlatingMenit: 3.0,
+      persiapanDetik: 300,
+      prosesMasakDetik: 720,
+      finishingPlatingDetik: 180,
+      keterangan: 'Prep: 5 mnt (Potong cabai & baput 2 bagian) | Masak: 12 mnt (Goreng layu 3-5 mnt, uleg manual + 7g mix garam, siram 60 ml minyak panas) | Platting/Display: 3 mnt'
+    },
+    langkahSOP: [
+      { nomor: 1, teks: 'Cuci bersih lalu potong cabai rawit merah (150 gr) dan bawang putih (35 gr) menjadi 2 bagian.' },
+      { nomor: 2, teks: 'Panaskan 200 ml minyak goreng dengan api kecil, lalu goreng cabai dan bawang putih hingga layu selama 3–5 menit, kemudian tiriskan.', isKritis: true },
+      { nomor: 3, teks: 'Uleg halus cabai dan bawang putih bersama 7 gr mix garam di cobek (DILARANG DIBLENDER).', isKritis: true },
+      { nomor: 4, teks: 'Pindahkan sambal uleg ke mangkuk stainless.' },
+      { nomor: 5, teks: 'Panaskan 60 ml minyak bekas menggoreng bahan tadi, siramkan ke sambal, aduk rata dan cicipi rasa.', isKritis: true },
+      { nomor: 6, teks: 'Setelah dingin, pindahkan ke wadah/mangkuk saji display (1 resep = 6 porsi @30 gr; simpan showcase tahan 2 hari / 8 jam suhu ruang; pastikan tidak beku saat disajikan).', isKritis: true }
+    ],
+    autoQuestions: [
+      { tanya: 'Mengapa Sambal Bawang tidak boleh diblender dan berapa gram mix garam per resep?', kunci: 'SOP mewajibkan diuleg manual agar tekstur dan aroma khas terjaga; takaran mix garam adalah 7 gr untuk 150 gr rawit merah & 35 gr bawang putih.' },
+      { tanya: 'Berapa porsi hasil 1 resep Sambal Bawang, berat per porsi, dan daya simpannya?', kunci: '1 resep menghasilkan 6 porsi @30 gr per porsi; tahan 8 jam di suhu ruang dan 2 hari di showcase (resep mentah 3 hari).' }
+    ]
+  },
+  {
+    id: 'd1-s3-geprek-keju-parut',
+    nama: 'Geprek Keju Parut',
+    kode: 'HC-D1-S1-08',
+    day: 'Day 1',
+    batch: 'Batch 1',
+    station: 'Station 1',
+    stationLabel: 'Station 1',
+    divisi: 'Geprek',
+    stdDetik: 300,
+    targetWaktuMenit: 5.0,
+    requiresOilTemp: false,
+    requiresGramatur: false,
+    deskripsi: 'Sesuai HC-SOP-11-PKP (Platting Makanan): Ulek cabai + tomat + 1 ml bumbu geprek (mix garam & terasi), geprek ayam di cobek batu, pindah ke piring besar TERLEBIH DAHULU, parut keju cheddar langsung di atas piring (dilarang di cobek), rapikan pakai solet + 2 slice timun di samping ayam.',
+    alatBahan: 'Alat: Cobek Batu & Ulekan, Sendok Ukur 1 ml, Solet, Parutan Keju Stainless, Piring Besar. Bahan: 1 pcs Ayam krispi hangat, Cabai rawit sesuai pesanan, Sedikit tomat segar, Bumbu geprek 1 ml (mix garam & terasi), Blok Keju Cheddar (simpan tertutup di showcase), 2 slice Timun segar.',
+    titikKritis: [
+      'Ulek cabai rawit + sedikit tomat + 1 ml bumbu geprek (mix garam & terasi) lalu geprek ayam merata di cobek',
+      'Pindahkan ayam geprek ke piring besar TERLEBIH DAHULU sebelum memarut keju',
+      'PARUT KEJU LANGSUNG DI ATAS PIRING (DILARANG memarut di atas cobek batu), lalu rapikan ceceran keju dengan solet',
+      'Tambahkan 2 slice timun DI SAMPING ayam; simpan kembali keju parut di showcase dalam keadaan tertutup'
+    ],
+    tahapanWaktu: {
+      persiapanMenit: 0.5,
+      prosesMasakMenit: 3.5,
+      finishingPlatingMenit: 1.0,
+      persiapanDetik: 30,
+      prosesMasakDetik: 210,
+      finishingPlatingDetik: 60,
+      keterangan: 'Prep: 30 dtk | Geprek & Pindah ke Piring + Parut Keju: 3.5 mnt | Rapikan solet + 2 slice timun: 1 mnt'
+    },
+    langkahSOP: [
+      { nomor: 1, teks: 'Ulek cabai rawit sesuai pesanan, sedikit tomat segar, dan 1 ml sendok ukur (1/4 sdt) bumbu geprek (mix garam & terasi) di cobek batu.' },
+      { nomor: 2, teks: 'Ambil ayam krispi hangat dari warmer, letakkan di cobek dan geprek memar merata.' },
+      { nomor: 3, teks: 'Pindahkan ayam geprek ke piring besar TERLEBIH DAHULU menggunakan solet.', isKritis: true },
+      { nomor: 4, teks: 'Parut keju cheddar langsung di atas piring menutupi permukaan ayam (DILARANG memarut di atas cobek).', isKritis: true },
+      { nomor: 5, teks: 'Rapikan ceceran keju dengan solet bersih, tambahkan 2 slice timun segar di samping ayam, lalu simpan kembali keju tertutup di showcase.', isKritis: true }
+    ],
+    autoQuestions: [
+      { tanya: 'Di mana keju cheddar harus diparut untuk menu Geprek Keju Parut dan bagaimana cara merapikannya?', kunci: 'Diparut langsung di atas piring saji setelah ayam geprek dipindahkan (dilarang di atas cobek), lalu ceceran keju dirapikan dengan solet.' }
+    ]
+  },
+  {
+    id: 'd1-s3-geprek-ayoli',
+    nama: 'Geprek Ayoli',
+    kode: 'HC-D1-S1-09',
+    day: 'Day 1',
+    batch: 'Batch 1',
+    station: 'Station 1',
+    stationLabel: 'Station 1',
+    divisi: 'Geprek',
+    stdDetik: 300,
+    targetWaktuMenit: 5.0,
+    requiresOilTemp: false,
+    requiresGramatur: false,
+    deskripsi: 'Sesuai SOP-SausAyoli-01 (13 Mei 2026): Ulek cabai + tomat + 1 ml bumbu geprek (mix garam & terasi), geprek ayam lalu pindah dulu ke piring besar, aduk 1 porsi saus ayoli (chili oil + mayones) memakai GARPU hingga rata, tuang di atas ayam tanpa dibakar torch + 2 slice timun di samping ayam.',
+    alatBahan: 'Alat: Cobek & Ulekan, Sendok Ukur 1 ml, Capitan Ayam, Garpu Pengaduk, Piring Besar. Bahan: 1 pcs Ayam krispi hangat, Cabai rawit + sedikit tomat + 1 ml bumbu geprek (mix garam & terasi), 1 cup Saus Ayoli (showcase, masa simpan 5 hari), 2 slice Timun segar.',
+    titikKritis: [
+      'Ulek cabai + tomat + 1 ml bumbu geprek (mix garam & terasi), geprek ayam lalu pindahkan ke piring besar TERLEBIH DAHULU sebelum dituang saus ayoli',
+      'Wajib aduk 1 cup saus ayoli (chili oil + mayones) menggunakan GARPU agar menyatu rata',
+      'Saus Ayoli dituang segar langsung di atas ayam tanpa dibakar torch + wajib 2 slice timun segar di samping ayam',
+      'Daya simpan Saus Ayoli di showcase pendingin maksimal 5 hari dari pengiriman produksi'
+    ],
+    tahapanWaktu: {
+      persiapanMenit: 0.5,
+      prosesMasakMenit: 3.5,
+      finishingPlatingMenit: 1.0,
+      persiapanDetik: 30,
+      prosesMasakDetik: 210,
+      finishingPlatingDetik: 60,
+      keterangan: 'Prep: 30 dtk | Geprek, Pindah Piring & Aduk Ayoli dgn Garpu: 3.5 mnt | Tuang + 2 slice timun: 1 mnt'
+    },
+    langkahSOP: [
+      { nomor: 1, teks: 'Ulek cabai rawit sesuai pesanan, sedikit tomat segar, dan 1 ml bumbu geprek (mix garam & terasi) di cobek batu, lalu geprek ayam krispi hangat hingga memar merata.' },
+      { nomor: 2, teks: 'Pindahkan ayam geprek ke piring besar TERLEBIH DAHULU menggunakan solet.', isKritis: true },
+      { nomor: 3, teks: 'Ambil 1 cup Saus Ayoli (chili oil + mayones) dari showcase (masa simpan maks 5 hari), lalu aduk merata menggunakan GARPU.', isKritis: true },
+      { nomor: 4, teks: 'Tuangkan saus ayoli ke atas permukaan ayam geprek secara merata tanpa dibakar torch.', isKritis: true },
+      { nomor: 5, teks: 'Tambahkan 2 slice timun segar di samping ayam geprek lalu sajikan segera.' }
+    ],
+    autoQuestions: [
+      { tanya: 'Alat apa yang wajib digunakan untuk mengaduk saus ayoli dan berapa hari daya simpannya di showcase?', kunci: 'Wajib diaduk pakai garpu agar chili oil dan mayones menyatu rata; daya simpan Saus Ayoli di showcase adalah 5 hari.' },
+      { tanya: 'Apakah saus ayoli perlu dibakar menggunakan gas torch setelah dituang di atas ayam?', kunci: 'Tidak perlu dibakar torch; saus ayoli langsung dituang segar setelah diaduk rata dengan garpu.' }
     ]
   },
 
   // =========================================================================
-  // DAY 1 - STATION 2
+  // DAY 1 - STATION 2 (GORENG AYAM, TELUR, SPINACH, INDOMIE, NASHVILLE, DLL)
   // =========================================================================
   {
     id: 'd1-s2-goreng-ayam',
@@ -318,38 +451,38 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     requiresOilTemp: false,
     requiresGramatur: true,
     targetGramatur: 2500,
-    gramaturLabel: '2-3 kg ayam potong',
-    deskripsi: 'Proses penepungan (dusting 2x) ayam potong marinasi dan penggorengan deep fryer 160°C selama 12 menit dengan goyang interval 3 menit.',
-    alatBahan: 'Alat: Deep Fryer Kompor Gas, Termometer Minyak, Meja Dusting Stainless, Keranjang Celup Air, Ayakan Tepung, Capitan Ayam Panjang, Warmer Showcase. Bahan: Ayam potong marinasi 2-3 kg/batch, Tepung bumbu krispi, Air bersih celupan, Minyak goreng Deep Fryer.',
+    gramaturLabel: 'Min 2 kg - Maks 3 kg / batch',
+    deskripsi: 'Penepungan (dusting 2x) ayam termarinasi dan penggorengan deep fryer (kompor 175°C, termometer minyak 160°C), 2-3 kg per batch, goyang keranjang tiap 3 menit, goreng 12 menit (HC-SOP-11-PKP).',
+    alatBahan: 'Alat: Deep Fryer, Termometer Minyak, Meja Dusting, Keranjang Celup Air, Ayakan Tepung, Japitan Ayam, Kontainer Ayam Matang. Bahan: Ayam termarinasi (tidak beku, suhu normal) 2-3 kg, Tepung bumbu (2 kg tepung utk 7-8 kg ayam besar), Air celupan, Minyak goreng.',
     titikKritis: [
-      'Suhu minyak deep fryer stabil di 160°C saat dropping ayam',
-      'Dusting 2x penepungan cubit memutar tanpa remas keras',
-      'Goyang keranjang fryer setiap 3 menit (menit ke-3, 6, dan 9)',
-      'Tiriskan minyak 30 detik sebelum pindah ke warmer showcase'
+      'Pastikan tangan bersih & kering; tuang tepung secukupnya (jangan langsung 2 kg); cek ayam tidak beku & suhu normal',
+      'Masukkan ayam ke tepung satu per satu sambil dihitung (dilarang langsung menuang); cubit & ketuk meja dusting bagian dalam',
+      'Set kompor 175°C & cek termometer minyak 160°C (dilarang memercikkan tepung untuk cek suhu; jika berasap tunggu turun ke 160°C)',
+      'Goreng 2–3 kg selama 12 menit, goyangkan keranjang tiap 3 menit, pindahkan ke kontainer pakai japitan (dilarang dituang)'
     ],
     tahapanWaktu: {
-      persiapanMenit: 5.0,
-      prosesMasakMenit: 13.0,
+      persiapanMenit: 6.0,
+      prosesMasakMenit: 12.0,
       finishingPlatingMenit: 2.0,
-      persiapanDetik: 300,
-      prosesMasakDetik: 780,
+      persiapanDetik: 360,
+      prosesMasakDetik: 720,
       finishingPlatingDetik: 120,
-      keterangan: 'Prep: 5 mnt (Cek suhu 160C, dusting 2x) | Masak: 13 mnt (Goreng 12 mnt + goyang tiap 3 mnt) | Saji: 2 mnt (Tiriskan & susun di warmer)'
+      keterangan: 'Prep & Dusting 2x: 6 mnt | Goreng 160°C (goyang tiap 3 mnt): 12 mnt | Tiriskan & pindah pakai japitan: 2 mnt'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Cek suhu minyak Deep Fryer menggunakan termometer tusuk, pastikan stabil di 160°C.', isKritis: true },
-      { nomor: 2, teks: 'Ambil ayam potong marinasi (2-3 kg), letakkan di atas tepung bumbu di meja dusting.' },
-      { nomor: 3, teks: 'Dusting 1: Aduk memutar dan cubit-cubit ringan hingga seluruh permukaan tertutup tepung.', isKritis: true },
-      { nomor: 4, teks: 'Celupkan ayam ke keranjang air selama 3-5 detik, angkat dan tiriskan hingga air tidak menetes.' },
-      { nomor: 5, teks: 'Dusting 2: Masukkan ke tepung kering, aduk memutar dan kibas ringan hingga keriting mekar.', isKritis: true },
-      { nomor: 6, teks: 'Masukkan ayam ke dalam minyak 160°C satu per satu, pasang timer 12 menit.', isKritis: true },
-      { nomor: 7, teks: 'Goyang keranjang fryer pada menit ke-3, ke-6, dan ke-9 agar ayam tidak saling menempel.', isKritis: true },
-      { nomor: 8, teks: 'Setelah 12 menit, angkat keranjang, tiriskan minyak 30 detik, lalu pindahkan ayam ke Warmer Showcase.' }
+      { nomor: 1, teks: 'Pastikan tangan bersih & kering; tuang tepung ke meja dusting secukupnya (jangan langsung 2 kg; 2 kg tepung untuk 7–8 kg ayam besar).' },
+      { nomor: 2, teks: 'Keluarkan ayam termarinasi yang sudah tidak beku & suhu normal; cek kondisi ayam (warna, tekstur, aroma, ukuran/berat).' },
+      { nomor: 3, teks: 'Masukkan ayam ke tepung satu per satu sambil dihitung & dicatat (dilarang langsung dituang), cubit ayam dalam tepung agar melekat kuat, lalu ketuk perlahan ke meja dusting bagian dalam.', isKritis: true },
+      { nomor: 4, teks: 'Masukkan ayam satu per satu ke air celupan lalu tiriskan (bila minyak belum 175°C biarkan ayam di keranjang pencelup, belum masuk dusting ke-2; ganti air celupan tiap pergantian shift); masukkan kembali ke tepung dan aduk tanpa memegang erat agar kriuk & keriting, lalu ketuk perlahan.', isKritis: true },
+      { nomor: 5, teks: 'Nyalakan api kompor putar ke 175°C dan cek suhu minyak dengan termometer hingga 160°C (jika termometer rusak: percikkan air, DILARANG memercikkan tepung; jika minyak berasap tunggu turun ke 160°C).', isKritis: true },
+      { nomor: 6, teks: 'Masukkan ayam yang sudah ditepungi minimal 2 kg dan maksimal 3 kg (kondisi khusus 1/2-1 kg atur 150°C, matikan api jika muncul asap; tanda suhu turun/api mati = minyak berbusa).', isKritis: true },
+      { nomor: 7, teks: 'Goreng selama 12 menit dan goyangkan keranjang penggorengan setiap 3 menit agar tidak lengket & matang merata.', isKritis: true },
+      { nomor: 8, teks: 'Angkat, tiriskan minyak, lalu pindahkan ke kontainer/warmer menggunakan japitan ayam (dilarang dituang; kaca warmer dibuka sedikit 10 menit awal agar tidak mengembun). Ayak tepung jika sudah bergerigil (dilarang mengayak 1 saringan penuh sekaligus).' }
     ],
     autoQuestions: [
-      { tanya: 'Berapa suhu minyak deep fryer saat ayam potong dimasukkan?', kunci: 'Suhu minyak wajib stabil di 160°C.' },
-      { tanya: 'Berapa menit interval goyangan keranjang fryer saat penggorengan?', kunci: 'Digoyang setiap 3 menit (menit ke-3, 6, dan 9).' },
-      { tanya: 'Berapa durasi penggorengan ayam potong krispi?', kunci: 'Tepat 12 menit.' }
+      { tanya: 'Berapa setelan suhu kompor dan suhu termometer minyak saat menggoreng ayam krispi (2-3 kg), serta apa tandanya jika api mati?', kunci: 'Setelan kompor 175°C dan cek termometer minyak 160°C (jika rusak percikkan air, dilarang percikkan tepung). Tanda suhu turun/api mati adalah minyak berbusa saat menggoreng.' },
+      { tanya: 'Apa yang harus dilakukan jika minyak belum mencapai suhu tapi ayam sudah dicelup air?', kunci: 'Biarkan ayam tetap di keranjang pencelup (diangkat dari air, belum dimasukkan ke penepungan kedua) sampai suhu siap.' },
+      { tanya: 'Berapa lama waktu goreng ayam krispi dan setiap berapa menit keranjang digoyangkan?', kunci: 'Goreng selama 12 menit dan goyangkan keranjang penggorengan setiap 3 menit sekali.' }
     ]
   },
   {
@@ -361,38 +494,36 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     station: 'Station 2',
     stationLabel: 'Station 2',
     divisi: 'Kitchen',
-    stdDetik: 300,
-    targetWaktuMenit: 5.0,
+    stdDetik: 180,
+    targetWaktuMenit: 3.0,
     requiresOilTemp: false,
     requiresGramatur: false,
-    deskripsi: 'Membuat scramble egg lembut (creamy) menggunakan wajan anti-lengket dengan pengadukan cepat solet spiral.',
-    alatBahan: 'Alat: Wajan Teflon / Stainless, Spatula Silikon / Solet, Mangkuk Stainless, Garpu Kocok. Bahan: 2 butir Telur ayam segar, Margarin 1 sdt, Susu cair / Air 1 sdm, Garam & lada bubuk sejumput.',
+    deskripsi: 'Membuat Scramble Egg resmi HARA: 1 butir telur + 1/4 gr sendok takar mix garam + 1 sdm takar susu UHT, goreng di 3 sdm besi minyak baru api sedang sambil diaduk terus (1 telur = 2 porsi) sesuai HC-SOP-11-PKP.',
+    alatBahan: 'Alat: Mangkuk, Garpu/Pengocok, Wajan, Spatula, Sendok Besi, Sendok Takar 1/4 gr & 1 sdm, Toples Warmer Bawah, Piring Kecil. Bahan: 1 butir Telur, Mix garam 1/4 gr sendok takar, Susu UHT 1 sdm takar, Minyak goreng baru 3 sdm besi.',
     titikKritis: [
-      'Gunakan api kecil-sedang agar telur tidak cepat kering/gosong',
-      'Kocok telur bersama susu/garam hingga homogen sebelum masuk wajan',
-      'Aduk memutar lembut dari pinggir ke tengah hingga bertekstur lipatan lembut (creamy curd)',
-      'Angkat saat telur masih sedikit basah mengkilap (tidak overcooked)'
+      'Takaran baku: 1 butir telur + 1/4 gr sendok takar mix garam + 1 sdm takar susu UHT, kocok rata',
+      'Panaskan 3 sdm besi minyak goreng baru dengan api sedang',
+      'Masak sambil diaduk terus hingga berbentuk scramble',
+      '1 butir telur = 2 porsi; display di toples warmer bawah (bertahan 8 jam di showcase) atau platting di piring kecil'
     ],
     tahapanWaktu: {
-      persiapanMenit: 1.5,
-      prosesMasakMenit: 2.5,
-      finishingPlatingMenit: 1.0,
-      persiapanDetik: 90,
-      prosesMasakDetik: 150,
-      finishingPlatingDetik: 60,
-      keterangan: 'Prep: 1.5 mnt (Kocok telur & bumbu) | Masak: 2.5 mnt (Lelehkan margarin, orak-arik spiral api kecil) | Saji: 1 mnt (Pindah ke piring saji)'
+      persiapanMenit: 1.0,
+      prosesMasakMenit: 1.5,
+      finishingPlatingMenit: 0.5,
+      persiapanDetik: 60,
+      prosesMasakDetik: 90,
+      finishingPlatingDetik: 30,
+      keterangan: 'Prep: 1 mnt (Kocok 1 telur + 1/4g mix garam + 1 sdm UHT) | Masak: 1.5 mnt (3 sdm minyak baru api sedang, aduk terus) | Platting Piring Kecil: 30 dtk'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Pecahkan 2 butir telur ke mangkuk, beri sejumput garam, lada, dan 1 sdm susu/air, kocok rata.' },
-      { nomor: 2, teks: 'Panaskan wajan dengan 1 sdt margarin di atas api kecil hingga meleleh.' },
-      { nomor: 3, teks: 'Tuang kocokan telur ke dalam wajan panas.', isKritis: true },
-      { nomor: 4, teks: 'Tarik perlahan telur dari pinggir ke tengah membentuk gumpalan lembut (curd) secara kontinyu.', isKritis: true },
-      { nomor: 5, teks: 'Matikan api saat tekstur masih basah lembut dan berkilau (creamy), jangan biarkan kering kecokelatan.', isKritis: true },
-      { nomor: 6, teks: 'Pindahkan scramble egg ke wadah saji / piring pesanan.' }
+      { nomor: 1, teks: 'Pecahkan 1 butir telur ke wadah, tambahkan 1/4 gr sendok takar mix garam dan 1 sdm takar susu UHT, lalu kocok hingga rata.', isKritis: true },
+      { nomor: 2, teks: 'Panaskan 3 sdm besi minyak goreng baru di wajan dengan api sedang.', isKritis: true },
+      { nomor: 3, teks: 'Tuang kocokan telur dan masak sambil diaduk terus hingga matang berbentuk scramble.', isKritis: true },
+      { nomor: 4, teks: 'Angkat (1 telur = 2 porsi), simpan di toples display warmer bawah (bertahan 8 jam di showcase) atau platting langsung di piring kecil.' }
     ],
     autoQuestions: [
-      { tanya: 'Bagaimana tanda tingkat kematangan ideal Scramble Egg HARA?', kunci: 'Tekstur gumpalan lembut (creamy curd), basah mengkilap, dan tidak kering kecokelatan.' },
-      { tanya: 'Besaran api apa yang digunakan saat memasak Scramble Egg?', kunci: 'Api kecil hingga sedang agar kematangan merata tanpa membuat dasar telur mengeras.' }
+      { tanya: 'Sebutkan takaran bahan 1 kali masak Scramble Egg dan berapa porsi yang dihasilkan!', kunci: '1 butir telur + 1/4 gr sendok takar mix garam + 1 sdm takar susu UHT, dimasak dengan 3 sdm besi minyak baru. Hasilnya 2 porsi.' },
+      { tanya: 'Di mana Scramble Egg didisplay dan berapa lama daya tahannya di showcase?', kunci: 'Didisplay dalam toples di warmer bawah; di showcase bertahan maksimal 8 jam.' }
     ]
   },
   {
@@ -404,38 +535,39 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     station: 'Station 2',
     stationLabel: 'Station 2',
     divisi: 'Kitchen',
-    stdDetik: 1800,
-    targetWaktuMenit: 30.0,
+    stdDetik: 360,
+    targetWaktuMenit: 6.0,
     requiresOilTemp: false,
-    requiresGramatur: false,
-    deskripsi: 'Membuat bayam krispi (spinach) renyah gurih tahan lama melalui proses sortasi daun, pencelupan adonan, dan penggorengan suhu 150°C.',
-    alatBahan: 'Alat: Wajan Besar / Deep Fryer, Peniris Minyak Kawat, Nampan Pendingin, Toples Kedap Udara. Bahan: Daun bayam segar lebar (kering bebas air), Tepung adonan spinach bumbu, Minyak goreng.',
+    requiresGramatur: true,
+    targetGramatur: 100,
+    gramaturLabel: '100g bayam petik / 2,5g bumbu kentang',
+    deskripsi: 'Membuat Bayam Goreng (Spinach) resmi HARA: 100 gr daun bayam petik dicuci & diiris tipis, goreng langsung di wajan 500 ml minyak api sedang selama 90 detik (1,5 menit), tabur bumbu kentang 1/2 sdt (2,5 gr), platting piring kecil sesuai HC-SOP-11-PKP.',
+    alatBahan: 'Alat: Pisau & Talenan, Wajan, Saringan Minyak, Sendok Takar 1/2 sdt (2,5 gr) & 1 sdm, Toples Warmer Bawah, Piring Kecil. Bahan: Daun bayam petik 100 gr, Minyak goreng 500 ml, Bumbu kentang 1/2 sdt (2,5 gr).',
     titikKritis: [
-      'Daun bayam wajib benar-benar kering dari air cuci sebelum masuk adonan tepung',
-      'Suhu minyak stabil di 150°C',
-      'Goreng hingga buih minyak mereda dan daun kaku renyah kehijauan (tidak gosong)',
-      'Tiriskan minyak sempurna dan dinginkan sebelum disimpan di wadah kedap'
+      'Petik 100 gr daun bayam, cuci bersih lalu iris tipis-tipis (tanpa adonan tepung)',
+      'Goreng di wajan berisi 500 ml minyak dengan api sedang tepat 90 detik (1,5 menit) sampai kering',
+      'Tiriskan minyak lalu taburi 1/2 sdt (2,5 gr) bumbu kentang',
+      '1 porsi = 2 sdm takar; display di toples warmer bawah (max 1x24 jam suhu ruang) atau platting di piring kecil'
     ],
     tahapanWaktu: {
-      persiapanMenit: 15.0,
-      prosesMasakMenit: 20.0,
-      finishingPlatingMenit: 5.0,
-      persiapanDetik: 900,
-      prosesMasakDetik: 1200,
-      finishingPlatingDetik: 300,
-      keterangan: 'Prep: 15 mnt (Petik daun, cuci, keringkan total & racik adonan) | Masak: 20 mnt (Goreng batch per batch suhu 150C) | Saji: 5 mnt (Tiriskan minyak & simpan kedap)'
+      persiapanMenit: 3.0,
+      prosesMasakMenit: 1.5,
+      finishingPlatingMenit: 1.5,
+      persiapanDetik: 180,
+      prosesMasakDetik: 90,
+      finishingPlatingDetik: 90,
+      keterangan: 'Prep: 3 mnt (Cuci & iris tipis 100g bayam petik) | Goreng: 90 dtk (500 ml minyak api sedang) | Finishing: 1.5 mnt (Tiriskan, tabur 2,5g bumbu kentang & platting piring kecil)'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Pilih daun bayam yang utuh dan lebar, cuci bersih lalu tiriskan sampai daun BENAR-BENAR KERING.', isKritis: true },
-      { nomor: 2, teks: 'Siapkan adonan tepung bumbu spinach dengan kekentalan sedang.' },
-      { nomor: 3, teks: 'Celupkan lembaran daun bayam satu per satu ke dalam adonan tepung tipis merata.' },
-      { nomor: 4, teks: 'Masukkan daun bayam ke minyak panas suhu 150°C.', isKritis: true },
-      { nomor: 5, teks: 'Goreng hingga buih minyak tenang dan daun berubah menjadi renyah kaku berwarna hijau cerah keemasan.', isKritis: true },
-      { nomor: 6, teks: 'Angkat dan tiriskan di atas peniris minyak kawat, dinginkan sebelum dimasukkan ke toples penyimpanan.' }
+      { nomor: 1, teks: 'Siapkan 100 gr daun bayam petik, cuci bersih, tiriskan lalu iris tipis-tipis.' },
+      { nomor: 2, teks: 'Panaskan 500 ml minyak goreng di wajan menggunakan api sedang.' },
+      { nomor: 3, teks: 'Masukkan irisan daun bayam dan goreng selama 90 detik (1,5 menit) sampai kering krispi.', isKritis: true },
+      { nomor: 4, teks: 'Angkat dan tiriskan minyak hingga tuntas, lalu taburkan 1/2 sdt (2,5 gr) bumbu kentang dan aduk rata.', isKritis: true },
+      { nomor: 5, teks: 'Display dalam toples di warmer bawah (max 1x24 jam suhu ruang) atau platting 1 porsi = 2 sdm takar di piring kecil.' }
     ],
     autoQuestions: [
-      { tanya: 'Mengapa daun bayam wajib dikeringkan total sebelum masuk ke adonan tepung?', kunci: 'Jika masih basah, adonan tepung tidak menempel rata dan minyak akan meletup-letup keras saat digoreng.' },
-      { tanya: 'Berapa suhu minyak ideal untuk menggoreng bayam krispi (spinach)?', kunci: '150°C agar renyah tanpa membuat daun gosong gelap.' }
+      { tanya: 'Berapa volume minyak, lama goreng, dan takaran bumbu untuk Bayam Goreng (Spinach)?', kunci: '500 ml minyak di wajan api sedang, digoreng selama 90 detik (1,5 menit), lalu ditaburi 1/2 sdt (2,5 gr) bumbu kentang.' },
+      { tanya: 'Berapa takaran penyajian 1 porsi Bayam Goreng (Spinach) di piring?', kunci: '1 porsi = 2 sdm takar disajikan di piring kecil.' }
     ]
   },
   {
@@ -447,38 +579,37 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     station: 'Station 2',
     stationLabel: 'Station 2',
     divisi: 'Geprek',
-    stdDetik: 600,
-    targetWaktuMenit: 10.0,
+    stdDetik: 300,
+    targetWaktuMenit: 5.0,
     requiresOilTemp: false,
     requiresGramatur: false,
-    deskripsi: 'Rebus mi Indomie kenyal pas 3 menit, campur bumbu di piring saji, tata ayam geprek hangat di atas mi dengan 2 slice timun.',
-    alatBahan: 'Alat: Panci Rebus Mi, Saringan Peniris Mi, Piring Saji / Box, Cobek Batu & Ulekan. Bahan: 1 bungkus Indomie Goreng, 1 pcs Ayam krispi hangat, Cabai rawit & bumbu geprek, 2 slice Timun segar.',
+    deskripsi: 'Sesuai HC-SOP-11-PKP (Indomie & Platting Makanan): Rebus 500 ml air mendidih, masukkan Indomie ± 2 menit, saring & dinginkan, aduk di mangkok bumbu; platting bersebelahan dengan ayam geprek (cabai + tomat + 1 ml mix garam & terasi) di piring besar + 2 slice timun segar di samping ayam.',
+    alatBahan: 'Alat: Panci Rebus, Saringan Mi, Mangkok Aduk, Cobek & Ulekan, Sendok Ukur 1 ml, Piring Besar. Bahan: 500 ml Air, 1 bungkus Indomie, 1 pcs Ayam krispi hangat, Cabai rawit + sedikit tomat + 1 ml bumbu geprek (mix garam & terasi), 2 slice Timun segar.',
     titikKritis: [
-      'Durasi rebus mi tepat 3 menit (tekstur kenyal al-dente, tidak benyek/lembek)',
-      'Tiriskan mi hingga tidak ada air rebusan yang terbawa ke piring bumbu',
-      'Aduk mi dengan bumbu instan Indomie secara merata',
-      'Tata ayam geprek di atas mi dengan posisi menarik dan sertakan 2 slice timun'
+      'Rebus 500 ml air sampai mendidih, masukkan Indomie dan diamkan ± 2 menit sampai matang (tidak overcooked)',
+      'Saring dan dinginkan sebentar lalu pindahkan ke mangkok berisi bumbu Indomie, aduk merata',
+      'Ulek cabai rawit + sedikit tomat + 1 ml bumbu geprek (mix garam & terasi) lalu geprek ayam krispi hangat merata',
+      'Platting di piring besar: tata Indomie & ayam geprek bersebelahan rapi + 2 slice timun segar DI SAMPING ayam geprek'
     ],
     tahapanWaktu: {
-      persiapanMenit: 2.0,
-      prosesMasakMenit: 6.0,
-      finishingPlatingMenit: 2.0,
-      persiapanDetik: 120,
-      prosesMasakDetik: 360,
-      finishingPlatingDetik: 120,
-      keterangan: 'Prep: 2 mnt (Didihkan air rebusan, buka bumbu di piring) | Masak: 6 mnt (Rebus mi 3 mnt + uleg sambal & geprek ayam) | Saji: 2 mnt (Aduk mi, tata ayam geprek di atasnya + timun)'
+      persiapanMenit: 1.0,
+      prosesMasakMenit: 3.0,
+      finishingPlatingMenit: 1.0,
+      persiapanDetik: 60,
+      prosesMasakDetik: 180,
+      finishingPlatingDetik: 60,
+      keterangan: 'Prep: 1 mnt (Didihkan 500 ml air & tuang bumbu di mangkok) | Masak: 3 mnt (Rebus ± 2 mnt + geprek ayam) | Platting piring besar + 2 slice timun: 1 mnt'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Buka bumbu Indomie (minyak, kecap, saus, bumbu bubuk) ke atas piring saji.' },
-      { nomor: 2, teks: 'Didihkan air di panci mi, masukkan mi Indomie dan pasang timer tepat 3 menit.', isKritis: true },
-      { nomor: 3, teks: 'Sembari mi direbus, siapkan sambal di cobek dan geprek ayam krispi hangat.' },
-      { nomor: 4, teks: 'Angkat mi, tiriskan airnya hingga tuntas, lalu tuang ke piring yang sudah berisi bumbu.', isKritis: true },
-      { nomor: 5, teks: 'Aduk mi hingga bumbu tercampur rata merata ke setiap helai mi.' },
-      { nomor: 6, teks: 'Tata ayam geprek di atas mi goreng dan letakkan 2 slice timun segar di sampingnya.' }
+      { nomor: 1, teks: 'Rebus 500 ml air di dalam panci sampai mendidih.' },
+      { nomor: 2, teks: 'Masukkan Indomie ke dalam panci air mendidih dan diamkan ± 2 menit sampai matang.', isKritis: true },
+      { nomor: 3, teks: 'Saring dan dinginkan sebentar, lalu pindahkan ke mangkok yang sudah berisi bumbu Indomie dan aduk hingga merata.', isKritis: true },
+      { nomor: 4, teks: 'Ulek cabai rawit sesuai pesanan, sedikit tomat segar, dan 1 ml bumbu geprek (mix garam & terasi) di cobek batu, lalu geprek ayam krispi hangat hingga merata.' },
+      { nomor: 5, teks: 'Platting di piring besar: tata Indomie dan ayam geprek bersebelahan rapi, lalu tambahkan 2 slice timun segar DI SAMPING ayam geprek.', isKritis: true }
     ],
     autoQuestions: [
-      { tanya: 'Berapa durasi perebusan mi Indomie yang terstandar SOP?', kunci: 'Tepat 3 menit agar tekstur mi tetap kenyal al-dente dan tidak lembek.' },
-      { tanya: 'Di mana bumbu instan Indomie dicampur?', kunci: 'Bumbu dicampur langsung di piring saji, bukan di dalam panci rebusan air.' }
+      { tanya: 'Berapa volume air dan durasi perebusan Indomie sesuai SOP Masak & Rebus?', kunci: '500 ml air mendidih, diamkan ± 2 menit sampai matang.' },
+      { tanya: 'Bagaimana standar platting Indomie Ayam Geprek di atas piring saji?', kunci: 'Disajikan di piring besar dengan Indomie dan ayam geprek ditata bersebelahan serta ditambah 2 slice timun segar di samping ayam.' }
     ]
   },
   {
@@ -495,14 +626,14 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     requiresOilTemp: false,
     requiresGramatur: true,
     targetGramatur: 30,
-    gramaturLabel: '30g bumbu celup / potong',
-    deskripsi: 'Rendam ayam hangat 1 menit dalam bumbu Nashville, tiriskan, alas plastik khusus nashville di box, tabur Boncabe 1g.',
-    alatBahan: 'Alat: Wadah Celupan Nashville Stainless, Rak Peniris, Capitan Ayam, Sendok Takar 1ml, Box Makanan, Plastik Alas Nashville. Bahan: 1 pcs Ayam krispi hangat, Bumbu celupan Nashville (Biru Lv1/Kuning Lv2/Merah Lv3) 30g, Boncabe 1g (sendok 1ml).',
+    gramaturLabel: '30g celupan + 1g boncabe',
+    deskripsi: 'Sesuai HC-SOP-11-PKP (Pencelupan Hot Nashville & Platting Makanan): 30 gr celupan sesuai level (Biru Lv 1, Kuning Lv 2, Merah Lv 3), aduk bumbu & minyaknya, diamkan ayam 1 menit, tiriskan di peniris nashville, platting di piring besar + tabur boncabe 1 gr (sendok takar 1 ml) + saus botolan, waktu penyajian 2 menit.',
+    alatBahan: 'Alat: Wadah Celupan Nashville, Wadah Kecil Boncabe, Japitan Ayam, Peniris Nashville, Sendok Takar 1 gr (1 ml), Piring Besar. Bahan: 1 pcs Ayam krispi matang, 30 gr bumbu celupan Hot Nashville (Biru Lv 1 / Kuning Lv 2 / Merah Lv 3; simpan suhu ruang tertutup rapat, 1 bks = 700 gr), Boncabe 1 gr, Saus botolan.',
     titikKritis: [
-      'Kode warna wadah: Biru (Lv1), Kuning (Lv2), Merah (Lv3)',
-      'Rendam ayam tepat 1 menit agar bumbu pedas meresap ke pori-pori tepung',
-      'Kemasan Take-Away WAJIB menggunakan Plastik Alas Nashville (bukan kertas nasi biasa)',
-      'Tabur Boncabe 1g takaran sendok ukur 1ml'
+      'Siapkan 30 gr celupan Hot Nashville sesuai level (Biru Lv 1, Kuning Lv 2, Merah Lv 3) dan aduk bumbu beserta minyaknya hingga rata (simpan di suhu ruang biasa tertutup rapat)',
+      'Masukkan ayam krispi dan diamkan tepat 1 menit, lalu angkat & tiriskan di peniris nashville sampai minyak berkurang',
+      'Taburkan boncabe 1 gr (sendok takar 1 ml) secara merata (waktu penyajian 2 menit)',
+      'Platting rapi di piring besar + saus botolan (jika ada extra scramble/spinach diletakkan di samping ayam di atas piring)'
     ],
     tahapanWaktu: {
       persiapanMenit: 0.5,
@@ -511,19 +642,18 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
       persiapanDetik: 30,
       prosesMasakDetik: 60,
       finishingPlatingDetik: 30,
-      keterangan: 'Prep: 30s (Aduk bumbu & siapkan box alas plastik) | Masak: 60s (Rendam ayam 1 mnt) | Saji: 30s (Tiriskan & tabur boncabe 1g)'
+      keterangan: 'Prep: 30 dtk (Aduk 30g bumbu & minyak) | Rendam: 1 mnt | Tiriskan, platting piring & tabur boncabe 1g: 30 dtk'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Ambil ayam krispi hangat dari warmer.' },
-      { nomor: 2, teks: 'Aduk bumbu celupan Nashville sesuai level (Biru Lv1, Kuning Lv2, Merah Lv3) di wadah stainless.' },
-      { nomor: 3, teks: 'Celupkan dan rendam ayam krispi selama tepat 1 menit agar bumbu meresap.', isKritis: true },
-      { nomor: 4, teks: 'Angkat ayam, letakkan di rak peniris sebentar agar tetesan minyak berlebih berkurang.' },
-      { nomor: 5, teks: 'Siapkan box yang telah dialasi 1 LEMBAR PLASTIK ALAS NASHVILLE.', isKritis: true },
-      { nomor: 6, teks: 'Letakkan ayam di atas plastik alas, lalu taburkan Boncabe 1g (sendok 1ml) secara merata di atasnya.', isKritis: true }
+      { nomor: 1, teks: 'Ambil 1 pcs ayam krispi matang sesuai pesanan dari warmer.' },
+      { nomor: 2, teks: 'Siapkan 30 gr bumbu celupan Hot Nashville sesuai level (Biru Lv 1, Kuning Lv 2, Merah Lv 3) lalu aduk bumbu dan minyaknya hingga rata.', isKritis: true },
+      { nomor: 3, teks: 'Masukkan ayam ke dalam bumbu celupan dan diamkan selama 1 menit, kemudian angkat dan tiriskan di peniris nashville sampai minyak berkurang.', isKritis: true },
+      { nomor: 4, teks: 'Platting ayam di atas piring besar (sajikan dengan saus botolan; jika ada extra scramble/spinach tata di samping ayam).', isKritis: true },
+      { nomor: 5, teks: 'Taburkan boncabe 1 gr (sendok takar 1 ml) secara merata di atas ayam lalu siap disajikan (total waktu penyajian 2 menit). Tutup rapat kembali wadah bumbu di suhu ruang biasa.', isKritis: true }
     ],
     autoQuestions: [
-      { tanya: 'Berapa lama durasi perendaman ayam krispi di dalam bumbu celupan Nashville?', kunci: 'Tepat 1 menit.' },
-      { tanya: 'Mengapa box kemasan Nashville wajib dialasi lembaran Plastik Alas Nashville khusus?', kunci: 'Karena bumbu Nashville mengandung racikan minyak bumbu pekat yang dapat tembus/merusak kertas nasi biasa.' }
+      { tanya: 'Berapa gram bumbu celupan, lama perendaman, dan takaran boncabe untuk Ayam Hot Nashville potong?', kunci: '30 gr bumbu celupan, diamkan 1 menit, dan tabur boncabe 1 gr (sendok takar 1 ml) merata.' },
+      { tanya: 'Sebutkan kode warna level kepedasan Hot Nashville dan cara penyimpanan bumbunya!', kunci: 'Biru = Level 1, Kuning = Level 2, Merah = Level 3; bumbu disimpan di suhu ruang biasa dalam wadah tertutup rapat (1 bungkus 700 gr).' }
     ]
   },
   {
@@ -539,13 +669,13 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     targetWaktuMenit: 5.0,
     requiresOilTemp: false,
     requiresGramatur: false,
-    deskripsi: 'Ayam krispi utuh tanpa digeprek, lumuri saus mentai merata di permukaan kulit krispi, bakar torch hingga kecokelatan harum di atas piring stainless.',
-    alatBahan: 'Alat: Piring Stainless / Nampan Torch Tahan Panas, Gas Portable & Torch, Capitan Ayam, Piring Saji / Box Kemasan. Bahan: 1 pcs Ayam krispi hangat utuh, Saus Mentai HARA (chiller), 2 slice Timun segar.',
+    deskripsi: 'Sesuai SOP-AyamSausMentai-01 (11 Mei 2026): Letakkan ayam krispi utuh di atas COBEK BATU (tanpa digeprek), beri saus mentai merata, bakar dengan gas torch di atas cobek hingga sedikit kecokelatan harum, lalu pindahkan memakai 2 BUAH SOLET ke piring besar + 2 slice timun di samping ayam.',
+    alatBahan: 'Alat: Cobek Batu, Gas Portable & Torch, Capitan Ayam, 2 Buah Solet, Piring Besar. Bahan: 1 pcs Ayam krispi hangat utuh, Saus Mentai HARA (showcase, masa simpan 5 hari), 2 slice Timun segar.',
     titikKritis: [
-      'Ayam krispi UTUH TIDAK DIGEPREK untuk menjaga kerenyahan kulit',
-      'Oles saus mentai merata menutupi punggung ayam krispi',
-      'Bakar torch di atas piring stainless tahan panas hingga saus berkaramelisasi',
-      'Sertakan 2 slice timun segar'
+      'Ayam krispi disajikan UTUH (tidak digeprek) dan diletakkan di atas COBEK BATU saat pemberian saus & torch',
+      'Bakar saus mentai dengan gas torch merata hingga sedikit kecokelatan & harum (dilarang torch di atas piring)',
+      'WAJIB gunakan 2 buah solet saat memindahkan ayam ke piring besar agar tetap utuh tidak rusak',
+      'Sertakan 2 slice timun segar di samping ayam; daya simpan Saus Mentai di showcase maksimal 5 hari dari pengiriman produksi'
     ],
     tahapanWaktu: {
       persiapanMenit: 1.0,
@@ -554,19 +684,17 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
       persiapanDetik: 60,
       prosesMasakDetik: 180,
       finishingPlatingDetik: 60,
-      keterangan: 'Prep: 1 mnt (Siapkan ayam warmer & saus mentai) | Masak: 3 mnt (Oles saus mentai, bakar torch hingga harum) | Saji: 1 mnt (Pindah ke piring/box + 2 timun)'
+      keterangan: 'Prep: 1 mnt | Saus Mentai & Torch di Cobek Batu: 3 mnt | Pindah 2 Solet ke piring + 2 slice timun: 1 mnt'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Ambil ayam krispi hangat utuh dari etalase warmer menggunakan capitan.' },
-      { nomor: 2, teks: 'Letakkan ayam krispi di atas piring stainless tahan api (AYAM KRISPI MENTAI TIDAK DIGEPREK).', isKritis: true },
-      { nomor: 3, teks: 'Tuangkan Saus Mentai secukupnya secara merata menutupi punggung kulit krispi.' },
-      { nomor: 4, teks: 'Nyalakan gas torch, arahkan api ke permukaan saus mentai hingga saus bergelembung harum kecokelatan.', isKritis: true },
-      { nomor: 5, teks: 'Pindahkan ayam krispi saus mentai ke piring saji atau box kemasan secara rapi.' },
-      { nomor: 6, teks: 'Tambahkan 2 slice timun segar di samping ayam.', isKritis: true }
+      { nomor: 1, teks: 'Ambil ayam krispi hangat utuh sesuai pesanan, letakkan di atas COBEK BATU (TIDAK DIGEPREK).', isKritis: true },
+      { nomor: 2, teks: 'Tambahkan Saus Mentai (simpan showcase, masa simpan maks 5 hari) secara merata di permukaan kulit ayam.' },
+      { nomor: 3, teks: 'Bakar saus mentai menggunakan gas torch di atas cobek batu hingga sedikit kecokelatan dan beraroma harum merata.', isKritis: true },
+      { nomor: 4, teks: 'Pindahkan ayam krispi mentai menggunakan 2 BUAH SOLET ke piring besar secara rapi + 2 slice timun segar di samping ayam.', isKritis: true }
     ],
     autoQuestions: [
-      { tanya: 'Apakah ayam pada menu Krispi Mentai digeprek di cobek?', kunci: 'TIDAK DIGEPREK. Ayam disajikan utuh renyah untuk menjaga tekstur krispi kulitnya.' },
-      { tanya: 'Di atas wadah apa proses membakar torch saus mentai dilakukan?', kunci: 'Di atas piring/nampan stainless tahan api, dilarang di dalam box kertas.' }
+      { tanya: 'Di mana ayam Krispi Mentai diletakkan saat di-torch dan alat apa untuk memindahkannya?', kunci: 'Diletakkan utuh (tidak digeprek) di atas cobek batu saat di-torch, lalu dipindahkan ke piring saji menggunakan 2 buah solet.' },
+      { tanya: 'Berapa hari daya simpan Saus Mentai di dalam showcase?', kunci: '5 hari sejak pengiriman dari produksi Central Kitchen.' }
     ]
   },
   {
@@ -582,13 +710,13 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     targetWaktuMenit: 7.0,
     requiresOilTemp: false,
     requiresGramatur: false,
-    deskripsi: 'Ayam digeprek dan dipadatkan di atas cobek batu, lumuri saus mentai, bakar torch hingga kecokelatan harum, angkat pakai 2 SOLET.',
-    alatBahan: 'Alat: Cobek Batu & Ulekan, Gas Portable & Torch, Capitan Ayam, DUA BUAH SOLET (Wajib 2 pcs), Piring Saji / Box Kemasan. Bahan: 1 pcs Ayam krispi hangat, Bumbu sambal geprek, Saus Mentai HARA (chiller), 2 slice Timun segar.',
+    deskripsi: 'Sesuai SOP-AyamSausMentai-01 (11 Mei 2026): Ulek sambal (cabai + tomat + 1 ml mix garam & terasi), geprek ayam lalu sisihkan & padatkan perlahan di cobek batu, lumuri saus mentai, bakar gas torch di atas cobek hingga sedikit kecokelatan, angkat memakai 2 BUAH SOLET ke piring besar + 2 slice timun di samping ayam.',
+    alatBahan: 'Alat: Cobek Batu & Ulekan, Sendok Ukur 1 ml, Gas Portable & Torch, Capitan Ayam, 2 Buah Solet, Piring Besar. Bahan: 1 pcs Ayam krispi hangat, Cabai rawit + sedikit tomat + 1 ml bumbu geprek (mix garam & terasi), Saus Mentai HARA (showcase, masa simpan 5 hari), 2 slice Timun segar.',
     titikKritis: [
-      'Padatkan ayam geprek di cobek sebelum dilumuri saus mentai agar saus tidak jatuh ke sela',
-      'Bakar torch WAJIB di atas COBEK BATU (dilarang keras di dalam box kertas/plastik)',
-      'Wajib menggunakan DUA BUAH SOLET untuk mengangkat ayam agar tidak patah/hancur',
-      'Sertakan 2 slice timun segar'
+      'Sisihkan & padatkan ayam geprek perlahan di cobek batu agar rapi sebelum dilumuri saus mentai',
+      'Bakar gas torch WAJIB di atas cobek batu hingga permukaan saus sedikit kecokelatan harum (dilarang torch di atas piring)',
+      'WAJIB gunakan 2 buah solet saat mengangkat ayam ke piring besar agar tetap utuh tidak hancur',
+      'Wajib sertakan 2 slice timun segar di samping ayam; daya simpan Saus Mentai di showcase 5 hari dari pengiriman produksi'
     ],
     tahapanWaktu: {
       persiapanMenit: 1.0,
@@ -597,20 +725,17 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
       persiapanDetik: 60,
       prosesMasakDetik: 270,
       finishingPlatingDetik: 90,
-      keterangan: 'Prep: 1 mnt (Siapkan ayam, bumbu sambal, torch & 2 solet) | Masak: 4.5 mnt (Uleg sambal, geprek ayam, oles mentai, bakar torch di cobek) | Saji: 1.5 mnt (Angkat dgn 2 SOLET ke box + 2 timun)'
+      keterangan: 'Prep: 1 mnt | Geprek, Padatkan, Mentai & Torch di Cobek: 4.5 mnt | Angkat 2 Solet ke piring + 2 slice timun: 1.5 mnt'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Siapkan bumbu sambal geprek di cobek batu sesuai pesanan, ulek halus.' },
-      { nomor: 2, teks: 'Ambil ayam krispi dari warmer, geprek hingga memar merata di atas sambal.' },
-      { nomor: 3, teks: 'Kumpulkan remahan ayam geprek, lalu PADATKAN PERLAHAN dengan bentuk rapi di atas cobek.', isKritis: true },
-      { nomor: 4, teks: 'Tambahkan Saus Mentai secukupnya secara merata di atas permukaan ayam yang telah dipadatkan.' },
-      { nomor: 5, teks: 'Arahkan api gas torch ke permukaan saus mentai DI ATAS COBEK BATU hingga harum kecokelatan.', isKritis: true },
-      { nomor: 6, teks: 'Ambil DUA BUAH SOLET, selipkan di bawah ayam geprek mentai dari kedua sisi, lalu angkat produk secara hati-hati ke atas piring saji / box kemasan.', isKritis: true },
-      { nomor: 7, teks: 'Tambahkan 2 slice timun segar di samping ayam geprek.' }
+      { nomor: 1, teks: 'Siapkan bumbu sambal geprek di cobek batu: cabai rawit sesuai pesanan + sedikit tomat segar + 1 ml sendok ukur (1/4 sdt) bumbu geprek (mix garam & terasi), ulek hingga halus.' },
+      { nomor: 2, teks: 'Geprek ayam krispi hangat hingga merata, lalu sisihkan dan padatkan perlahan agar rapi dan mudah dipindahkan.', isKritis: true },
+      { nomor: 3, teks: 'Tambahkan Saus Mentai (showcase, masa simpan maks 5 hari) merata di atas ayam, lalu bakar menggunakan gas torch di atas cobek batu hingga sedikit kecokelatan harum.', isKritis: true },
+      { nomor: 4, teks: 'Angkat ayam geprek mentai menggunakan 2 BUAH SOLET ke piring besar secara rapi, lalu tambahkan 2 slice timun segar di samping ayam.', isKritis: true }
     ],
     autoQuestions: [
-      { tanya: 'Mengapa kru DIWAJIBKAN menggunakan 2 buah solet saat memindahkan Ayam Geprek Mentai?', kunci: 'Agar daging ayam yang telah dipadatkan dan dilumuri saus mentai leleh tidak patah/hancur saat dipindahkan.' },
-      { tanya: 'Mengapa ayam geprek wajib dipadatkan perlahan sebelum diberi saus mentai?', kunci: 'Agar saus mentai tidak merembes jatuh ke dasar cobek dan permukaan atas menjadi bidang yang rapi untuk dibakar torch.' }
+      { tanya: 'Mengapa memindahkan Ayam Geprek Mentai harus menggunakan 2 buah solet?', kunci: 'Agar ayam yang sudah digeprek dan dipadatkan bersama saus mentai tetap utuh rapi dan tidak patah/hancur.' },
+      { tanya: 'Berapa lama daya simpan Saus Mentai di showcase pendingin?', kunci: '5 hari sejak pengiriman dari produksi Central Kitchen.' }
     ]
   },
   {
@@ -626,13 +751,13 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     targetWaktuMenit: 4.0,
     requiresOilTemp: false,
     requiresGramatur: false,
-    deskripsi: 'Ayam krispi utuh dibakar di grill pan dengan 2x pencelupan bumbu krisbar tanpa digeprek, aroma smokey manis gurih.',
-    alatBahan: 'Alat: Wajan Grill Pan Bergerigi, Kompor Gas, Capitan Ayam Panjang, Wadah Bumbu Krisbar Stainless, Piring Saji / Box. Bahan: 1 pcs Ayam krispi hangat, Bumbu Krisbar resmi HARA, 2 slice Timun segar.',
+    deskripsi: 'Sesuai HC-SOP-11-PKP (Ayam Krisbar Potong & Utuh): Panaskan grill pan krisbar api sedang, celup ayam krispi matang ke bumbu krisbar lalu bakar sampai kecokelatan (WAJIB 2x celup & 2x bakar), platting utuh tanpa digeprek di piring besar + 2 slice timun di samping ayam; cuci grill pan setiap 3x pemakaian pakai busa kasar (dilarang kawat).',
+    alatBahan: 'Alat: Kompor & Wajan Grill Pan Krisbar, Capitan Ayam, Wadah Bumbu Krisbar Bertutup, Saringan Bumbu, Piring Besar. Bahan: 1 pcs Ayam krispi matang, Bumbu Krisbar resmi HARA, 2 slice Timun segar.',
     titikKritis: [
-      'Wajib 2x pencelupan bumbu krisbar dan 2x pembakaran di grill pan',
-      'Ayam disajikan utuh (tidak digeprek di cobek)',
-      'Bakar sambil ditekan perlahan hingga bumbu terkaramelisasi',
-      'Sertakan 2 slice timun segar'
+      'Panaskan grill pan krisbar api sedang & aduk perlahan bumbu krisbar; WAJIB 2x celup ke bumbu krisbar & 2x bakar di grill pan sampai kecokelatan harum',
+      'Platting utuh (tanpa digeprek) di piring besar + 2 slice timun segar di samping ayam',
+      'Saring bumbu krisbar tiap pergantian shift/closing/saat banyak remahan, tutup wadah selama pemakaian (terbuka simpan showcase, belum terbuka simpan freezer 1 bulan)',
+      'Cuci Grill Pan Krisbar setiap 3 kali pemakaian menggunakan air dan busa kasar (DILARANG menggunakan busa kawat)'
     ],
     tahapanWaktu: {
       persiapanMenit: 0.5,
@@ -641,18 +766,17 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
       persiapanDetik: 30,
       prosesMasakDetik: 180,
       finishingPlatingDetik: 30,
-      keterangan: 'Prep: 30s (Panaskan grill pan, aduk bumbu) | Masak: 3 mnt (Celup 1 -> bakar -> celup 2 -> bakar) | Saji: 30s (Pindah ke piring + 2 timun)'
+      keterangan: 'Prep: 30 dtk (Panaskan grill pan & aduk bumbu) | Celup & Bakar Grill 2x: 3 mnt | Platting piring besar utuh + 2 timun: 30 dtk'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Panaskan wajan grill pan dengan api sedang.' },
-      { nomor: 2, teks: 'Celupkan ayam krispi hangat ke wadah bumbu krisbar (Pencelupan ke-1), lalu bakar di grill pan selama 1.5 menit.', isKritis: true },
-      { nomor: 3, teks: 'Angkat ayam, celupkan kembali ke wadah bumbu krisbar (Pencelupan ke-2), lalu bakar ulang selama 1-1.5 menit hingga harum smokey terkaramelisasi.', isKritis: true },
-      { nomor: 4, teks: 'Angkat ayam krisbar utuh langsung ke piring saji / box beralas kertas nasi (tanpa digeprek).', isKritis: true },
-      { nomor: 5, teks: 'Tambahkan 2 slice timun segar di samping ayam.' }
+      { nomor: 1, teks: 'Panaskan wajan Grill Pan Krisbar dengan api sedang; buka wadah bumbu krisbar dan aduk perlahan agar karamel tidak mengendap.' },
+      { nomor: 2, teks: 'Ambil ayam krispi matang dari warmer, celupkan ke bumbu krisbar (pencelupan ke-1), lalu bakar menggunakan grill krisbar sampai berwarna kecokelatan.', isKritis: true },
+      { nomor: 3, teks: 'Angkat dan celupkan kembali ke bumbu krisbar (total WAJIB 2x pencelupan) lalu bakar kembali hingga kecokelatan harum.', isKritis: true },
+      { nomor: 4, teks: 'Platting utuh (tanpa digeprek) di piring besar lalu tambahkan 2 slice timun segar di samping ayam.', isKritis: true },
+      { nomor: 5, teks: 'Tutup kembali wadah bumbu krisbar (saring tiap pergantian shift/closing/banyak remahan; terbuka di showcase, belum terbuka di freezer 1 bulan) dan cuci Grill Pan Krisbar setiap 3x pemakaian pakai busa kasar (DILARANG busa kawat).' }
     ],
     autoQuestions: [
-      { tanya: 'Apa perbedaan Krisbar Ori dengan Krisbar Geprek?', kunci: 'Krisbar Ori disajikan utuh langsung di piring/box tanpa digeprek di cobek sambal.' },
-      { tanya: 'Berapa kali pencelupan bumbu krisbar yang wajib dilakukan?', kunci: 'Wajib 2 kali pencelupan dan 2 kali pembakaran di atas grill pan.' }
+      { tanya: 'Berapa kali ayam Krisbar dicelup ke bumbu krisbar dan bagaimana cara perawatan grill pan-nya?', kunci: 'Wajib 2 kali celup dan 2 kali bakar di grill pan sampai kecokelatan; Grill Pan wajib dicuci setiap 3x pemakaian dengan air & busa kasar (dilarang busa kawat).' }
     ]
   },
   {
@@ -668,39 +792,32 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     targetWaktuMenit: 4.0,
     requiresOilTemp: false,
     requiresGramatur: false,
-    deskripsi: 'Ayam krispi utuh disajikan di piring/box, aduk saus ayoli pakai GARPU hingga emulsi menyatu, tuang segar di atas ayam krispi.',
-    alatBahan: 'Alat: Piring Saji / Box Kemasan, Capitan Ayam, GARPU PENGADUK (Wajib). Bahan: 1 pcs Ayam krispi hangat utuh, 1 cup Saus Ayoli (chili oil & mayones), 2 slice Timun segar.',
+    deskripsi: 'Sesuai SOP-SausAyoli-01 (13 Mei 2026): Ayam krispi utuh diletakkan di piring besar, aduk 1 cup saus ayoli (chili oil + mayones) memakai GARPU hingga rata, tuang segar tanpa dibakar torch + 2 slice timun di samping ayam.',
+    alatBahan: 'Alat: Piring Besar, Capitan Ayam, Garpu Pengaduk. Bahan: 1 pcs Ayam krispi utuh, 1 cup Saus Ayoli (showcase, masa simpan 5 hari), 2 slice Timun segar.',
     titikKritis: [
-      'Ayam krispi disajikan utuh (tidak digeprek)',
-      'Wajib aduk saus ayoli menggunakan GARPU hingga emulsi chili oil dan mayo menyatu rata',
-      'Saus Ayoli disajikan segar langsung tuang tanpa dibakar gas torch',
-      'Sertakan 2 slice timun segar'
+      'Ayam disajikan utuh (tidak digeprek) dan diletakkan rapi di piring besar',
+      'Wajib aduk 1 cup saus ayoli (chili oil + mayones) menggunakan GARPU hingga menyatu rata',
+      'Saus ayoli langsung dituang segar di atas ayam tanpa dibakar torch + 2 slice timun segar di samping ayam',
+      'Daya simpan Saus Ayoli di showcase pendingin maksimal 5 hari dari pengiriman produksi'
     ],
     tahapanWaktu: {
-      persiapanMenit: 1.0,
-      prosesMasakMenit: 2.0,
+      persiapanMenit: 0.5,
+      prosesMasakMenit: 2.5,
       finishingPlatingMenit: 1.0,
-      persiapanDetik: 60,
-      prosesMasakDetik: 120,
+      persiapanDetik: 30,
+      prosesMasakDetik: 150,
       finishingPlatingDetik: 60,
-      keterangan: 'Prep: 1 mnt (Siapkan ayam utuh & 1 cup saus ayoli) | Masak: 2 mnt (Aduk saus pakai GARPU hingga menyatu) | Saji: 1 mnt (Tuang di atas ayam + 2 timun)'
+      keterangan: 'Prep: 30 dtk | Aduk Saus Ayoli dgn Garpu: 2.5 mnt | Tuang di piring + 2 slice timun: 1 mnt'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Ambil ayam krispi hangat utuh dari warmer, letakkan di piring saji / box kemasan.' },
-      { nomor: 2, teks: 'Ambil 1 cup Saus Ayoli dari showcase pendingin.' },
-      { nomor: 3, teks: 'Buka tutup cup, ADUK SAUS AYOLI SECARA MERATA MENGGUNAKAN GARPU hingga emulsi chili oil dan mayones bersatu lembut.', isKritis: true },
-      { nomor: 4, teks: 'Tuangkan saus ayoli yang sudah diaduk ke atas permukaan kulit ayam krispi secara merata.', isKritis: true },
-      { nomor: 5, teks: 'Tambahkan 2 slice timun segar di samping ayam.' }
+      { nomor: 1, teks: 'Letakkan ayam krispi hangat utuh (tidak digeprek) di atas piring besar dengan rapi.' },
+      { nomor: 2, teks: 'Ambil 1 cup Saus Ayoli (chili oil + mayones) dari showcase (masa simpan maks 5 hari), aduk rata menggunakan GARPU.', isKritis: true },
+      { nomor: 3, teks: 'Tuangkan saus ayoli merata di atas kulit ayam krispi tanpa dibakar torch, lalu tambahkan 2 slice timun segar di samping ayam.', isKritis: true }
     ],
     autoQuestions: [
-      { tanya: 'Alat apa yang WAJIB digunakan untuk mengaduk Saus Ayoli sebelum dituangkan?', kunci: 'Wajib menggunakan GARPU agar emulsi chili oil dan mayones tercampur merata dan tidak pecah/terpisah minyaknya.' },
-      { tanya: 'Apakah saus Ayoli perlu dibakar torch seperti saus mentai?', kunci: 'TIDAK PERLU. Saus ayoli disajikan segar langsung tuang tanpa proses torch.' }
+      { tanya: 'Apakah saus ayoli perlu dibakar dengan gas torch dan berapa lama daya simpannya?', kunci: 'Tidak perlu di-torch; langsung diaduk pakai garpu dan dituang segar. Daya simpan Saus Ayoli di showcase adalah 5 hari.' }
     ]
   },
-
-  // =========================================================================
-  // DAY 1 - PRODUK TAMBAHAN STATION 1 & STATION 2
-  // =========================================================================
   {
     id: 'd1-s3-goreng-terong',
     nama: 'Goreng Terong',
@@ -710,137 +827,43 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     station: 'Station 2',
     stationLabel: 'Station 2',
     divisi: 'Kitchen',
-    stdDetik: 1500,
-    targetWaktuMenit: 25.0,
+    stdDetik: 1200,
+    targetWaktuMenit: 20.0,
     requiresOilTemp: false,
     requiresGramatur: false,
-    deskripsi: 'Pemotongan 20 slice terong miring 1 cm, marinasi bawang & garam 10 menit, dusting 2x, goreng 150°C 5 menit, porsi saji 10 slice.',
-    alatBahan: 'Alat: Talenan Hijau, Pisau Tajam, Mangkuk Marinasi, Meja Dusting, Deep Fryer, Termometer Minyak, Piring Saji. Bahan: 2 buah Terong ungu segar, Bumbu marinasi terong (bawang putih & garam), Tepung bumbu krispi, Minyak goreng.',
+    deskripsi: 'Terong Krispi resmi HC-SOP-11-PKP: pilih terong ukuran sedang, potong 20 slice/buah (besar lurus, kecil miring), uleg halus 2 siung baput & 5 sdm (75 gr) mix garam + 1 L air marinasi 10 menit, penepungan 2x, goreng deep fryer 150°C 5 menit bolak-balik, platting 1 porsi = 10 slice di piring kecil (mentah disimpan ruang terbuka kering maks 3 hari, DILARANG di showcase).',
+    alatBahan: 'Alat: Pisau & Talenan, Cobek & Ulekan, Wadah Marinasi Extra, Meja Dusting, Deep Fryer 150°C, Piring Kecil. Bahan: 1 buah Terong Ungu sedang (20 slice), 2 siung Bawang putih, 5 sdm (75 gr) Mix garam, 1 L Air marinasi, Tepung breader, Saos botol.',
     titikKritis: [
-      'Potong terong serong ketebalan konsisten 1 cm (2 buah = ~20 slice)',
-      'Marinasi terong selama minimal 10 menit agar getah hilang dan bumbu meresap',
-      'Goreng di minyak 150°C selama 5 menit hingga tepung kuning keemasan renyah',
-      'Porsi saji terstandar: tepat 10 slice per porsi'
+      'Terong mentah HANYA boleh disimpan di ruang terbuka & kering (DILARANG disimpan di showcase) maks 3 hari; terong matang di warmer maks 1 jam',
+      '1 buah terong sedang dipotong menjadi 20 slice (bagian besar potong lurus, bagian kecil potong miring)',
+      'Uleg halus 2 siung bawang putih & 5 sdm (75 gr) mix garam, larutkan di 1 L air pada wadah marinasi extra, rendam terong tepat 10 menit',
+      'Penepungan 2x lalu goreng di deep fryer suhu 150°C selama 5 menit bolak-balik; platting 1 porsi isi 10 slice di piring kecil + saos botol'
     ],
     tahapanWaktu: {
-      persiapanMenit: 15.0,
-      prosesMasakMenit: 8.0,
+      persiapanMenit: 12.0,
+      prosesMasakMenit: 6.0,
       finishingPlatingMenit: 2.0,
-      persiapanDetik: 900,
-      prosesMasakDetik: 480,
+      persiapanDetik: 720,
+      prosesMasakDetik: 360,
       finishingPlatingDetik: 120,
-      keterangan: 'Prep: 15 mnt (Potong serong 1cm & marinasi 10 mnt) | Masak: 8 mnt (Dusting 2x & goreng 150C selama 5 mnt) | Saji: 2 mnt (Tiriskan & tata 10 slice/porsi)'
+      keterangan: 'Prep: 12 mnt (Potong 20 slice, uleg bumbu & marinasi 10 mnt) | Goreng: 6 mnt (Dusting 2x & goreng 150°C 5 mnt) | Platting piring kecil 10 slice: 2 mnt'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Cuci bersih terong, potong serong dengan ketebalan presisi 1 cm (1 buah terong = 10 slice, total 2 buah = 20 slice).', isKritis: true },
-      { nomor: 2, teks: 'Campurkan potongan terong dengan bumbu marinasi, diamkan selama 10 menit agar bumbu meresap dan getah terong keluar.', isKritis: true },
-      { nomor: 3, teks: 'Pastikan suhu minyak Deep Fryer stabil di 150°C.' },
-      { nomor: 4, teks: 'Lakukan penepungan dusting 2 kali (tepung bumbu -> celup air sebentar -> tepung bumbu kedua).' },
-      { nomor: 5, teks: 'Masukkan terong satu per satu ke dalam minyak panas 150°C, goreng selama 5 menit hingga renyah keemasan.', isKritis: true },
-      { nomor: 6, teks: 'Angkat, tiriskan minyak, lalu sajikan tepat 10 slice per porsi di piring saji / box kemasan.' }
+      { nomor: 1, teks: 'Cuci bersih dan pilih 1 buah terong ungu ukuran sedang, lalu potong menjadi 20 slice per buah (terong besar potong lurus, terong kecil potong miring).', isKritis: true },
+      { nomor: 2, teks: 'Uleg 2 siung bawang putih dan 5 sdm (75 gr) mix garam sampai halus, pindahkan ke tempat marinasi extra, tambahkan 1 liter air dan aduk rata, lalu rendam terong selama 10 menit.', isKritis: true },
+      { nomor: 3, teks: 'Lakukan penepungan 2x (masukkan ke tepung breader aduk pelan -> celup ke air angkat tiriskan -> masukkan kembali ke tepung kedua aduk pelan merata).' },
+      { nomor: 4, teks: 'Goreng di deep fryer suhu 150°C selama 5 menit sambil dibolak-balik.', isKritis: true },
+      { nomor: 5, teks: 'Angkat dan tiriskan minyak, lalu platting 1 porsi isi 10 slice terong krispi di piring kecil bersama saos botol.' }
     ],
     autoQuestions: [
-      { tanya: 'Berapa ketebalan irisan terong dan berapa slice standar dalam 1 porsi saji?', kunci: 'Ketebalan irisan 1 cm serong, dan porsi saji standar adalah tepat 10 slice terong matang.' },
-      { tanya: 'Berapa lama waktu perendaman marinasi terong sebelum ditepungi?', kunci: 'Minimal 10 menit agar getah terong hilang dan rasa gurih meresap.' }
-    ]
-  },
-  {
-    id: 'd1-s3-sambal-1-variant',
-    nama: 'Sambal Bawang',
-    kode: 'HC-D1-S3-02',
-    day: 'Day 1',
-    batch: 'Batch 1',
-    station: 'Station 1',
-    stationLabel: 'Station 1',
-    divisi: 'Kitchen',
-    stdDetik: 1800,
-    targetWaktuMenit: 30.0,
-    requiresOilTemp: false,
-    requiresGramatur: true,
-    targetGramatur: 1000,
-    gramaturLabel: '1 Batch Sambal (1 Kg)',
-    deskripsi: 'Membuat 1 batch sambal master (Sambal Bawang / Sambal Tomat) dengan pencucian cabai, penggorengan api sedang, ulegan tekstur pas, dan penimbangan cup 30g.',
-    alatBahan: 'Alat: Wajan Penggorengan, Spatula, Cobek Besar / Food Processor Kasar, Timbangan Digital, Cup Sambal 30g. Bahan: Cabai rawit merah & keriting, Bawang merah/putih, Garam, Gula, Kaldu bubuk, Minyak goreng.',
-    titikKritis: [
-      'Cuci bersih cabai dan buang tangkainya sampai tuntas',
-      'Goreng cabai dan bawang hingga layu tanpa gosong',
-      'Uleg/giling sambal dengan tekstur kasar berserat (bukan pasta halus)',
-      'Timbang ke dalam cup saji tepat 30 gram per cup'
-    ],
-    tahapanWaktu: {
-      persiapanMenit: 10.0,
-      prosesMasakMenit: 15.0,
-      finishingPlatingMenit: 5.0,
-      persiapanDetik: 600,
-      prosesMasakDetik: 900,
-      finishingPlatingDetik: 300,
-      keterangan: 'Prep: 10 mnt (Sortasi cabai, kupas bawang) | Masak: 15 mnt (Goreng layu, uleg kasar & bumbui) | Saji: 5 mnt (Timbang ke cup 30g & tutup rapat)'
-    },
-    langkahSOP: [
-      { nomor: 1, teks: 'Sortasi dan cuci bersih cabai serta bawang, buang tangkai cabai yang busuk.' },
-      { nomor: 2, teks: 'Panaskan minyak di wajan, masukkan cabai dan bawang, goreng hingga layu dan harum (~5-7 menit).', isKritis: true },
-      { nomor: 3, teks: 'Pindahkan ke cobek besar, tambahkan takaran garam, gula, dan kaldu bubuk standar HARA.' },
-      { nomor: 4, teks: 'Uleg sambal dengan tekstur semi-kasar berserat (hindari menggiling terlalu halus seperti pasta).', isKritis: true },
-      { nomor: 5, teks: 'Siram dengan sedikit minyak panas sisa penggorengan untuk mengunci kesegaran sambal.' },
-      { nomor: 6, teks: 'Porsikan ke dalam cup plastik sambal dengan timbangan tepat 30 gram per cup, lalu tutup rapat.', isKritis: true }
-    ],
-    autoQuestions: [
-      { tanya: 'Berapa gramatur isi sambal per cup saji porsi?', kunci: 'Tepat 30 gram per cup.' },
-      { tanya: 'Bagaimana tekstur ulegan sambal yang terstandar SOP?', kunci: 'Tekstur semi-kasar berserat alami, bukan halus seperti pasta bubur.' }
+      { tanya: 'Di mana terong mentah wajib disimpan dan mengapa dilarang masuk showcase?', kunci: 'Hanya boleh di ruangan terbuka dan kering (maks 3 hari); dilarang di showcase karena suhu dingin membuat terong cepat lembek & berbintik hitam.' },
+      { tanya: 'Bagaimana cara membuat air marinasi extra terong dan berapa slice untuk 1 porsi saji?', kunci: 'Uleg halus 2 siung bawang putih + 5 sdm (75 gr) mix garam lalu larutkan di 1 L air, rendam 10 menit. 1 buah terong jadi 20 slice, 1 porsi saji isi 10 slice.' }
     ]
   },
   {
     id: 'd1-s3-goreng-ayam-utuh',
     nama: 'Goreng Ayam Utuh',
-    kode: 'HC-D1-S3-03',
-    day: 'Day 1',
-    batch: 'Batch 1',
-    station: 'Station 2',
-    stationLabel: 'Station 2',
-    divisi: 'Kitchen',
-    stdDetik: 2700,
-    targetWaktuMenit: 45.0,
-    requiresOilTemp: false,
-    requiresGramatur: false,
-    deskripsi: 'Penggorengan 1 ekor karkas ayam utuh suhu 150°C durasi 12-15 menit dengan teknik pemekaran paha/sayap, pembalikan berkala, dan packing Box AU lengkap 2 sambal & timun.',
-    alatBahan: 'Alat: Deep Fryer Kompor Gas, Termometer Tusuk Minyak, Capitan Ayam Panjang, Meja Dusting Stainless, Box Ayam Utuh Resmi, Plastik Bening 1/4 kg. Bahan: 1 ekor Ayam Utuh karkas marinasi thawing (chiller), Tepung bumbu krispi, Air bersih celupan, 1 cup Sambal Bawang (30g), 1 cup Sambal Daun Jeruk (30g), 5 potong Timun segar.',
-    titikKritis: [
-      'Suhu minyak Deep Fryer wajib stabil di 150°C (lebih rendah dari ayam potong)',
-      'Ayam utuh wajib dimekarkan perlahan saat dimasukkan menghadap ke atas',
-      'Balik ayam utuh setiap 3 menit sekali agar rongga dada dan punggung matang seimbang',
-      'Posisi di dalam box penyajian WAJIB TENGKURAP rapi, dilarang terlentang',
-      'Sertakan 2 cup sambal (30g) dan 5 potong timun segar berplastik bening'
-    ],
-    tahapanWaktu: {
-      persiapanMenit: 15.0,
-      prosesMasakMenit: 25.0,
-      finishingPlatingMenit: 5.0,
-      persiapanDetik: 900,
-      prosesMasakDetik: 1500,
-      finishingPlatingDetik: 300,
-      keterangan: 'Prep: 15 mnt (Cek suhu 150C, penepungan dusting 2x & pemekaran paha/sayap) | Masak: 25 mnt (Goreng 150C, balik tiap 3 mnt s.d. matang keemasan) | Saji: 5 mnt (Tiriskan minyak & packing box AU posisi tengkurap + 2 sambal & 5 timun)'
-    },
-    langkahSOP: [
-      { nomor: 1, teks: 'Atur suhu kompor dan pastikan termometer minyak Deep Fryer stabil di 150°C (suhu lebih rendah agar bagian dalam matang sempurna).', isKritis: true },
-      { nomor: 2, teks: 'Lakukan penepungan pertama pada Ayam Utuh, kibas perlahan, celupkan ke air celupan 3-5 detik, lalu tiriskan.' },
-      { nomor: 3, teks: 'Masukkan ke penepungan kedua, balurkan tepung sambil sedikit dimekarkan pada rongga paha dan sayap.', isKritis: true },
-      { nomor: 4, teks: 'Masukkan Ayam Utuh ke minyak suhu 150°C secara perlahan dengan posisi ayam dimekarkan menghadap ke atas.', isKritis: true },
-      { nomor: 5, teks: 'Goreng selama 12-15 menit. Bolak-balik posisi ayam setiap 3 menit sekali secara hati-hati agar rongga dalam matang sempurna.', isKritis: true },
-      { nomor: 6, teks: 'Setelah matang dan ayam mengambang keemasan, angkat dan tiriskan minyak selama 30 detik.' },
-      { nomor: 7, teks: 'Siapkan Box Ayam Utuh resmi HARA, alasi dengan kertas nasi.' },
-      { nomor: 8, teks: 'Masukkan Ayam Utuh matang ke dalam box dengan POSISI TENGKURAP RAPI (dilarang keras posisi terlentang).', isKritis: true },
-      { nomor: 9, teks: 'Masukkan 1 cup Sambal Bawang (30g), 1 cup Sambal Daun Jeruk (30g), dan 5 potong timun segar yang telah dibungkus plastik bening ke dalam box.' }
-    ],
-    autoQuestions: [
-      { tanya: 'Mengapa suhu minyak untuk menggoreng Ayam Utuh diatur 150°C (bukan 160°C seperti ayam potong)?', kunci: 'Karena volume dan ketebalan daging ayam utuh lebih padat; suhu 150°C memastikan panas menembus ke tulang tanpa membuat kulit luar gosong duluan.' },
-      { tanya: 'Bagaimana aturan posisi meletakkan Ayam Utuh di dalam kemasan box penyajian?', kunci: 'Posisi ayam diletakkan tengkurap/telungkup rapi dengan sayap dan paha simetris, DILARANG posisi terlentang.' },
-      { tanya: 'Sebutkan item pelengkap wajib yang harus disertakan di dalam kemasan Box Ayam Utuh!', kunci: '1 cup sambal bawang (30g), 1 cup sambal daun jeruk (30g), dan 5 potong timun segar berplastik bening.' }
-    ]
-  },
-  {
-    id: 'd1-s3-nasgor-geprek',
-    nama: 'Nasgor Geprek',
-    kode: 'HC-D1-S3-04',
+    kode: 'HC-D1-S2-11',
     day: 'Day 1',
     batch: 'Batch 1',
     station: 'Station 2',
@@ -849,173 +872,129 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     stdDetik: 1200,
     targetWaktuMenit: 20.0,
     requiresOilTemp: false,
-    requiresGramatur: true,
-    targetGramatur: 200,
-    gramaturLabel: '200g nasi per porsi',
-    deskripsi: 'Membuat nasi goreng telur gurih dengan wajan panas wok, bumbu nasgor terstandar, disajikan bersama ayam geprek hangat dan kerupuk.',
-    alatBahan: 'Alat: Wajan Wok Baja / Stainless, Spatula Wok, Kompor High/Medium, Cobek & Ulekan. Bahan: Nasi pulen dingin 200g, 1 butir Telur ayam, Bumbu Nasi Goreng HARA, Kecap manis, 1 pcs Ayam krispi hangat, 2 slice Timun, Kerupuk.',
+    requiresGramatur: false,
+    deskripsi: 'Menggoreng Ayam Utuh penepungan 2x pada suhu minyak 150°C, masukkan pelan posisi dimekarkan, goreng ± 12 menit, bolak-balik setiap 3 menit, lalu platting di piring besar posisi tengkurap rapi (dilarang terlentang) + sambal bawang, sambal daun jeruk & 5 potong timun (HC-SOP-11-PKP).',
+    alatBahan: 'Alat: Deep Fryer 150°C, Termometer Minyak, Meja Dusting, Japitan Panjang, Piring Besar. Bahan: 1 ekor Ayam Utuh marinasi, Tepung bumbu, Sambal Bawang (30g), Sambal Daun Jeruk (30g), 5 potong Timun segar.',
     titikKritis: [
-      'Gunakan nasi yang sudah dingin/pera agar butiran nasi tidak menggumpal lengket',
-      'Orak-arik telur hingga harum sebelum nasi dimasukkan',
-      'Aduk cepat dengan api besar agar bumbu meresap dan keluar aroma smokey wok',
-      'Tata ayam geprek di atas nasi goreng bersama 2 slice timun segar dan kerupuk'
+      'Suhu minyak deep fryer stabil di 150°C; lakukan penepungan 2x hingga ke rongga dada/paha',
+      'Masukkan ayam utuh pelan-pelan dalam posisi dimekarkan',
+      'Goreng ± 12 menit dan bolak-balik setiap 3 menit sekali agar matang merata; angkat saat mengambang/kering',
+      'Platting di piring besar posisi tengkurap rapi (DILARANG terlentang) dilengkapi sambal bawang, sambal daun jeruk, dan 5 potong timun segar'
     ],
     tahapanWaktu: {
-      persiapanMenit: 3.0,
-      prosesMasakMenit: 15.0,
-      finishingPlatingMenit: 2.0,
-      persiapanDetik: 180,
-      prosesMasakDetik: 900,
-      finishingPlatingDetik: 120,
-      keterangan: 'Prep: 3 mnt (Timbang nasi 200g, siapkan telur & bumbu) | Masak: 15 mnt (Orak-arik telur, goreng nasi bumbu wok, uleg sambal & geprek ayam) | Saji: 2 mnt (Plating nasgor + ayam geprek + 2 timun & kerupuk)'
+      persiapanMenit: 5.0,
+      prosesMasakMenit: 12.0,
+      finishingPlatingMenit: 3.0,
+      persiapanDetik: 300,
+      prosesMasakDetik: 720,
+      finishingPlatingDetik: 180,
+      keterangan: 'Prep & Dusting 2x: 5 mnt | Goreng 150°C (balik tiap 3 mnt): 12 mnt | Tiriskan & Platting Piring Besar: 3 mnt'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Panaskan wajan dengan 1 sdm minyak goreng.' },
-      { nomor: 2, teks: 'Pecahkan 1 butir telur, orak-arik cepat hingga matang dan harum.' },
-      { nomor: 3, teks: 'Masukkan 200g nasi putih pera, aduk sambil dihancurkan gumpalan nasinya.' },
-      { nomor: 4, teks: 'Tambahkan bumbu nasi goreng resmi HARA dan kecap manis sesuai takaran SOP.', isKritis: true },
-      { nomor: 5, teks: 'Goreng dengan api sedang-besar sambil diaduk cepat hingga warna cokelat merata dan harum berasap (smokey).', isKritis: true },
-      { nomor: 6, teks: 'Pindahkan nasi goreng ke piring saji / box kemasan.' },
-      { nomor: 7, teks: 'Geprek ayam krispi di cobek, letakkan di samping/atas nasi goreng, lengkapi 2 slice timun segar dan kerupuk.', isKritis: true }
+      { nomor: 1, teks: 'Pastikan suhu minyak deep fryer stabil di 150°C.', isKritis: true },
+      { nomor: 2, teks: 'Lakukan penepungan 2x pada ayam utuh termarinasi secara merata hingga ke rongga paha dan sayap.' },
+      { nomor: 3, teks: 'Masukkan ayam utuh pelan-pelan ke dalam minyak 150°C dalam posisi dimekarkan.', isKritis: true },
+      { nomor: 4, teks: 'Goreng selama ± 12 menit sambil menjaga kestabilan suhu minyak, dan bolak-balik setiap 3 menit sekali agar matang merata.', isKritis: true },
+      { nomor: 5, teks: 'Ketika ayam sudah mengambang/kering keemasan, angkat dan tiriskan.' },
+      { nomor: 6, teks: 'Platting di piring besar dengan posisi ayam utuh tengkurap rapi (DILARANG terlentang), lengkapi dengan sambal bawang, sambal daun jeruk, dan 5 potong timun segar di sampingnya.', isKritis: true }
     ],
     autoQuestions: [
-      { tanya: 'Berapa gramatur takaran nasi per porsi untuk menu Nasgor Geprek?', kunci: 'Tepat 200 gram nasi.' },
-      { tanya: 'Mengapa disarankan menggunakan nasi yang sudah dingin/pera saat membuat nasi goreng?', kunci: 'Agar butiran nasi tidak saling menggumpal lembek dan bumbu dapat meresap merata ke setiap butir nasi.' }
+      { tanya: 'Berapa suhu minyak, durasi goreng, dan interval membalik Ayam Utuh?', kunci: 'Suhu minyak 150°C, digoreng ± 12 menit, dan dibolak-balik setiap 3 menit sekali.' },
+      { tanya: 'Bagaimana posisi ayam utuh saat platting di piring dan apa saja pelengkap wajibnya?', kunci: 'Posisi ayam tengkurap rapi (dilarang terlentang), dilengkapi sambal bawang, sambal daun jeruk, dan 5 potong timun segar.' }
     ]
   },
   {
-    id: 'd1-s3-nasgor-telur',
-    nama: 'Nasi Goreng Telur',
-    kode: 'HC-D1-S3-04B',
+    id: 'd1-s3-nasgor-geprek',
+    nama: 'Nasgor Geprek',
+    kode: 'HC-D1-S2-12',
     day: 'Day 1',
     batch: 'Batch 1',
     station: 'Station 2',
     stationLabel: 'Station 2',
     divisi: 'Kitchen',
-    stdDetik: 900,
-    targetWaktuMenit: 15.0,
+    stdDetik: 420,
+    targetWaktuMenit: 7.0,
     requiresOilTemp: false,
     requiresGramatur: true,
-    targetGramatur: 200,
-    gramaturLabel: '200g nasi + 1 telur',
-    deskripsi: 'Membuat nasi goreng telur klasik wangi gurih dengan orak-arik telur, kecap & bumbu nasgor HARA, disajikan dengan irisan timun dan kerupuk.',
-    alatBahan: 'Alat: Wajan Wok, Spatula Wok, Kompor Medium-High. Bahan: Nasi pulen dingin 200g, 1 butir Telur ayam, Bumbu Nasi Goreng HARA, Kecap manis, 2 slice Timun, Kerupuk.',
+    targetGramatur: 170,
+    gramaturLabel: 'Nasi 170g & Bumbu ECO 20g (Wajib Timbang TARE)',
+    deskripsi: 'Sesuai SOP-NasGorTelur-02 Revisi 02 (10 Okt 2025): Nasi 170 gr (WAJIB TIMBANG TARE), Minyak 15 ml, Mix sayur 30 gr, Bumbu Nasi Goreng ECO 20 gr (WAJIB TIMBANG TARE), masak API BESAR 3–4 menit + ayam geprek (cabai + tomat + 1 ml mix garam & terasi), platting di piring besar + WAJIB 2 slice timun.',
+    alatBahan: 'Alat: Timbangan Digital (TARE/ZERO), Wajan Wok, Sutil/Spatula, Sendok Takar 15 ml & 1 ml, Cobek & Ulekan, Piring Besar. Bahan: Nasi putih dingin 170 gr (timbang), Minyak 15 ml, Mix sayur 30 gr, Bumbu Nasgor ECO 20 gr (timbang), 1 pcs Ayam krispi + cabai rawit + sedikit tomat + 1 ml bumbu geprek (mix garam & terasi), 2 slice Timun segar.',
     titikKritis: [
-      'Nasi pera dingin 200g',
-      'Orak-arik telur hingga harum keemasan sebelum nasi masuk',
-      'Aduk cepat api besar hingga bumbu merata',
-      'Sajikan dengan 2 slice timun segar dan kerupuk renyah'
+      'WAJIB TIMBANG TARE/ZERO: Nasi putih dingin 170 gr dan Bumbu Nasi Goreng ECO 20 gr (jangan kira-kira)',
+      'Tumis 30 gr mix sayur di 15 ml minyak (api sedang) -> masukkan 20 gr bumbu ECO tumis hingga harum',
+      'Masukkan 170 gr nasi, tekan-tekan dengan sutil lalu ubah ke API BESAR, masak 3–4 menit hingga kering matang merata',
+      'Geprek ayam dengan cabai + tomat + 1 ml bumbu geprek (mix garam & terasi), platting bersebelahan di piring besar + WAJIB 2 slice timun segar'
     ],
     tahapanWaktu: {
-      persiapanMenit: 3.0,
-      prosesMasakMenit: 10.0,
-      finishingPlatingMenit: 2.0,
-      persiapanDetik: 180,
-      prosesMasakDetik: 600,
-      finishingPlatingDetik: 120,
-      keterangan: 'Prep: 3 mnt | Masak: 10 mnt | Saji: 2 mnt'
+      persiapanMenit: 1.5,
+      prosesMasakMenit: 4.5,
+      finishingPlatingMenit: 1.0,
+      persiapanDetik: 90,
+      prosesMasakDetik: 270,
+      finishingPlatingDetik: 60,
+      keterangan: 'Prep & Timbang TARE: 1.5 mnt | Tumis Sayur+ECO, Masak Api Besar 3-4 mnt & Geprek Ayam: 4.5 mnt | Platting Piring Besar + 2 Timun: 1 mnt'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Panaskan wajan dengan 1 sdm minyak goreng.' },
-      { nomor: 2, teks: 'Pecahkan 1 butir telur, orak-arik hingga matang harum.' },
-      { nomor: 3, teks: 'Masukkan 200g nasi pera dingin, ratakan dan aduk bumbu HARA serta kecap manis.', isKritis: true },
-      { nomor: 4, teks: 'Aduk cepat dengan api besar hingga bumbu meresap harum merata.', isKritis: true },
-      { nomor: 5, teks: 'Plating nasi goreng ke piring saji bersama 2 slice timun segar dan kerupuk.' }
+      { nomor: 1, teks: 'WAJIB TIMBANG (TARE/ZERO): Timbang 170 gr nasi putih dingin dan 20 gr bumbu nasi goreng ECO; siapkan 15 ml minyak & 30 gr mix sayur dengan sendok takar.', isKritis: true },
+      { nomor: 2, teks: 'Panaskan wajan hingga benar-benar panas dengan api sedang, lalu tuangkan 15 ml minyak goreng.' },
+      { nomor: 3, teks: 'Masukkan 30 gr mix sayur, tumis hingga sedikit layu, lalu masukkan 20 gr bumbu nasi goreng ECO dan tumis hingga harum beraroma sedap.', isKritis: true },
+      { nomor: 4, teks: 'Masukkan 170 gr nasi putih dingin, aduk cepat dan tekan-tekan dengan sutil agar gumpalan pecah dan bumbu merata.' },
+      { nomor: 5, teks: 'Ubah ke API BESAR, masak 3–4 menit sambil diaduk cepat hingga nasi matang kering sempurna (tidak lembek).', isKritis: true },
+      { nomor: 6, teks: 'Ulek cabai rawit + sedikit tomat + 1 ml bumbu geprek (mix garam & terasi) di cobek batu, geprek ayam krispi hangat, lalu platting bersebelahan dengan nasi goreng di piring besar dan WAJIB tambahkan 2 slice timun segar.', isKritis: true }
     ],
     autoQuestions: [
-      { tanya: 'Berapa target waktu standar pembuatan Nasi Goreng Telur?', kunci: '15 menit (900 detik).' }
+      { tanya: 'Sebutkan takaran bahan 1 porsi Nasi Goreng sesuai SOP-NasGorTelur-02 Revisi 02!', kunci: 'Nasi putih 170 gr (wajib timbang), Bumbu Nasi Goreng ECO 20 gr (wajib timbang), Minyak goreng 15 ml, dan Mix sayur 30 gr.' },
+      { tanya: 'Intensitas api apa yang digunakan setelah nasi dan bumbu ECO masuk wajan?', kunci: 'Ubah ke API BESAR dan masak 3–4 menit sambil diaduk cepat hingga matang kering merata.' }
     ]
   },
   {
-    id: 'd1-s3-geprek-keju-parut',
-    nama: 'Geprek Keju Parut',
-    kode: 'HC-D1-S3-05',
+    id: 'd1-s3-nasgor-telur',
+    nama: 'Nasi Goreng Telur',
+    kode: 'HC-D1-S2-13',
     day: 'Day 1',
     batch: 'Batch 1',
-    station: 'Station 1',
-    stationLabel: 'Station 1',
-    divisi: 'Geprek',
-    stdDetik: 300,
-    targetWaktuMenit: 5.0,
+    station: 'Station 2',
+    stationLabel: 'Station 2',
+    divisi: 'Kitchen',
+    stdDetik: 360,
+    targetWaktuMenit: 6.0,
     requiresOilTemp: false,
-    requiresGramatur: false,
-    deskripsi: 'Ayam digeprek di cobek batu, pindah ke piring/box TERLEBIH DAHULU, parut keju cheddar LANGSUNG DI ATAS PIRING/BOX (dilarang di cobek).',
-    alatBahan: 'Alat: Cobek Batu & Ulekan, Solet Plastik, Parutan Keju Stainless, Piring Saji / Box. Bahan: 1 pcs Ayam krispi hangat, Bumbu sambal geprek, Blok Keju Cheddar, 2 slice Timun segar.',
+    requiresGramatur: true,
+    targetGramatur: 170,
+    gramaturLabel: 'Nasi 170g & Bumbu ECO 20g (Wajib Timbang TARE)',
+    deskripsi: 'Sesuai SOP-NasGorTelur-02 Revisi 02 (10 Okt 2025): Nasi 170 gr (WAJIB TIMBANG) + Bumbu ECO 20 gr (WAJIB TIMBANG) + 15 ml minyak + 30 gr mix sayur masak API BESAR + Telur Dadar (1 butir + 1 gr mix garam + 50 ml minyak), platting di piring besar + WAJIB 2 slice timun.',
+    alatBahan: 'Alat: Timbangan Digital (TARE/ZERO), Wajan Wok, Sutil/Spatula, Sendok Takar, Mangkuk & Garpu/Whisk, Piring Besar. Bahan: Nasi putih dingin 170 gr (timbang), Minyak 15 ml, Mix sayur 30 gr, Bumbu Nasgor ECO 20 gr (timbang), 1 butir Telur segar, 1/2 sendok takar (1 gr) Mix garam, 50 ml Minyak goreng telur, 2 slice Timun segar.',
     titikKritis: [
-      'Pindahkan ayam geprek ke piring/box penyajian TERLEBIH DAHULU',
-      'PARUT KEJU LANGSUNG DI ATAS PIRING/BOX (DILARANG KERAS MEMARUT DI ATAS COBEK BATU)',
-      'Rapikan ceceran parutan keju dengan solet bersih',
-      'Sertakan 2 slice timun segar'
+      'WAJIB TIMBANG TARE/ZERO: Nasi putih dingin 170 gr dan Bumbu Nasi Goreng ECO 20 gr',
+      'Tumis 30 gr mix sayur & 20 gr bumbu ECO di 15 ml minyak (api sedang) -> masuk nasi 170 gr -> masak API BESAR 3–4 menit',
+      'Telur Dadar: 1 butir telur + 1/2 sendok takar (1 gr) mix garam kocok larut berbusa halus, goreng di 50 ml minyak api sedang hingga kecokelatan keemasan',
+      'Platting rapi di piring besar dengan telur dadar di atas nasi goreng + WAJIB berikan 2 slice timun segar'
     ],
     tahapanWaktu: {
-      persiapanMenit: 0.5,
-      prosesMasakMenit: 3.5,
+      persiapanMenit: 1.0,
+      prosesMasakMenit: 4.0,
       finishingPlatingMenit: 1.0,
-      persiapanDetik: 30,
-      prosesMasakDetik: 210,
+      persiapanDetik: 60,
+      prosesMasakDetik: 240,
       finishingPlatingDetik: 60,
-      keterangan: 'Prep: 30s (Cabai, bumbu, blok keju) | Masak: 3.5 mnt (Uleg sambal, geprek ayam, pindah piring, parut keju melimpah) | Saji: 1 mnt (Rapikan solet + 2 timun)'
+      keterangan: 'Prep & Timbang TARE: 1 mnt | Masak Nasgor API BESAR & Telur Dadar: 4 mnt | Platting Piring Besar + 2 Timun: 1 mnt'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Ulek cabai rawit dan 1 ml sendok takar bumbu geprek di cobek batu hingga halus.' },
-      { nomor: 2, teks: 'Ambil ayam krispi hangat dari warmer, letakkan di cobek dan geprek memar merata.' },
-      { nomor: 3, teks: 'Pindahkan ayam geprek ke atas piring saji atau box beralas kertas nasi TERLEBIH DAHULU.', isKritis: true },
-      { nomor: 4, teks: 'Ambil blok keju cheddar dan parutan stainless, PARUT KEJU LANGSUNG DI ATAS PIRING/BOX menutupi permukaan ayam secara melimpah (DILARANG MEMARUT DI COBEK).', isKritis: true },
-      { nomor: 5, teks: 'Rapikan ceceran keju di pinggir piring menggunakan solet bersih.' },
-      { nomor: 6, teks: 'Tambahkan 2 slice timun segar di samping ayam.' }
+      { nomor: 1, teks: 'WAJIB TIMBANG (TARE/ZERO): Timbang 170 gr nasi putih dingin dan 20 gr bumbu nasi goreng ECO; siapkan 15 ml minyak & 30 gr mix sayur.', isKritis: true },
+      { nomor: 2, teks: 'Panaskan wajan api sedang + 15 ml minyak, tumis 30 gr mix sayur hingga sedikit layu, lalu masukkan 20 gr bumbu nasi goreng ECO dan tumis hingga harum sedap.', isKritis: true },
+      { nomor: 3, teks: 'Masukkan 170 gr nasi putih dingin, tekan-tekan & aduk cepat lalu masak dengan API BESAR 3–4 menit hingga matang kering sempurna.', isKritis: true },
+      { nomor: 4, teks: 'Telur Dadar (SOP-NasGorTelur-02): Pecahkan 1 butir telur + 1/2 sendok takar (1 gr) mix garam, kocok pakai garpu/whisk hingga larut & sedikit berbusa; goreng di 50 ml minyak api sedang, balik saat bawah kuning keemasan & atas hampir set, masak sisi kedua lalu tiriskan.', isKritis: true },
+      { nomor: 5, teks: 'Platting nasi goreng di piring besar, letakkan telur dadar di atasnya, dan WAJIB tambahkan 2 slice timun segar di sampingnya.', isKritis: true }
     ],
     autoQuestions: [
-      { tanya: 'Di mana lokasi pemarutan keju pada menu Geprek Keju Parut yang terstandar SOP?', kunci: 'Keju diparut LANGSUNG DI ATAS PIRING/BOX penyajian setelah ayam dipindahkan (DILARANG MEMARUT DI ATAS COBEK BATU).' },
-      { tanya: 'Berapa sendok takar bumbu geprek yang digunakan?', kunci: '1 ml sendok takar (1/4 sdt takar).' }
-    ]
-  },
-  {
-    id: 'd1-s3-geprek-ayoli',
-    nama: 'Geprek Ayoli',
-    kode: 'HC-D1-S3-06',
-    day: 'Day 1',
-    batch: 'Batch 1',
-    station: 'Station 1',
-    stationLabel: 'Station 1',
-    divisi: 'Geprek',
-    stdDetik: 300,
-    targetWaktuMenit: 5.0,
-    requiresOilTemp: false,
-    requiresGramatur: false,
-    deskripsi: 'Ayam digeprek di cobek batu lalu dipindahkan dahulu ke piring/box, aduk saus ayoli pakai GARPU hingga emulsi menyatu, tuang di atas ayam geprek.',
-    alatBahan: 'Alat: Cobek & Ulekan, Capitan Ayam, GARPU PENGADUK (Wajib), Piring Saji / Box Kemasan. Bahan: 1 pcs Ayam krispi hangat, Bumbu sambal geprek, 1 cup Saus Ayoli (emulsi chili oil & mayo), 2 slice Timun segar.',
-    titikKritis: [
-      'Pindahkan ayam geprek ke piring/box TERLEBIH DAHULU baru dituang saus ayoli',
-      'Wajib aduk saus ayoli menggunakan GARPU hingga emulsi chili oil dan mayo menyatu',
-      'Saus Ayoli disajikan segar langsung tuang tanpa dibakar gas torch',
-      'Sertakan 2 slice timun segar'
-    ],
-    tahapanWaktu: {
-      persiapanMenit: 0.5,
-      prosesMasakMenit: 3.5,
-      finishingPlatingMenit: 1.0,
-      persiapanDetik: 30,
-      prosesMasakDetik: 210,
-      finishingPlatingDetik: 60,
-      keterangan: 'Prep: 30s (Siapkan bumbu & 1 cup saus ayoli) | Masak: 3.5 mnt (Uleg sambal, geprek ayam, pindah piring, aduk ayoli pakai GARPU) | Saji: 1 mnt (Tuang saus ayoli + 2 timun)'
-    },
-    langkahSOP: [
-      { nomor: 1, teks: 'Siapkan bumbu sambal geprek di cobek batu, ulek hingga halus.' },
-      { nomor: 2, teks: 'Ambil ayam krispi dari warmer, geprek memar merata di atas sambal.' },
-      { nomor: 3, teks: 'Pindahkan ayam geprek ke piring saji (dine-in) atau box kemasan (take-away) TERLEBIH DAHULU.', isKritis: true },
-      { nomor: 4, teks: 'Ambil 1 cup Saus Ayoli dari showcase pendingin.' },
-      { nomor: 5, teks: 'Buka tutup cup, ADUK SAUS AYOLI SECARA MERATA MENGGUNAKAN GARPU hingga emulsi bersatu lembut.', isKritis: true },
-      { nomor: 6, teks: 'Tuangkan saus ayoli yang sudah diaduk ke atas permukaan ayam geprek secara merata.', isKritis: true },
-      { nomor: 7, teks: 'Tambahkan 2 slice timun segar di samping ayam geprek.' }
-    ],
-    autoQuestions: [
-      { tanya: 'Kapan ayam geprek dipindahkan ke piring/box: sebelum atau sesudah saus ayoli dituangkan?', kunci: 'Ayam geprek dipindahkan ke piring/box TERLEBIH DAHULU, baru saus ayoli dituangkan di atasnya.' },
-      { tanya: 'Mengapa saus Ayoli wajib diaduk dengan garpu terlebih dahulu?', kunci: 'Agar emulsi antara chili oil dan mayones bersatu lembut dan tidak terpisah lapisan minyaknya.' }
+      { tanya: 'Bagaimana takaran bahan Telur Dadar pelengkap Nasi Goreng sesuai SOP-NasGorTelur-02 Revisi 02?', kunci: '1 butir telur ayam segar, 1/2 sendok takar (1 gram) mix garam dikocok larut berbusa halus, digoreng di 50 ml minyak api sedang.' },
+      { tanya: 'Apakah Nasi Goreng Telur wajib disertai timun sesuai SOP Revisi 02?', kunci: 'WAJIB diberikan 2 slice timun segar untuk setiap pembelian nasi goreng, baik Nasgor Telur maupun Nasgor Ayam Geprek.' }
     ]
   },
 
   // =========================================================================
-  // DAY 2 - STATION 1
+  // DAY 2 - STATION 1 (NASI, MINUMAN & SAMBAL)
   // =========================================================================
   {
     id: 'd2-s1-nasi-4cup',
@@ -1030,325 +1009,346 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     targetWaktuMenit: 37.0,
     requiresOilTemp: false,
     requiresGramatur: false,
-    deskripsi: 'Penanakan nasi pulen 4 cup gas Miyako Day 2 dengan evaluasi mandiri kru tanpa pendampingan intensif.',
-    alatBahan: 'Alat: Rice Cooker Gas Miyako, Wadah Panci Nasi, Magicom Penghangat, Cup Takar Beras Miyako, Solet Plastik. Bahan: Beras merk Miyako 4 cup, Air bersih 5 cup.',
+    deskripsi: 'Praktik mandiri Day 2 menanak nasi 4 cup merk Miyako (rasio air 4:5), bilas min 3x, tombol api kecil kiri dulu lalu COOK kanan, diamkan 15 menit lalu pindah ke magicom (HC-SOP-11-PKP).',
+    alatBahan: 'Alat: Rice Cooker Gas Miyako, Magicom Penghangat, Cup Takar Miyako. Bahan: Beras merk Miyako 4 cup (maks 6 cup), Air bersih 5 cup.',
     titikKritis: [
-      'Rasio takaran air baku: 4 cup beras : 5 cup air bersih',
-      'Nyalakan api kecil kiri terlebih dahulu baru tombol COOK kanan',
-      'Resting tertutup 15 menit pasca jegleg',
-      'Segera pindahkan ke Magicom penghangat'
+      'Cuci beras minimal 3 kali bilas',
+      'Takaran air Miyako: 4 cup beras : 5 cup air',
+      'Tekan tombol api kecil (kiri) dulu baru tombol COOK (kanan)',
+      'Diamkan 15 menit setelah jegleg (maksimal 30 menit di rice cooker) lalu pindahkan ke magicom'
     ],
     tahapanWaktu: {
-      persiapanMenit: 10.0,
-      prosesMasakMenit: 35.0,
-      finishingPlatingMenit: 0,
-      persiapanDetik: 600,
-      prosesMasakDetik: 2100,
-      finishingPlatingDetik: 0,
-      keterangan: 'Prep: 10 mnt (Cuci beras 3x bilas, takar air) | Masak: 35 mnt (Masak gas + 15 mnt resting tanak pasca jegleg lalu pindah Magicom)'
+      persiapanMenit: 5.0,
+      prosesMasakMenit: 30.0,
+      finishingPlatingMenit: 2.0,
+      persiapanDetik: 300,
+      prosesMasakDetik: 1800,
+      finishingPlatingDetik: 120,
+      keterangan: 'Prep: 5 mnt | Masak & Resting 15 mnt: 30 mnt | Pindah Magicom: 2 mnt'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Periksa kebersihan wadah penanak nasi gas, cuci dan lap kering.' },
-      { nomor: 2, teks: 'Takar 4 cup beras Miyako rata bibir.' },
-      { nomor: 3, teks: 'Cuci bersih beras minimal 3 kali bilas hingga jernih, tiriskan.' },
-      { nomor: 4, teks: 'Masukkan beras ke panci dan tambahkan 5 cup air bersih.', isKritis: true },
-      { nomor: 5, teks: 'Nyalakan api kecil kiri terlebih dahulu, lalu tekan tombol COOK kanan ke bawah.', isKritis: true },
-      { nomor: 6, teks: 'Biarkan memasak hingga tombol COOK jegleg ke atas otomatis (~15 menit).' },
-      { nomor: 7, teks: 'Diamkan tertutup 15 menit agar nasi tanak merata.', isKritis: true },
-      { nomor: 8, teks: 'Pindahkan nasi ke dalam Magicom penghangat.' }
+      { nomor: 1, teks: 'Ambil 4 cup beras merk Miyako (maksimal 6 cup).' },
+      { nomor: 2, teks: 'Cuci bersih beras minimal 3 kali bilas lalu masukkan ke wadah rice cooker.' },
+      { nomor: 3, teks: 'Tambahkan 5 cup air bersih sesuai perbandingan Miyako (4:5).', isKritis: true },
+      { nomor: 4, teks: 'Cek tabung gas, buka tuas saluran gas, tekan tombol api kecil (kiri) dulu baru tombol COOK (kanan).', isKritis: true },
+      { nomor: 5, teks: 'Tunggu sampai tombol COOK kembali ke atas (jegleg), diamkan 15 menit (dilarang < 15 mnt atau > 30 mnt), lalu pindahkan ke magicom.', isKritis: true }
     ],
     autoQuestions: [
-      { tanya: 'Berapa takaran air bersih untuk 4 cup beras Miyako pada SOP HARA?', kunci: 'Tepat 5 cup takar air bersih.' },
-      { tanya: 'Berapa batas waktu maksimal nasi berada di dalam rice cooker gas setelah matang?', kunci: 'Maksimal 30 menit pasca jegleg.' }
-    ]
-  },
-  {
-    id: 'd2-s1-goreng-kulit',
-    nama: 'Goreng Kulit',
-    kode: 'HC-D2-S1-02',
-    day: 'Day 2',
-    batch: 'Batch 2',
-    station: 'Station 2',
-    stationLabel: 'Station 2',
-    divisi: 'Kitchen',
-    stdDetik: 2700,
-    targetWaktuMenit: 45.0,
-    requiresOilTemp: false,
-    requiresGramatur: true,
-    targetGramatur: 60,
-    gramaturLabel: 'Mentah 50g -> Matang 60g',
-    deskripsi: 'Potong kulit ayam mentah satu per satu (1-1) 15 menit, timbang mentah 50g, dusting 2x, goreng 150°C 12 menit, dinginkan suhu ruang, timbang matang 60g dan hand-seal.',
-    alatBahan: 'Alat: Pisau Dapur, Talenan Hijau, Timbangan Digital 5 kg, Meja Dusting, Deep Fryer, Termometer Minyak, Nampan Pendingin, Mesin Sealer Kulit (Hand Sealer). Bahan: Kulit ayam mentah order produksi (pack 500 gr), Tepung bumbu krispi, Plastik kemasan porsi kulit.',
-    titikKritis: [
-      'Potong kulit mentah satu per satu (motongi 1-1) simetris tanpa lemak tebal',
-      'Timbang kulit mentah tepat 50g per porsi menggunakan timbangan digital TARE',
-      'Goreng di minyak 150°C selama 12 menit hingga renyah keemasan',
-      'Wajib DINGIN SEMPURNA di suhu ruang sebelum di-seal agar tidak melempem',
-      'Timbang hasil matang seberat 60g per porsi'
-    ],
-    tahapanWaktu: {
-      persiapanMenit: 15.0,
-      prosesMasakMenit: 15.0,
-      finishingPlatingMenit: 5.0,
-      persiapanDetik: 900,
-      prosesMasakDetik: 900,
-      finishingPlatingDetik: 300,
-      keterangan: 'Prep: 15 mnt (Potong manual satu per satu 1-1, timbang mentah 50g, panaskan fryer 150C, dusting 2x) | Masak: 15 mnt (Goreng 150C selama 12 mnt) | Saji: 5 mnt (Tiriskan, tunggu dingin suhu ruang, timbang matang 60g, seal plastik)'
-    },
-    langkahSOP: [
-      { nomor: 1, teks: 'Siapkan kulit ayam mentah, potong satu per satu (motongi 1-1) simetris tanpa lemak tebal, lalu timbang tepat 50g per porsi mentah.', isKritis: true },
-      { nomor: 2, teks: 'Pastikan suhu minyak Deep Fryer stabil di 150°C.', isKritis: true },
-      { nomor: 3, teks: 'Lakukan 2 kali penepungan pada kulit (dusting tepung -> celup air sebentar -> dusting kedua sambil dikibas-kibas).' },
-      { nomor: 4, teks: 'Masukkan kulit ke Deep Fryer, goreng selama 12 menit hingga renyah keemasan.', isKritis: true },
-      { nomor: 5, teks: 'Angkat dan tiriskan minyak di atas rak tiris stainless.' },
-      { nomor: 6, teks: 'Pindahkan kulit ke nampan bersih, tunggu hingga kulit BENAR-BENAR DINGIN di suhu ruang.', isKritis: true },
-      { nomor: 7, teks: 'Timbang kulit matang seberat 60g per porsi.', isKritis: true },
-      { nomor: 8, teks: 'Masukkan ke dalam plastik kemasan, rapatkan dengan Mesin Hand Sealer pada angka 3-4, lalu kembalikan ke angka 0.' }
-    ],
-    autoQuestions: [
-      { tanya: 'Berapakah gramatur standar 1 porsi kulit mentah dibandingkan hasil matangnya setelah digoreng?', kunci: '1 porsi kulit mentah ditimbang 50 gr, dan hasil matangnya menjadi 60 gr per porsi.' },
-      { tanya: 'Mengapa kulit krispi matang wajib ditunggu dingin sempurna sebelum dimasukkan plastik dan di-seal?', kunci: 'Jika di-seal saat masih hangat, uap panas akan terperangkap di dalam plastik dan membuat kulit melempem serta cepat berjamur/basi.' },
-      { tanya: 'Berapa suhu minyak dan durasi penggorengan kulit krispi?', kunci: 'Suhu minyak 150°C selama 12 menit.' }
+      { tanya: 'Mengapa nasi tidak boleh dibiarkan di rice cooker gas lebih dari 30 menit setelah matang?', kunci: 'Agar tekstur nasi tidak mengeras; setelah diamkan 15 menit segera pindahkan ke magicom.' }
     ]
   },
   {
     id: 'd2-s1-milkshake',
     nama: 'Milkshake',
+    kode: 'HC-D2-S1-02',
+    day: 'Day 2',
+    batch: 'Batch 2',
+    station: 'Station 1',
+    stationLabel: 'Station 1',
+    divisi: 'Kasir',
+    stdDetik: 240,
+    targetWaktuMenit: 4.0,
+    requiresOilTemp: false,
+    requiresGramatur: false,
+    deskripsi: 'Milkshake All Variant resmi HC-SOP-11-PKP (Pembuatan Minuman): 1 bungkus bubuk milkshake + 2 sdm (30 gr) gula + 150 ml susu UHT + 4–5 butir es batu, blender sampai halus & rata, tuang ke cup 14 oz / gelas plinser.',
+    alatBahan: 'Alat: Blender, Gelas Ukur, Sendok Takar, Cup 14 oz & Cup Sealer (take away) / Gelas Plinser (dine in). Bahan: Bubuk Milkshake 1 bungkus, Gula 2 sdm (30 gr), Susu UHT 150 ml, Es batu 4–5 butir.',
+    titikKritis: [
+      'Takaran bahan baku resmi: 1 bungkus bubuk milkshake + 2 sdm (30 gr) gula + 150 ml susu UHT + 4–5 butir es batu',
+      'Masukkan semua bahan ke dalam blender lalu blender sampai halus dan tercampur rata',
+      'Tuang ke cup 14 oz (take away + cup sealer) atau gelas plinser (dine in)',
+      'Catatan: tanpa es +200 ml air biasa, panas +200 ml air panas; cuci bersih blender setelah pakai'
+    ],
+    tahapanWaktu: {
+      persiapanMenit: 1.0,
+      prosesMasakMenit: 2.0,
+      finishingPlatingMenit: 1.0,
+      persiapanDetik: 60,
+      prosesMasakDetik: 120,
+      finishingPlatingDetik: 60,
+      keterangan: 'Prep: 1 mnt (Siapkan bubuk 1 bks, gula 30g, UHT 150 ml, es 4-5 butir) | Blender halus: 2 mnt | Tuang ke cup 14 oz / gelas plinser & cuci blender: 1 mnt'
+    },
+    langkahSOP: [
+      { nomor: 1, teks: 'Pastikan tabung dan pisau blender dalam keadaan bersih dan terpasang rapat.' },
+      { nomor: 2, teks: 'Masukkan semua bahan ke dalam blender: 1 bungkus bubuk milkshake, 2 sdm (30 gr) gula, 150 ml susu UHT, dan 4–5 butir es batu.', isKritis: true },
+      { nomor: 3, teks: 'Blender semua bahan sampai halus dan tercampur rata.', isKritis: true },
+      { nomor: 4, teks: 'Tuangkan ke dalam cup 14 oz (take away, tutup cup sealer suhu 160°C indikator merah) atau gelas plinser (dine in).', isKritis: true },
+      { nomor: 5, teks: 'Untuk pesanan tanpa es penuhi dengan 200 ml air biasa; untuk pesanan panas penuhi dengan 200 ml air panas. Segera cuci bersih tabung blender setelah selesai (body mesin dilap kain setengah basah, dilarang disiram air).' }
+    ],
+    autoQuestions: [
+      { tanya: 'Sebutkan takaran lengkap bahan Milkshake All Variant sesuai SOP Pembuatan Minuman!', kunci: '1 bungkus bubuk milkshake, 2 sdm (30 gr) gula, 150 ml susu UHT, dan 4–5 butir es batu.' },
+      { tanya: 'Wadah apa yang digunakan untuk menyajikan Milkshake take away dan dine in?', kunci: 'Cup 14 oz (take away) dan gelas plinser (dine in).' }
+    ]
+  },
+  {
+    id: 'd2-s2-sucok',
+    nama: 'Sucok',
     kode: 'HC-D2-S1-03',
     day: 'Day 2',
     batch: 'Batch 2',
     station: 'Station 1',
     stationLabel: 'Station 1',
     divisi: 'Kasir',
-    stdDetik: 420,
-    targetWaktuMenit: 7.0,
+    stdDetik: 120,
+    targetWaktuMenit: 2.0,
     requiresOilTemp: false,
-    requiresGramatur: false,
-    deskripsi: '1 scoop es kristal (~150g) + 1 porsi bubuk milkshake + 100ml susu UHT/air dingin, blender 30-45 detik hingga creamy kental, seal 160°C.',
-    alatBahan: 'Alat: Mesin Blender Minuman, Gelas Ukur, Cup 14 oz, Mesin Cup Sealer (160°C). Bahan: Bubuk Milkshake (Strawberry/Coklat/Vanilla) 1 porsi, Susu UHT / Air dingin 100ml, Es batu kristal 1 scoop (~150g).',
+    requiresGramatur: true,
+    targetGramatur: 46,
+    gramaturLabel: '46g bubuk + 100 ml panas + 100 ml biasa',
+    deskripsi: 'Es Susu Coklat resmi HC-SOP-11-PKP (Pembuatan Minuman): masukkan 1 porsi (46 gr) bubuk susu coklat ke gelas, tuang 100 ml air panas aduk rata, tambah 100 ml air biasa + es batu secukupnya.',
+    alatBahan: 'Alat: Gelas / Cup 14 oz, Sendok Pengaduk, Gelas Ukur, Cup Sealer (160°C). Bahan: 1 porsi (46 gr) Bubuk susu coklat, 100 ml Air panas, 100 ml Air biasa, Es batu secukupnya.',
     titikKritis: [
-      '3 varian resmi: Strawberry, Coklat, dan Vanilla',
-      'Blender dengan kecepatan sedang selama 30-45 detik hingga tekstur creamy kental',
-      'Segel di mesin cup sealer suhu 160°C',
-      'Wajib cuci bersih tabung & pisau blender segera pasca pakai'
+      'Masukkan 1 porsi (46 gr) bubuk susu coklat ke gelas/cup',
+      'Tuang 100 ml air panas terlebih dahulu lalu aduk sampai larut merata',
+      'Tambahkan 100 ml air biasa dan es batu secukupnya (tanpa es penuhi air biasa; request panas penuhi air panas)',
+      'Tutup cup sealer suhu 160°C (take away) atau sajikan di gelas (dine in)'
     ],
     tahapanWaktu: {
-      persiapanMenit: 2.0,
-      prosesMasakMenit: 5.0,
-      finishingPlatingMenit: 3.0,
-      persiapanDetik: 120,
-      prosesMasakDetik: 300,
-      finishingPlatingDetik: 180,
-      keterangan: 'Prep: 2 mnt (Siapkan blender, takar varian bubuk, susu & es) | Masak: 5 mnt (Blender 45 detik hingga creamy) | Saji: 3 mnt (Tuang ke cup 14 oz, seal 160C & cuci tabung)'
+      persiapanMenit: 0.5,
+      prosesMasakMenit: 1.0,
+      finishingPlatingMenit: 0.5,
+      persiapanDetik: 30,
+      prosesMasakDetik: 60,
+      finishingPlatingDetik: 30,
+      keterangan: 'Prep: 30 dtk | Larutkan 46g bubuk dgn 100 ml air panas + 100 ml air biasa: 60 dtk | Es batu & Seal 160°C: 30 dtk'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Periksa kebersihan tabung blender dan pastikan pisau terpasang kencang.' },
-      { nomor: 2, teks: 'Masukkan 1 scoop es batu kristal ke dalam tabung blender.' },
-      { nomor: 3, teks: 'Masukkan 1 porsi bubuk milkshake sesuai varian rasa yang dipesan.' },
-      { nomor: 4, teks: 'Tuangkan 100 ml susu UHT / air matang dingin.', isKritis: true },
-      { nomor: 5, teks: 'Blender kecepatan sedang 30-45 detik hingga es halus dan adonan mengembang creamy.', isKritis: true },
-      { nomor: 6, teks: 'Tuang ke dalam cup 14 oz, masukkan ke Cup Sealer suhu 160°C dan segel rapat.', isKritis: true },
-      { nomor: 7, teks: 'Segera cuci bersih tabung blender dengan air mengalir.', isKritis: true }
+      { nomor: 1, teks: 'Masukkan 1 porsi (46 gr) bubuk susu coklat ke dalam gelas atau cup 14 oz.', isKritis: true },
+      { nomor: 2, teks: 'Tuang 100 ml air panas lalu aduk sampai larut merata tanpa gumpalan.', isKritis: true },
+      { nomor: 3, teks: 'Tambahkan 100 ml air biasa dan es batu secukupnya (apabila tanpa es penuhi air biasa; apabila request panas penuhi air panas).', isKritis: true },
+      { nomor: 4, teks: 'Tutup rapat dengan cup sealer suhu 160°C indikator merah (take away) atau sajikan langsung (dine in).' }
     ],
     autoQuestions: [
-      { tanya: 'Berapa lama durasi mem-blender minuman Milkshake agar teksturnya kental creamy?', kunci: 'Diblender selama 30 sampai 45 detik hingga es kristal hancur lembut homogen.' },
-      { tanya: 'Mengapa tabung dan pisau blender wajib langsung dicuci setelah selesai membuat milkshake?', kunci: 'Karena sisa susu dan gula sangat cepat mengering dan dalam 2-3 jam akan berbau basi memicu bakteri.' }
+      { tanya: 'Berapa gram bubuk susu coklat dan perbandingan air panas vs air biasa untuk Es Susu Coklat?', kunci: '1 porsi (46 gr) bubuk susu coklat, dilarutkan dengan 100 ml air panas, lalu ditambah 100 ml air biasa + es batu secukupnya.' }
     ]
   },
-
-  // =========================================================================
-  // DAY 2 - STATION 2
-  // =========================================================================
   {
     id: 'd2-s2-teh-8lt',
     nama: 'Teh (8lt)',
-    kode: 'HC-D2-S2-01',
+    kode: 'HC-D2-S1-04',
     day: 'Day 2',
     batch: 'Batch 2',
-    station: 'Station 2',
-    stationLabel: 'Station 2',
+    station: 'Station 1',
+    stationLabel: 'Station 1',
     divisi: 'Kasir',
     stdDetik: 1800,
     targetWaktuMenit: 30.0,
     requiresOilTemp: false,
     requiresGramatur: true,
-    targetGramatur: 200,
-    gramaturLabel: '200g biang teh / 8L',
-    deskripsi: 'Penyeduhan biang teh racikan manis kapasitas 8 liter (32 cup) dengan resting seduh tertutup.',
-    alatBahan: 'Alat: Panci Stainless, Gelas Ukur, Saringan Kain Halus, Sendok Pengaduk Besar, Dispenser Teh. Bahan: Racikan Biang Teh resmi HARA 200g, Gula Pasir 960g, Air bersih 8 Liter.',
+    targetGramatur: 80,
+    gramaturLabel: '1 bks teh (80g) + 1 kg gula / 8L',
+    deskripsi: 'Pembuatan Es Teh (total air 8 liter) sesuai HC-SOP-11-PKP: rebus 4 L air + 1 bungkus teh (80 gr) + 1 kg gula, diamkan 20 menit ditutup, saring ganda ke jumbo, tambah 4 L air matang (tanpa packing cup/sealer).',
+    alatBahan: 'Alat: Panci Rebus, Saringan Besar & Saringan Kecil, Jumbo Teh, Gelas Saji. Bahan: 1 bungkus teh (80 gr), Gula pasir 1 kg, Air 8 liter (4 L direbus + 4 L air matang), Es kristal.',
     titikKritis: [
-      'Gunakan air mendidih 100°C',
-      'Resting seduhan tertutup 15 menit agar warna dan aroma pekat keluar',
-      'Aduk gula pasir hingga larut tuntas tanpa endapan',
-      'Saring menggunakan saringan kain steril'
+      'Rebus 4 liter air mendidih bersama 1 bungkus teh (80 gr) dan 1 kg gula pasir',
+      'Diamkan tepat 20 menit dalam kondisi panci ditutup',
+      'Saring menggunakan saringan besar dan saringan kecil ke dalam jumbo, lalu tambah 4 L air matang',
+      'Sajikan 200 ml air teh + es kristal di gelas; masa simpan di jumbo maksimal 12 jam (sisa closing pindah ke teko di showcase)'
     ],
     tahapanWaktu: {
       persiapanMenit: 5.0,
-      prosesMasakMenit: 20.0,
-      finishingPlatingMenit: 5.0,
+      prosesMasakMenit: 22.0,
+      finishingPlatingMenit: 3.0,
       persiapanDetik: 300,
-      prosesMasakDetik: 1200,
-      finishingPlatingDetik: 300,
-      keterangan: 'Prep: 5 mnt (Didihkan air 8L) | Masak: 20 mnt (Seduh biang teh & resting 15 mnt + larutkan gula) | Saji: 5 mnt (Saring dan tuang ke dispenser)'
-    },
-    langkahSOP: [
-      { nomor: 1, teks: 'Didihkan 8 liter air bersih di panci stainless.' },
-      { nomor: 2, teks: 'Masukkan racikan biang teh 200g, aduk rata lalu matikan kompor.', isKritis: true },
-      { nomor: 3, teks: 'Tutup panci rapat dan diamkan (resting) selama 15 menit.', isKritis: true },
-      { nomor: 4, teks: 'Masukkan 960g gula pasir, aduk hingga larut sempurna.' },
-      { nomor: 5, teks: 'Saring ke dalam dispenser teh menggunakan saringan kain steril.', isKritis: true }
-    ],
-    autoQuestions: [
-      { tanya: 'Berapa gram biang teh dan gula pasir untuk takaran 8 liter teh?', kunci: '200 gram biang teh dan 960 gram gula pasir.' },
-      { tanya: 'Berapa lama durasi resting teh sebelum disaring?', kunci: '15 menit tertutup rapat.' }
-    ]
-  },
-  {
-    id: 'd2-s2-sambal-matah',
-    nama: 'Sambal Matah',
-    kode: 'HC-D2-S2-02',
-    day: 'Day 2',
-    batch: 'Batch 2',
-    station: 'Station 2',
-    stationLabel: 'Station 2',
-    divisi: 'Kitchen',
-    stdDetik: 1800,
-    targetWaktuMenit: 30.0,
-    requiresOilTemp: false,
-    requiresGramatur: true,
-    targetGramatur: 30,
-    gramaturLabel: '30g per cup saji',
-    deskripsi: 'Rajang halus bawang merah, serai bagian putih, cabai rawit, daun jeruk, remas bumbu, siram minyak kelapa panas, porsi cup 30g.',
-    alatBahan: 'Alat: Pisau Tajam, Talenan Hijau Khusus Sayur, Mangkuk Stainless, Wajan Kecil Pemanas Minyak, Cup Sambal 30g. Bahan: Bawang merah 300g, Cabai rawit merah 150g, Serai (ambil bagian putih empuk) 4 batang, Daun jeruk purut 8 lembar, Terasi bakar 1 sdt, Garam & gula secukupnya, Jeruk limau 2 buah, Minyak kelapa/sawit panas 100ml.',
-    titikKritis: [
-      'Rajang halus tipis bawang merah dan serai (hanya bagian putih muda empuk)',
-      'Buang tulang daun jeruk sebelum diiris tipis halus seperti benang',
-      'Remas-remas ringan bumbu rajangan bersama garam, gula, dan terasi agar aroma keluar',
-      'Siram dengan minyak benar-benar panas agar bawang layu tanpa matang berlebih',
-      'Peras jeruk limau terakhir setelah minyak mendingin'
-    ],
-    tahapanWaktu: {
-      persiapanMenit: 10.0,
-      prosesMasakMenit: 17.0,
-      finishingPlatingMenit: 3.0,
-      persiapanDetik: 600,
-      prosesMasakDetik: 1020,
+      prosesMasakDetik: 1320,
       finishingPlatingDetik: 180,
-      keterangan: 'Prep: 10 mnt (Kupas & rajang tipis bawang, serai, daun jeruk, cabai) | Masak: 17 mnt (Remas bumbu terasi, panaskan minyak, siram minyak mendidih) | Saji: 3 mnt (Beri perasan limau, porsikan ke cup 30g)'
+      keterangan: 'Prep: 5 mnt (Rebus 4 L air) | Seduh: 22 mnt (Masuk 80g teh & 1 kg gula, diamkan 20 mnt ditutup) | Saring & Saji: 3 mnt (Saring ganda + 4 L air matang)'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Kupas dan cuci bersih bawang merah, cabai rawit, serai, dan daun jeruk; tiriskan sampai kering.' },
-      { nomor: 2, teks: 'Rajang tipis bawang merah, cabai rawit, dan serai (hanya bagian batang putihnya saja).', isKritis: true },
-      { nomor: 3, teks: 'Buang tulang daun jeruk purut, lalu iris helai daunnya tipis-tipis menyerupai benang halus.', isKritis: true },
-      { nomor: 4, teks: 'Campurkan seluruh rajangan di mangkuk stainless, beri garam, gula, dan terasi matang, lalu remas-remas ringan menggunakan sarung tangan.', isKritis: true },
-      { nomor: 5, teks: 'Panaskan 100 ml minyak hingga benar-benar panas berasap, lalu siramkan langsung ke atas rajangan sambal (terdengar desis), aduk rata.', isKritis: true },
-      { nomor: 6, teks: 'Setelah agak hangat, tambahkan perasan air jeruk limau segar, aduk rata.' },
-      { nomor: 7, teks: 'Timbang dan porsikan ke dalam cup sambal tepat seberat 30 gram per cup, tutup rapat.' }
+      { nomor: 1, teks: 'Rebus 4 liter air di dalam panci hingga mendidih.' },
+      { nomor: 2, teks: 'Masukkan 1 bungkus teh (80 gr) dan 1 kg gula pasir ke dalam air mendidih, aduk hingga gula larut.', isKritis: true },
+      { nomor: 3, teks: 'Matikan api, tutup panci rapat, dan diamkan selama 20 menit agar sari teh keluar sempurna.', isKritis: true },
+      { nomor: 4, teks: 'Saring air teh menggunakan saringan besar dan saringan kecil ke dalam jumbo.' },
+      { nomor: 5, teks: 'Tambahkan 4 liter air matang ke dalam jumbo, lalu aduk hingga merata.', isKritis: true },
+      { nomor: 6, teks: 'Penyajian: buat dadakan di gelas saji dengan es kristal dan 200 ml air teh (tanpa es penuhi air biasa; panas penuhi air panas; sisa closing pindah ke teko di showcase).' }
     ],
     autoQuestions: [
-      { tanya: 'Bagian batang serai mana yang boleh digunakan untuk Sambal Matah?', kunci: 'Hanya bagian batang bawah yang berwarna putih muda dan empuk (bagian hijau tua keras wajib dibuang).' },
-      { tanya: 'Mengapa tulang daun jeruk wajib dibuang sebelum diiris?', kunci: 'Karena tulang daun jeruk berasa pahit getir dan teksturnya keras saat dikunyah.' },
-      { tanya: 'Kapan perasan air jeruk limau dimasukkan ke dalam Sambal Matah?', kunci: 'Dimasukkan paling terakhir setelah minyak panas disiram dan suhu sambal agak hangat agar rasa asam tidak pahit.' }
+      { tanya: 'Berapa takaran bahan Es Teh 8 liter sesuai SOP Pembuatan Minuman?', kunci: '1 bungkus teh (80 gr), gula pasir 1 kg, dan air 8 liter (4 L direbus + 4 L air matang).' },
+      { tanya: 'Berapa lama teh didiamkan tertutup dan berapa ml takaran saji per porsi?', kunci: 'Didiamkan 20 menit sambil ditutup; takaran saji 200 ml air teh + es kristal.' }
     ]
   },
   {
-    id: 'd2-s2-sambal-daun-jeruk',
-    nama: 'Sambal Daun Jeruk',
-    kode: 'HC-D2-S2-03',
+    id: 'd2-s3-orange-1-porsi',
+    nama: 'Orange 1 Porsi',
+    kode: 'HC-D2-S1-05',
     day: 'Day 2',
     batch: 'Batch 2',
-    station: 'Station 2',
-    stationLabel: 'Station 2',
-    divisi: 'Kitchen',
-    stdDetik: 1800,
-    targetWaktuMenit: 30.0,
-    requiresOilTemp: false,
-    requiresGramatur: true,
-    targetGramatur: 30,
-    gramaturLabel: '30g per cup saji',
-    deskripsi: 'Goreng cabai & bawang layu, uleg semi-kasar, tumis ulang bersama rajangan halus daun jeruk purut buang tulang hingga harum segar, porsi cup 30g.',
-    alatBahan: 'Alat: Wajan Penggorengan, Spatula, Cobek Batu Besar / Food Chopper Kasar, Timbangan Digital, Cup Sambal 30g. Bahan: Cabai rawit merah & hijau, Bawang putih & merah, Daun jeruk purut segar 15 lembar (buang tulang, iris tipis), Garam, gula, kaldu jamur resmi HARA, Minyak goreng kelapa/sawit.',
-    titikKritis: [
-      'Tulang daun jeruk wajib dibuang tuntas agar tidak getir/pahit',
-      'Uleg cabai dengan tekstur semi-kasar (bukan pasta halus)',
-      'Tumis irisan daun jeruk sebentar saja di minyak sedang (maks 1 menit) agar aroma atsiri keluar tanpa gosong pahit',
-      'Timbang tepat 30 gram per cup saji'
-    ],
-    tahapanWaktu: {
-      persiapanMenit: 8.0,
-      prosesMasakMenit: 19.0,
-      finishingPlatingMenit: 3.0,
-      persiapanDetik: 480,
-      prosesMasakDetik: 1140,
-      finishingPlatingDetik: 180,
-      keterangan: 'Prep: 8 mnt (Sortasi cabai, bawang, buang tulang daun jeruk & iris tipis) | Masak: 19 mnt (Goreng layu cabai, uleg semi-kasar, tumis ulang dengan daun jeruk) | Saji: 3 mnt (Timbang ke cup 30g & tutup rapat)'
-    },
-    langkahSOP: [
-      { nomor: 1, teks: 'Cuci bersih cabai rawit dan bawang, tiriskan.' },
-      { nomor: 2, teks: 'Ambil daun jeruk segar, sobek dan buang seluruh tulang tengah daunnya, lalu tumpuk dan iris tipis-tipis halus.', isKritis: true },
-      { nomor: 3, teks: 'Goreng cabai rawit dan bawang di wajan hingga layu dan kulit cabai sedikit berkerut (~3-4 menit).' },
-      { nomor: 4, teks: 'Pindahkan ke cobek batu, tambahkan garam, gula, dan kaldu, lalu uleg dengan tekstur semi-kasar berserat.', isKritis: true },
-      { nomor: 5, teks: 'Panaskan 2 sdm minyak di wajan dengan api kecil, masukkan irisan daun jeruk dan sambal uleg, tumis cepat selama 1 menit hingga aroma segar daun jeruk menyatu pekat.', isKritis: true },
-      { nomor: 6, teks: 'Matikan kompor dan dinginkan sejenak.' },
-      { nomor: 7, teks: 'Timbang dan masukkan ke cup sambal tepat 30 gram per cup, lalu tutup rapat.', isKritis: true }
-    ],
-    autoQuestions: [
-      { tanya: 'Apa perlakuan wajib terhadap daun jeruk sebelum diiris tipis untuk sambal?', kunci: 'Wajib dibuang tulang tengah daunnya agar tidak memicu rasa getir dan pahit.' },
-      { tanya: 'Berapa lama proses penumisan sambal bersama irisan daun jeruk di wajan?', kunci: 'Maksimal 1 menit dengan api kecil agar minyak atsiri daun jeruk keluar harum tanpa gosong.' }
-    ]
-  },
-  {
-    id: 'd2-s2-sucok',
-    nama: 'Sucok',
-    kode: 'HC-D2-S2-04',
-    day: 'Day 2',
-    batch: 'Batch 2',
-    station: 'Station 2',
-    stationLabel: 'Station 2',
+    station: 'Station 1',
+    stationLabel: 'Station 1',
     divisi: 'Kasir',
     stdDetik: 120,
     targetWaktuMenit: 2.0,
     requiresOilTemp: false,
     requiresGramatur: false,
-    deskripsi: 'Larutkan bubuk Susu Coklat (Sucok) dengan 50ml air panas dispenser, aduk rata tanpa gumpal, tambah air dingin s.d. 150ml, beri es batu kristal, seal 160°C.',
-    alatBahan: 'Alat: Cup 14 oz, Sendok Pengaduk Panjang, Dispenser Air Panas, Mesin Cup Sealer (160°C). Bahan: Bubuk Susu Coklat (Sucok) resmi HARA 1 porsi, Air panas 50ml, Air matang dingin 100ml, Es batu kristal.',
+    deskripsi: 'Penyajian & pembuatan Orange sesuai HC-SOP-11-PKP (Pembuatan Minuman): resep Orange 10 cup (1 resep bubuk orange + 1 L air mendidih aduk rata + 1 L air galon -> saji 200 ml + es batu); catatan Es Jeruk 1 porsi Knorr lime = 1 sdt (5 gr) Knorr lime + 2 sdm (30 gr) gula + 200 ml air mendidih aduk rata + es batu.',
+    alatBahan: 'Alat: Panci Rebus, Pengaduk, Teko, Cup 14 oz / Gelas, Cup Sealer (160°C). Bahan: 1 resep Bubuk orange + Air 2 liter (1 L mendidih + 1 L air galon) [atau Es Jeruk 1 Porsi: Knorr lime 1 sdt (5 gr) + Gula 2 sdm (30 gr) + 200 ml air panas], Es batu secukupnya.',
     titikKritis: [
-      'Wajib larutkan dengan 50ml air panas dispenser terlebih dahulu (dilarang langsung air dingin)',
-      'Aduk cepat hingga bubuk coklat larut sempurna bebas gumpalan',
-      'Penuhi air matang dingin hingga batas 150ml sebelum es batu masuk',
-      'Segel di mesin cup sealer suhu 160°C'
+      'Pembuatan biang Orange (10 cup): rebus 1 L air mendidih -> masukkan 1 resep bubuk orange aduk rata -> tambah 1 L air galon',
+      'Penyajian 1 porsi: tuang 200 ml air orange ke dalam cup 14 oz / gelas + es batu secukupnya, tutup cup sealer 160°C',
+      'Tanpa es penuhi air biasa; request panas penuhi air panas (untuk Es Jeruk 1 Porsi hangat: setengah panas + setengah air galon)',
+      'Jika membuat Es Jeruk 1 porsi (Knorr lime): 1 sdt (5 gr) Knorr lime + 2 sdm (30 gr) gula pasir + 200 ml air mendidih aduk rata + es batu'
     ],
     tahapanWaktu: {
-      persiapanMenit: 3.0,
-      prosesMasakMenit: 8.0,
-      finishingPlatingMenit: 4.0,
-      persiapanDetik: 180,
-      prosesMasakDetik: 480,
-      finishingPlatingDetik: 240,
-      keterangan: 'Prep: 3 mnt (Siapkan cup 14 oz & bubuk sucok) | Masak: 8 mnt (Larutkan dgn 50ml air panas dispenser, aduk rata, tambah air dingin) | Saji: 4 mnt (Beri es batu kristal & seal cup 160C)'
+      persiapanMenit: 0.5,
+      prosesMasakMenit: 1.0,
+      finishingPlatingMenit: 0.5,
+      persiapanDetik: 30,
+      prosesMasakDetik: 60,
+      finishingPlatingDetik: 30,
+      keterangan: 'Prep: 30 dtk | Racik/Tuang 200 ml air orange: 60 dtk | Tambah es batu & cup sealer 160°C: 30 dtk'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Siapkan cup 14 oz bersih.' },
-      { nomor: 2, teks: 'Masukkan 1 porsi bubuk Susu Coklat (Sucok) resmi HARA ke dalam cup.' },
-      { nomor: 3, teks: 'Tuangkan 50 ml air panas dari dispenser.', isKritis: true },
-      { nomor: 4, teks: 'Aduk cepat menggunakan sendok pengaduk panjang hingga bubuk larut sempurna bebas gumpalan.', isKritis: true },
-      { nomor: 5, teks: 'Tambahkan air matang dingin hingga batas 150 ml.' },
-      { nomor: 6, teks: 'Masukkan es batu kristal hingga batas garis cup atas.' },
-      { nomor: 7, teks: 'Segel cup di mesin Cup Sealer suhu 160°C hingga tertutup rapat anti-bocor.', isKritis: true }
+      { nomor: 1, teks: 'Pastikan larutan orange sudah dibuat sesuai SOP 10 cup (rebus 1 L air hingga mendidih, masukkan 1 resep bubuk orange aduk rata, tambahkan 1 L air galon); jika Es Jeruk 1 porsi dadakan: campur 1 sdt (5 gr) Knorr lime + 2 sdm (30 gr) gula + 200 ml air mendidih aduk rata.' },
+      { nomor: 2, teks: 'Tuangkan 200 ml air orange ke dalam cup 14 oz (take away) atau gelas (dine in).', isKritis: true },
+      { nomor: 3, teks: 'Tambahkan es batu secukupnya (apabila tanpa es penuhi air biasa; apabila request panas penuhi air panas).', isKritis: true },
+      { nomor: 4, teks: 'Tutup cup dengan cup sealer suhu 160°C (indikator merah) untuk take away atau sajikan untuk dine in.' }
     ],
     autoQuestions: [
-      { tanya: 'Berapa ml air panas dispenser yang digunakan untuk melarutkan bubuk Sucok di awal?', kunci: 'Tepat 50 ml air panas dispenser.' },
-      { tanya: 'Mengapa bubuk Sucok dilarang langsung dilarutkan dengan air dingin dan es batu?', kunci: 'Karena bubuk coklat mengandung lemak susu dan kakao yang akan menggumpal dan tidak larut jika terkena air dingin.' }
+      { tanya: 'Bagaimana langkah pembuatan 1 resep Orange (10 cup) dan berapa ml takaran penyajian 1 porsi?', kunci: 'Rebus 1 L air mendidih, masukkan 1 resep bubuk orange aduk rata, tambah 1 L air galon; penyajian 1 porsi 200 ml air orange + es batu secukupnya.' },
+      { tanya: 'Apa takaran Es Jeruk 1 Porsi (Knorr lime) sesuai SOP Pembuatan Minuman?', kunci: 'Knorr lime 1 sdt (5 gr), gula pasir 2 sdm (30 gr), 200 ml air mendidih diaduk rata, lalu es batu secukupnya (hangat = setengah panas setengah air galon).' }
+    ]
+  },
+  {
+    id: 'd2-s2-sambal-matah',
+    nama: 'Sambal Matah',
+    kode: 'HC-D2-S1-08',
+    day: 'Day 2',
+    batch: 'Batch 2',
+    station: 'Station 1',
+    stationLabel: 'Station 1',
+    divisi: 'Kitchen',
+    stdDetik: 900,
+    targetWaktuMenit: 15.0,
+    requiresOilTemp: false,
+    requiresGramatur: true,
+    targetGramatur: 30,
+    gramaturLabel: '30g / porsi (Jogja 10 / Klaten-Skh 5)',
+    deskripsi: 'Sambal Matah 1 resep resmi HC-SOP-11-PKP: rawit merah 115 gr, baput 18 gr, bamer 115 gr, serai 1 btg, daun jeruk 1 besar/2 kecil, jeruk nipis 1/4 buah, mix garam 15 gr, minyak goreng baru 75 ml, sajikan di mangkuk/wadah display.',
+    alatBahan: 'Alat: Pisau Tajam, Talenan, Mangkuk Stainless / Piring Saji, Wajan Pemanas Minyak, Timbangan. Bahan: Cabai rawit merah 115 gr, Bawang putih 18 gr, Bawang merah 115 gr, Serai 1 batang, Daun jeruk 1 besar / 2 kecil, Jeruk nipis 1/4 buah, Mix garam 15 gr, Minyak goreng baru 75 ml.',
+    titikKritis: [
+      'Cuci bersih lalu potong lurus kecil & tipis semua bahan kecuali jeruk nipis',
+      'Tambahkan perasan 1/4 buah jeruk nipis dan 15 gr mix garam, aduk rata',
+      'Siram dengan 75 ml minyak goreng baru panas, aduk rata & cicipi rasa',
+      'Setelah dingin pindahkan ke wadah/mangkuk saji display showcase (30 gr/porsi; Jogja 10 porsi, Klaten/Sukoharjo 5 porsi; resep mentah 3 hari; matang 8 jam suhu ruang / 2 hari showcase; pastikan tidak beku saat disajikan)'
+    ],
+    tahapanWaktu: {
+      persiapanMenit: 8.0,
+      prosesMasakMenit: 4.0,
+      finishingPlatingMenit: 3.0,
+      persiapanDetik: 480,
+      prosesMasakDetik: 240,
+      finishingPlatingDetik: 180,
+      keterangan: 'Prep: 8 mnt (Cuci & potong lurus tipis semua bahan) | Racik & Siram 75 ml minyak baru panas: 4 mnt | Platting/Display: 3 mnt'
+    },
+    langkahSOP: [
+      { nomor: 1, teks: 'Cuci bersih semua bahan: rawit merah 115 gr, baput 18 gr, bamer 115 gr, serai 1 btg, daun jeruk 1 besar / 2 kecil.' },
+      { nomor: 2, teks: 'Potong lurus kecil dan tipis semua bahan tersebut (kecuali jeruk nipis).', isKritis: true },
+      { nomor: 3, teks: 'Tambahkan perasan 1/4 buah jeruk nipis dan 15 gr mix garam, lalu aduk rata.', isKritis: true },
+      { nomor: 4, teks: 'Panaskan 75 ml minyak goreng baru, siramkan ke atas bahan sambal, aduk rata dan cicipi rasa.', isKritis: true },
+      { nomor: 5, teks: 'Setelah dingin, pindahkan ke wadah/mangkuk saji display (30 gr/porsi; simpan showcase tahan 2 hari / 8 jam suhu ruang; pastikan tidak beku saat disajikan).', isKritis: true }
+    ],
+    autoQuestions: [
+      { tanya: 'Sebutkan takaran bahan 1 resep Sambal Matah sesuai SOP Masak & Rebus!', kunci: 'Rawit merah 115 gr, baput 18 gr, bamer 115 gr, serai 1 btg, daun jeruk 1 besar/2 kecil, jeruk nipis 1/4 buah, mix garam 15 gr, minyak goreng baru 75 ml.' },
+      { tanya: 'Berapa lama daya tahan Sambal Matah di suhu ruang dan di showcase?', kunci: '8 jam di suhu ruang dan 2 hari di showcase (resep mentah 3 hari di showcase).' }
+    ]
+  },
+  {
+    id: 'd2-s2-sambal-daun-jeruk',
+    nama: 'Sambal Daun Jeruk',
+    kode: 'HC-D2-S1-09',
+    day: 'Day 2',
+    batch: 'Batch 2',
+    station: 'Station 1',
+    stationLabel: 'Station 1',
+    divisi: 'Kitchen',
+    stdDetik: 900,
+    targetWaktuMenit: 15.0,
+    requiresOilTemp: false,
+    requiresGramatur: true,
+    targetGramatur: 30,
+    gramaturLabel: '30g / porsi (1 resep = 10 porsi)',
+    deskripsi: 'Sambal Daun Jeruk 1 resep (10 porsi @30 gr) resmi HC-SOP-11-PKP: rawit merah 115 gr, rawit hijau 75 gr, baput 20 gr, bamer 20 gr, daun jeruk 10 besar/15 kecil, mix garam 15 gr, chopper pulse, siram 100 ml minyak goreng baru panas, sajikan di mangkuk/wadah display.',
+    alatBahan: 'Alat: Chopper (tombol pulse), Pisau, Panci/Mangkuk Stainless / Piring Saji, Timbangan. Bahan: Rawit merah 115 gr, Rawit hijau 75 gr, Bawang putih 20 gr, Bawang merah 20 gr, Daun jeruk 10 besar / 15 kecil, Mix garam 15 gr, Minyak goreng baru 100 ml.',
+    titikKritis: [
+      'Petik & cuci bersih semua bahan, buang tangkai tengah daun jeruk lalu iris tipis memanjang',
+      'Chopper cabai (rawit merah 115 gr & rawit hijau 75 gr) pakai tombol pulse; chopper baput 20 gr & bamer 20 gr pakai tombol pulse',
+      'Satukan di panci/mangkuk stainless + 15 gr mix garam aduk rata, lalu siram 100 ml minyak goreng baru panas & cicip',
+      'Setelah dingin pindahkan ke wadah/mangkuk saji display showcase (1 resep = 10 porsi @30 gr; resep mentah 3 hari; matang 8 jam suhu ruang / 2 hari showcase; pastikan tidak beku saat disajikan)'
+    ],
+    tahapanWaktu: {
+      persiapanMenit: 6.0,
+      prosesMasakMenit: 6.0,
+      finishingPlatingMenit: 3.0,
+      persiapanDetik: 360,
+      prosesMasakDetik: 360,
+      finishingPlatingDetik: 180,
+      keterangan: 'Prep: 6 mnt (Petik, cuci, buang tangkai & iris tipis daun jeruk) | Chopper Pulse & Siram 100 ml minyak panas: 6 mnt | Platting/Display: 3 mnt'
+    },
+    langkahSOP: [
+      { nomor: 1, teks: 'Petik dan cuci bersih semua bahan; buang tangkai tengah daun jeruk (10 besar / 15 kecil) lalu iris tipis memanjang.', isKritis: true },
+      { nomor: 2, teks: 'Chopper cabai rawit merah (115 gr) dan rawit hijau (75 gr) menggunakan tombol pulse.', isKritis: true },
+      { nomor: 3, teks: 'Chopper bawang putih (20 gr) dan bawang merah (20 gr) menggunakan tombol pulse.' },
+      { nomor: 4, teks: 'Satukan seluruh bahan di panci/mangkuk stainless, tambahkan 15 gr mix garam lalu aduk rata.' },
+      { nomor: 5, teks: 'Panaskan 100 ml minyak goreng baru, siramkan ke sambal, aduk rata dan cicipi rasa.', isKritis: true },
+      { nomor: 6, teks: 'Setelah dingin, pindahkan ke wadah/mangkuk saji display (1 resep = 10 porsi @30 gr; simpan showcase tahan 2 hari / 8 jam suhu ruang; pastikan tidak beku saat disajikan).', isKritis: true }
+    ],
+    autoQuestions: [
+      { tanya: 'Bagaimana teknik menghaluskan cabai dan bawang pada Sambal Daun Jeruk sesuai SOP?', kunci: 'Menggunakan chopper dengan tombol pulse agar teksturnya pas tidak terlalu halus.' },
+      { tanya: 'Berapa ml minyak goreng baru yang disiramkan dan berapa porsi hasil 1 resep Sambal Daun Jeruk?', kunci: '100 ml minyak goreng baru panas; 1 resep menghasilkan 10 porsi @30 gr (tahan 8 jam suhu ruang / 2 hari showcase).' }
     ]
   },
 
   // =========================================================================
-  // DAY 2 - PRODUK TAMBAHAN STATION 1 & STATION 2
+  // DAY 2 - STATION 2 (GORENG KULIT, AYAM, JAMUR ENOKI, KENTANG, EXTRA)
   // =========================================================================
+  {
+    id: 'd2-s1-goreng-kulit',
+    nama: 'Goreng Kulit',
+    kode: 'HC-D2-S2-01',
+    day: 'Day 2',
+    batch: 'Batch 2',
+    station: 'Station 2',
+    stationLabel: 'Station 2',
+    divisi: 'Kitchen',
+    stdDetik: 1800,
+    targetWaktuMenit: 30.0,
+    requiresOilTemp: false,
+    requiresGramatur: true,
+    targetGramatur: 60,
+    gramaturLabel: 'Mentah 50g -> Matang 60g',
+    deskripsi: 'Kulit Krispi resmi HC-SOP-11-PKP: berat 1 porsi mentah 50 gr -> matang 60 gr (order mentah 500 gr; 1 kg = 10 porsi), kompor & termometer 150°C, penepungan 2x, goreng 12 menit, tiriskan & platting di piring kecil.',
+    alatBahan: 'Alat: Timbangan Digital, Meja Dusting, Deep Fryer 150°C, Termometer Minyak, Rak Tiris, Piring Kecil. Bahan: Kulit mentah (50 gr/porsi; order 500 gr), Tepung bumbu.',
+    titikKritis: [
+      'Berat 1 porsi mentah 50 gr menghasilkan 60 gr matang (order mentah 500 gr; simpan mentah di freezer)',
+      'Putar suhu kompor 150°C dan cek termometer minyak tepat di 150°C',
+      'Lakukan penepungan 2x lalu goreng di deep fryer selama 12 menit',
+      'Angkat, tiriskan minyak hingga tuntas, lalu platting 60 gr/porsi di piring kecil (kulit matang bertahan 1,5 hari)'
+    ],
+    tahapanWaktu: {
+      persiapanMenit: 10.0,
+      prosesMasakMenit: 12.0,
+      finishingPlatingMenit: 8.0,
+      persiapanDetik: 600,
+      prosesMasakDetik: 720,
+      finishingPlatingDetik: 480,
+      keterangan: 'Prep: 10 mnt (Timbang mentah 50g, cek 150°C, dusting 2x) | Goreng 150°C: 12 mnt | Tiriskan, timbang 60g & platting piring kecil: 8 mnt'
+    },
+    langkahSOP: [
+      { nomor: 1, teks: 'Siapkan kulit ayam mentah dari freezer (order mentah 500 gr; 1 porsi mentah 50 gr).', isKritis: true },
+      { nomor: 2, teks: 'Putar suhu kompor ke 150°C dan cek suhu minyak menggunakan termometer di 150°C.', isKritis: true },
+      { nomor: 3, teks: 'Tepungi kulit dengan 2x penepungan (tepung -> celup air -> tepung).' },
+      { nomor: 4, teks: 'Goreng kulit di deep fryer selama 12 menit hingga matang renyah keemasan.', isKritis: true },
+      { nomor: 5, teks: 'Angkat dan tiriskan minyak hingga tuntas.', isKritis: true },
+      { nomor: 6, teks: 'Timbang 60 gr per porsi dan platting rapi di piring kecil (kulit matang bertahan 1,5 hari).', isKritis: true }
+    ],
+    autoQuestions: [
+      { tanya: 'Berapa berat 1 porsi kulit mentah, hasil matang, dan lama daya tahan kulit matang?', kunci: 'Mentah 50 gr, matang 60 gr per porsi, dan kulit matang bertahan 1,5 hari.' },
+      { tanya: 'Berapa suhu minyak, jumlah penepungan, dan durasi goreng untuk Kulit Krispi?', kunci: 'Suhu minyak 150°C, penepungan 2 kali, dan digoreng selama 12 menit.' }
+    ]
+  },
   {
     id: 'd2-s3-menggoreng-ayam',
     nama: 'Menggoreng Ayam',
-    kode: 'HC-D2-S2-05',
+    kode: 'HC-D2-S2-02',
     day: 'Day 2',
     batch: 'Batch 2',
     station: 'Station 2',
@@ -1359,42 +1359,84 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     requiresOilTemp: false,
     requiresGramatur: true,
     targetGramatur: 2500,
-    gramaturLabel: '2-3 kg ayam potong',
-    deskripsi: 'Penggorengan mandiri ayam krispi Day 2 dengan verifikasi suhu 160°C, teknik penepungan mandiri, dan evaluasi hasil gorengan.',
-    alatBahan: 'Alat: Deep Fryer Kompor Gas, Termometer Tusuk, Meja Dusting Stainless, Keranjang Celup Air, Capitan Ayam Panjang, Warmer Showcase. Bahan: Ayam potong marinasi 2-3 kg/batch, Tepung bumbu krispi, Air bersih celupan, Minyak Deep Fryer.',
+    gramaturLabel: 'Min 2 kg - Maks 3 kg / batch',
+    deskripsi: 'Praktik mandiri Day 2 penepungan & penggorengan ayam krispi: kompor 175°C, termometer minyak 160°C, 2-3 kg, goyang tiap 3 menit, goreng 12 menit, pindah pakai japitan (HC-SOP-11-PKP).',
+    alatBahan: 'Alat: Deep Fryer, Termometer Minyak, Meja Dusting, Keranjang Celup Air, Japitan Ayam, Kontainer Ayam Matang. Bahan: Ayam termarinasi (tidak beku, suhu normal) 2-3 kg, Tepung bumbu, Air celupan.',
     titikKritis: [
-      'Suhu minyak deep fryer stabil di 160°C',
-      'Dusting 2x penepungan cubit memutar tanpa remas keras',
-      'Goyang keranjang fryer pada menit ke-3, 6, dan 9',
-      'Tiriskan minyak 30 detik sebelum pindah ke warmer showcase'
+      'Cek ayam tidak beku & suhu normal; masukkan ke tepung satu per satu sambil dihitung & dicatat (dilarang langsung dituang)',
+      'Kompor 175°C, cek termometer minyak 160°C (jika rusak percikkan air, dilarang memercikkan tepung; tanda suhu turun/api mati = minyak berbusa)',
+      'Goreng 2–3 kg selama 12 menit, goyang keranjang tiap 3 menit; ganti air celupan setiap pergantian shift',
+      'Angkat, tiriskan, pindahkan ke kontainer/warmer pakai japitan ayam (dilarang dituang; buka kaca warmer sedikit 10 menit awal)'
     ],
     tahapanWaktu: {
-      persiapanMenit: 5.0,
-      prosesMasakMenit: 13.0,
+      persiapanMenit: 6.0,
+      prosesMasakMenit: 12.0,
       finishingPlatingMenit: 2.0,
-      persiapanDetik: 300,
-      prosesMasakDetik: 780,
+      persiapanDetik: 360,
+      prosesMasakDetik: 720,
       finishingPlatingDetik: 120,
-      keterangan: 'Prep: 5 mnt (Cek suhu 160C, dusting 2x) | Masak: 13 mnt (Goreng deep fryer 12 mnt + goyang berkala) | Saji: 2 mnt (Tiriskan & susun di warmer showcase)'
+      keterangan: 'Prep & Dusting 2x: 6 mnt | Goreng 160°C (goyang tiap 3 mnt): 12 mnt | Tiriskan & pindah pakai japitan: 2 mnt'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Cek suhu minyak deep fryer menggunakan termometer tusuk, pastikan stabil di 160°C.', isKritis: true },
-      { nomor: 2, teks: 'Lakukan penepungan pertama (Dusting 1) pada ayam potong secara memutar tanpa meremas keras.' },
-      { nomor: 3, teks: 'Celupkan ayam ke air celupan 3-5 detik, angkat dan tiriskan sampai air tidak menetes.' },
-      { nomor: 4, teks: 'Lakukan penepungan kedua (Dusting 2) hingga terbentuk keriting mekar.', isKritis: true },
-      { nomor: 5, teks: 'Masukkan ayam ke dalam minyak 160°C satu per satu, goreng selama 12 menit.', isKritis: true },
-      { nomor: 6, teks: 'Goyang keranjang fryer pada menit ke-3, 6, dan 9 agar ayam tidak menempel.', isKritis: true },
-      { nomor: 7, teks: 'Angkat, tiriskan 30 detik, lalu tata di etalase Warmer Showcase.' }
+      { nomor: 1, teks: 'Pastikan tangan bersih & kering, cek ayam tidak beku & suhu normal, tuang tepung secukupnya ke meja dusting.' },
+      { nomor: 2, teks: 'Masukkan ayam ke tepung satu per satu sambil dihitung & dicatat, cubit, ketuk meja dusting bagian dalam, celup air satu per satu lalu tiriskan (jika minyak belum 175°C biarkan ayam di keranjang pencelup).', isKritis: true },
+      { nomor: 3, teks: 'Aduk kembali di tepung kedua tanpa memegang erat agar keriting kriuk, lalu ketuk perlahan.' },
+      { nomor: 4, teks: 'Set kompor 175°C dan cek suhu minyak dengan termometer di 160°C (jika rusak percikkan air, DILARANG memercikkan tepung).', isKritis: true },
+      { nomor: 5, teks: 'Goreng 2–3 kg ayam selama 12 menit dan goyangkan keranjang setiap 3 menit (pantau minyak tidak berbusa).', isKritis: true },
+      { nomor: 6, teks: 'Angkat, tiriskan, dan pindahkan ke kontainer/warmer menggunakan japitan ayam (dilarang langsung dituang; buka kaca warmer sedikit 10 menit awal).' }
     ],
     autoQuestions: [
-      { tanya: 'Berapa suhu minyak deep fryer yang wajib dipertahankan?', kunci: '160°C terkalibrasi termometer.' },
-      { tanya: 'Berapa menit interval goyangan keranjang fryer?', kunci: 'Setiap 3 menit (menit ke-3, 6, dan 9).' }
+      { tanya: 'Bagaimana pengaturan suhu khusus jika hanya menggoreng 1/2 sampai 1 kg ayam?', kunci: 'Atur suhu 150°C, pantau & matikan api jika muncul asap, lalu nyalakan lagi jika waktu belum mencapai 12 menit.' }
     ]
   },
   {
     id: 'd2-s3-goreng-jamur',
     nama: 'Goreng Jamur',
-    kode: 'HC-D2-S3-02',
+    kode: 'HC-D2-S2-03',
+    day: 'Day 2',
+    batch: 'Batch 2',
+    station: 'Station 2',
+    stationLabel: 'Station 2',
+    divisi: 'Kitchen',
+    stdDetik: 360,
+    targetWaktuMenit: 6.0,
+    requiresOilTemp: false,
+    requiresGramatur: true,
+    targetGramatur: 50,
+    gramaturLabel: '50g / porsi (1 bks 100g = 2 porsi)',
+    deskripsi: 'Jamur Enoki Krispi resmi HC-SOP-11-PKP: 1 bungkus 100 gr dibagi 2 porsi (50 gr), potong sedikit pokok bawah, pipihkan mekar kipas, penepungan 2x, goreng deep fryer 150°C selama 3 menit bolak-balik, tabur bumbu kentang 1/2 sdt (2,5 gr), platting di piring kecil.',
+    alatBahan: 'Alat: Pisau, Meja Dusting, Deep Fryer 150°C, Sendok Takar 2,5 ml (1/2 sdt), Piring Kecil. Bahan: 1 bungkus Jamur Enoki 100 gr (dibagi 2 porsi @50 gr), Tepung breader, Bumbu kentang 1/2 sdt (2,5 gr), Saos botol.',
+    titikKritis: [
+      'Penyimpanan showcase maks 3 hari (potong akar -> bungkus kertas -> bungkus plastik); di warmer maks 1 jam',
+      '1 bungkus jamur enoki (100 gr) dibagi 2 porsi (50 gr/porsi), potong sedikit pokok bawah, pipihkan mekar seperti kipas',
+      'Lakukan penepungan 2x (tepung -> celup air -> tepung), goreng di deep fryer suhu 150°C selama 3 menit bolak-balik',
+      'Tiriskan lalu taburi bumbu kentang 1/2 sdt (2,5 gr / sendok ukur 2,5 ml); platting 1 porsi isi 1 di piring kecil + saos botol'
+    ],
+    tahapanWaktu: {
+      persiapanMenit: 2.0,
+      prosesMasakMenit: 3.0,
+      finishingPlatingMenit: 1.0,
+      persiapanDetik: 120,
+      prosesMasakDetik: 180,
+      finishingPlatingDetik: 60,
+      keterangan: 'Prep: 2 mnt (Bagi 2 @50g, pipihkan mekar kipas & dusting 2x) | Goreng 150°C: 3 mnt | Tabur 2,5g bumbu kentang & platting piring kecil: 1 mnt'
+    },
+    langkahSOP: [
+      { nomor: 1, teks: 'Cuci jamur enoki menggunakan air bersih; bagi 1 bungkus (100 gr) menjadi 2 porsi (@50 gr), potong sedikit pokok bagian bawah.', isKritis: true },
+      { nomor: 2, teks: 'Pipihkan jamur enoki supaya mekar berbentuk kipas.' },
+      { nomor: 3, teks: 'Lakukan penepungan 2x (masukkan ke tepung breader -> celup air -> tepung kedua).', isKritis: true },
+      { nomor: 4, teks: 'Goreng di deep fryer suhu 150°C selama 3 menit sambil dibolak-balik agar tidak gosong.', isKritis: true },
+      { nomor: 5, teks: 'Angkat, tiriskan minyak, taburi 1/2 sdt (2,5 gr) bumbu kentang, lalu platting 1 porsi isi 1 di piring kecil bersama saos botol.', isKritis: true }
+    ],
+    autoQuestions: [
+      { tanya: 'Bagaimana cara menyimpan jamur enoki di showcase dan berapa lama batas simpannya?', kunci: 'Potong akarnya, bungkus kertas lalu bungkus plastik, simpan di showcase bertahan maksimal 3 hari (di warmer maks 1 jam).' },
+      { tanya: 'Berapa gram 1 porsi Jamur Enoki, berapa suhu & lama gorengnya, dan apa bumbu taburnya?', kunci: '50 gr/porsi (1 bungkus 100 gr = 2 porsi), digoreng di deep fryer 150°C selama 3 menit bolak-balik, lalu ditabur 1/2 sdt (2,5 gr) bumbu kentang.' }
+    ]
+  },
+  {
+    id: 'd2-s3-kentang',
+    nama: 'Kentang',
+    kode: 'HC-D2-S2-04',
     day: 'Day 2',
     batch: 'Batch 2',
     station: 'Station 2',
@@ -1405,409 +1447,33 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     requiresOilTemp: false,
     requiresGramatur: true,
     targetGramatur: 100,
-    gramaturLabel: '100g per porsi',
-    deskripsi: 'Suwir jamur enoki/tiram, cuci cepat peras tuntas, dusting tepung tipis, goreng minyak 160°C selama 3-4 menit hingga garing keemasan.',
-    alatBahan: 'Alat: Pisau Dapur, Talenan Hijau, Meja Dusting, Saringan Minyak Kawat Halus, Deep Fryer / Wajan, Piring Saji / Box. Bahan: Jamur segar 100g, Tepung bumbu krispi, Minyak goreng.',
+    gramaturLabel: '100g / porsi + 2,5g bumbu kentang',
+    deskripsi: 'Kentang Goreng resmi HC-SOP-11-PKP: 1 pack 2 kg = 20 porsi (@100 gr, simpan di freezer), goreng di wajan berisi 500 ml minyak panas selama 5 menit, campur 2,5 gr bumbu kentang, platting di piring kecil + saos botol.',
+    alatBahan: 'Alat: Wajan, Saringan Minyak, Sendok Takar 2,5 gr, Piring Kecil. Bahan: 1 porsi Kentang beku 100 gr (1 pack 2 kg = 20 porsi), 500 ml Minyak goreng, 2,5 gr Bumbu kentang, Saos botol.',
     titikKritis: [
-      'Potong pangkal akar jamur dan suwir-suwir sedang (tidak terlalu tebal/tipis)',
-      'Peras jamur hingga benar-benar kering dari air cuci sebelum masuk tepung',
-      'Uraikan jamur saat dimasukkan ke minyak panas 160°C agar tidak menggumpal seperti bola',
-      'Goreng 3-4 menit hingga buih minyak tenang dan warna kuning keemasan'
-    ],
-    tahapanWaktu: {
-      persiapanMenit: 7.0,
-      prosesMasakMenit: 6.0,
-      finishingPlatingMenit: 2.0,
-      persiapanDetik: 420,
-      prosesMasakDetik: 360,
-      finishingPlatingDetik: 120,
-      keterangan: 'Prep: 7 mnt (Potong akar, suwir, peras kering & dusting) | Masak: 6 mnt (Goreng 160C sambil diuraikan 3-4 mnt) | Saji: 2 mnt (Tiriskan & sajikan 100g di box/piring)'
-    },
-    langkahSOP: [
-      { nomor: 1, teks: 'Potong bagian akar jamur sekitar 2-3 cm, lalu suwir-suwir jamur menjadi ikatan sedang.' },
-      { nomor: 2, teks: 'Cuci cepat di air mengalir, lalu PERAS DENGAN KUAT hingga kadar air keluar tuntas (jamur tidak boleh basah becek).', isKritis: true },
-      { nomor: 3, teks: 'Balurkan jamur ke tepung bumbu kering sambil diurai dan dikibas-kibas agar terlapisi tipis merata.', isKritis: true },
-      { nomor: 4, teks: 'Masukkan jamur ke dalam minyak panas 160°C sambil diurai menyebar (jangan dijatuhkan menggumpal sekaligus).', isKritis: true },
-      { nomor: 5, teks: 'Goreng selama 3-4 menit sambil sesekali dipisah dengan capitan hingga kering renyah dan buih minyak hilang.', isKritis: true },
-      { nomor: 6, teks: 'Angkat menggunakan serokan kawat halus, tiriskan minyak, lalu porsikan 100g ke piring saji / box kemasan.' }
-    ],
-    autoQuestions: [
-      { tanya: 'Mengapa jamur wajib diperas kuat setelah dicuci sebelum ditepungi?', kunci: 'Karena jamur sangat mudah menyerap air; jika basah, tepung akan menggumpal tebal dan hasil gorengan lembek berminyak.' },
-      { tanya: 'Bagaimana teknik memasukkan jamur ke dalam minyak panas?', kunci: 'Dimasukkan sambil diurai menyebar agar helaian jamur mekar dan tidak menggumpal menjadi bola keras.' }
-    ]
-  },
-  {
-    id: 'd2-s3-kentang',
-    nama: 'Kentang',
-    kode: 'HC-D2-S3-03',
-    day: 'Day 2',
-    batch: 'Batch 2',
-    station: 'Station 2',
-    stationLabel: 'Station 2',
-    divisi: 'Kitchen',
-    stdDetik: 600,
-    targetWaktuMenit: 10.0,
-    requiresOilTemp: false,
-    requiresGramatur: true,
-    targetGramatur: 100,
-    gramaturLabel: '100g per porsi saji',
-    deskripsi: 'Timbang kentang beku 100g, goreng deep fryer suhu tinggi 175°C selama 3,5-4 menit hingga garing renyah, beri bumbu tabur.',
-    alatBahan: 'Alat: Deep Fryer / Wajan Khusus Kentang, Keranjang Kentang, Mangkuk Stainless Pengocok Bumbu, Timbangan Digital, Kantong Kertas Kentang / Box. Bahan: French Fries shoestring beku 100g, Bumbu tabur resmi HARA (BBQ/Balado/Keju), Minyak goreng.',
-    titikKritis: [
-      'Kentang digoreng langsung dalam kondisi BEKU dari freezer (dilarang dicairkan/thawing agar tidak lembek)',
-      'Suhu minyak deep fryer wajib stabil di 175°C (lebih tinggi dari ayam)',
-      'Goyang keranjang kentang di menit ke-2 agar kentang tidak menempel',
-      'Tiriskan minyak tuntas lalu kocok dengan bumbu tabur di mangkuk stainless'
-    ],
-    tahapanWaktu: {
-      persiapanMenit: 2.0,
-      prosesMasakMenit: 5.0,
-      finishingPlatingMenit: 3.0,
-      persiapanDetik: 120,
-      prosesMasakDetik: 300,
-      finishingPlatingDetik: 180,
-      keterangan: 'Prep: 2 mnt (Timbang kentang beku 100g, cek suhu 175C) | Masak: 5 mnt (Goreng 175C selama 3.5-4 mnt, goyang di menit ke-2) | Saji: 3 mnt (Tiriskan, kocok bumbu tabur & kemas kantong)'
-    },
-    langkahSOP: [
-      { nomor: 1, teks: 'Ambil kentang beku langsung dari freezer, timbang tepat 100 gram per porsi (DILARANG MENCAIRKAN/THAWING KENTANG SEBELUM DIGORENG).', isKritis: true },
-      { nomor: 2, teks: 'Pastikan suhu minyak deep fryer sudah mencapai 175°C.', isKritis: true },
-      { nomor: 3, teks: 'Masukkan kentang beku ke dalam keranjang fryer, celupkan ke minyak dan pasang timer 3,5-4 menit.', isKritis: true },
-      { nomor: 4, teks: 'Goyang keranjang pada menit ke-2 agar kentang matang merata dan tidak saling menempel.' },
-      { nomor: 5, teks: 'Setelah matang keemasan dan mengambang, angkat keranjang, ketuk perlahan dan tiriskan minyak selama 30 detik.' },
-      { nomor: 6, teks: 'Pindahkan kentang ke mangkuk stainless, taburkan bumbu resmi HARA sesuai pesanan, lalu kocok memutar perlahan.', isKritis: true },
-      { nomor: 7, teks: 'Masukkan kentang berbumbu ke dalam kantong kertas saji, sajikan segera selagi panas.' }
-    ],
-    autoQuestions: [
-      { tanya: 'Mengapa kentang goreng (French Fries) dilarang dicairkan/thawing sebelum digoreng?', kunci: 'Jika dicairkan, struktur pati kentang akan rusak dan berair sehingga hasil gorengan menjadi lembek, keriput, dan menyerap banyak minyak.' },
-      { tanya: 'Berapa suhu minyak deep fryer untuk menggoreng kentang?', kunci: 'Stabil di suhu tinggi 175°C.' }
-    ]
-  },
-  {
-    id: 'd2-s3-orange-1-porsi',
-    nama: 'Orange 1 Porsi',
-    kode: 'HC-D2-S3-04',
-    day: 'Day 2',
-    batch: 'Batch 2',
-    station: 'Station 1',
-    stationLabel: 'Station 1',
-    divisi: 'Kasir',
-    stdDetik: 120,
-    targetWaktuMenit: 2.0,
-    requiresOilTemp: false,
-    requiresGramatur: false,
-    deskripsi: 'Pembuatan dadakan 1 porsi Orange dingin cup 14 oz: larutkan bubuk dengan air panas, tambah air dingin, es kristal, seal 160°C.',
-    alatBahan: 'Alat: Cup 14 oz, Sendok Pengaduk, Dispenser Air Panas & Galon, Mesin Cup Sealer (160°C). Bahan: Bubuk Orange resmi HARA 1 porsi, Air panas 50ml, Air matang dingin galon, Es batu kristal.',
-    titikKritis: [
-      'Larutkan bubuk dalam 50ml air panas dispenser dahulu hingga bebas gumpalan',
-      'Tambahkan air dingin hingga batas 150ml sebelum es masuk',
-      'Es batu kristal higienis hingga batas garis atas cup',
-      'Suhu Cup Sealer stabil 160°C'
+      '1 pack 2 kg dibagi menjadi 20 porsi (1 porsi = 100 gr, disimpan di freezer)',
+      'Siapkan wajan berisi 500 ml minyak, tunggu panas lalu masukkan kentang',
+      'Goreng selama 5 menit hingga matang keemasan',
+      'Angkat tiriskan lalu campur dengan 2,5 gr sendok takar bumbu kentang; platting rapi di piring kecil + saos botol'
     ],
     tahapanWaktu: {
       persiapanMenit: 1.0,
-      prosesMasakMenit: 3.0,
+      prosesMasakMenit: 5.0,
       finishingPlatingMenit: 1.0,
       persiapanDetik: 60,
-      prosesMasakDetik: 180,
+      prosesMasakDetik: 300,
       finishingPlatingDetik: 60,
-      keterangan: 'Prep: 1 mnt (Siapkan cup 14 oz & bubuk orange) | Masak: 3 mnt (Larutkan air panas, tambah air dingin & es kristal) | Saji: 1 mnt (Seal cup 160C & sajikan sedotan)'
+      keterangan: 'Prep: 1 mnt (Siapkan 100g kentang & panaskan 500 ml minyak) | Goreng: 5 mnt | Campur 2,5g bumbu kentang & platting piring kecil: 1 mnt'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Siapkan cup 14 oz bersih, masukkan 1 porsi bubuk Orange resmi HARA.' },
-      { nomor: 2, teks: 'Tuangkan 50 ml air panas dispenser, aduk hingga bubuk larut sempurna bebas gumpalan.', isKritis: true },
-      { nomor: 3, teks: 'Tambahkan air matang dingin hingga batas 150 ml, lalu aduk rata.' },
-      { nomor: 4, teks: 'Masukkan es batu kristal secukupnya hingga batas garis cup atas.' },
-      { nomor: 5, teks: 'Segel cup di mesin Cup Sealer suhu 160°C hingga tertutup rapat anti-bocor.', isKritis: true },
-      { nomor: 6, teks: 'Lap luar cup dan sajikan bersama sedotan steril.' }
+      { nomor: 1, teks: 'Ambil 1 porsi (100 gr) kentang dari freezer (1 pack 2 kg = 20 porsi).' },
+      { nomor: 2, teks: 'Siapkan wajan berisi 500 ml minyak goreng dan tunggu hingga panas.', isKritis: true },
+      { nomor: 3, teks: 'Masukkan kentang dan goreng selama 5 menit sampai matang keemasan.', isKritis: true },
+      { nomor: 4, teks: 'Angkat dan tiriskan minyak, lalu campur merata dengan 2,5 gr sendok takar bumbu kentang.', isKritis: true },
+      { nomor: 5, teks: 'Platting kentang goreng di piring kecil bersama saos botol.' }
     ],
     autoQuestions: [
-      { tanya: 'Berapa ml air panas yang digunakan untuk melarutkan bubuk Orange di awal?', kunci: '50 ml air panas dispenser.' },
-      { tanya: 'Berapa suhu mesin Cup Sealer yang wajib dipastikan kru sebelum menyegel cup?', kunci: 'Suhu mesin Cup Sealer stabil di 160°C.' }
-    ]
-  },
-
-  // =========================================================================
-  // PRODUK GABUNGAN RESMI (SIMULASI MULTI-PRODUK STATION 1 & STATION 2)
-  // =========================================================================
-  {
-    id: 'gab-d1-s1-paket-geprek-varian',
-    nama: 'Gabungan: Geprek Ori + Krisbar Geprek + Geprek Moza',
-    kode: 'HC-GAB-S1-01',
-    day: 'Day 1',
-    batch: 'Batch 1',
-    station: 'Station 1',
-    stationLabel: 'Station 1',
-    tipeProduk: 'gabungan',
-    komponenProduk: ['Geprek Ori', 'Krisbar Geprek', 'Geprek Moza'],
-    divisi: 'Geprek',
-    stdDetik: 840,
-    targetWaktuMenit: 14.0,
-    requiresOilTemp: false,
-    requiresGramatur: false,
-    deskripsi: 'Simulasi gabungan 3 menu geprek berurutan di Station 1: Geprek Ori, Krisbar Geprek (2x celup grill), dan Geprek Moza (torch di cobek & angkat 2 solet).',
-    alatBahan: 'Alat: Cobek Batu & Ulekan, Grill Pan, Gas Torch, 2 Buah Solet, Capitan Ayam, Piring/Box Saji. Bahan: 3 pcs Ayam krispi hangat, Cabai & bumbu geprek, Bumbu krisbar, Keju Mozzarella, 6 slice Timun.',
-    titikKritis: [
-      'Geprek Ori: takaran bumbu 1 ml dan geprek memar merata tanpa remuk',
-      'Krisbar Geprek: wajib 2x celup bumbu krisbar & 2x bakar grill pan sebelum digeprek',
-      'Geprek Moza: bakar torch WAJIB di atas cobek batu dan angkat pakai 2 solet',
-      'Ketiga menu disajikan hangat bersamaan dengan 2 slice timun tiap porsi'
-    ],
-    tahapanWaktu: {
-      persiapanMenit: 2.0,
-      prosesMasakMenit: 10.0,
-      finishingPlatingMenit: 2.0,
-      persiapanDetik: 120,
-      prosesMasakDetik: 600,
-      finishingPlatingDetik: 120,
-      keterangan: 'Prep: 2 mnt | Proses gabungan 3 menu paralel: 10 mnt | Finishing & plating 3 box: 2 mnt'
-    },
-    langkahSOP: [
-      { nomor: 1, teks: 'Siapkan 3 box/piring saji, panaskan grill pan, dan pastikan gas torch serta 2 solet siap di meja kerja.' },
-      { nomor: 2, teks: 'Proses Krisbar Geprek terlebih dahulu: celup bumbu krisbar 2x dan bakar 2x di grill pan hingga harum smokey.', isKritis: true },
-      { nomor: 3, teks: 'Sembari membakar, ulek sambal Geprek Ori (1 ml bumbu geprek) dan geprek ayam hangat, lalu plating dengan 2 timun.', isKritis: true },
-      { nomor: 4, teks: 'Geprek ayam Krisbar matang di cobek sambal sesuai level, pindahkan rapi ke piring/box dengan 2 timun.' },
-      { nomor: 5, teks: 'Ulek sambal Geprek Moza, geprek & padatkan ayam di cobek, beri Mozzarella, lalu torch DI ATAS COBEK hingga leleh kecokelatan.', isKritis: true },
-      { nomor: 6, teks: 'Angkat Geprek Moza menggunakan 2 SOLET agar tidak patah, lengkapi timun, dan cek kelengkapan ketiga menu.', isKritis: true }
-    ],
-    autoQuestions: [
-      { tanya: 'Mengapa pada pengerjaan gabungan ini Krisbar dimulai lebih dulu dibanding Geprek Ori?', kunci: 'Karena Krisbar membutuhkan waktu pembakaran 2x di grill pan sehingga bisa berjalan paralel sementara kru menyiapkan sambal Geprek Ori.' },
-      { tanya: 'Apa titik kritis yang membedakan finishing Geprek Moza dengan Geprek Ori?', kunci: 'Geprek Moza wajib dipadatkan dan dibakar torch di atas cobek batu lalu diangkat menggunakan 2 solet.' }
-    ]
-  },
-  {
-    id: 'gab-d1-s1-geprek-keju-ayoli',
-    nama: 'Gabungan: Geprek Keju Parut + Geprek Ayoli',
-    kode: 'HC-GAB-S1-02',
-    day: 'Day 1',
-    batch: 'Batch 1',
-    station: 'Station 1',
-    stationLabel: 'Station 1',
-    tipeProduk: 'gabungan',
-    komponenProduk: ['Geprek Keju Parut', 'Geprek Ayoli'],
-    divisi: 'Geprek',
-    stdDetik: 600,
-    targetWaktuMenit: 10.0,
-    requiresOilTemp: false,
-    requiresGramatur: false,
-    deskripsi: 'Simulasi gabungan 2 menu topping khusus di Station 1: Geprek Keju Parut (parut langsung di piring/box) dan Geprek Ayoli (aduk saus pakai garpu tanpa torch).',
-    alatBahan: 'Alat: Cobek Batu & Ulekan, Parutan Keju, Garpu Pengaduk, Solet, Capitan Ayam. Bahan: 2 pcs Ayam krispi hangat, Sambal geprek, Blok Keju Cheddar, 1 cup Saus Ayoli, 4 slice Timun.',
-    titikKritis: [
-      'Kedua ayam geprek dipindahkan ke piring/box TERLEBIH DAHULU sebelum diberi topping',
-      'Keju Cheddar diparut langsung di atas piring/box (dilarang di atas cobek)',
-      'Saus Ayoli wajib diaduk dengan GARPU hingga emulsi menyatu dan dituang segar tanpa torch'
-    ],
-    tahapanWaktu: {
-      persiapanMenit: 1.5,
-      prosesMasakMenit: 6.5,
-      finishingPlatingMenit: 2.0,
-      persiapanDetik: 90,
-      prosesMasakDetik: 390,
-      finishingPlatingDetik: 120,
-      keterangan: 'Prep: 1.5 mnt | Uleg & geprek 2 porsi: 6.5 mnt | Parut keju & aduk ayoli: 2 mnt'
-    },
-    langkahSOP: [
-      { nomor: 1, teks: 'Siapkan cobek, parutan keju, garpu, 2 piring/box saji, blok keju cheddar, dan 1 cup saus ayoli.' },
-      { nomor: 2, teks: 'Ulek sambal geprek untuk 2 porsi dan geprek kedua ayam krispi hingga memar merata.' },
-      { nomor: 3, teks: 'Pindahkan kedua ayam geprek ke piring/box penyajian TERLEBIH DAHULU sebelum topping diberikan.', isKritis: true },
-      { nomor: 4, teks: 'Parut keju cheddar langsung di atas piring/box menu pertama hingga menutup merata (dilarang di cobek).', isKritis: true },
-      { nomor: 5, teks: 'Aduk cup Saus Ayoli menggunakan GARPU hingga chili oil dan mayones tercampur halus, tuang di atas menu kedua tanpa torch.', isKritis: true },
-      { nomor: 6, teks: 'Rapikan pinggiran piring/box dan tambahkan masing-masing 2 slice timun segar.' }
-    ],
-    autoQuestions: [
-      { tanya: 'Mengapa pemarutan keju dan penuangan saus ayoli sama-sama dilakukan setelah ayam pindah ke piring/box?', kunci: 'Agar topping tidak tercecer/tertinggal di cobek dan tampilan plating tetap rapi melimpah.' },
-      { tanya: 'Alat apa yang wajib dipakai mengaduk saus ayoli dan apakah perlu dibakar torch?', kunci: 'Wajib diaduk dengan garpu hingga emulsi menyatu dan TIDAK dibakar torch.' }
-    ]
-  },
-  {
-    id: 'gab-d1-s2-mentai-series',
-    nama: 'Gabungan: Krispi Mentai + Geprek Mentai + Krispi Ayoli',
-    kode: 'HC-GAB-S2-01',
-    day: 'Day 1',
-    batch: 'Batch 1',
-    station: 'Station 2',
-    stationLabel: 'Station 2',
-    tipeProduk: 'gabungan',
-    komponenProduk: ['Krispi Mentai', 'Geprek Mentai', 'Krispi Ayoli'],
-    divisi: 'Geprek',
-    stdDetik: 960,
-    targetWaktuMenit: 16.0,
-    requiresOilTemp: false,
-    requiresGramatur: false,
-    deskripsi: 'Simulasi gabungan 3 menu saus spesial di Station 2 untuk menguji ketelitian kru membedakan ayam utuh vs digeprek serta torch vs tanpa torch.',
-    alatBahan: 'Alat: Piring Stainless Torch, Cobek Batu, Gas Torch, 2 Solet, Garpu, Capitan. Bahan: 3 pcs Ayam krispi hangat, Saus Mentai, Saus Ayoli, Bumbu geprek, 6 slice Timun.',
-    titikKritis: [
-      'Krispi Mentai & Krispi Ayoli: ayam UTUH TIDAK DIGEPREK',
-      'Geprek Mentai: ayam digeprek & dipadatkan di cobek, torch di cobek, angkat pakai 2 solet',
-      'Krispi Mentai di-torch di atas piring stainless tahan api (dilarang di box kertas)',
-      'Krispi Ayoli diaduk garpu dan langsung tuang segar tanpa torch'
-    ],
-    tahapanWaktu: {
-      persiapanMenit: 2.0,
-      prosesMasakMenit: 11.0,
-      finishingPlatingMenit: 3.0,
-      persiapanDetik: 120,
-      prosesMasakDetik: 660,
-      finishingPlatingDetik: 180,
-      keterangan: 'Prep: 2 mnt | Oles, geprek, torch & aduk saus: 11 mnt | Plating 3 menu + timun: 3 mnt'
-    },
-    langkahSOP: [
-      { nomor: 1, teks: 'Ambil 3 pcs ayam krispi hangat dari warmer: pisahkan 2 utuh (Krispi Mentai & Krispi Ayoli) dan 1 untuk digeprek (Geprek Mentai).', isKritis: true },
-      { nomor: 2, teks: 'Letakkan ayam Krispi Mentai di piring stainless, oles saus mentai merata lalu bakar torch hingga kecokelatan harum.', isKritis: true },
-      { nomor: 3, teks: 'Ulek sambal Geprek Mentai di cobek, geprek & padatkan ayam, oles mentai, lalu bakar torch di atas cobek batu.', isKritis: true },
-      { nomor: 4, teks: 'Angkat Geprek Mentai menggunakan 2 SOLET ke piring/box penyajian tanpa hancur.', isKritis: true },
-      { nomor: 5, teks: 'Letakkan ayam utuh Krispi Ayoli di piring/box, aduk saus ayoli pakai GARPU lalu tuang segar tanpa torch.', isKritis: true },
-      { nomor: 6, teks: 'Sertakan 2 slice timun segar di setiap menu dan pastikan label varian tepat.' }
-    ],
-    autoQuestions: [
-      { tanya: 'Dari ketiga menu gabungan ini, menu mana saja yang ayamnya tidak boleh digeprek?', kunci: 'Krispi Mentai dan Krispi Ayoli (disajikan utuh krispi).' },
-      { tanya: 'Apa wadah wajib saat membakar torch Krispi Mentai vs Geprek Mentai?', kunci: 'Krispi Mentai di piring/nampan stainless tahan api; Geprek Mentai di atas cobek batu — keduanya dilarang di-torch dalam box kertas.' }
-    ]
-  },
-  {
-    id: 'gab-d1-s2-ayam-indomie-scrembel',
-    nama: 'Gabungan: Goreng Ayam + Indomie Geprek + Scrembel',
-    kode: 'HC-GAB-S2-02',
-    day: 'Day 1',
-    batch: 'Batch 1',
-    station: 'Station 2',
-    stationLabel: 'Station 2',
-    tipeProduk: 'gabungan',
-    komponenProduk: ['Goreng Ayam', 'Indomie Geprek', 'Scrembel'],
-    divisi: 'Kitchen',
-    stdDetik: 1800,
-    targetWaktuMenit: 30.0,
-    requiresOilTemp: false,
-    requiresGramatur: true,
-    targetGramatur: 2500,
-    gramaturLabel: 'Batch ayam + 1 Indomie + 1 Scrembel',
-    deskripsi: 'Simulasi multitasking Station 2: menggoreng ayam krispi di deep fryer sembari mengeksekusi Indomie Geprek (rebus 3 menit) dan telur Scrembel.',
-    alatBahan: 'Alat: Deep Fryer (suhu sudah disetting tim onboarding), Panci Mi, Teflon Scrembel, Cobek & Ulekan, Capitan. Bahan: Ayam marinasi & tepung krispi, 1 Indomie Goreng, 1 Telur & bumbu scrembel, Sambal geprek, Timun.',
-    titikKritis: [
-      'Dusting 2x ayam tanpa meremas keras dan goyang keranjang fryer di menit ke-3, 6, 9',
-      'Rebus mi Indomie tepat 3 menit (al-dente) dan campur bumbu di piring saji',
-      'Masak telur scrembel lembut (tidak kering/gosong) di teflon api kecil-sedang',
-      'Manajemen paralel waktu: semua produk selesai tanpa ada yang overcook'
-    ],
-    tahapanWaktu: {
-      persiapanMenit: 5.0,
-      prosesMasakMenit: 21.0,
-      finishingPlatingMenit: 4.0,
-      persiapanDetik: 300,
-      prosesMasakDetik: 1260,
-      finishingPlatingDetik: 240,
-      keterangan: 'Prep & dusting: 5 mnt | Goreng ayam 12 mnt paralel rebus mi 3 mnt & scrembel: 21 mnt | Plating: 4 mnt'
-    },
-    langkahSOP: [
-      { nomor: 1, teks: 'Lakukan penepungan 2x (Dusting 1 -> celup air 3-5 detik -> Dusting 2 cubit memutar) dan masukkan ayam ke fryer (timer 12 menit).', isKritis: true },
-      { nomor: 2, teks: 'Goyang keranjang fryer secara disiplin pada menit ke-3, ke-6, dan ke-9 agar tepung keriting tidak menggumpal.', isKritis: true },
-      { nomor: 3, teks: 'Di sela waktu goreng, didihkan air panci, buka bumbu Indomie di piring saji, lalu rebus mi tepat 3 menit.', isKritis: true },
-      { nomor: 4, teks: 'Tiriskan mi tuntas dan aduk rata dengan bumbu di piring saji.' },
-      { nomor: 5, teks: 'Kocok telur dan masak Scrembel di teflon api kecil-sedang sambil diaduk perlahan hingga lembut matang merata.', isKritis: true },
-      { nomor: 6, teks: 'Angkat ayam krispi matang, tiriskan 30 detik, geprek 1 pcs untuk Indomie Geprek, lalu sajikan seluruh produk rapi dengan timun.' }
-    ],
-    autoQuestions: [
-      { tanya: 'Bagaimana urutan kerja paralel paling efisien saat mengerjakan Goreng Ayam bersama Indomie dan Scrembel?', kunci: 'Masukkan ayam ke deep fryer lebih dulu (12 menit), lalu manfaatkan jeda antar goyangan fryer untuk merebus Indomie 3 menit dan memasak scrembel.' },
-      { tanya: 'Berapa lama durasi rebus Indomie standar agar tidak lembek?', kunci: 'Tepat 3 menit dan bumbu dicampur langsung di piring saji.' }
-    ]
-  },
-  {
-    id: 'gab-d2-s1-paket-minuman',
-    nama: 'Gabungan: Paket Minuman (Milkshake + Sucok + Orange)',
-    kode: 'HC-GAB-S1-03',
-    day: 'Day 2',
-    batch: 'Batch 2',
-    station: 'Station 1',
-    stationLabel: 'Station 1',
-    tipeProduk: 'gabungan',
-    komponenProduk: ['Milkshake', 'Sucok', 'Orange 1 Porsi'],
-    divisi: 'Kasir',
-    stdDetik: 660,
-    targetWaktuMenit: 11.0,
-    requiresOilTemp: false,
-    requiresGramatur: false,
-    deskripsi: 'Simulasi gabungan bar minuman Station 1: eksekusi serentak Milkshake blender, Sucok, dan Orange 1 Porsi hingga cup sealer rapat dan cuci tabung blender.',
-    alatBahan: 'Alat: Blender, 3 Cup 14 oz, Sendok Pengaduk, Dispenser Air Panas/Dingin, Mesin Cup Sealer. Bahan: Bubuk Milkshake, Bubuk Sucok, Bubuk Orange, Susu UHT 100ml, Es batu kristal.',
-    titikKritis: [
-      'Bubuk Sucok dan Orange WAJIB dilarutkan dulu dengan 50 ml air panas dispenser hingga bebas gumpal',
-      'Milkshake diblender 30-45 detik hingga creamy kental',
-      'Ketiga cup disegel rapat rapi tanpa bocor pada cup sealer',
-      'Tabung & pisau blender wajib langsung dibilas bersih selesai pakai'
-    ],
-    tahapanWaktu: {
-      persiapanMenit: 2.0,
-      prosesMasakMenit: 6.0,
-      finishingPlatingMenit: 3.0,
-      persiapanDetik: 120,
-      prosesMasakDetik: 360,
-      finishingPlatingDetik: 180,
-      keterangan: 'Prep 3 cup & bubuk: 2 mnt | Larutkan Sucok/Orange & blender Milkshake: 6 mnt | Seal 3 cup & cuci blender: 3 mnt'
-    },
-    langkahSOP: [
-      { nomor: 1, teks: 'Siapkan 3 cup 14 oz bersih dan takar masing-masing bubuk Sucok, Orange, dan Milkshake.' },
-      { nomor: 2, teks: 'Larutkan bubuk Sucok dan bubuk Orange masing-masing dengan 50 ml air panas dispenser, aduk hingga larut tanpa gumpalan.', isKritis: true },
-      { nomor: 3, teks: 'Tambahkan air matang dingin hingga batas 150 ml pada cup Sucok dan Orange, lalu beri es kristal hingga garis atas.' },
-      { nomor: 4, teks: 'Masukkan es kristal 1 scoop, bubuk Milkshake, dan 100 ml susu/air dingin ke blender; proses 30-45 detik hingga creamy.', isKritis: true },
-      { nomor: 5, teks: 'Tuang Milkshake ke cup 14 oz, lalu segel ketiga cup di mesin Cup Sealer hingga rapat anti-bocor.', isKritis: true },
-      { nomor: 6, teks: 'Lap permukaan luar cup, sajikan dengan sedotan steril, dan segera cuci bersih tabung & pisau blender.', isKritis: true }
-    ],
-    autoQuestions: [
-      { tanya: 'Mengapa bubuk Sucok dan Orange wajib dilarutkan air panas 50 ml terlebih dahulu?', kunci: 'Agar bubuk larut sempurna tanpa gumpalan sebelum dicampur air dingin dan es batu.' },
-      { tanya: 'Apa tindakan wajib segera setelah selesai menuang Milkshake dari tabung blender?', kunci: 'Langsung mencuci bersih tabung dan pisau blender dengan air mengalir agar sisa susu tidak basi.' }
-    ]
-  },
-  {
-    id: 'gab-d2-s2-paket-gorengan',
-    nama: 'Gabungan: Paket Gorengan (Ayam + Jamur + Kentang)',
-    kode: 'HC-GAB-S2-03',
-    day: 'Day 2',
-    batch: 'Batch 2',
-    station: 'Station 2',
-    stationLabel: 'Station 2',
-    tipeProduk: 'gabungan',
-    komponenProduk: ['Menggoreng Ayam', 'Goreng Jamur', 'Kentang'],
-    divisi: 'Kitchen',
-    stdDetik: 1800,
-    targetWaktuMenit: 30.0,
-    requiresOilTemp: false,
-    requiresGramatur: true,
-    targetGramatur: 100,
-    gramaturLabel: 'Ayam + Jamur 100g + Kentang 100g',
-    deskripsi: 'Simulasi gabungan penuh Station 2 Day 2: menggoreng Ayam Krispi, Jamur Krispi (peras kering & urai), dan Kentang Beku (langsung dari freezer tanpa thawing).',
-    alatBahan: 'Alat: Deep Fryer (suhu sudah disetting tim onboarding), Meja Dusting, Timbangan Digital, Mangkuk Bumbu Tabur, Capitan & Serokan Halus. Bahan: Ayam potong marinasi, Jamur 100g, French Fries beku 100g, Tepung bumbu krispi, Bumbu tabur.',
-    titikKritis: [
-      'Jamur wajib diperas kuat sampai kering dan diuraikan saat masuk minyak agar tidak menggumpal',
-      'Kentang wajib ditimbang 100g dan digoreng langsung dalam kondisi BEKU (dilarang thawing)',
-      'Ayam potong dusting 2x dan goyang keranjang pada menit ke-3, 6, 9',
-      'Tiriskan minyak tuntas pada ketiga produk dan kocok kentang dengan bumbu tabur di mangkuk stainless'
-    ],
-    tahapanWaktu: {
-      persiapanMenit: 6.0,
-      prosesMasakMenit: 19.0,
-      finishingPlatingMenit: 5.0,
-      persiapanDetik: 360,
-      prosesMasakDetik: 1140,
-      finishingPlatingDetik: 300,
-      keterangan: 'Prep timbang & dusting: 6 mnt | Goreng Ayam, Jamur & Kentang terukur: 19 mnt | Tiris, bumbu & plating: 5 mnt'
-    },
-    langkahSOP: [
-      { nomor: 1, teks: 'Lakukan dusting 2x ayam potong lalu mulai penggorengan ayam (12 menit) dengan goyang keranjang di menit ke-3, 6, dan 9.', isKritis: true },
-      { nomor: 2, teks: 'Siapkan jamur 100g: potong pangkal, suwir sedang, cuci cepat, lalu PERAS KUAT hingga kering dan balur tepung tipis.', isKritis: true },
-      { nomor: 3, teks: 'Goreng jamur sambil diurai menyebar selama 3-4 menit hingga renyah keemasan, angkat pakai serokan halus dan tiriskan.', isKritis: true },
-      { nomor: 4, teks: 'Timbang 100g kentang beku langsung dari freezer (TANPA THAWING), goreng 3,5-4 menit sambil goyang di menit ke-2.', isKritis: true },
-      { nomor: 5, teks: 'Angkat dan tiriskan ayam, jamur, serta kentang minimal 30 detik agar bebas minyak berlebih.' },
-      { nomor: 6, teks: 'Kocok kentang dengan bumbu tabur di mangkuk stainless, tata ayam ke warmer/box, dan porsikan jamur 100g siap saji.' }
-    ],
-    autoQuestions: [
-      { tanya: 'Apa syarat wajib kondisi jamur vs kentang sebelum masuk minyak goreng?', kunci: 'Jamur wajib diperas kering tuntas & diurai saat masuk minyak; kentang wajib tetap BEKU langsung dari freezer (dilarang dicairkan/thawing).' },
-      { tanya: 'Berapa gramatur standar porsi Jamur Krispi dan Kentang Goreng?', kunci: 'Masing-masing 100 gram per porsi.' }
+      { tanya: 'Berapa volume minyak, lama goreng, dan takaran bumbu Kentang Goreng sesuai SOP Masak & Rebus?', kunci: 'Wajan berisi 500 ml minyak panas, digoreng selama 5 menit, lalu dicampur 2,5 gr sendok takar bumbu kentang.' }
     ]
   }
 ];
-
-export const RATA_RATA_DURASI_PRODUK = {
-  prepMenit: 4.5,
-  masakMenit: 9.0,
-  sajiMenit: 2.5,
-  targetWaktuMenit: 16.0,
-  targetWaktuDetik: 960
-};

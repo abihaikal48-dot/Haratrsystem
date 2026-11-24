@@ -5,9 +5,12 @@ import {
   Power, Save, Flame
 } from 'lucide-react';
 import { db } from '../lib/storage';
+import { Outlet } from '../types';
+import { generateAutoOutletCode } from '../lib/outletAutoCode';
 import { ModernOptionSelector } from './ModernOptionSelector';
+import { OutletNameCombobox } from './ui/OutletNameCombobox';
 
-export type FieldType = 'text' | 'textarea' | 'select' | 'number' | 'date' | 'arrayLines';
+export type FieldType = 'text' | 'textarea' | 'select' | 'number' | 'date' | 'arrayLines' | 'outletName';
 
 export interface FieldDef {
   name: string;
@@ -59,6 +62,8 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
   const [sortCol, setSortCol] = useState<string | null>(null);
   const [sortAsc, setSortAsc] = useState(true);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [outlets, setOutlets] = useState<Outlet[]>(() => db.getTable<Outlet>('outlets'));
+  const [manualCodeTouched, setManualCodeTouched] = useState(false);
   const pageSize = 8;
 
   const loadData = useCallback(() => {
@@ -72,7 +77,13 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
   useEffect(() => {
     loadData();
     const unsub = db.subscribe(table, loadData);
-    return () => unsub();
+    const unsubOutlets = db.subscribe('outlets', () => {
+      setOutlets(db.getTable<Outlet>('outlets'));
+    });
+    return () => {
+      unsub();
+      unsubOutlets();
+    };
   }, [loadData, table]);
 
   const showToast = (msg: string) => {
@@ -100,6 +111,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
     }
 
     setForm(initial);
+    setManualCodeTouched(false);
     setEditId(null);
     setModalOpen(true);
   };
@@ -114,6 +126,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
       }
     });
     setForm(initial);
+    setManualCodeTouched(true);
     setEditId(row.id);
     setModalOpen(true);
   };
@@ -133,8 +146,14 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
       } else if (f.type === 'number') {
         payload[f.name] = Number(form[f.name]) || 0;
       } else {
-        payload[f.name] = form[f.name];
+        payload[f.name] = typeof form[f.name] === 'string' ? form[f.name].trim() : form[f.name];
       }
+    }
+
+    // Auto-generate kode_outlet jika menambah/menyimpan Master Outlet tanpa mengisi kode manual
+    if (table === 'outlets' && !String(payload.kode_outlet || '').trim()) {
+      const latestOutlets = db.getTable<Outlet>('outlets');
+      payload.kode_outlet = generateAutoOutletCode(String(payload.nama_outlet || 'Outlet'), latestOutlets);
     }
 
     if (editId) {
@@ -239,7 +258,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
   };
 
   const renderBadge = (key: string, val: any) => {
-    const s = String(val ?? '-');
+    const s = val === null || val === undefined || String(val).trim() === '' ? '-' : String(val);
     if (key === 'status_aktif' || key === 'status') {
       if (s === 'Aktif' || s === 'Selesai') {
         return <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">● {s}</span>;
@@ -475,7 +494,23 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
                     {f.label} {f.required && <span className="text-red-500">*</span>}
                   </label>
 
-                  {f.type === 'select' ? (
+                  {f.type === 'outletName' ? (
+                    <OutletNameCombobox
+                      value={form[f.name] || ''}
+                      valueMode="code"
+                      outlets={outlets}
+                      onChange={(code, meta) => {
+                        setForm((prev) => ({ ...prev, [f.name]: code }));
+                        if (meta?.created) {
+                          setOutlets(db.getTable<Outlet>('outlets'));
+                          showToast(`Outlet "${meta.outlet.nama_outlet}" otomatis terdaftar (Kode: ${meta.outlet.kode_outlet})`);
+                        }
+                      }}
+                      placeholder={f.placeholder || 'Pilih atau ketik nama outlet (kode otomatis)...'}
+                      size="sm"
+                      allowCreateNew
+                    />
+                  ) : f.type === 'select' ? (
                     <ModernOptionSelector
                       value={form[f.name] || ''}
                       onChange={(val) => setForm({ ...form, [f.name]: val })}
@@ -497,7 +532,18 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
                       type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'}
                       placeholder={f.placeholder}
                       value={form[f.name] || ''}
-                      onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (table === 'outlets' && f.name === 'kode_outlet') {
+                          setManualCodeTouched(val.trim().length > 0);
+                          setForm((prev) => ({ ...prev, kode_outlet: val }));
+                        } else if (table === 'outlets' && f.name === 'nama_outlet' && !editId && !manualCodeTouched) {
+                          const autoCode = val.trim() ? generateAutoOutletCode(val, outlets) : '';
+                          setForm((prev) => ({ ...prev, nama_outlet: val, kode_outlet: autoCode }));
+                        } else {
+                          setForm((prev) => ({ ...prev, [f.name]: val }));
+                        }
+                      }}
                     />
                   )}
                 </div>

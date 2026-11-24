@@ -179,7 +179,7 @@ export const PracticeAnalyticsCharts: React.FC<PracticeAnalyticsChartsProps> = (
               <span>Grafik Nilai per Produk</span>
             </h4>
             <p className="text-xs text-slate-500 mt-0.5">
-              Rata-rata nilai setiap produk satuan maupun gabungan yang sudah diuji
+              Rata-rata nilai setiap produk SOP yang sudah diuji
             </p>
           </div>
           <span className="text-[11px] font-mono tabular-nums text-slate-500">

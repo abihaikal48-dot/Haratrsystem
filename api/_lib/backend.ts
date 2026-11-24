@@ -217,6 +217,9 @@ export const STRUCTURED_SQL_TABLES = new Set([
   'hasil_ujian_mingguan',
   'penilaian_sikap_kebersihan_kru',
   'penilaian_jobdesk_stasiun',
+  'penilaian_tim_stasiun',
+  'penugasan_trainer',
+  'talent_tracker',
   'attitude_hara',
   'kartu_keluhan',
   'tna',
@@ -492,6 +495,56 @@ export function sanitizeRecordServerSide(table: string, record: any): any {
       skor_akhir: toNumOrDefault(record.skor_akhir ?? record.skor_total, 90),
       catatan: record.catatan || '',
       created_at: record.created_at || nowIso,
+      raw_data: record,
+    };
+  }
+
+  if (table === 'penilaian_tim_stasiun') {
+    return {
+      id: cleanId,
+      tanggal: record.tanggal || todayStr,
+      batch_id: record.batch_id || '',
+      batch_name: record.batch_name || '',
+      stasiun: record.stasiun || record.station || 'Station 1',
+      shift: record.shift || 'Shift 1',
+      kru_names: Array.isArray(record.kru_names) ? record.kru_names : [],
+      penilai_nama: record.penilai_nama || 'Trainer',
+      skor_akhir: toNumOrDefault(record.skor_akhir ?? record.skor_total, 0),
+      catatan: record.catatan || '',
+      created_at: record.created_at || nowIso,
+      updated_at: nowIso,
+      raw_data: record,
+    };
+  }
+
+  if (table === 'penugasan_trainer') {
+    return {
+      id: cleanId,
+      nama_trainer: record.nama_trainer || record.trainer_nama || 'Trainer HARA',
+      kode_outlet: record.kode_outlet || 'Kantor Lempongsari',
+      tanggal_mulai: record.tanggal_mulai || record.tanggal || todayStr,
+      tanggal_selesai: record.tanggal_selesai || record.tanggal_mulai || todayStr,
+      fokus_materi: record.fokus_materi || record.fokus_divisi || record.topik || record.tujuan_tugas || 'Penugasan Trainer',
+      status: record.status || 'Terjadwal',
+      catatan: record.catatan || record.laporan_kegiatan || record.catatan_kepala_outlet || '',
+      created_at: record.created_at || nowIso,
+      updated_at: nowIso,
+      raw_data: record,
+    };
+  }
+
+  if (table === 'talent_tracker') {
+    return {
+      id: cleanId,
+      nama_kandidat: record.nama_kandidat || record.nama_kru || 'Kandidat HARA',
+      divisi: record.divisi || 'Kitchen',
+      kode_outlet: record.kode_outlet || 'Kantor Lempongsari',
+      target_posisi: record.target_posisi || '',
+      tanggung_jawab_uji_coba: record.tanggung_jawab_uji_coba || '',
+      progres_terkini: record.progres_terkini || '',
+      target_waktu_siap: record.target_waktu_siap || '',
+      created_at: record.created_at || nowIso,
+      updated_at: nowIso,
       raw_data: record,
     };
   }
@@ -1027,19 +1080,78 @@ async function findLiveAppUser(supabase: SupabaseClient, cleanId: string): Promi
   return { user: matched, dbReachable: data.length > 0 };
 }
 
-async function verifyPasswordWithSupabaseAuth(email: string, password: string): Promise<boolean> {
+async function verifyPasswordWithSupabaseAuth(
+  email: string,
+  password: string
+): Promise<{ ok: boolean; authUpdatedAt: string | null }> {
   const { url } = getServerSupabaseConfig();
   const anonKey = (process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY).trim();
-  if (!url || !anonKey || !email || !password) return false;
+  if (!url || !anonKey || !email || !password) return { ok: false, authUpdatedAt: null };
   try {
     const tempClient = createClient(url, anonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const { data, error } = await tempClient.auth.signInWithPassword({ email, password });
-    return Boolean(!error && data?.user);
+    return {
+      ok: Boolean(!error && data?.user),
+      authUpdatedAt: data?.user?.updated_at || null,
+    };
   } catch {
-    return false;
+    return { ok: false, authUpdatedAt: null };
   }
+}
+
+async function resolveEmailAndProfileWithoutServiceRole(
+  supabase: SupabaseClient | null,
+  cleanId: string
+): Promise<{ email: string; profile: any | null }> {
+  // 1. Try sanitized app_store['app_users'] (readable via anon key, contains no passwords)
+  if (supabase) {
+    try {
+      const { data: row } = await supabase
+        .from('app_store')
+        .select('value')
+        .eq('key', 'app_users')
+        .maybeSingle();
+      if (Array.isArray(row?.value)) {
+        const hit = row.value.find((u: any) => {
+          const em = String(u?.email || '').trim().toLowerCase();
+          const un = String(u?.username || '').trim().toLowerCase();
+          const id = String(u?.id || '').trim().toLowerCase();
+          return em === cleanId || un === cleanId || id === `usr-${cleanId}` || id === cleanId;
+        });
+        if (hit?.email) {
+          return { email: String(hit.email).trim().toLowerCase(), profile: stripUserSecrets(hit) };
+        }
+      }
+    } catch {}
+  }
+
+  // 2. Try local server store profile (metadata only, NEVER password)
+  const store = readServerStore();
+  const localHit = (Array.isArray(store.app_users) ? store.app_users : []).find((u: any) => {
+    const em = String(u?.email || '').trim().toLowerCase();
+    const un = String(u?.username || '').trim().toLowerCase();
+    const id = String(u?.id || '').trim().toLowerCase();
+    return em === cleanId || un === cleanId || id === `usr-${cleanId}` || id === cleanId;
+  });
+  if (localHit?.email) {
+    return { email: String(localHit.email).trim().toLowerCase(), profile: stripUserSecrets(localHit) };
+  }
+
+  // 3. Try MASTER_STAFF_REGISTRY metadata (email/nama/role ONLY, NEVER password_hash!)
+  const masterHit = MASTER_STAFF_REGISTRY.find(
+    (u) => u.email.toLowerCase() === cleanId || u.username.toLowerCase() === cleanId || u.id.toLowerCase() === cleanId
+  );
+  if (masterHit) {
+    return { email: masterHit.email.toLowerCase(), profile: stripUserSecrets(masterHit) };
+  }
+
+  // 4. Known default HQ username -> email mapping or direct email input
+  if (cleanId.includes('@')) {
+    return { email: cleanId, profile: null };
+  }
+  return { email: `${cleanId}@harachicken.com`, profile: null };
 }
 
 export async function handleAuthLogin(req: any, res: any) {
@@ -1069,7 +1181,9 @@ export async function handleAuthLogin(req: any, res: any) {
       dbReachable = lookup.dbReachable;
     }
 
-    // When Supabase public.app_users is live & reachable, NEVER fall back to stale local caches or MASTER_STAFF_REGISTRY
+    // =========================================================================
+    // PATH A: Service Role active -> public.app_users & auth.users both live!
+    // =========================================================================
     if (dbReachable) {
       if (!userFound) {
         return sendJson(res, 401, {
@@ -1102,7 +1216,6 @@ export async function handleAuthLogin(req: any, res: any) {
             listData?.users?.find(
               (au: any) => String(au.email || '').toLowerCase() === String(userFound.email).toLowerCase()
             ) || null;
-          // Auto-confirm unconfirmed auth accounts so signInWithPassword works reliably
           if (authUser && !authUser.email_confirmed_at) {
             const { data: confirmed } = await adminSupabase.auth.admin.updateUserById(authUser.id, {
               email_confirm: true,
@@ -1113,34 +1226,66 @@ export async function handleAuthLogin(req: any, res: any) {
       }
 
       const tableEditorChanged = Boolean(syncedPassword && dbPass && dbPass !== syncedPassword);
+      const authUpdatedMs = authUser?.updated_at ? new Date(authUser.updated_at).getTime() : 0;
+      const lastSignInMs = authUser?.last_sign_in_at ? new Date(authUser.last_sign_in_at).getTime() : 0;
+      const appUpdatedMs = userFound?.updated_at ? new Date(userFound.updated_at).getTime() : 0;
+      const authCreatedMs = authUser?.created_at ? new Date(authUser.created_at).getTime() : 0;
+
+      // Note: Supabase signInWithPassword always bumps auth.users.updated_at to ~last_sign_in_at (< 2.5s diff).
+      // A genuine password edit in Supabase Auth Dashboard advances updated_at WITHOUT advancing last_sign_in_at.
+      const isJustSignInBump = Boolean(lastSignInMs > 0 && Math.abs(authUpdatedMs - lastSignInMs) < 2500);
       const authDashboardChanged = Boolean(
-        !tableEditorChanged &&
-          authUser &&
-          syncedAuthUpdatedAt &&
+        authUser &&
           authUser.updated_at &&
-          authUser.updated_at !== syncedAuthUpdatedAt
+          !isJustSignInBump &&
+          (!syncedAuthUpdatedAt || authUser.updated_at !== syncedAuthUpdatedAt)
       );
+      const firstTimeTableEditorNewer = Boolean(
+        !syncedPassword &&
+          dbPass &&
+          !authDashboardChanged &&
+          appUpdatedMs > Math.max(authCreatedMs, lastSignInMs) + 2500
+      );
+
+      // Decide authoritative password source cleanly
+      let source: 'auth' | 'table' | 'synced' = 'synced';
+      if (tableEditorChanged) {
+        if (authDashboardChanged && authUpdatedMs > appUpdatedMs) {
+          source = 'auth';
+        } else {
+          source = 'table';
+        }
+      } else if (firstTimeTableEditorNewer) {
+        source = 'table';
+      } else if (authDashboardChanged) {
+        source = 'auth';
+      }
 
       let authenticated = false;
       let passwordToSync = dbPass;
+      let postLoginAuthUpdatedAt: string | null = authUser?.updated_at || syncedAuthUpdatedAt || null;
 
-      if (tableEditorChanged) {
-        // Admin edited password_hash directly in Supabase Table Editor -> strictly require new dbPass
+      if (source === 'auth' && userFound.email) {
+        // Password changed in Supabase Authentication -> Users (strictly newer)
+        const check = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), inputPass);
+        authenticated = check.ok;
+        passwordToSync = inputPass;
+        if (check.authUpdatedAt) postLoginAuthUpdatedAt = check.authUpdatedAt;
+      } else if (source === 'table') {
+        // Password edited directly in Supabase Table Editor (public.app_users)
         authenticated = Boolean(dbPass) && inputPass === dbPass;
         passwordToSync = dbPass;
-      } else if (authDashboardChanged && userFound.email) {
-        // Admin changed password directly in Supabase Authentication -> Users -> strictly verify via Auth
-        authenticated = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), inputPass);
-        passwordToSync = inputPass;
       } else {
-        // Normal synced state (or first login before marker exists): public.app_users.password_hash is primary!
-        if (dbPass && inputPass === dbPass) {
+        // Normal synced state: verify against live Supabase Auth first when authUser exists
+        // so ANY out-of-band password reset in Supabase Auth Dashboard is immediately honored
+        if (authUser && userFound.email) {
+          const check = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), inputPass);
+          authenticated = check.ok;
+          passwordToSync = inputPass;
+          if (check.authUpdatedAt) postLoginAuthUpdatedAt = check.authUpdatedAt;
+        } else if (dbPass && inputPass === dbPass) {
           authenticated = true;
           passwordToSync = dbPass;
-        } else if (!dbPass && authUser && userFound.email) {
-          // Only if password_hash column in public.app_users is empty, verify against Supabase Auth
-          authenticated = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), inputPass);
-          passwordToSync = inputPass;
         }
       }
 
@@ -1152,7 +1297,7 @@ export async function handleAuthLogin(req: any, res: any) {
       }
 
       // Keep Supabase Auth (auth.users) & public.app_users 100% synchronized after verified login
-      let latestAuthUpdatedAt = authUser?.updated_at || syncedAuthUpdatedAt || null;
+      let latestAuthUpdatedAt = postLoginAuthUpdatedAt;
       if (adminSupabase && userFound.email && passwordToSync.length >= 6) {
         try {
           if (!authUser) {
@@ -1167,7 +1312,7 @@ export async function handleAuthLogin(req: any, res: any) {
               },
             });
             if (created?.user?.updated_at) latestAuthUpdatedAt = created.user.updated_at;
-          } else if (tableEditorChanged || !syncedPassword) {
+          } else if (source === 'table') {
             const { data: updated } = await adminSupabase.auth.admin.updateUserById(authUser.id, {
               password: passwordToSync,
               email_confirm: true,
@@ -1222,46 +1367,53 @@ export async function handleAuthLogin(req: any, res: any) {
       });
     }
 
-    // Offline fallback ONLY when Supabase is completely unreachable (no network / no credentials)
-    const store = readServerStore();
-    const localUsers = store.app_users || [];
-    userFound =
-      localUsers.find(
-        (u: any) =>
-          (u.email && String(u.email).toLowerCase() === cleanId) ||
-          (u.username && String(u.username).toLowerCase() === cleanId)
-      ) ||
-      MASTER_STAFF_REGISTRY.find(
-        (u) => u.email.toLowerCase() === cleanId || u.username.toLowerCase() === cleanId
+    // =========================================================================
+    // PATH B: Supabase configured, but SUPABASE_SERVICE_ROLE_KEY not set on server
+    //         (e.g. Vercel without Service Role Key where anon cannot read app_users)
+    //         -> STRICTLY verify via live Supabase Auth (signInWithPassword)!
+    //         -> NEVER fall back to hardcoded MASTER_STAFF_REGISTRY ('hara123')!
+    // =========================================================================
+    const { url: cfgUrl } = getServerSupabaseConfig();
+    if (cfgUrl && cfgUrl.startsWith('http')) {
+      const { email: resolvedEmail, profile } = await resolveEmailAndProfileWithoutServiceRole(supabase, cleanId);
+      const authClient = createClient(
+        cfgUrl,
+        (process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY).trim(),
+        { auth: { persistSession: false, autoRefreshToken: false } }
       );
+      const { data: authData, error: authErr } = await authClient.auth.signInWithPassword({
+        email: resolvedEmail,
+        password: inputPass,
+      });
 
-    if (!userFound) {
+      if (!authErr && authData?.user) {
+        const meta = authData.user.user_metadata || {};
+        const safeUser = {
+          id: profile?.id || `usr-${authData.user.id.slice(0, 8)}`,
+          nama: profile?.nama || meta.nama || resolvedEmail.split('@')[0],
+          email: resolvedEmail,
+          role: profile?.role || meta.role || 'Trainer',
+          kode_outlet: profile?.kode_outlet || meta.kode_outlet || 'Kantor Lempongsari',
+          status_aktif: 'Aktif',
+          created_at: profile?.created_at || authData.user.created_at || nowIso,
+        };
+        return sendJson(res, 200, {
+          success: true,
+          message: 'Login berhasil via Supabase Auth.',
+          user: safeUser,
+        });
+      }
+
       return sendJson(res, 401, {
         success: false,
-        message: 'Akun dengan email/username tersebut tidak ditemukan.',
+        message:
+          'Kata sandi tidak sesuai dengan Supabase Auth. Jika Anda baru mengubah sandi di Table Editor (app_users), tambahkan SUPABASE_SERVICE_ROLE_KEY di Environment Variables server atau ubah sandi lewat menu Authentication -> Users di Supabase.',
       });
     }
 
-    const validPass = String(userFound.password_hash || userFound.password || '').trim();
-    if (!validPass || inputPass !== validPass) {
-      return sendJson(res, 401, {
-        success: false,
-        message: 'Kata sandi tidak cocok. Silakan coba kembali.',
-      });
-    }
-
-    return sendJson(res, 200, {
-      success: true,
-      message: 'Login berhasil.',
-      user: {
-        id: userFound.id,
-        nama: userFound.nama,
-        email: userFound.email,
-        role: userFound.role,
-        kode_outlet: userFound.kode_outlet || 'Kantor Lempongsari',
-        status_aktif: 'Aktif',
-        created_at: userFound.created_at || nowIso,
-      },
+    return sendJson(res, 503, {
+      success: false,
+      message: 'Konfigurasi Supabase belum tersedia di server.',
     });
   } catch (err: any) {
     return sendJson(res, 500, {
@@ -1289,7 +1441,8 @@ export async function handleAuthChangePassword(req: any, res: any) {
 
     const supabase = getServerSupabase();
     const adminSupabase = getAdminSupabase();
-    if (!supabase) {
+    const { url: cfgUrl } = getServerSupabaseConfig();
+    if (!supabase || !cfgUrl) {
       return sendJson(res, 503, {
         success: false,
         message: 'Database Supabase belum terhubung untuk mengubah kata sandi.',
@@ -1297,10 +1450,35 @@ export async function handleAuthChangePassword(req: any, res: any) {
     }
 
     const { user: userFound, dbReachable } = await findLiveAppUser(supabase, cleanId);
+
+    // Fallback when SUPABASE_SERVICE_ROLE_KEY is missing on Vercel: change directly in Supabase Auth
     if (!dbReachable) {
-      return sendJson(res, 503, {
-        success: false,
-        message: 'Tidak dapat terhubung ke tabel pengguna Supabase.',
+      const { email: resolvedEmail } = await resolveEmailAndProfileWithoutServiceRole(supabase, cleanId);
+      const tempClient = createClient(
+        cfgUrl,
+        (process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY).trim(),
+        { auth: { persistSession: false, autoRefreshToken: false } }
+      );
+      const { data: signInData, error: signInErr } = await tempClient.auth.signInWithPassword({
+        email: resolvedEmail,
+        password: cleanOld,
+      });
+      if (signInErr || !signInData?.session) {
+        return sendJson(res, 401, {
+          success: false,
+          message: 'Kata sandi saat ini tidak cocok dengan Supabase Auth.',
+        });
+      }
+      const { error: updErr } = await tempClient.auth.updateUser({ password: cleanNew });
+      if (updErr) {
+        return sendJson(res, 500, {
+          success: false,
+          message: `Gagal memperbarui kata sandi di Supabase Auth: ${updErr.message}`,
+        });
+      }
+      return sendJson(res, 200, {
+        success: true,
+        message: 'Kata sandi berhasil diperbarui di Supabase Auth.',
       });
     }
 
@@ -1311,7 +1489,8 @@ export async function handleAuthChangePassword(req: any, res: any) {
     const currentPass = String(userFound.password_hash ?? '').trim();
     let oldVerified = Boolean(currentPass) && cleanOld === currentPass;
     if (!oldVerified && userFound.email) {
-      oldVerified = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), cleanOld);
+      const check = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), cleanOld);
+      oldVerified = check.ok;
     }
 
     if (!oldVerified) {

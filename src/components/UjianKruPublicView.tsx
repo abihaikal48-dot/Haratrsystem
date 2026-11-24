@@ -24,6 +24,7 @@ import {
   AnalisisPilarHasil
 } from '../data/bankSoalMingguan';
 import { GeometricBackdrop } from './ui/GeometricBackdrop';
+import { BatchSearchDropdown } from './ui/BatchSearchDropdown';
 
 function matchOutletCode(rawOutlet: string | undefined, availableOutlets: Outlet[]): string {
   if (!availableOutlets.length) return rawOutlet || 'HC-PRS01';
@@ -200,7 +201,7 @@ export const UjianKruPublicView: React.FC<UjianKruPublicViewProps> = ({
 
   const [selectedBatchId, setSelectedBatchId] = useState<string>(() => {
     const list = db.getOnboardingBatches();
-    return list[0]?.id || 'batch-ob-2026-11-17';
+    return list[0]?.id || 'batch-ob-2026-11-24';
   });
   const [namaKru, setNamaKru] = useState<string>(initialNamaKru || '');
   const [startError, setStartError] = useState<string | null>(null);
@@ -729,23 +730,18 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
 
               {/* Form Inputs */}
               <div className="space-y-4">
-                {/* Pilihan Batch Onboarding */}
+                {/* Pilihan Batch Onboarding (Searchable Dropdown) */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Pilih Kelas Batch Onboarding / Sumber Daftar Kru
                   </label>
-                  <select
-                    value={selectedBatchId}
-                    onChange={(e) => setSelectedBatchId(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 bg-slate-50/70 hover:bg-white focus:bg-white transition-all shadow-2xs cursor-pointer font-medium"
-                  >
-                    {batches.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.nama_batch} ({Array.isArray(b.peserta) ? b.peserta.length : 0} Peserta)
-                      </option>
-                    ))}
-                    <option value="ALL">Semua Kru Terdaftar Berdasarkan Cabang Outlet</option>
-                  </select>
+                  <BatchSearchDropdown
+                    batches={batches}
+                    selectedBatchId={selectedBatchId}
+                    onSelectBatch={setSelectedBatchId}
+                    includeAllOption
+                    allOptionLabel="Semua Kru Terdaftar Berdasarkan Cabang Outlet"
+                  />
                 </div>
 
                 {/* Quick-Select Daftar Peserta Batch */}

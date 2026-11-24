@@ -515,25 +515,25 @@ export const OFFICIAL_ONBOARDING_CURRICULUM: OnboardingChecklistItem[] = [
     week: 2,
     divisi: 'Geprek',
     kategori: 'Station Core',
-    title: 'SOP Uleg Sambal Bawang & Level Kepedasan Baku (HC-SOP-GEP-01 & 02)',
-    description: 'Menakar cabai rawit segar sesuai level (Lv 1: 3 cabai, Lv 2: 5 cabai, Lv 3: 8 cabai, Lv 4: 12 cabai, Lv 5: 18 cabai), bawang putih, garam mix, dan siraman minyak panas 180°C.',
-    sopRef: 'HC-SOP-GEP-01',
+    title: 'SOP Uleg Sambal Geprek Ori & Platting Baku (HC-SOP-11-PKP)',
+    description: 'Mengulek cabai rawit segar sesuai jumlah pesanan customer, sedikit tomat segar, dan 1 ml sendok ukur (1/4 sdt) bumbu geprek (mix garam & terasi) di cobek batu, geprek ayam merata + 2 slice timun & penataan gagang sendok di atas nasi.',
+    sopRef: 'HC-SOP-11-PKP',
     langkahDetail: [
-      'Ambil cabai rawit merah segar yang telah dicuci bersih dan ditiriskan.',
-      'Takar jumlah cabai sesuai level pesanan: Level 1 (3 cabai), Level 2 (5 cabai), Level 3 (8 cabai), Level 4 (12 cabai), Level 5 (18 cabai).',
-      'Tambahkan 1 iris kecil bawang putih segar dan 1/4 sendok takar garam mix baku.',
-      'Uleg cabai dan bumbu di atas cobek hingga tekstur pecah kasar (jangan sampai sehalus pasta blender).',
-      'Ambil 1 centong kecil minyak panas (suhu 180°C dari deep fryer), siramkan ke atas sambal hingga mendesis harum.',
-      'Aduk rata sambal dengan ulekan sebelum ayam geprek diletakkan di atasnya.'
+      'Siapkan cobek batu, ulekan, dan solet bersih kering (konfirmasi pesanan cabai 0 apakah pakai cobek bekas cabai atau tunggu dicuci).',
+      'Masukkan cabai rawit merah segar sesuai jumlah permintaan pelanggan ke atas cobek batu.',
+      'Tambahkan sedikit tomat segar dan 1 ml sendok ukur (1/4 sdt) bumbu geprek (mix garam & terasi).',
+      'Ulek cabai, tomat, dan bumbu geprek di atas cobek batu hingga halus merata.',
+      'Letakkan ayam krispi hangat dari warmer di atas sambal, lalu geprek memar merata tanpa hancur jadi bubur.',
+      'Pindahkan pakai solet ke piring besar (+ 2 slice timun di samping ayam) atau box besar alas 1/4 kertas nasi (+ nasi di samping, 2 slice timun di atas ayam, gagang sendok di atas nasi) / box kecil alas 1/4 kertas nasi tanpa nasi.'
     ],
-    haccpControl: 'Keseragaman Rasa (Consistency) & Bahaya Kimia (Minyak berasap/tengik): Cabai busuk merusak rasa; minyak kurang panas membuat sambal bau langu.',
-    alasanKunci: 'Siraman minyak 180°C mematangkan enzim pedas cabai dan mengeluarkan aroma harum bawang putih tanpa membuatnya gosong.',
+    haccpControl: 'Keseragaman Rasa & Higienitas Cobek: Pilih cabai & tomat segar bebas busuk; bersihkan cobek tiap pergantian shift dan tiriskan di rak cobek saat closing.',
+    alasanKunci: 'Perpaduan tepat cabai rawit segar, sedikit tomat, dan 1 ml (1/4 sdt) mix garam & terasi menciptakan cita rasa geprek khas HARA Chicken yang konsisten di seluruh outlet.',
     criticalPoints: [
-      'Jumlah cabai wajib presisi sesuai level pesanan tamu (dilarang menebak-nebak).',
-      'Minyak yang disiramkan wajib mendesis panas dari fryer (bukan minyak dingin).',
-      'Tekstur ulek adalah pecah kasar (coarse crush), bukan halus lumat.'
+      'Gunakan sendok ukur terkecil 1 ml (1/4 sdt) untuk bumbu geprek (mix garam & terasi) bersama sedikit tomat segar.',
+      'Take away pakai nasi: alas 1/4 lembar kertas nasi, 2 slice timun di atas ayam geprek, posisi gagang sendok di atas nasi.',
+      'Sambal geprek pisah masuk cup sambung di dalam box di samping atas nasi (TIDAK BOLEH di atas ayam).'
     ],
-    kriteriaVerifikasi: 'Trainee mengulek sambal untuk 3 level kepedasan berbeda dan trainer mencicipi konsistensi rasa serta aroma gurih bawang.',
+    kriteriaVerifikasi: 'Trainee mempraktikkan uleg sambal geprek ori sesuai takaran 1 ml + tomat, menggeprek ayam rapi, dan menata box take away sesuai SOP.',
     metodeTraining: 'Praktik Terbimbing',
     opsiMetodePelaksanaan: {
       hybrid_twi_spaced: 'Trainer memperagakan teknik ulek putar pergelangan tangan, trainee mempraktikkan 5 cobek dengan koreksi teknik langsung.',
@@ -717,27 +717,25 @@ export const OFFICIAL_ONBOARDING_CURRICULUM: OnboardingChecklistItem[] = [
     week: 5,
     divisi: 'Semua',
     kategori: 'Station Core',
-    title: 'Cross-Training Menu Tambahan: Nasi Goreng Hara Standar Baku (HC-SOP-KIT-05)',
-    description: 'Memasak Nasi Goreng 1 porsi: 1 cup nasi, 15 ml minyak, 1 siung bawang putih, 30 gr mix sayur, 20 gr bumbu eco, 15 gr saos ricebowl, 2 tetes minyak wijen (waktu 3-4 menit).',
-    sopRef: 'HC-SOP-KIT-05',
+    title: 'Cross-Training Menu Tambahan: Nasi Goreng Hara Revisi 02 (SOP-NasGorTelur-02)',
+    description: 'Memasak Nasi Goreng 1 porsi sesuai SOP-NasGorTelur-02 Revisi 02: Nasi 170 gr (WAJIB TIMBANG TARE), Minyak 15 ml, Mix sayur 30 gr, Bumbu ECO 20 gr (WAJIB TIMBANG TARE), masak API BESAR 3-4 menit + WAJIB 2 slice timun.',
+    sopRef: 'SOP-NasGorTelur-02',
     langkahDetail: [
-      'Siapkan 1 cup nasi pulen dingin.',
-      'Panaskan wajan dengan 15 ml (1 sdm) minyak goreng.',
-      'Tumis 1/2 siung besar atau 1 siung kecil bawang putih geprek sampai harum.',
-      'Masukkan 30 gr (2 sdm) mix vegetable, tumis sebentar.',
-      'Masukkan 1 cup nasi lalu aduk rata dengan api sedang.',
-      'Masukkan 20 gr bumbu eco nasi goreng lalu aduk hingga bumbu merata.',
-      'Tambahkan 15 gr (1 sdm) saos ricebowl lalu aduk merata.',
-      'Tambahkan 2 tetes minyak wijen lalu aduk merata.',
-      'Sajikan di piring beralas kertas dengan telur di atasnya (dine in) atau di box besar beralas kertas nasi utuh (take away).'
+      'Timbang (TARE/ZERO) 170 gr nasi putih pulen dingin dan 20 gr bumbu nasi goreng ECO.',
+      'Panaskan wajan hingga benar-benar panas dengan api sedang, lalu tuangkan 15 ml (1 sdm takar) minyak goreng.',
+      'Masukkan 30 gr (2 sdm takar) mix sayur, tumis hingga sedikit layu.',
+      'Masukkan 20 gr bumbu nasi goreng ECO, tumis cepat hingga harum beraroma sedap.',
+      'Masukkan 170 gr nasi putih dingin, aduk cepat dan tekan-tekan menggunakan sutil agar bumbu merata.',
+      'Ubah ke API BESAR, masak 3-4 menit sambil diaduk cepat hingga nasi matang kering sempurna (tidak lembek).',
+      'Sajikan di piring besar (dine in) atau box besar beralas 1 lembar kertas nasi utuh + sendok di atas kertas nasi (take away) dengan telur dadar di atasnya dan WAJIB 2 slice timun segar.'
     ],
-    haccpControl: 'Takaran Gramasi & Waktu Masak: Kelebihan bumbu eco membuat nasi asin pekat; kekurangan minyak membuat nasi gosong menempel.',
-    alasanKunci: 'Formula baku (Bumbu Eco 20g + Minyak 15ml + Mix Veg 30g + Saos 15g + Wijen 2 tetes) menjamin rasa nasi goreng identik di seluruh cabang Hara Chicken.',
+    haccpControl: 'Takaran Gramasi & Waktu Masak: Wajib TARE timbangan untuk nasi 170 gr dan bumbu ECO 20 gr agar rasa tidak terlalu asin atau hambar.',
+    alasanKunci: 'Formula baku Revisi 02 (Nasi 170g timbang + Bumbu ECO 20g timbang + Minyak 15ml + Mix Sayur 30g + API BESAR) menjamin rasa nasi goreng kering gurih seragam di seluruh cabang.',
     criticalPoints: [
-      'Komposisi baku: Bumbu Eco 20 gr, Minyak 15 ml, Mix Sayur 30 gr, Saos Ricebowl 15 gr, Minyak Wijen 2 tetes.',
-      'Waktu masak 3-4 menit per porsi dengan api sedang.'
+      'WAJIB TIMBANG TARE: Nasi putih dingin 170 gr dan Bumbu Nasi Goreng ECO 20 gr.',
+      'Masak dengan API BESAR selama 3-4 menit setelah nasi masuk, dan WAJIB beri 2 slice timun untuk semua pembelian nasi goreng.'
     ],
-    kriteriaVerifikasi: 'Trainee memasak 1 porsi nasi goreng dengan menimbang bumbu eco dan saos, lalu dicicipi oleh trainer.',
+    kriteriaVerifikasi: 'Trainee memasak 1 porsi nasi goreng dengan menimbang TARE nasi 170 gr & bumbu ECO 20 gr, lalu dicicipi oleh trainer.',
     metodeTraining: 'Demonstrasi 4-Langkah',
     opsiMetodePelaksanaan: {
       hybrid_twi_spaced: 'Trainer menimbang bahan di depan trainee, menjelaskan fungsi minyak wijen di akhir, trainee memasak 2 porsi berurutan.',
@@ -789,18 +787,18 @@ export const OFFICIAL_ONBOARDING_CURRICULUM: OnboardingChecklistItem[] = [
     description: 'Krisbar: Celup bumbu 2x, panggang berkaramel, saring bumbu tiap pergantian shift. Sayur SOP Hara Extra: 6L air, bumbu halus kapulaga 6 butir & bawang putih 30g. Marinasi extra 10 menit.',
     sopRef: 'HC-SOP-KIT-07',
     langkahDetail: [
-      'Krisbar: Ambil ayam krispi matang, celupkan ke wadah bumbu krisbar, panggang di atas grill pan hingga berkaramel harum.',
-      'Celupkan kembali sebanyak 2x ke dalam bumbu krisbar lalu bakar kembali sebentar.',
-      'Saring bumbu krisbar setiap pergantian shift atau jika ada banyak remahan arang.',
-      'Marinasi Extra (Terong/Jamur/Usus): Uleg 2 siung bawang putih + 75 gr garam mix + 1 liter air, rendam potongan sayur 10 menit sebelum ditepungi 2x.',
-      'Sayur SOP: Rebus 6 liter air dengan tumisan bumbu halus kapulaga 6 butir, bawang putih 30 gr, garam mix 4.5 sdm, dan Royco 2 sachet.'
+      'Krisbar: Panaskan grill pan api sedang & aduk perlahan bumbu krisbar; ambil ayam krispi matang, celupkan ke wadah bumbu krisbar (pencelupan ke-1), lalu bakar di grill pan sampai kecokelatan.',
+      'Celupkan kembali ke bumbu krisbar (total WAJIB 2x celup) lalu bakar kembali hingga kecokelatan harum.',
+      'Saring bumbu krisbar setiap pergantian shift/closing/banyak remahan, tutup wadah selama pemakaian (terbuka di showcase, belum terbuka di freezer 1 bulan), dan cuci Grill Pan Krisbar setiap 3x pemakaian pakai air & busa kasar (dilarang busa kawat).',
+      'Marinasi Extra (Terong/Tempe/Tahu): Uleg halus 2 siung bawang putih + 5 sdm (75 gr) garam mix + 1 liter air, rendam potongan bahan 10 menit sebelum ditepungi 2x.',
+      'Sayur SOP: Rebus 6 liter air (5L rebus + 1L tumis) dengan tumisan bumbu halus kapulaga 6 butir, bawang putih 30 gr, garam mix 4,5 sdm (67,5 gr), dan Royco 2 sachet.'
     ],
-    haccpControl: 'Kualitas Bumbu & Aroma Karamel: Bumbu krisbar berkerak gosong merusak penampilan; sayuran tanpa marinasi terasa tawar di dalam.',
+    haccpControl: 'Kualitas Bumbu & Aroma Karamel: Bumbu krisbar berkerak gosong merusak penampilan; grill pan wajib dicuci tiap 3x pemakaian tanpa kawat; marinasi kurang 10 menit membuat extra tawar.',
     alasanKunci: 'Pencelupan 2x pada krisbar mengunci karamel manis-gurih pada sela-sela kulit krispi tanpa membuat ayam layu.',
     criticalPoints: [
-      'Krisbar wajib dicelup 2 kali bumbu bakar.',
-      'Bumbu krisbar wajib disaring setiap pergantian shift dan disimpan di showcase chiller saat closing.',
-      'Marinasi extra direndam tepat 10 menit agar sayuran gurih meresap.'
+      'Krisbar wajib dicelup 2 kali bumbu bakar & grill pan dicuci setiap 3x pemakaian pakai busa kasar (dilarang kawat).',
+      'Bumbu krisbar disaring tiap pergantian shift/closing, disimpan di showcase saat terbuka (freezer 1 bulan saat belum terbuka).',
+      'Marinasi extra (Terong/Tempe/Tahu) direndam tepat 10 menit dengan ulegan 2 siung bawang putih + 75 gr mix garam + 1 L air.'
     ],
     kriteriaVerifikasi: 'Trainee mendemonstrasikan proses krisbar 2x celup dan menakar bumbu marinasi sayur extra.',
     metodeTraining: 'Demonstrasi 4-Langkah',

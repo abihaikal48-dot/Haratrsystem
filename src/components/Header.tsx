@@ -250,7 +250,9 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <div className="truncate pr-2">
                       <div className="font-semibold text-xs text-slate-900">{o.nama_outlet}</div>
-                      <div className="text-[10px] text-slate-400">{o.kode_outlet} · {o.kepala_outlet}</div>
+                      <div className="text-[10px] text-slate-400">
+                        {o.kepala_outlet ? `${o.kode_outlet} · ${o.kepala_outlet}` : o.kode_outlet}
+                      </div>
                     </div>
                     {selectedOutletCode === o.kode_outlet && <Check size={14} className="text-[#96171B] shrink-0" />}
                   </button>

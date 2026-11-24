@@ -173,8 +173,8 @@ function drawSignatureBlock(
   doc: jsPDF,
   startY: number,
   trainerName: string = 'Haikal Abi (Lead Trainer)',
-  storeManager: string = 'Rian Hidayat (Kepala Outlet)',
-  areaSpv: string = 'Bambang Kusuma (Area Supervisor)'
+  storeManager: string = '(Belum Diisi)',
+  areaSpv: string = '(Belum Diisi)'
 ) {
   const safeStartY = (typeof startY === 'number' && Number.isFinite(startY)) ? startY : 220;
   const rawPageWidth = doc.internal.pageSize.getWidth();
@@ -213,8 +213,8 @@ function drawSignatureBlock(
   safeLine(doc, col3X - 22, safeStartY + 20, col3X + 22, safeStartY + 20);
 
   const safeTrainer = String(trainerName || 'Haikal Abi (Lead Trainer)');
-  const safeManager = String(storeManager || 'Rian Hidayat (Kepala Outlet)');
-  const safeSpv = String(areaSpv || 'Bambang Kusuma (Area Supervisor)');
+  const safeManager = String(storeManager || '(Belum Diisi)');
+  const safeSpv = String(areaSpv || '(Belum Diisi)');
 
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(...TEXT_CHARCOAL);

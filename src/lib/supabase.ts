@@ -2005,7 +2005,7 @@ export async function signInWithSupabaseAuth(
     // Hanya lanjut fallback di bawah jika server API benar-benar tidak terjangkau (jaringan offline)
   }
 
-  // 2. Fallback langsung ke Supabase Client (khusus jika hosting statis tanpa route /api)
+  // 2. Fallback langsung ke Supabase Auth (khusus jika hosting statis tanpa route /api)
   const supabase = getSupabase();
   const masterMatch = MASTER_STAFF_REGISTRY.find(
     (s) => s.email.toLowerCase() === inputId || s.username.toLowerCase() === inputId
@@ -2017,55 +2017,15 @@ export async function signInWithSupabaseAuth(
       String(u.username || '').trim().toLowerCase() === inputId ||
       String(u.id || '').trim().toLowerCase() === `usr-${inputId}`
   );
-  let resolvedEmail = localMatch?.email || masterMatch?.email || (inputId.includes('@') ? inputId : '');
-
-  let cloudUsers: any[] = [];
-  if (supabase) {
-    try {
-      const { data, error } = await supabase.from('app_users').select('*');
-      if (!error && Array.isArray(data)) {
-        cloudUsers = data;
-      }
-    } catch {}
-  }
-
-  const matchedCloud = cloudUsers.find(
-    (u) =>
-      String(u.email || '').trim().toLowerCase() === inputId ||
-      String(u.username || '').trim().toLowerCase() === inputId ||
-      String(u.id || '').trim().toLowerCase() === `usr-${inputId}`
-  );
-  if (matchedCloud?.email) {
-    resolvedEmail = String(matchedCloud.email).trim().toLowerCase();
-  }
-
-  if (matchedCloud) {
-    if (matchedCloud.status_aktif === false || String(matchedCloud.status_aktif || '').toLowerCase() === 'nonaktif') {
-      return { success: false, message: 'Akun ini berstatus Nonaktif. Hubungi Administrator HQ.' };
-    }
-    const dbPass = String(matchedCloud.password_hash ?? matchedCloud.password ?? '').trim();
-    if (dbPass && inputPass !== dbPass) {
-      return { success: false, message: 'Kata sandi salah! Tidak sesuai dengan data akun Supabase.' };
-    }
-    return {
-      success: true,
-      user: {
-        id: matchedCloud.id,
-        nama: matchedCloud.nama,
-        email: matchedCloud.email,
-        role: matchedCloud.role || 'Trainer',
-        kode_outlet: matchedCloud.kode_outlet || 'Kantor Lempongsari',
-        status_aktif: 'Aktif',
-        created_at: matchedCloud.created_at || nowIso,
-      },
-      authProvider: 'supabase_table',
-    };
-  }
+  const resolvedEmail =
+    localMatch?.email ||
+    masterMatch?.email ||
+    (inputId.includes('@') ? inputId : `${inputId}@harachicken.com`);
 
   if (supabase && resolvedEmail) {
     try {
       const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
-        email: resolvedEmail,
+        email: resolvedEmail.toLowerCase(),
         password: inputPass,
       });
       if (!authErr && authData?.user) {
@@ -2076,7 +2036,7 @@ export async function signInWithSupabaseAuth(
           user: {
             id: profile?.id || `usr-${authData.user.id.slice(0, 8)}`,
             nama: profile?.nama || meta.nama || resolvedEmail.split('@')[0],
-            email: resolvedEmail,
+            email: resolvedEmail.toLowerCase(),
             role: profile?.role || meta.role || 'Trainer',
             kode_outlet: profile?.kode_outlet || meta.kode_outlet || 'Kantor Lempongsari',
             status_aktif: 'Aktif',
@@ -2088,7 +2048,10 @@ export async function signInWithSupabaseAuth(
     } catch {}
   }
 
-  return { success: false, message: 'Server autentikasi tidak dapat memverifikasi akun ini. Periksa email dan kata sandi Anda.' };
+  return {
+    success: false,
+    message: 'Kata sandi tidak sesuai dengan Supabase Auth. Periksa kembali email dan kata sandi Anda.',
+  };
 }
 
 /**

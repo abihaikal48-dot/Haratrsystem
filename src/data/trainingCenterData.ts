@@ -268,16 +268,16 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     kategori_sop: 'Beverage & Station',
     is_deep_fryer: false,
     is_thermal: false,
-    takaran_standar: 'Air 10 Liter + Teh Seduh HARA + Sirup Gula Standar.',
+    takaran_standar: '1 bungkus teh (80 gr) + 1 kg gula pasir + 10 liter air (4 L rebus + 6 L air matang, Dine In).',
     is_bebas_timbangan: true,
     batch_info: 'Batch 1 (40 mnt)',
-    keterangan: 'SOP Teh: Rebus air sampai mendidih, seduh daun teh harum, saring kain bersih, tuang ke dispenser 10L.',
-    alat_bahan: 'Panci Stainless Steel, Kain Saringan Teh, Pengaduk, Dispenser Teh 10L',
+    keterangan: 'SOP Teh (10L Dine In): Rebus 4 L air + 1 bungkus teh (80 gr) + 1 kg gula, diamkan 20 mnt ditutup, saring ganda ke jumbo, tambah 6 L air matang.',
+    alat_bahan: 'Panci Rebus, Saringan Besar & Kecil, Jumbo Teh, Cup 14 oz, Cup Sealer',
     langkah_ringkas: [
-      'Rebus air bersih di panci stainless steel hingga mendidih.',
-      'Masukkan racikan teh wangi HARA, tutup panci rapat selama 15 menit.',
-      'Saring ampas teh menggunakan kain saringan bersih higienis.',
-      'Campur gula cair standar, aduk larut merata, tuangkan ke dispenser teh 10L.'
+      'Rebus 4 liter air di dalam panci hingga mendidih.',
+      'Masukkan 1 bungkus teh (80 gr) dan 1 kg gula pasir, diamkan 20 menit sambil ditutup.',
+      'Saring menggunakan saringan besar dan kecil ke dalam jumbo.',
+      'Tambahkan 6 liter air matang (total 10 L dine in), aduk merata; sajikan 200 ml + es kristal.'
     ]
   },
   {
@@ -545,7 +545,7 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     day: 1,
     station: 'Station 2',
     nama_tugas: 'Mentai Krispi',
-    kode_sop_ref: 'HC-SOP-GPK-05',
+    kode_sop_ref: 'SOP-AyamSausMentai-01',
     durasi_menit: 5,
     durasi_detik: 5 * 60,
     toleransi_waktu_label: '5 Menit (Toleransi 4–6 mnt)',
@@ -555,16 +555,16 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     kategori_sop: 'Geprek & Mentai',
     is_deep_fryer: false,
     is_thermal: false,
-    takaran_standar: 'Saus Mentai HARA 30g + Torch kilat 15-20 detik.',
+    takaran_standar: 'Ayam krispi utuh di cobek batu + Saus Mentai merata + Torch + pindah pakai 2 solet + 2 slice timun (showcase 5 hari).',
     is_bebas_timbangan: false,
     batch_info: 'Batch 2 (30-40 mnt)',
-    keterangan: 'SOP Saus Mentai: Semprotkan saus mentai zig-zag rapi di atas ayam krispi, torch api sedang hingga harum smokey.',
-    alat_bahan: 'Botol Saus Mentai 30g, Gas Torch, Piring Saji',
+    keterangan: 'SOP-AyamSausMentai-01 (11 Mei 2026): Letakkan ayam krispi utuh di atas cobek batu, beri saus mentai merata, torch hingga sedikit kecokelatan harum, lalu pindahkan memakai 2 solet ke piring/box + 2 slice timun.',
+    alat_bahan: 'Cobek Batu, Saus Mentai (showcase maks 5 hari), Gas Portable & Torch, 2 Buah Solet, Capitan Ayam, Piring/Box',
     langkah_ringkas: [
-      'Siapkan ayam krispi hangat di piring saji.',
-      'Tuang saus mentai zig-zag rapi menutupi bagian atas ayam krispi.',
-      'Torch cepat 15–20 detik menggunakan api sedang hingga beraroma smokey wangi.',
-      'Sajikan segera selagi saus mentai hangat.'
+      'Siapkan ayam krispi utuh (tidak digeprek), letakkan di atas cobek batu.',
+      'Tambahkan saus mentai secara merata di permukaan kulit ayam krispi.',
+      'Bakar menggunakan gas torch di atas cobek batu hingga sedikit kecokelatan & harum merata.',
+      'Pindahkan ke piring saji atau box menggunakan 2 buah solet agar tetap utuh rapi + 2 slice timun segar.'
     ]
   },
   {
@@ -572,7 +572,7 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     day: 1,
     station: 'Station 2',
     nama_tugas: 'Geprek Mentai',
-    kode_sop_ref: 'HC-SOP-GPK-05',
+    kode_sop_ref: 'SOP-AyamSausMentai-01',
     durasi_menit: 7,
     durasi_detik: 7 * 60,
     toleransi_waktu_label: '7 Menit (Toleransi 6–8 mnt)',
@@ -582,16 +582,16 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     kategori_sop: 'Geprek & Mentai',
     is_deep_fryer: false,
     is_thermal: false,
-    takaran_standar: 'Ayam Geprek + Saus Mentai 30g + Torch.',
+    takaran_standar: 'Ayam geprek dipadatkan di cobek + Saus Mentai + Torch + pindah pakai 2 solet + 2 slice timun (showcase 5 hari).',
     is_bebas_timbangan: false,
     batch_info: 'Batch 2 (30-40 mnt)',
-    keterangan: 'SOP Geprek Mentai: Geprek ayam bersama sambal cobek, siram saus mentai tebal, torch harum.',
-    alat_bahan: 'Cobek Batu, Saus Mentai, Gas Torch, Piring Saji',
+    keterangan: 'SOP-AyamSausMentai-01 (11 Mei 2026): Ulek sambal, geprek & padatkan ayam di cobek batu, beri saus mentai, torch merata hingga sedikit kecokelatan, angkat pakai 2 solet + 2 slice timun.',
+    alat_bahan: 'Cobek Batu & Ulekan, Saus Mentai (showcase maks 5 hari), Gas Portable & Torch, 2 Buah Solet, Piring/Box',
     langkah_ringkas: [
-      'Geprek ayam krispi bersama sambal tingkat kepedasan pesanan tamu di cobek.',
-      'Pindahkan ayam geprek ke piring saji.',
-      'Semprotkan saus mentai secara melimpah di atas ayam geprek.',
-      'Torch menggunakan api sedang hingga saus sedikit berkaramelisasi harum.'
+      'Ulek sambal geprek sesuai pesanan di cobek batu, lalu geprek ayam krispi hingga merata.',
+      'Sisihkan dan padatkan ayam perlahan di cobek agar rapi dan mudah dipindahkan.',
+      'Beri saus mentai merata di atas ayam, lalu bakar dengan gas torch di atas cobek hingga sedikit kecokelatan harum.',
+      'Angkat ke piring saji/box menggunakan 2 buah solet agar tidak hancur + 2 slice timun segar.'
     ]
   },
   {
@@ -599,7 +599,7 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     day: 1,
     station: 'Station 2',
     nama_tugas: 'Krisbar Ori & Krispi Ayoli',
-    kode_sop_ref: 'HC-SOP-GPK-09',
+    kode_sop_ref: 'SOP-SausAyoli-01',
     durasi_menit: 8,
     durasi_detik: 8 * 60,
     toleransi_waktu_label: '8 Menit (Toleransi 7–9 mnt)',
@@ -609,16 +609,16 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     kategori_sop: 'Geprek & Sauce',
     is_deep_fryer: false,
     is_thermal: false,
-    takaran_standar: 'Ayam bakar krisbar + saus ayoli gurih creamy 25ml.',
+    takaran_standar: 'Krisbar: 2x celup & bakar grill. Krispi Ayoli: 1 cup saus ayoli diaduk GARPU (tanpa torch) + 2 slice timun.',
     is_bebas_timbangan: true,
     batch_info: 'Batch 2 (30-40 mnt)',
-    keterangan: 'SOP Saus Ayoli Krisbar: Bakar ayam krispi bumbu bakar, siram saus ayoli creamy bawang putih gurih.',
-    alat_bahan: 'Grill Panggangan, Botol Saus Ayoli, Kuas Oles, Piring Saji',
+    keterangan: 'Krisbar Ori (celup bumbu krisbar & bakar grill 2x utuh) & Krispi Ayoli sesuai SOP-SausAyoli-01 (13 Mei 2026): 1 cup saus ayoli (chili oil + mayones, showcase 5 hari) diaduk garpu lalu tuang di atas ayam utuh (boleh pisah cup jika diminta saat order kasir).',
+    alat_bahan: 'Grill Krisbar, Bumbu Krisbar, 1 Cup Saus Ayoli (showcase 5 hari), Garpu Pengaduk, Piring/Box (alas 1/4 kertas nasi)',
     langkah_ringkas: [
-      'Panggang ayam krispi dengan olesan bumbu bakar manis pedas hingga karamel.',
-      'Geprek ringan agar bumbu meresap ke serat daging ayam.',
-      'Tuangkan saus ayoli creamy gurih zig-zag di atas ayam.',
-      'Sajikan segera ke counter pesanan.'
+      'Krisbar Ori: Celupkan ayam krispi utuh ke bumbu krisbar lalu bakar di grill sampai kecokelatan sebanyak 2x celup & bakar.',
+      'Krispi Ayoli: Letakkan ayam krispi utuh ke piring saji atau box beralas 1/4 kertas nasi.',
+      'Aduk 1 cup saus ayoli (chili oil + mayones) menggunakan GARPU hingga menyatu rata.',
+      'Tuangkan segar di atas ayam tanpa dibakar torch (atau pisah cup sesuai konfirmasi kasir) + 2 slice timun.'
     ]
   },
 
@@ -717,7 +717,7 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     day: 1,
     station: 'Station 3',
     nama_tugas: 'Nasi Goreng Revisi 02',
-    kode_sop_ref: 'HC-SOP-KIT-24',
+    kode_sop_ref: 'SOP-NasGorTelur-02',
     durasi_menit: 15,
     durasi_detik: 15 * 60,
     toleransi_waktu_label: '15 Menit (Toleransi 12–18 mnt)',
@@ -727,17 +727,17 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     kategori_sop: 'Kitchen & Wok',
     is_deep_fryer: false,
     is_thermal: false,
-    takaran_standar: 'Nasi 170g (wajib timbang) + Bumbu ECO 20g (wajib timbang) + 15ml minyak + 30g mix sayur + Telur Dadar + 2 slice timun.',
+    takaran_standar: 'Nasi 170g (wajib timbang) + Bumbu ECO 20g (wajib timbang) + 15ml minyak + 30g mix sayur + Telur Dadar (1g mix garam, 50ml minyak) + WAJIB 2 slice timun.',
     is_bebas_timbangan: false,
     batch_info: 'Batch 2 (30-40 mnt)',
-    keterangan: 'SOP Nasi Goreng Revisi 02: Wajib timbang Nasi 170g & Bumbu ECO 20g (Zero/Tare). Panaskan 15ml minyak di wok, tumis sayur 30g & bumbu ECO 20g, masukkan nasi 170g aduk cepat, topping telur dadar & 2 slice timun.',
-    alat_bahan: 'Timbangan Digital Zero/Tare, Wajan Wok, Spatula Wok, Kompor Gas Wok, Piring Saji',
+    keterangan: 'SOP-NasGorTelur-02 Revisi 02 (10 Okt 2025): Wajib timbang Nasi 170g & Bumbu ECO 20g (Zero/Tare). Tumis sayur 30g & bumbu ECO 20g di 15ml minyak api sedang, masukkan nasi 170g lalu masak API BESAR 3-4 mnt + telur dadar & WAJIB 2 slice timun.',
+    alat_bahan: 'Timbangan Digital Zero/Tare, Wajan Wok, Sutil/Spatula, Sendok Takar, Kompor Gas, Piring Besar / Box Besar + Kertas Nasi Utuh',
     langkah_ringkas: [
-      'Wajib timbang Zero/Tare: Nasi putih 170g dan Bumbu ECO 20g (Kill-Switch jika tidak menimbang).',
-      'Panaskan 15 ml minyak di wajan wok dengan api sedang.',
-      'Tumis mix sayur 30 gr dan bumbu ECO 20 gr hingga harum sedap.',
-      'Masukkan nasi 170 gr, aduk cepat dengan spatula hingga bulir nasi terpisah dan bumbu merata.',
-      'Plating rapi dengan telur dadar dan 2 slice timun segar.'
+      'Wajib timbang Zero/Tare: Nasi putih dingin 170g dan Bumbu Nasi Goreng ECO 20g (Kill-Switch jika tidak menimbang).',
+      'Panaskan wajan api sedang + 15 ml minyak, tumis 30 gr mix sayur sebentar lalu masukkan 20 gr bumbu ECO tumis hingga harum.',
+      'Masukkan 170 gr nasi putih, tekan-tekan & aduk cepat lalu ubah ke API BESAR, masak 3–4 menit hingga matang kering merata.',
+      'Goreng telur dadar (1 butir + 1 gr mix garam, kocok larut berbusa, 50 ml minyak api sedang) hingga kecokelatan keemasan.',
+      'Plating rapi di piring/box besar beralas 1 lembar kertas nasi utuh + sendok, WAJIB sertakan 2 slice timun segar untuk semua pembelian nasgor.'
     ]
   },
   {
@@ -772,7 +772,7 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     day: 1,
     station: 'Station 3',
     nama_tugas: 'Geprek Ayoli',
-    kode_sop_ref: 'HC-SOP-GPK-09',
+    kode_sop_ref: 'SOP-SausAyoli-01',
     durasi_menit: 5,
     durasi_detik: 5 * 60,
     toleransi_waktu_label: '5 Menit (Toleransi 4–6 mnt)',
@@ -782,16 +782,16 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     kategori_sop: 'Geprek Sauce',
     is_deep_fryer: false,
     is_thermal: false,
-    takaran_standar: 'Saus ayoli creamy gurih 25ml di atas ayam geprek.',
+    takaran_standar: '1 cup Saus Ayoli (chili oil + mayones) diaduk GARPU + 2 slice timun (showcase maks 5 hari).',
     is_bebas_timbangan: true,
     batch_info: 'Batch 2 (30-40 mnt)',
-    keterangan: 'SOP Geprek Ayoli: Geprek ayam hangat, tuang saus ayoli gurih lembut dengan gerakan zig-zag merata.',
-    alat_bahan: 'Cobek Batu, Botol Saus Ayoli 25ml, Piring Saji',
+    keterangan: 'SOP-SausAyoli-01 (13 Mei 2026): Geprek ayam lalu pindahkan dulu ke piring/box (alas 1/4 kertas nasi), aduk 1 cup saus ayoli memakai GARPU, tuang tanpa torch + 2 slice timun (boleh pisah cup atas konfirmasi kasir).',
+    alat_bahan: 'Cobek Batu, 1 Cup Saus Ayoli (showcase 5 hari), Garpu Pengaduk, Piring/Box (alas 1/4 kertas nasi)',
     langkah_ringkas: [
-      'Geprek ayam krispi hangat di cobek batu bersama sambal.',
-      'Pindahkan ayam geprek ke wadah saji.',
-      'Tuangkan saus ayoli dengan gerakan zig-zag menarik.',
-      'Sajikan segera ke meja atau counter pick-up.'
+      'Ulek sambal & geprek ayam krispi hangat di cobek batu sesuai pesanan.',
+      'Pindahkan ayam geprek ke piring saji atau box beralas 1/4 kertas nasi TERLEBIH DAHULU.',
+      'Aduk 1 cup saus ayoli (chili oil + mayones) menggunakan GARPU hingga menyatu rata.',
+      'Tuangkan segar di atas ayam tanpa torch (atau pisah cup jika diminta saat order kasir) + 2 slice timun.'
     ]
   },
   {
@@ -899,16 +899,16 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     kategori_sop: 'Beverage & Station',
     is_deep_fryer: false,
     is_thermal: false,
-    takaran_standar: 'Air 8 Liter + racikan teh harum wangi.',
+    takaran_standar: '1 bungkus teh (80 gr) + 1 kg gula pasir + 8 liter air (4 L rebus + 4 L air matang, 40 Cup).',
     is_bebas_timbangan: true,
     batch_info: 'Batch 1 & 2 Day 2',
-    keterangan: 'SOP Seduh Teh 8L: Seduh daun teh harum di air mendidih 15 mnt tertutup, saring higienis.',
-    alat_bahan: 'Panci Stainless Steel, Kain Saringan Teh, Dispenser Teh 8L',
+    keterangan: 'SOP Es Teh 8L (40 Cup): Rebus 4 L air + 1 bks teh (80 gr) + 1 kg gula, diamkan 20 mnt ditutup, saring ganda ke jumbo, tambah 4 L air matang.',
+    alat_bahan: 'Panci Rebus, Saringan Besar & Kecil, Jumbo Teh, Cup 14 oz, Cup Sealer',
     langkah_ringkas: [
-      'Rebus air 8 Liter di panci stainless steel hingga mendidih.',
-      'Seduh daun teh harum HARA selama 15 menit tertutup.',
-      'Saring ampas dan campur gula cair sesuai takaran standar.',
-      'Tuang ke dispenser teh higienis counter kasir.'
+      'Rebus 4 liter air sampai mendidih, masukkan 1 bungkus teh (80 gr) dan 1 kg gula pasir.',
+      'Diamkan selama 20 menit sambil ditutup rapat.',
+      'Saring menggunakan saringan besar dan kecil lalu tuang ke dalam jumbo.',
+      'Tambahkan 4 liter air matang dan aduk merata; sajikan 200 ml + es kristal ke cup 14 oz.'
     ]
   },
   {
@@ -926,16 +926,16 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     kategori_sop: 'Sambal Segar',
     is_deep_fryer: false,
     is_thermal: false,
-    takaran_standar: 'Irisan serai tipis + cabai rawit + bawang merah + terasi bakar + siram minyak panas kelapa.',
+    takaran_standar: 'Bawang merah, cabai rawit, serai, daun jeruk, 1/4 jeruk nipis, garam, micin, terasi & siram minyak panas.',
     is_bebas_timbangan: false,
     batch_info: 'Batch 1 & 2 Day 2',
-    keterangan: 'SOP Sambal Matah: Iris serai sangat tipis, iris bawang merah & cabai rawit seragam, remas garam & gula, siram minyak panas kelapa.',
-    alat_bahan: 'Pisau Tajam, Talenan Higienis, Mangkok Stainless, Minyak Panas Kelapa',
+    keterangan: 'SOP Sambal Matah: Iris bawang merah, cabai rawit, serai & daun jeruk, bumbui garam/micin/terasi + perasan 1/4 jeruk nipis, siram minyak panas.',
+    alat_bahan: 'Pisau Tajam, Talenan Higienis, Mangkok Stainless, Minyak Panas',
     langkah_ringkas: [
-      'Iris serai bagian putih sangat halus tipis.',
-      'Iris bawang merah dan cabai rawit merah secara seragam.',
-      'Remas ringan dengan garam, gula, dan sedikit perasan jeruk nipis.',
-      'Siram minyak kelapa mendidih, aduk rata aroma harum keluar.'
+      'Iris tipis serai, daun jeruk (buang tulang tengah), bawang merah, dan cabai rawit.',
+      'Masukkan ke wadah lalu bumbui garam, micin, dan terasi sesuai takaran SOP.',
+      'Siram minyak panas dan aduk rata hingga aroma harum keluar.',
+      'Tambahkan perasan 1/4 buah jeruk nipis, aduk rata sebelum disajikan.'
     ]
   },
   {
@@ -998,28 +998,27 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     id: 'd2-st1-sucok',
     day: 2,
     station: 'Station 1',
-    nama_tugas: 'Sucok (Susu Kocok)',
+    nama_tugas: 'Sucok (Susu Coklat)',
     kode_sop_ref: 'HC-SOP-GPK-08',
-    durasi_menit: 5,
-    durasi_detik: 5 * 60,
-    toleransi_waktu_label: '5 Menit (Toleransi 4–6 mnt)',
-    min_toleransi_detik: 4 * 60,
-    max_toleransi_detik: 6 * 60,
+    durasi_menit: 2,
+    durasi_detik: 2 * 60,
+    toleransi_waktu_label: '2 Menit (Toleransi 1.5–3 mnt)',
+    min_toleransi_detik: 90,
+    max_toleransi_detik: 180,
     divisi_terkait: 'Kasir',
     kategori_sop: 'Beverage Bar',
     is_deep_fryer: false,
     is_thermal: false,
-    takaran_standar: 'Susu UHT segar + sirup varian + es batu kristal di-shake manual.',
+    takaran_standar: '1 porsi (46 gr) bubuk susu coklat + 100 ml air panas + 100 ml air biasa + es batu secukupnya.',
     is_bebas_timbangan: true,
     batch_info: 'Batch 2 Day 2 (30-40 mnt)',
-    keterangan: 'SOP Susu Kocok (Sucok): Takar susu UHT dan sirup, masukkan es batu, kocok di shaker hingga berbusa creamy halus, tuang ke cup.',
-    alat_bahan: 'Shaker Minuman, Jigger Takar, Cup Plastik HARA, Es Kristal',
+    keterangan: 'SOP Es Susu Coklat (Sucok): Masukkan 1 porsi (46 gr) bubuk susu coklat, tuang 100 ml air panas aduk rata, tambah 100 ml air biasa + es batu secukupnya.',
+    alat_bahan: 'Gelas / Cup 14 oz, Sendok Pengaduk, Gelas Ukur, Cup Sealer, Es Batu',
     langkah_ringkas: [
-      'Tuangkan susu UHT segar 150ml ke dalam shaker.',
-      'Tambahkan sirup varian rasa standar 25ml.',
-      'Masukkan es batu kristal secukupnya, tutup shaker rapat.',
-      'Kocok kuat selama 15 detik sampai tekstur berbusa creamy.',
-      'Tuangkan ke dalam cup HARA dan sajikan dingin segar.'
+      'Masukkan 1 porsi (46 gr) bubuk susu coklat ke dalam gelas atau cup 14 oz.',
+      'Tuang 100 ml air panas lalu aduk sampai larut merata.',
+      'Tambahkan 100 ml air biasa lalu tambahkan es batu secukupnya.',
+      'Tutup cup sealer (take away) atau sajikan (dine in); tanpa es penuhi air biasa, request panas penuhi air panas.'
     ]
   },
   {
@@ -1066,16 +1065,16 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     kategori_sop: 'Beverage Bar',
     is_deep_fryer: false,
     is_thermal: false,
-    takaran_standar: 'Sirup orange 40ml + air dingin + es kristal + cup sealer.',
+    takaran_standar: '1 resep bubuk orange + 2 L air (1 L rebus + 1 L air galon) untuk 10 cup; saji 200 ml + es batu.',
     is_bebas_timbangan: true,
     batch_info: 'Batch 1 & 2 All Crew',
-    keterangan: 'SOP Minuman Orange 1 Porsi: Tuang sirup orange 40ml jigger takar, isi es batu kristal, tuang air dingin, seal press cup rapi.',
-    alat_bahan: 'Jigger 40ml, Sendok Es, Cup Sealer, Cup Plastik HARA',
+    keterangan: 'SOP Orange (10 Cup / 1 Porsi): Rebus 1 L air mendidih, masukkan 1 resep bubuk orange aduk rata, tambah 1 L air galon; saji 1 porsi 200 ml + es batu secukupnya.',
+    alat_bahan: 'Panci Rebus, Pengaduk, Teko, Cup 14 oz / Gelas, Cup Sealer, Es Batu',
     langkah_ringkas: [
-      'Takar sirup jeruk konsentrat 40ml menggunakan jigger.',
-      'Tuangkan ke cup plastik, isi es kristal higienis hingga 3/4 penuh.',
-      'Tambahkan air dingin hingga batas bibir cup.',
-      'Seal menggunakan cup sealer otomatis, sajikan dingin.'
+      'Rebus 1 liter air hingga mendidih lalu masukkan 1 resep bubuk orange ke panci, aduk hingga merata.',
+      'Tambahkan 1 liter air galon dan aduk rata.',
+      'Penyajian 1 porsi: tuang 200 ml air orange ke dalam cup/gelas dan tambahkan es batu secukupnya.',
+      'Tutup dengan cup sealer (take away) atau sajikan (dine in); tanpa es penuhi air biasa, panas penuhi air panas.'
     ]
   }
 ];

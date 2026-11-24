@@ -50,6 +50,7 @@ import {
 } from './lib/supabase';
 import { initClientDataFromServer, startAutoSyncPolling } from './lib/serverSync';
 import { runDataIntegrityRepair } from './lib/dataIntegrityRepair';
+import { getReadableOutletName } from './lib/outletAutoCode';
 import { AppUser, Outlet, Kru, BankSOP, Division, ActiveUserPresence } from './types';
 import {
   Sparkles, Calendar, Store, Users, BookOpen, Search,
@@ -246,19 +247,19 @@ export function App() {
   // Field & Column Definitions for all CRUD modules
   // 1. OUTLETS
   const outletCols: ColumnDef[] = [
-    { key: 'kode_outlet', label: 'Kode' },
     { key: 'nama_outlet', label: 'Nama Outlet' },
-    { key: 'alamat', label: 'Alamat' },
-    { key: 'kepala_outlet', label: 'Kepala Outlet' },
-    { key: 'area_supervisor', label: 'Area SPV' },
+    { key: 'kode_outlet', label: 'Kode Otomatis' },
+    { key: 'alamat', label: 'Alamat', render: (val) => val || <span className="text-slate-400">-</span> },
+    { key: 'kepala_outlet', label: 'Kepala Outlet', render: (val) => val ? <span className="text-slate-800">{val}</span> : <span className="text-slate-400">-</span> },
+    { key: 'area_supervisor', label: 'Area SPV', render: (val) => val ? <span className="text-slate-800">{val}</span> : <span className="text-slate-400">-</span> },
     { key: 'status_aktif', label: 'Status' },
   ];
   const outletFields: FieldDef[] = [
-    { name: 'kode_outlet', label: 'Kode Outlet', type: 'text', required: true, placeholder: 'HC-XYZ01' },
-    { name: 'nama_outlet', label: 'Nama Outlet', type: 'text', required: true, placeholder: 'Hara Chicken Cabang...' },
-    { name: 'alamat', label: 'Alamat Lengkap', type: 'textarea', required: true },
-    { name: 'kepala_outlet', label: 'Nama Kepala Outlet', type: 'text', required: true },
-    { name: 'area_supervisor', label: 'Area Supervisor', type: 'text', required: true },
+    { name: 'nama_outlet', label: 'Nama Outlet', type: 'text', required: true, placeholder: 'Contoh: Hara Chicken Condongcatur' },
+    { name: 'kode_outlet', label: 'Kode Outlet (Otomatis)', type: 'text', required: false, placeholder: 'Terisi otomatis dari Nama Outlet' },
+    { name: 'alamat', label: 'Alamat Lengkap', type: 'textarea', required: false, placeholder: 'Alamat outlet (opsional)...' },
+    { name: 'kepala_outlet', label: 'Nama Kepala Outlet', type: 'text', required: false, placeholder: 'Kosongkan jika belum ada' },
+    { name: 'area_supervisor', label: 'Area Supervisor', type: 'text', required: false, placeholder: 'Kosongkan jika belum ada' },
     { name: 'status_aktif', label: 'Status Aktif', type: 'select', options: ['Aktif', 'Nonaktif'] },
   ];
 
@@ -267,7 +268,21 @@ export function App() {
     { key: 'nama_kru', label: 'Nama Kru' },
     { key: 'jabatan', label: 'Jabatan / Posisi' },
     { key: 'divisi', label: 'Divisi' },
-    { key: 'kode_outlet', label: 'Outlet' },
+    {
+      key: 'kode_outlet',
+      label: 'Outlet',
+      render: (val) => {
+        const readable = getReadableOutletName(val, outlets);
+        return (
+          <div className="leading-tight">
+            <div className="font-semibold text-slate-900">{readable}</div>
+            {val && val !== readable && (
+              <div className="text-[10px] font-mono text-slate-400">{val}</div>
+            )}
+          </div>
+        );
+      },
+    },
     { key: 'tanggal_masuk', label: 'Tanggal Masuk' },
     { key: 'catatan', label: 'Catatan Spesialisasi' },
     { key: 'status_aktif', label: 'Status' },
@@ -276,7 +291,7 @@ export function App() {
     { name: 'nama_kru', label: 'Nama Lengkap Kru', type: 'text', required: true },
     { name: 'jabatan', label: 'Jabatan / Posisi Kerja', type: 'text', placeholder: 'Contoh: Crew Kitchen / Senior Cook / Kasir Utama / Shift Leader / Trainee OJT', defaultValue: 'Crew' },
     { name: 'divisi', label: 'Divisi Operasional', type: 'select', options: ['Kitchen', 'Helper', 'Geprek', 'Kasir'] },
-    { name: 'kode_outlet', label: 'Kode Outlet Penempatan', type: 'select', options: outletCodeOnly },
+    { name: 'kode_outlet', label: 'Nama Outlet Penempatan', type: 'outletName', required: true, placeholder: 'Pilih atau ketik nama outlet (kode otomatis)...' },
     { name: 'tanggal_masuk', label: 'Tanggal Masuk Kerja', type: 'date', required: true },
     { name: 'catatan', label: 'Catatan / Potensi', type: 'textarea', placeholder: 'Keahlian atau area fokus...' },
     { name: 'status_aktif', label: 'Status Aktif', type: 'select', options: ['Aktif', 'Nonaktif'] },

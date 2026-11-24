@@ -39,6 +39,7 @@ import {
   ClipboardCheck,
 } from 'lucide-react';
 import { db } from '../lib/storage';
+import { BatchSearchDropdown } from './ui/BatchSearchDropdown';
 import {
   PenilaianPraktikOnboardingProduk,
   PenilaianJobdeskStasiun,
@@ -697,7 +698,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                 Analitik Onboarding &amp; Praktik Produk
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Grafik nyata performa per outlet, per produk (satuan &amp; gabungan), ketepatan waktu stopwatch, dan perbandingan Station 1 vs Station 2 (Bobot 50/30/20 · KKM 70).
+                Grafik nyata performa per outlet, per produk SOP, ketepatan waktu stopwatch, dan perbandingan Station 1 vs Station 2 (Bobot 50/30/20 · KKM 70).
               </p>
             </div>
           </div>
@@ -751,18 +752,14 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
 
           <div>
             <label className="block text-[11px] font-semibold text-slate-600 mb-1">Batch</label>
-            <select
-              value={selectedBatchId}
-              onChange={(e) => setSelectedBatchId(e.target.value)}
-              className="w-full min-h-[38px] px-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-800 focus:outline-none focus:border-[#96171B]"
-            >
-              <option value="ALL">Semua Batch</option>
-              {batches.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.nomor_batch} - {b.nama_batch}
-                </option>
-              ))}
-            </select>
+            <BatchSearchDropdown
+              batches={batches}
+              selectedBatchId={selectedBatchId}
+              onSelectBatch={setSelectedBatchId}
+              includeAllOption
+              allOptionLabel="Semua Batch"
+              compact
+            />
           </div>
 
           <div>
@@ -973,7 +970,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                 <span>Grafik Performa per Produk</span>
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Rata-rata skor setiap produk satuan &amp; gabungan (Hijau ≥85, Merah Marun 70–84, Merah &lt;70)
+                Rata-rata skor setiap produk SOP (Hijau ≥85, Merah Marun 70–84, Merah &lt;70)
               </p>
             </div>
             <span className="text-xs font-mono tabular-nums text-slate-500">

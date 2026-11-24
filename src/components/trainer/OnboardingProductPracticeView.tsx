@@ -49,6 +49,9 @@ import { CrewOnboardingReportModal } from './CrewOnboardingReportModal';
 import { TrainerNotesTab } from './TrainerNotesTab';
 import { PracticeAnalyticsCharts } from './PracticeAnalyticsCharts';
 import { ConfirmModal } from '../ui/ConfirmModal';
+import { BatchSearchDropdown } from '../ui/BatchSearchDropdown';
+import { OutletNameCombobox } from '../ui/OutletNameCombobox';
+import { resolveOrCreateOutletByName, stripHaraPrefix } from '../../lib/outletAutoCode';
 import {
   syncPenilaianToGoogleSheets,
   exportPenilaianToCSV,
@@ -284,7 +287,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       const saved = localStorage.getItem('hara_onboarding_selected_batch_id');
       if (saved) return saved;
     } catch {}
-    return 'batch-ob-2026-11-17';
+    return 'batch-ob-2026-11-24';
   });
 
   useEffect(() => {
@@ -555,15 +558,6 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
   const [productSearchQuery, setProductSearchQuery] = useState('');
   const [pickerDayFilter, setPickerDayFilter] = useState<'ALL' | 'Day 1' | 'Day 2'>('ALL');
   const [pickerStationFilter, setPickerStationFilter] = useState<string>('ALL');
-  const [pickerTypeFilter, setPickerTypeFilter] = useState<'ALL' | 'satuan' | 'gabungan'>('ALL');
-
-  // Custom Produk Gabungan Builder State (di dalam Pilih & Atur Menu SOP)
-  const [isGabunganBuilderOpen, setIsGabunganBuilderOpen] = useState(false);
-  const [gabunganSelectedIds, setGabunganSelectedIds] = useState<string[]>([]);
-  const [gabunganCustomName, setGabunganCustomName] = useState('');
-  const [gabunganStation, setGabunganStation] = useState<'Station 1' | 'Station 2'>('Station 1');
-  const [gabunganDay, setGabunganDay] = useState<'Day 1' | 'Day 2'>('Day 1');
-  const [gabunganTargetMenit, setGabunganTargetMenit] = useState<number>(15);
 
   // Catatan Trainer (Kebersihan & Kerjasama - Non-Skor) Standalone Form State
   const [noteKebersihanInput, setNoteKebersihanInput] = useState('');
@@ -1258,15 +1252,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     });
   };
 
-  // Terapkan paket preset menu SOP dalam 1 klik (Day 1 / Day 2 / Station 1 / Station 2 / Gabungan)
-  const handleApplyProductPreset = (presetKey: 'DAY1' | 'DAY2' | 'ST1' | 'ST2' | 'GABUNGAN') => {
+  // Terapkan paket preset menu SOP dalam 1 klik (Day 1 / Day 2 / Station 1 / Station 2)
+  const handleApplyProductPreset = (presetKey: 'DAY1' | 'DAY2' | 'ST1' | 'ST2') => {
     if (!activeSession) return;
     const matched = allAvailableProducts.filter((p) => {
-      if (presetKey === 'DAY1') return p.day === 'Day 1' && (p.tipeProduk || 'satuan') === 'satuan';
-      if (presetKey === 'DAY2') return p.day === 'Day 2' && (p.tipeProduk || 'satuan') === 'satuan';
+      if (presetKey === 'DAY1') return p.day === 'Day 1';
+      if (presetKey === 'DAY2') return p.day === 'Day 2';
       if (presetKey === 'ST1') return p.station === 'Station 1';
       if (presetKey === 'ST2') return p.station === 'Station 2';
-      if (presetKey === 'GABUNGAN') return p.tipeProduk === 'gabungan';
       return false;
     });
     if (matched.length === 0) return;
@@ -1284,129 +1277,6 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     showToast(`${toAdd.length} menu SOP ditambahkan ke antrean (${mergedQueue.length} total).`);
   };
 
-  // Buat Produk Gabungan Custom (menggabungkan 2+ produk satuan menjadi 1 paket uji terpadu)
-  const handleCreateCustomGabunganProduct = () => {
-    const selectedItems = allAvailableProducts.filter(
-      (p) => gabunganSelectedIds.includes(p.id) && (p.tipeProduk || 'satuan') === 'satuan'
-    );
-    if (selectedItems.length < 2) {
-      showToast('Pilih minimal 2 produk satuan untuk digabungkan.');
-      return;
-    }
-
-    const defaultCombinedName = `Gabungan: ${selectedItems.map((i) => i.nama).join(' + ')}`;
-    const finalName = gabunganCustomName.trim() || defaultCombinedName;
-    const totalDetik = Math.max(60, Math.round((gabunganTargetMenit || 10) * 60));
-
-    // Gabungkan langkah SOP & pertanyaan knowledge dari seluruh komponen produk
-    const mergedSteps: { nomor: number; teks: string; isKritis?: boolean }[] = [];
-    let stepCounter = 1;
-    selectedItems.forEach((item) => {
-      const topSteps = (item.langkahSOP || []).filter((s) => s.isKritis).slice(0, 2);
-      const fallbackSteps = topSteps.length > 0 ? topSteps : (item.langkahSOP || []).slice(0, 2);
-      fallbackSteps.forEach((st) => {
-        mergedSteps.push({
-          nomor: stepCounter++,
-          teks: `[${item.nama}] ${st.teks}`,
-          isKritis: Boolean(st.isKritis),
-        });
-      });
-    });
-
-    const mergedQuestions = selectedItems
-      .flatMap((item) => (item.autoQuestions || []).slice(0, 1).map((q) => ({
-        tanya: `[${item.nama}] ${q.tanya}`,
-        kunci: q.kunci,
-      })))
-      .slice(0, 4);
-
-    const mergedTitikKritis = selectedItems.flatMap((item) => (item.titikKritis || []).slice(0, 2));
-
-    const newGabungan: OnboardingProductItem = {
-      id: `gab-custom-${Date.now()}`,
-      nama: finalName,
-      kode: `HC-GAB-${gabunganStation === 'Station 1' ? 'S1' : 'S2'}-${String(customProducts.length + 1).padStart(2, '0')}`,
-      day: gabunganDay,
-      batch: gabunganDay === 'Day 1' ? 'Batch 1' : 'Batch 2',
-      station: gabunganStation,
-      stationLabel: gabunganStation,
-      tipeProduk: 'gabungan',
-      komponenProduk: selectedItems.map((i) => i.nama),
-      divisi: selectedItems[0].divisi || 'Kitchen',
-      stdDetik: totalDetik,
-      targetWaktuMenit: Number((totalDetik / 60).toFixed(1)),
-      requiresOilTemp: false,
-      requiresGramatur: selectedItems.some((i) => i.requiresGramatur),
-      deskripsi: `Simulasi produk gabungan ${selectedItems.length} menu di ${gabunganStation}: ${selectedItems.map((i) => i.nama).join(', ')}.`,
-      titikKritis: mergedTitikKritis,
-      langkahSOP: mergedSteps,
-      autoQuestions: mergedQuestions.length > 0 ? mergedQuestions : [
-        {
-          tanya: `Apa prioritas urutan pengerjaan pada paket gabungan ${selectedItems.map((i) => i.nama).join(' + ')}?`,
-          kunci: 'Dahulukan proses dengan durasi pemasakan terlama agar seluruh menu matang tepat waktu dan disajikan hangat bersamaan.',
-        },
-      ],
-      tahapanWaktu: {
-        persiapanDetik: Math.round(totalDetik * 0.2),
-        prosesMasakDetik: Math.round(totalDetik * 0.65),
-        finishingPlatingDetik: Math.round(totalDetik * 0.15),
-        persiapanMenit: Number(((totalDetik * 0.2) / 60).toFixed(1)),
-        prosesMasakMenit: Number(((totalDetik * 0.65) / 60).toFixed(1)),
-        finishingPlatingMenit: Number(((totalDetik * 0.15) / 60).toFixed(1)),
-        keterangan: `Simulasi gabungan ${selectedItems.length} menu (${Math.round(totalDetik / 60)} menit total)`,
-      },
-    };
-
-    const updatedCustom = [...customProducts, newGabungan];
-    setCustomProducts(updatedCustom);
-    db.setTable('bank_sop_products', updatedCustom);
-    import('../../lib/supabase').then(({ syncRecordToSupabase }) => {
-      syncRecordToSupabase('bank_sop_products', newGabungan).catch(() => {});
-    }).catch(() => {});
-
-    // Tambahkan langsung ke antrean dan jadikan produk aktif
-    if (activeSession) {
-      const existingQueue = activeSession.productQueue && activeSession.productQueue.length > 0
-        ? [...activeSession.productQueue]
-        : [activeSession.productNama];
-      const nextQueue = existingQueue.includes(newGabungan.nama)
-        ? existingQueue
-        : [...existingQueue, newGabungan.nama];
-      updateActiveSession({
-        productQueue: nextQueue,
-        currentProductIndex: nextQueue.indexOf(newGabungan.nama),
-        productNama: newGabungan.nama,
-        day: newGabungan.day,
-        batch: newGabungan.batch,
-        station: newGabungan.station,
-        timerSeconds: 0,
-        timerBaseSeconds: 0,
-        timerStartedAt: null,
-        isTimerRunning: false,
-        stepChecklist: newGabungan.langkahSOP.map((s) => ({
-          nomor: s.nomor,
-          langkah: s.teks,
-          tercapai: true,
-          isKritis: s.isKritis,
-        })),
-        knowledgeAnswers: { 0: true, 1: true, 2: true, 3: true },
-        skorKnowledge: 100,
-        suhuMinyakProbe: 0,
-        gramaturAktual: 0,
-        catatanTrainer: '',
-        catatanKebersihan: '',
-        catatanKerjasama: '',
-        isSaved: false,
-      });
-    }
-
-    setGabunganSelectedIds([]);
-    setGabunganCustomName('');
-    setIsGabunganBuilderOpen(false);
-    setIsProductPickerOpen(false);
-    showToast(`Produk gabungan "${newGabungan.nama}" dibuat & siap diuji!`);
-  };
-
   // Format Time mm:ss
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);
@@ -1422,15 +1292,13 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
         const matchName = p.nama.toLowerCase().includes(q);
         const matchStation = p.stationLabel.toLowerCase().includes(q);
         const matchDesc = p.deskripsi.toLowerCase().includes(q);
-        const matchKomponen = (p.komponenProduk || []).some((k) => k.toLowerCase().includes(q));
-        if (!matchName && !matchStation && !matchDesc && !matchKomponen) return false;
+        if (!matchName && !matchStation && !matchDesc) return false;
       }
       if (pickerDayFilter !== 'ALL' && p.day !== pickerDayFilter) return false;
       if (pickerStationFilter !== 'ALL' && p.station !== pickerStationFilter) return false;
-      if (pickerTypeFilter !== 'ALL' && (p.tipeProduk || 'satuan') !== pickerTypeFilter) return false;
       return true;
     });
-  }, [allAvailableProducts, productSearchQuery, pickerDayFilter, pickerStationFilter, pickerTypeFilter]);
+  }, [allAvailableProducts, productSearchQuery, pickerDayFilter, pickerStationFilter]);
 
   // Add new concurrent session tab
   const handleAddNewSession = () => {
@@ -1613,10 +1481,25 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       return;
     }
     const cleanNama = manualNamaInput.trim();
+    const latestOutlets = db.getTable<Outlet>('outlets');
+    const resolved = manualOutletInput.trim()
+      ? resolveOrCreateOutletByName(manualOutletInput.trim(), latestOutlets, (newOut) => {
+          db.insertRow('outlets', newOut);
+        })
+      : null;
+
+    if (resolved?.created) {
+      setOutlets(db.getTable<Outlet>('outlets'));
+    }
+
+    const displayOutletName = resolved
+      ? stripHaraPrefix(resolved.outlet.nama_outlet)
+      : (manualOutletInput.trim() || 'Kantor Lempongsari');
+
     const newParticipant = {
       kru_id: `kru-m-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       nama_kru: cleanNama,
-      kode_outlet: manualOutletInput || 'HC-GTG01',
+      kode_outlet: displayOutletName,
       divisi: manualDivisiInput || 'Kitchen',
       tipe: manualTipeInput,
       tanggal_masuk: new Date().toISOString().split('T')[0],
@@ -1639,8 +1522,13 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     });
 
     setManualNamaInput('');
+    setManualOutletInput('');
     setIsAddingManualParticipant(false);
-    showToast(`Peserta "${cleanNama}" ditambahkan ke daftar batch.`);
+    showToast(
+      resolved?.created
+        ? `Peserta "${cleanNama}" & outlet "${resolved.outlet.nama_outlet}" (${resolved.outlet.kode_outlet}) ditambahkan.`
+        : `Peserta "${cleanNama}" ditambahkan ke daftar batch.`
+    );
   };
 
   const handleRemoveParticipantFromBatch = (kruNama: string) => {
@@ -1676,17 +1564,23 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       created_at: editingBatch.created_at || new Date().toISOString(),
     };
 
-    // Auto save any new manual participants into Master Kru (kru table)
+    // Auto save any new manual participants into Master Kru (kru table) & resolve outlet code
     const existingKrus = db.getTable<Kru>('kru');
+    const latestOutlets = db.getTable<Outlet>('outlets');
     const newKrusToSave: Kru[] = [];
     fullBatch.peserta.forEach(p => {
       const exists = existingKrus.some(k => k.nama_kru.toLowerCase().trim() === p.nama_kru.toLowerCase().trim());
       if (!exists) {
+        const resolved = p.kode_outlet
+          ? resolveOrCreateOutletByName(p.kode_outlet, db.getTable<Outlet>('outlets'), (newOut) => {
+              db.insertRow('outlets', newOut);
+            })
+          : null;
         const newKruItem: Kru = {
           id: p.kru_id || `kru-m-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
           nama_kru: p.nama_kru,
           divisi: p.divisi || 'Kitchen',
-          kode_outlet: p.kode_outlet || 'HC-GTG01',
+          kode_outlet: resolved?.outlet.kode_outlet || p.kode_outlet || latestOutlets[0]?.kode_outlet || 'HC-LPG01',
           tanggal_masuk: p.tanggal_masuk || new Date().toISOString().split('T')[0],
           status_aktif: 'Aktif',
           catatan: `Manual dimasukkan via Batch ${fullBatch.nama_batch}`,
@@ -1695,6 +1589,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
         newKrusToSave.push(newKruItem);
       }
     });
+    setOutlets(db.getTable<Outlet>('outlets'));
 
     if (newKrusToSave.length > 0) {
       const updatedKruList = [...existingKrus, ...newKrusToSave];
@@ -1843,7 +1738,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     const newRecord: PenilaianPraktikOnboardingProduk = {
       id: `prak-${Date.now()}`,
       tanggal: tanggalUji,
-      batch_id: selectedBatchId !== 'ALL' ? selectedBatchId : (matchedKru?.batch_id || 'batch-ob-2026-10-30'),
+      batch_id: selectedBatchId !== 'ALL' ? selectedBatchId : (matchedKru?.batch_id || 'batch-ob-2026-11-24'),
       nama_batch: selectedBatchId !== 'ALL' ? (batches.find(b => b.id === selectedBatchId)?.nama_batch || 'Batch Onboarding TC') : 'Batch Onboarding TC',
       kode_outlet: activeSession.outletCode,
       nama_outlet: targetOutletPenempatan,
@@ -2444,13 +2339,13 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
           <div className="h-3.5 w-px bg-slate-200 hidden sm:block" />
 
-          {/* Batch Selector */}
-          <div className="flex items-center gap-1.5">
-            <span className="font-semibold text-slate-500 text-[11px]">Batch:</span>
-            <select
-              value={selectedBatchId}
-              onChange={(e) => {
-                const bId = e.target.value;
+          {/* Batch Selector (Searchable Dropdown) */}
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="font-semibold text-slate-500 text-[11px] shrink-0">Batch:</span>
+            <BatchSearchDropdown
+              batches={batches}
+              selectedBatchId={selectedBatchId}
+              onSelectBatch={(bId) => {
                 setSelectedBatchId(bId);
                 const chosenBatch = batches.find(b => b.id === bId);
                 if (chosenBatch) {
@@ -2459,13 +2354,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   });
                 }
               }}
-              className="py-1 px-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold max-w-[200px] truncate focus:border-[#96171B] outline-none"
-            >
-              <option value="ALL">Onboarding Umum (Semua Kru)</option>
-              {batches.map(b => (
-                <option key={b.id} value={b.id}>{b.nomor_batch} - {b.nama_batch} ({b.peserta?.length || 0} Kru)</option>
-              ))}
-            </select>
+              includeAllOption
+              allOptionLabel="Onboarding Umum (Semua Kru)"
+              compact
+              className="w-[220px] sm:w-[270px]"
+            />
           </div>
 
           <div className="h-3.5 w-px bg-slate-200 hidden sm:block" />
@@ -3684,7 +3577,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   Rekapitulasi Nilai Praktik Produk (Station 1 &amp; Station 2)
                 </h3>
                 <p className="text-xs text-[#645D55] mt-1 leading-relaxed">
-                  Menampilkan hasil penilaian Prosedur Kerja (50%), Waktu SOS (30%), dan Knowledge SOP (20%) untuk produk satuan maupun gabungan, disertai catatan kebersihan &amp; kerjasama dari trainer.
+                  Menampilkan hasil penilaian Prosedur Kerja (50%), Waktu SOS (30%), dan Knowledge SOP (20%) untuk setiap produk SOP, disertai catatan kebersihan &amp; kerjasama dari trainer.
                 </p>
               </div>
 
@@ -3808,21 +3701,19 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   <Search size={13} className="absolute left-2.5 top-3 text-neutral-400" />
                 </div>
 
-                {/* Filter Batch (Tersinkronisasi dengan pilihan Batch di atas halaman) */}
-                <select
-                  value={historyBatchFilter}
-                  onChange={(e) => {
-                    const nextVal = e.target.value;
+                {/* Filter Batch (Searchable Dropdown tersinkronisasi dengan pilihan Batch di atas halaman) */}
+                <BatchSearchDropdown
+                  batches={batches}
+                  selectedBatchId={historyBatchFilter}
+                  onSelectBatch={(nextVal) => {
                     setHistoryBatchFilter(nextVal);
                     setSelectedBatchId(nextVal);
                   }}
-                  className="p-2 rounded-lg border border-[#E6E1DA] text-xs font-semibold bg-white focus:border-[#96171B]"
-                >
-                  <option value="ALL">Semua Batch</option>
-                  {batches.map(b => (
-                    <option key={b.id} value={b.id}>{b.nomor_batch} - {b.nama_batch}</option>
-                  ))}
-                </select>
+                  includeAllOption
+                  allOptionLabel="Semua Batch"
+                  compact
+                  className="w-[210px] sm:w-[250px]"
+                />
 
                 {/* Filter Status */}
                 <select
@@ -4692,15 +4583,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   })}
                 </div>
 
-                {/* 1-Tap Preset Packs (Station 1, Station 2, Satuan & Gabungan) */}
+                {/* 1-Tap Preset Packs (Station 1 & Station 2) */}
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
                   <span className="text-[10.5px] font-bold text-slate-500 shrink-0">Paket Cepat:</span>
                   {[
-                    { key: 'DAY1' as const, label: '+ Satuan Day 1' },
-                    { key: 'DAY2' as const, label: '+ Satuan Day 2' },
+                    { key: 'DAY1' as const, label: '+ Menu Day 1' },
+                    { key: 'DAY2' as const, label: '+ Menu Day 2' },
                     { key: 'ST1' as const, label: '+ Station 1' },
                     { key: 'ST2' as const, label: '+ Station 2' },
-                    { key: 'GABUNGAN' as const, label: '+ Semua Gabungan' },
                   ].map((preset) => (
                     <button
                       key={preset.key}
@@ -4711,124 +4601,10 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       {preset.label}
                     </button>
                   ))}
-                  <button
-                    type="button"
-                    onClick={() => setIsGabunganBuilderOpen((v) => !v)}
-                    className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                      isGabunganBuilderOpen
-                        ? 'bg-[#96171B] text-white border-[#96171B]'
-                        : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
-                    }`}
-                  >
-                    {isGabunganBuilderOpen ? 'Tutup Builder Gabungan' : '+ Buat Gabungan Custom'}
-                  </button>
                 </div>
-
-                {/* CUSTOM GABUNGAN BUILDER PANEL */}
-                {isGabunganBuilderOpen && (
-                  <div className="mt-2 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <span className="font-bold text-amber-950 block">Buat Sesi Produk Gabungan Custom</span>
-                        <span className="text-[11px] text-amber-800">
-                          Centang 2+ produk satuan untuk digabung menjadi 1 paket ujian terpadu (SOP &amp; knowledge otomatis tergabung).
-                        </span>
-                      </div>
-                      <span className="font-mono font-bold text-[11px] px-2 py-0.5 rounded bg-white border border-amber-200 text-amber-900 shrink-0">
-                        {gabunganSelectedIds.length} dipilih
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                      <input
-                        type="text"
-                        value={gabunganCustomName}
-                        onChange={(e) => setGabunganCustomName(e.target.value)}
-                        placeholder="Nama paket (otomatis jika kosong)"
-                        className="sm:col-span-2 min-h-[36px] px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white text-xs focus:outline-none focus:border-[#96171B]"
-                      />
-                      <select
-                        value={gabunganStation}
-                        onChange={(e) => setGabunganStation(e.target.value as 'Station 1' | 'Station 2')}
-                        className="min-h-[36px] px-2 py-1.5 rounded-lg border border-amber-200 bg-white text-xs font-semibold"
-                      >
-                        <option value="Station 1">Station 1</option>
-                        <option value="Station 2">Station 2</option>
-                      </select>
-                      <div className="flex items-center gap-1">
-                        <input
-                          type="number"
-                          min={2}
-                          max={120}
-                          value={gabunganTargetMenit}
-                          onChange={(e) => setGabunganTargetMenit(Number(e.target.value))}
-                          className="w-full min-h-[36px] px-2 py-1.5 rounded-lg border border-amber-200 bg-white text-xs font-mono font-bold text-center"
-                        />
-                        <span className="text-[11px] font-semibold text-amber-900 shrink-0">mnt</span>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 rounded-lg bg-white border border-amber-200">
-                      {allAvailableProducts
-                        .filter((p) => (p.tipeProduk || 'satuan') === 'satuan')
-                        .map((p) => {
-                          const picked = gabunganSelectedIds.includes(p.id);
-                          return (
-                            <button
-                              key={p.id}
-                              type="button"
-                              onClick={() => {
-                                const nextIds = picked
-                                  ? gabunganSelectedIds.filter((id) => id !== p.id)
-                                  : [...gabunganSelectedIds, p.id];
-                                setGabunganSelectedIds(nextIds);
-                                const totalSec = allAvailableProducts
-                                  .filter((item) => nextIds.includes(item.id))
-                                  .reduce((acc, item) => acc + (item.stdDetik || 300), 0);
-                                if (totalSec > 0) {
-                                  setGabunganTargetMenit(Math.max(2, Math.round(totalSec / 60)));
-                                }
-                              }}
-                              className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
-                                picked
-                                  ? 'bg-[#96171B] text-white border-[#96171B]'
-                                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                              }`}
-                            >
-                              {picked ? '✓ ' : '+ '}{p.nama} ({p.station === 'Station 2' ? 'St 2' : 'St 1'})
-                            </button>
-                          );
-                        })}
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2">
-                      <select
-                        value={gabunganDay}
-                        onChange={(e) => setGabunganDay(e.target.value as 'Day 1' | 'Day 2')}
-                        className="min-h-[34px] px-2.5 py-1 rounded-lg border border-amber-200 bg-white text-xs font-semibold"
-                      >
-                        <option value="Day 1">Day 1</option>
-                        <option value="Day 2">Day 2</option>
-                      </select>
-
-                      <button
-                        type="button"
-                        disabled={gabunganSelectedIds.length < 2}
-                        onClick={handleCreateCustomGabunganProduct}
-                        className={`min-h-[36px] px-4 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                          gabunganSelectedIds.length >= 2
-                            ? 'bg-[#96171B] hover:bg-[#7D1216] text-white cursor-pointer'
-                            : 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                        }`}
-                      >
-                        Simpan &amp; Uji Gabungan ({gabunganSelectedIds.length})
-                      </button>
-                    </div>
-                  </div>
-                )}
               </div>
 
-              {/* SECTION 2: SEARCH & FILTER SOP BANK (STATION 1 & 2 + SATUAN / GABUNGAN) */}
+              {/* SECTION 2: SEARCH & FILTER SOP BANK (STATION 1 & 2) */}
               <div className="p-3.5 border-b border-slate-200 bg-white space-y-2.5 shrink-0">
                 <div className="relative">
                   <Search size={15} className="absolute left-3 top-3 text-slate-400" />
@@ -4836,7 +4612,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     type="text"
                     value={productSearchQuery}
                     onChange={(e) => setProductSearchQuery(e.target.value)}
-                    placeholder="Cari nama menu satuan atau paket gabungan..."
+                    placeholder="Cari nama menu SOP (contoh: Milkshake, Goreng Ayam, Sup Sayur)..."
                     className="w-full min-h-[42px] pl-9 pr-9 py-2 bg-slate-50 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#96171B] focus:bg-white transition-all"
                     autoFocus
                   />
@@ -4851,7 +4627,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   )}
                 </div>
 
-                {/* Station (Hanya Station 1 & 2), Tipe Produk (Satuan / Gabungan) & Hari */}
+                {/* Station (Hanya Station 1 & 2) & Hari */}
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
                     {[
@@ -4874,38 +4650,15 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     ))}
                   </div>
 
-                  <div className="flex items-center gap-1.5">
-                    <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-100 border border-slate-200">
-                      {[
-                        { id: 'ALL' as const, label: 'Semua Tipe' },
-                        { id: 'satuan' as const, label: 'Satuan' },
-                        { id: 'gabungan' as const, label: 'Gabungan' },
-                      ].map((tp) => (
-                        <button
-                          key={tp.id}
-                          type="button"
-                          onClick={() => setPickerTypeFilter(tp.id)}
-                          className={`min-h-[30px] px-2.5 py-0.5 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                            pickerTypeFilter === tp.id
-                              ? 'bg-white text-[#96171B] shadow-2xs'
-                              : 'text-slate-600 hover:text-slate-900'
-                          }`}
-                        >
-                          {tp.label}
-                        </button>
-                      ))}
-                    </div>
-
-                    <select
-                      value={pickerDayFilter}
-                      onChange={(e) => setPickerDayFilter(e.target.value as any)}
-                      className="min-h-[34px] px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none shrink-0"
-                    >
-                      <option value="ALL">Semua Hari</option>
-                      <option value="Day 1">Day 1</option>
-                      <option value="Day 2">Day 2</option>
-                    </select>
-                  </div>
+                  <select
+                    value={pickerDayFilter}
+                    onChange={(e) => setPickerDayFilter(e.target.value as any)}
+                    className="min-h-[34px] px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none shrink-0"
+                  >
+                    <option value="ALL">Semua Hari</option>
+                    <option value="Day 1">Day 1</option>
+                    <option value="Day 2">Day 2</option>
+                  </select>
                 </div>
               </div>
 
@@ -4914,14 +4667,13 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 {filteredModalProducts.length === 0 ? (
                   <div className="text-center py-10 text-slate-500">
                     <UtensilsCrossed size={28} className="mx-auto mb-2 opacity-30 text-[#96171B]" />
-                    <p className="text-xs font-bold text-slate-700">Produk SOP tidak ditemukan</p>
-                    <p className="text-[11px] mt-0.5">Silakan ubah kata kunci atau filter stasiun/tipe</p>
+                    <p className="text-xs font-bold text-slate-700">Menu SOP tidak ditemukan</p>
+                    <p className="text-[11px] mt-0.5">Silakan ubah kata kunci atau filter stasiun/hari</p>
                   </div>
                 ) : (
                   filteredModalProducts.map(prod => {
                     const isSelected = activeSession.productNama === prod.nama;
                     const isInQueue = queue.includes(prod.nama);
-                    const isGabungan = prod.tipeProduk === 'gabungan';
                     const critSteps = (prod.langkahSOP || []).filter((s) => s.isKritis).length;
 
                     return (
@@ -4936,19 +4688,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                             <span className="font-bold text-sm text-slate-900 leading-snug break-words">
                               {prod.nama || prod.kode || 'Produk Standar SOP'}
                             </span>
-                            <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${
-                              isGabungan
-                                ? 'bg-amber-100 text-amber-900 border border-amber-200'
-                                : 'bg-slate-100 text-slate-600'
-                            }`}>
-                              {isGabungan ? 'Gabungan' : 'Satuan'}
-                            </span>
                           </div>
-                          {isGabungan && prod.komponenProduk && prod.komponenProduk.length > 0 && (
-                            <p className="text-[11px] text-slate-600 mt-0.5 truncate">
-                              Isi paket: {prod.komponenProduk.join(' · ')}
-                            </p>
-                          )}
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[11px] text-slate-500 font-mono tabular-nums">
                             <span className="font-bold text-slate-700">{prod.station}</span>
                             <span>·</span>
@@ -5569,25 +5309,32 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 {isAddingManualParticipant && (
                   <div className="p-3.5 rounded-xl bg-stone-50 border border-[#E6E1DA] space-y-3 animate-in fade-in zoom-in-95">
                     <span className="font-bold text-xs text-[#96171B] block">Form Tambah Peserta Manual (Pengganti)</span>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block text-[10px] font-bold text-[#645D55] mb-0.5">Nama Lengkap Kru:</label>
+                        <label className="block text-[10px] font-bold text-[#645D55] mb-1">Nama Lengkap Kru:</label>
                         <input
                           type="text"
                           value={manualNamaInput}
                           onChange={(e) => setManualNamaInput(e.target.value)}
                           placeholder="Nama kru baru..."
-                          className="w-full p-2 rounded-lg border border-[#E6E1DA] text-xs font-semibold bg-white"
+                          className="w-full p-2.5 rounded-xl border border-[#E6E1DA] text-xs font-semibold bg-white"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold text-[#645D55] mb-0.5">Outlet Tujuan:</label>
-                        <input
-                          type="text"
+                        <label className="block text-[10px] font-bold text-[#645D55] mb-1">Nama Outlet Tujuan (Kode Otomatis):</label>
+                        <OutletNameCombobox
                           value={manualOutletInput}
-                          onChange={(e) => setManualOutletInput(e.target.value)}
-                          placeholder="Misal: Gito Gati, Monjali..."
-                          className="w-full p-2 rounded-lg border border-[#E6E1DA] text-xs font-semibold bg-white"
+                          valueMode="name"
+                          outlets={outlets}
+                          onChange={(val, meta) => {
+                            setManualOutletInput(val);
+                            if (meta?.created) {
+                              setOutlets(db.getTable<Outlet>('outlets'));
+                            }
+                          }}
+                          placeholder="Pilih / ketik nama outlet..."
+                          size="sm"
+                          allowCreateNew
                         />
                       </div>
                     </div>

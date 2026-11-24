@@ -1021,31 +1021,31 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "mingguNomor": 1,
     "divisi": "Kitchen",
     "tipe": "PILIHAN_GANDA",
-    "topik": "Kitchen - SOP Nasi Goreng Terbaru (Saos Ricebowl & Minyak Wijen)",
+    "topik": "Kitchen - SOP Nasi Goreng Revisi 02 (Gramatur Wajib Timbang & Bumbu ECO)",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Mudah",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Sesuai SOP HC-SOP-KIT-05, berapa takaran Saos Ricebowl dan Minyak Wijen yang dimasukkan ke dalam masakan Nasi Goreng 1 porsi?",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Sesuai SOP terbaru (SOP-NasGorTelur-02 Revisi 02), bahan apa saja pada Nasi Goreng 1 porsi yang WAJIB DITIMBANG dan berapa gramaturnya?",
     "opsi": [
       {
         "label": "A",
-        "teks": "Saos Ricebowl 50 gr dan Minyak Wijen 1 sendok makan penuh."
+        "teks": "Nasi 250 gr dan kecap manis 50 gr tanpa perlu timbangan."
       },
       {
         "label": "B",
-        "teks": "Saos Ricebowl 15 gr (1 sdm) dan Minyak Wijen 2 tetes."
+        "teks": "Nasi putih dingin 170 gr (wajib timbang) dan Bumbu Nasi Goreng ECO 20 gr (wajib timbang), ditambah 15 ml minyak & 30 gr mix sayur."
       },
       {
         "label": "C",
-        "teks": "Saos Ricebowl 5 gr tanpa menggunakan minyak wijen."
+        "teks": "Nasi 100 gr dan Bumbu ECO 5 gr dikira-kira dengan sendok."
       },
       {
         "label": "D",
-        "teks": "Kecap manis biasa 20 gr dan margarin 10 gr."
+        "teks": "Hanya mix sayur yang ditimbang, nasi dan bumbu boleh dikira-kira."
       }
     ],
     "jawaban_benar": "B",
-    "pembahasan_sop": "Poin kritis rasa Nasi Goreng Hara: Saos Ricebowl 15 gr (1 sdm) dan Minyak Wijen 2 tetes diaduk merata di akhir.",
+    "pembahasan_sop": "Sesuai SOP-NasGorTelur-02 Revisi 02 (10 Okt 2025): Nasi 170 gr dan Bumbu Nasi Goreng ECO 20 gr WAJIB DITIMBANG (TARE/ZERO), ditambah 15 ml minyak dan 30 gr mix sayur, serta WAJIB 2 slice timun.",
     "bobot": 4
   },
   {
@@ -1054,11 +1054,11 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "mingguNomor": 1,
     "divisi": "Kitchen",
     "tipe": "PILIHAN_GANDA",
-    "topik": "Kitchen - SOP Nasi Goreng Terbaru (Bawang Putih & Mix Vegetable)",
+    "topik": "Kitchen - SOP Nasi Goreng Revisi 02 (Urutan Tumis Mix Sayur & Bumbu ECO)",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Sedang",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Bagaimana urutan dan takaran penumisan bahan awal Nasi Goreng menurut SOP HC-SOP-KIT-05?",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Bagaimana urutan dan takaran penumisan bahan awal Nasi Goreng menurut SOP terbaru SOP-NasGorTelur-02 Revisi 02?",
     "opsi": [
       {
         "label": "A",
@@ -1066,7 +1066,7 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       },
       {
         "label": "B",
-        "teks": "Panaskan wajan dengan 15 ml minyak, tumis 1/2 siung besar atau 1 siung kecil bawang putih geprek sampai harum, lalu masukkan 30 gr (2 sdm) mix vegetable tumis sebentar."
+        "teks": "Panaskan wajan api sedang dengan 15 ml minyak, tumis 30 gr mix sayur hingga sedikit layu, lalu masukkan 20 gr bumbu nasi goreng ECO tumis hingga harum sebelum 170 gr nasi masuk."
       },
       {
         "label": "C",
@@ -1074,11 +1074,11 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       },
       {
         "label": "D",
-        "teks": "Rebus bawang putih dan mix vegetable di air mendidih terlebih dahulu."
+        "teks": "Rebus mix sayur dan bumbu ECO di air mendidih terlebih dahulu."
       }
     ],
     "jawaban_benar": "B",
-    "pembahasan_sop": "Tumis bawang putih geprek harum dengan 15 ml minyak, lalu 30 gr mix vegetable sebelum memasukkan 1 cup nasi pulen dingin.",
+    "pembahasan_sop": "Panaskan wajan api sedang + 15 ml minyak -> tumis 30 gr mix sayur hingga sedikit layu -> masukkan 20 gr bumbu ECO tumis hingga harum -> masukkan 170 gr nasi putih dingin.",
     "bobot": 4
   },
   {
@@ -1090,8 +1090,8 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "topik": "Kitchen - SOP Nasi Goreng Terbaru (Waktu Masak & Standar Api)",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Mudah",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Berapa standar durasi waktu memasak dan intensitas api kompor pada pembuatan 1 porsi Nasi Goreng (HC-SOP-KIT-05)?",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Berapa standar durasi waktu memasak dan intensitas api kompor saat memasak nasi pada 1 porsi Nasi Goreng (SOP-NasGorTelur-02 Revisi 02)?",
     "opsi": [
       {
         "label": "A",
@@ -1099,11 +1099,11 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       },
       {
         "label": "B",
-        "teks": "3-4 menit per porsi dengan api sedang."
+        "teks": "3-4 menit per porsi dengan API BESAR (setelah tumis sayur & bumbu ECO di api sedang), disajikan wajib dengan 2 slice timun."
       },
       {
         "label": "C",
-        "teks": "1 menit dengan api super besar sampai beras gosong."
+        "teks": "1 menit dengan api super besar tanpa diaduk sampai gosong."
       },
       {
         "label": "D",
@@ -1111,7 +1111,7 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       }
     ],
     "jawaban_benar": "B",
-    "pembahasan_sop": "Standar waktu masak: 3-4 menit per porsi dengan api sedang agar bumbu meresap sempurna dan nasi tidak kering gosong.",
+    "pembahasan_sop": "Sesuai SOP-NasGorTelur-02 Revisi 02: Tumis sayur & bumbu ECO di api sedang, lalu setelah nasi 170 gr masuk masak 3-4 menit dengan API BESAR hingga matang kering merata, dan wajib 2 slice timun.",
     "bobot": 4
   },
   {
@@ -1486,19 +1486,19 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "topik": "Kitchen - Prosedur Lengkap SOP Nasi Goreng Revisi Terbaru",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Sulit",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Tuliskan secara lengkap dan runtut resep serta tahapan memasak 1 porsi Nasi Goreng berdasarkan SOP resmi revisi terbaru HC-SOP-KIT-05! Sebutkan gramatur bumbu eco, minyak, mix sayur, saos ricebowl, minyak wijen, intensitas api, dan standar waktu memasaknya!",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Tuliskan secara lengkap dan runtut resep serta tahapan memasak 1 porsi Nasi Goreng berdasarkan SOP resmi terbaru SOP-NasGorTelur-02 Revisi 02 (10 Okt 2025)! Sebutkan gramatur wajib timbang (nasi & bumbu ECO), minyak, mix sayur, intensitas api, standar waktu, dan pelengkap timunnya!",
     "kata_kunci_essay": [
+      "nasi 170",
       "bumbu eco 20",
+      "wajib timbang",
       "minyak 15",
-      "bawang putih",
-      "mix vegetable 30",
-      "saos ricebowl 15",
-      "minyak wijen 2 tetes",
-      "api sedang",
-      "3-4 menit"
+      "mix sayur 30",
+      "api besar",
+      "3-4 menit",
+      "2 slice timun"
     ],
-    "pembahasan_sop": "Resep baku: Minyak 15 ml, bawang putih geprek tumis harum, mix sayur 30 gr, 1 cup nasi dingin aduk api sedang, bumbu eco 20 gr, saos ricebowl 15 gr, minyak wijen 2 tetes, masak 3-4 menit.",
+    "pembahasan_sop": "Resep baku SOP-NasGorTelur-02 Revisi 02: Nasi 170 gr (wajib timbang), Bumbu ECO 20 gr (wajib timbang), Minyak 15 ml, Mix sayur 30 gr. Tumis sayur & bumbu ECO di api sedang hingga harum -> masukkan nasi 170 gr -> masak API BESAR 3-4 menit -> wajib 2 slice timun untuk semua pembelian nasi goreng.",
     "bobot": 10
   },
   {
@@ -3429,31 +3429,31 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "mingguNomor": 2,
     "divisi": "Kitchen",
     "tipe": "PILIHAN_GANDA",
-    "topik": "Kitchen - SOP Nasi Goreng Terbaru (Saos Ricebowl & Minyak Wijen)",
+    "topik": "Kitchen - SOP Nasi Goreng Revisi 02 (Gramatur Wajib Timbang & Bumbu ECO)",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Mudah",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Sesuai SOP HC-SOP-KIT-05, berapa takaran Saos Ricebowl dan Minyak Wijen yang dimasukkan ke dalam masakan Nasi Goreng 1 porsi?",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Sesuai SOP terbaru (SOP-NasGorTelur-02 Revisi 02), bahan apa saja pada Nasi Goreng 1 porsi yang WAJIB DITIMBANG dan berapa gramaturnya?",
     "opsi": [
       {
         "label": "A",
-        "teks": "Saos Ricebowl 50 gr dan Minyak Wijen 1 sendok makan penuh."
+        "teks": "Nasi 250 gr dan kecap manis 50 gr tanpa perlu timbangan."
       },
       {
         "label": "B",
-        "teks": "Saos Ricebowl 15 gr (1 sdm) dan Minyak Wijen 2 tetes."
+        "teks": "Nasi putih dingin 170 gr (wajib timbang) dan Bumbu Nasi Goreng ECO 20 gr (wajib timbang), ditambah 15 ml minyak & 30 gr mix sayur."
       },
       {
         "label": "C",
-        "teks": "Saos Ricebowl 5 gr tanpa menggunakan minyak wijen."
+        "teks": "Nasi 100 gr dan Bumbu ECO 5 gr dikira-kira dengan sendok."
       },
       {
         "label": "D",
-        "teks": "Kecap manis biasa 20 gr dan margarin 10 gr."
+        "teks": "Hanya mix sayur yang ditimbang, nasi dan bumbu boleh dikira-kira."
       }
     ],
     "jawaban_benar": "B",
-    "pembahasan_sop": "Poin kritis rasa Nasi Goreng Hara: Saos Ricebowl 15 gr (1 sdm) dan Minyak Wijen 2 tetes diaduk merata di akhir.",
+    "pembahasan_sop": "Sesuai SOP-NasGorTelur-02 Revisi 02 (10 Okt 2025): Nasi 170 gr dan Bumbu Nasi Goreng ECO 20 gr WAJIB DITIMBANG (TARE/ZERO), ditambah 15 ml minyak dan 30 gr mix sayur, serta WAJIB 2 slice timun.",
     "bobot": 4
   },
   {
@@ -3462,11 +3462,11 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "mingguNomor": 2,
     "divisi": "Kitchen",
     "tipe": "PILIHAN_GANDA",
-    "topik": "Kitchen - SOP Nasi Goreng Terbaru (Bawang Putih & Mix Vegetable)",
+    "topik": "Kitchen - SOP Nasi Goreng Revisi 02 (Urutan Tumis Mix Sayur & Bumbu ECO)",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Sedang",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Bagaimana urutan dan takaran penumisan bahan awal Nasi Goreng menurut SOP HC-SOP-KIT-05?",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Bagaimana urutan dan takaran penumisan bahan awal Nasi Goreng menurut SOP terbaru SOP-NasGorTelur-02 Revisi 02?",
     "opsi": [
       {
         "label": "A",
@@ -3474,7 +3474,7 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       },
       {
         "label": "B",
-        "teks": "Panaskan wajan dengan 15 ml minyak, tumis 1/2 siung besar atau 1 siung kecil bawang putih geprek sampai harum, lalu masukkan 30 gr (2 sdm) mix vegetable tumis sebentar."
+        "teks": "Panaskan wajan api sedang dengan 15 ml minyak, tumis 30 gr mix sayur hingga sedikit layu, lalu masukkan 20 gr bumbu nasi goreng ECO tumis hingga harum sebelum 170 gr nasi masuk."
       },
       {
         "label": "C",
@@ -3482,11 +3482,11 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       },
       {
         "label": "D",
-        "teks": "Rebus bawang putih dan mix vegetable di air mendidih terlebih dahulu."
+        "teks": "Rebus mix sayur dan bumbu ECO di air mendidih terlebih dahulu."
       }
     ],
     "jawaban_benar": "B",
-    "pembahasan_sop": "Tumis bawang putih geprek harum dengan 15 ml minyak, lalu 30 gr mix vegetable sebelum memasukkan 1 cup nasi pulen dingin.",
+    "pembahasan_sop": "Panaskan wajan api sedang + 15 ml minyak -> tumis 30 gr mix sayur hingga sedikit layu -> masukkan 20 gr bumbu ECO tumis hingga harum -> masukkan 170 gr nasi putih dingin.",
     "bobot": 4
   },
   {
@@ -3498,8 +3498,8 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "topik": "Kitchen - SOP Nasi Goreng Terbaru (Waktu Masak & Standar Api)",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Mudah",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Berapa standar durasi waktu memasak dan intensitas api kompor pada pembuatan 1 porsi Nasi Goreng (HC-SOP-KIT-05)?",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Berapa standar durasi waktu memasak dan intensitas api kompor saat memasak nasi pada 1 porsi Nasi Goreng (SOP-NasGorTelur-02 Revisi 02)?",
     "opsi": [
       {
         "label": "A",
@@ -3507,11 +3507,11 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       },
       {
         "label": "B",
-        "teks": "3-4 menit per porsi dengan api sedang."
+        "teks": "3-4 menit per porsi dengan API BESAR (setelah tumis sayur & bumbu ECO di api sedang), disajikan wajib dengan 2 slice timun."
       },
       {
         "label": "C",
-        "teks": "1 menit dengan api super besar sampai beras gosong."
+        "teks": "1 menit dengan api super besar tanpa diaduk sampai gosong."
       },
       {
         "label": "D",
@@ -3519,7 +3519,7 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       }
     ],
     "jawaban_benar": "B",
-    "pembahasan_sop": "Standar waktu masak: 3-4 menit per porsi dengan api sedang agar bumbu meresap sempurna dan nasi tidak kering gosong.",
+    "pembahasan_sop": "Sesuai SOP-NasGorTelur-02 Revisi 02: Tumis sayur & bumbu ECO di api sedang, lalu setelah nasi 170 gr masuk masak 3-4 menit dengan API BESAR hingga matang kering merata, dan wajib 2 slice timun.",
     "bobot": 4
   },
   {
@@ -3894,19 +3894,19 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "topik": "Kitchen - Prosedur Lengkap SOP Nasi Goreng Revisi Terbaru",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Sulit",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Tuliskan secara lengkap dan runtut resep serta tahapan memasak 1 porsi Nasi Goreng berdasarkan SOP resmi revisi terbaru HC-SOP-KIT-05! Sebutkan gramatur bumbu eco, minyak, mix sayur, saos ricebowl, minyak wijen, intensitas api, dan standar waktu memasaknya!",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Tuliskan secara lengkap dan runtut resep serta tahapan memasak 1 porsi Nasi Goreng berdasarkan SOP resmi terbaru SOP-NasGorTelur-02 Revisi 02 (10 Okt 2025)! Sebutkan gramatur wajib timbang (nasi & bumbu ECO), minyak, mix sayur, intensitas api, standar waktu, dan pelengkap timunnya!",
     "kata_kunci_essay": [
+      "nasi 170",
       "bumbu eco 20",
+      "wajib timbang",
       "minyak 15",
-      "bawang putih",
-      "mix vegetable 30",
-      "saos ricebowl 15",
-      "minyak wijen 2 tetes",
-      "api sedang",
-      "3-4 menit"
+      "mix sayur 30",
+      "api besar",
+      "3-4 menit",
+      "2 slice timun"
     ],
-    "pembahasan_sop": "Resep baku: Minyak 15 ml, bawang putih geprek tumis harum, mix sayur 30 gr, 1 cup nasi dingin aduk api sedang, bumbu eco 20 gr, saos ricebowl 15 gr, minyak wijen 2 tetes, masak 3-4 menit.",
+    "pembahasan_sop": "Resep baku SOP-NasGorTelur-02 Revisi 02: Nasi 170 gr (wajib timbang), Bumbu ECO 20 gr (wajib timbang), Minyak 15 ml, Mix sayur 30 gr. Tumis sayur & bumbu ECO di api sedang hingga harum -> masukkan nasi 170 gr -> masak API BESAR 3-4 menit -> wajib 2 slice timun untuk semua pembelian nasi goreng.",
     "bobot": 10
   },
   {
@@ -5837,31 +5837,31 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "mingguNomor": 3,
     "divisi": "Kitchen",
     "tipe": "PILIHAN_GANDA",
-    "topik": "Kitchen - SOP Nasi Goreng Terbaru (Saos Ricebowl & Minyak Wijen)",
+    "topik": "Kitchen - SOP Nasi Goreng Revisi 02 (Gramatur Wajib Timbang & Bumbu ECO)",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Mudah",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Sesuai SOP HC-SOP-KIT-05, berapa takaran Saos Ricebowl dan Minyak Wijen yang dimasukkan ke dalam masakan Nasi Goreng 1 porsi?",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Sesuai SOP terbaru (SOP-NasGorTelur-02 Revisi 02), bahan apa saja pada Nasi Goreng 1 porsi yang WAJIB DITIMBANG dan berapa gramaturnya?",
     "opsi": [
       {
         "label": "A",
-        "teks": "Saos Ricebowl 50 gr dan Minyak Wijen 1 sendok makan penuh."
+        "teks": "Nasi 250 gr dan kecap manis 50 gr tanpa perlu timbangan."
       },
       {
         "label": "B",
-        "teks": "Saos Ricebowl 15 gr (1 sdm) dan Minyak Wijen 2 tetes."
+        "teks": "Nasi putih dingin 170 gr (wajib timbang) dan Bumbu Nasi Goreng ECO 20 gr (wajib timbang), ditambah 15 ml minyak & 30 gr mix sayur."
       },
       {
         "label": "C",
-        "teks": "Saos Ricebowl 5 gr tanpa menggunakan minyak wijen."
+        "teks": "Nasi 100 gr dan Bumbu ECO 5 gr dikira-kira dengan sendok."
       },
       {
         "label": "D",
-        "teks": "Kecap manis biasa 20 gr dan margarin 10 gr."
+        "teks": "Hanya mix sayur yang ditimbang, nasi dan bumbu boleh dikira-kira."
       }
     ],
     "jawaban_benar": "B",
-    "pembahasan_sop": "Poin kritis rasa Nasi Goreng Hara: Saos Ricebowl 15 gr (1 sdm) dan Minyak Wijen 2 tetes diaduk merata di akhir.",
+    "pembahasan_sop": "Sesuai SOP-NasGorTelur-02 Revisi 02 (10 Okt 2025): Nasi 170 gr dan Bumbu Nasi Goreng ECO 20 gr WAJIB DITIMBANG (TARE/ZERO), ditambah 15 ml minyak dan 30 gr mix sayur, serta WAJIB 2 slice timun.",
     "bobot": 4
   },
   {
@@ -5870,11 +5870,11 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "mingguNomor": 3,
     "divisi": "Kitchen",
     "tipe": "PILIHAN_GANDA",
-    "topik": "Kitchen - SOP Nasi Goreng Terbaru (Bawang Putih & Mix Vegetable)",
+    "topik": "Kitchen - SOP Nasi Goreng Revisi 02 (Urutan Tumis Mix Sayur & Bumbu ECO)",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Sedang",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Bagaimana urutan dan takaran penumisan bahan awal Nasi Goreng menurut SOP HC-SOP-KIT-05?",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Bagaimana urutan dan takaran penumisan bahan awal Nasi Goreng menurut SOP terbaru SOP-NasGorTelur-02 Revisi 02?",
     "opsi": [
       {
         "label": "A",
@@ -5882,7 +5882,7 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       },
       {
         "label": "B",
-        "teks": "Panaskan wajan dengan 15 ml minyak, tumis 1/2 siung besar atau 1 siung kecil bawang putih geprek sampai harum, lalu masukkan 30 gr (2 sdm) mix vegetable tumis sebentar."
+        "teks": "Panaskan wajan api sedang dengan 15 ml minyak, tumis 30 gr mix sayur hingga sedikit layu, lalu masukkan 20 gr bumbu nasi goreng ECO tumis hingga harum sebelum 170 gr nasi masuk."
       },
       {
         "label": "C",
@@ -5890,11 +5890,11 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       },
       {
         "label": "D",
-        "teks": "Rebus bawang putih dan mix vegetable di air mendidih terlebih dahulu."
+        "teks": "Rebus mix sayur dan bumbu ECO di air mendidih terlebih dahulu."
       }
     ],
     "jawaban_benar": "B",
-    "pembahasan_sop": "Tumis bawang putih geprek harum dengan 15 ml minyak, lalu 30 gr mix vegetable sebelum memasukkan 1 cup nasi pulen dingin.",
+    "pembahasan_sop": "Panaskan wajan api sedang + 15 ml minyak -> tumis 30 gr mix sayur hingga sedikit layu -> masukkan 20 gr bumbu ECO tumis hingga harum -> masukkan 170 gr nasi putih dingin.",
     "bobot": 4
   },
   {
@@ -5906,8 +5906,8 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "topik": "Kitchen - SOP Nasi Goreng Terbaru (Waktu Masak & Standar Api)",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Mudah",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Berapa standar durasi waktu memasak dan intensitas api kompor pada pembuatan 1 porsi Nasi Goreng (HC-SOP-KIT-05)?",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Berapa standar durasi waktu memasak dan intensitas api kompor saat memasak nasi pada 1 porsi Nasi Goreng (SOP-NasGorTelur-02 Revisi 02)?",
     "opsi": [
       {
         "label": "A",
@@ -5915,11 +5915,11 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       },
       {
         "label": "B",
-        "teks": "3-4 menit per porsi dengan api sedang."
+        "teks": "3-4 menit per porsi dengan API BESAR (setelah tumis sayur & bumbu ECO di api sedang), disajikan wajib dengan 2 slice timun."
       },
       {
         "label": "C",
-        "teks": "1 menit dengan api super besar sampai beras gosong."
+        "teks": "1 menit dengan api super besar tanpa diaduk sampai gosong."
       },
       {
         "label": "D",
@@ -5927,7 +5927,7 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       }
     ],
     "jawaban_benar": "B",
-    "pembahasan_sop": "Standar waktu masak: 3-4 menit per porsi dengan api sedang agar bumbu meresap sempurna dan nasi tidak kering gosong.",
+    "pembahasan_sop": "Sesuai SOP-NasGorTelur-02 Revisi 02: Tumis sayur & bumbu ECO di api sedang, lalu setelah nasi 170 gr masuk masak 3-4 menit dengan API BESAR hingga matang kering merata, dan wajib 2 slice timun.",
     "bobot": 4
   },
   {
@@ -6302,19 +6302,19 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "topik": "Kitchen - Prosedur Lengkap SOP Nasi Goreng Revisi Terbaru",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Sulit",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Tuliskan secara lengkap dan runtut resep serta tahapan memasak 1 porsi Nasi Goreng berdasarkan SOP resmi revisi terbaru HC-SOP-KIT-05! Sebutkan gramatur bumbu eco, minyak, mix sayur, saos ricebowl, minyak wijen, intensitas api, dan standar waktu memasaknya!",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Tuliskan secara lengkap dan runtut resep serta tahapan memasak 1 porsi Nasi Goreng berdasarkan SOP resmi terbaru SOP-NasGorTelur-02 Revisi 02 (10 Okt 2025)! Sebutkan gramatur wajib timbang (nasi & bumbu ECO), minyak, mix sayur, intensitas api, standar waktu, dan pelengkap timunnya!",
     "kata_kunci_essay": [
+      "nasi 170",
       "bumbu eco 20",
+      "wajib timbang",
       "minyak 15",
-      "bawang putih",
-      "mix vegetable 30",
-      "saos ricebowl 15",
-      "minyak wijen 2 tetes",
-      "api sedang",
-      "3-4 menit"
+      "mix sayur 30",
+      "api besar",
+      "3-4 menit",
+      "2 slice timun"
     ],
-    "pembahasan_sop": "Resep baku: Minyak 15 ml, bawang putih geprek tumis harum, mix sayur 30 gr, 1 cup nasi dingin aduk api sedang, bumbu eco 20 gr, saos ricebowl 15 gr, minyak wijen 2 tetes, masak 3-4 menit.",
+    "pembahasan_sop": "Resep baku SOP-NasGorTelur-02 Revisi 02: Nasi 170 gr (wajib timbang), Bumbu ECO 20 gr (wajib timbang), Minyak 15 ml, Mix sayur 30 gr. Tumis sayur & bumbu ECO di api sedang hingga harum -> masukkan nasi 170 gr -> masak API BESAR 3-4 menit -> wajib 2 slice timun untuk semua pembelian nasi goreng.",
     "bobot": 10
   },
   {
@@ -8245,31 +8245,31 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "mingguNomor": 4,
     "divisi": "Kitchen",
     "tipe": "PILIHAN_GANDA",
-    "topik": "Kitchen - SOP Nasi Goreng Terbaru (Saos Ricebowl & Minyak Wijen)",
+    "topik": "Kitchen - SOP Nasi Goreng Revisi 02 (Gramatur Wajib Timbang & Bumbu ECO)",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Mudah",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Sesuai SOP HC-SOP-KIT-05, berapa takaran Saos Ricebowl dan Minyak Wijen yang dimasukkan ke dalam masakan Nasi Goreng 1 porsi?",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Sesuai SOP terbaru (SOP-NasGorTelur-02 Revisi 02), bahan apa saja pada Nasi Goreng 1 porsi yang WAJIB DITIMBANG dan berapa gramaturnya?",
     "opsi": [
       {
         "label": "A",
-        "teks": "Saos Ricebowl 50 gr dan Minyak Wijen 1 sendok makan penuh."
+        "teks": "Nasi 250 gr dan kecap manis 50 gr tanpa perlu timbangan."
       },
       {
         "label": "B",
-        "teks": "Saos Ricebowl 15 gr (1 sdm) dan Minyak Wijen 2 tetes."
+        "teks": "Nasi putih dingin 170 gr (wajib timbang) dan Bumbu Nasi Goreng ECO 20 gr (wajib timbang), ditambah 15 ml minyak & 30 gr mix sayur."
       },
       {
         "label": "C",
-        "teks": "Saos Ricebowl 5 gr tanpa menggunakan minyak wijen."
+        "teks": "Nasi 100 gr dan Bumbu ECO 5 gr dikira-kira dengan sendok."
       },
       {
         "label": "D",
-        "teks": "Kecap manis biasa 20 gr dan margarin 10 gr."
+        "teks": "Hanya mix sayur yang ditimbang, nasi dan bumbu boleh dikira-kira."
       }
     ],
     "jawaban_benar": "B",
-    "pembahasan_sop": "Poin kritis rasa Nasi Goreng Hara: Saos Ricebowl 15 gr (1 sdm) dan Minyak Wijen 2 tetes diaduk merata di akhir.",
+    "pembahasan_sop": "Sesuai SOP-NasGorTelur-02 Revisi 02 (10 Okt 2025): Nasi 170 gr dan Bumbu Nasi Goreng ECO 20 gr WAJIB DITIMBANG (TARE/ZERO), ditambah 15 ml minyak dan 30 gr mix sayur, serta WAJIB 2 slice timun.",
     "bobot": 4
   },
   {
@@ -8278,11 +8278,11 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "mingguNomor": 4,
     "divisi": "Kitchen",
     "tipe": "PILIHAN_GANDA",
-    "topik": "Kitchen - SOP Nasi Goreng Terbaru (Bawang Putih & Mix Vegetable)",
+    "topik": "Kitchen - SOP Nasi Goreng Revisi 02 (Urutan Tumis Mix Sayur & Bumbu ECO)",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Sedang",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Bagaimana urutan dan takaran penumisan bahan awal Nasi Goreng menurut SOP HC-SOP-KIT-05?",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Bagaimana urutan dan takaran penumisan bahan awal Nasi Goreng menurut SOP terbaru SOP-NasGorTelur-02 Revisi 02?",
     "opsi": [
       {
         "label": "A",
@@ -8290,7 +8290,7 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       },
       {
         "label": "B",
-        "teks": "Panaskan wajan dengan 15 ml minyak, tumis 1/2 siung besar atau 1 siung kecil bawang putih geprek sampai harum, lalu masukkan 30 gr (2 sdm) mix vegetable tumis sebentar."
+        "teks": "Panaskan wajan api sedang dengan 15 ml minyak, tumis 30 gr mix sayur hingga sedikit layu, lalu masukkan 20 gr bumbu nasi goreng ECO tumis hingga harum sebelum 170 gr nasi masuk."
       },
       {
         "label": "C",
@@ -8298,11 +8298,11 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       },
       {
         "label": "D",
-        "teks": "Rebus bawang putih dan mix vegetable di air mendidih terlebih dahulu."
+        "teks": "Rebus mix sayur dan bumbu ECO di air mendidih terlebih dahulu."
       }
     ],
     "jawaban_benar": "B",
-    "pembahasan_sop": "Tumis bawang putih geprek harum dengan 15 ml minyak, lalu 30 gr mix vegetable sebelum memasukkan 1 cup nasi pulen dingin.",
+    "pembahasan_sop": "Panaskan wajan api sedang + 15 ml minyak -> tumis 30 gr mix sayur hingga sedikit layu -> masukkan 20 gr bumbu ECO tumis hingga harum -> masukkan 170 gr nasi putih dingin.",
     "bobot": 4
   },
   {
@@ -8314,8 +8314,8 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "topik": "Kitchen - SOP Nasi Goreng Terbaru (Waktu Masak & Standar Api)",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Mudah",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Berapa standar durasi waktu memasak dan intensitas api kompor pada pembuatan 1 porsi Nasi Goreng (HC-SOP-KIT-05)?",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Berapa standar durasi waktu memasak dan intensitas api kompor saat memasak nasi pada 1 porsi Nasi Goreng (SOP-NasGorTelur-02 Revisi 02)?",
     "opsi": [
       {
         "label": "A",
@@ -8323,11 +8323,11 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       },
       {
         "label": "B",
-        "teks": "3-4 menit per porsi dengan api sedang."
+        "teks": "3-4 menit per porsi dengan API BESAR (setelah tumis sayur & bumbu ECO di api sedang), disajikan wajib dengan 2 slice timun."
       },
       {
         "label": "C",
-        "teks": "1 menit dengan api super besar sampai beras gosong."
+        "teks": "1 menit dengan api super besar tanpa diaduk sampai gosong."
       },
       {
         "label": "D",
@@ -8335,7 +8335,7 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
       }
     ],
     "jawaban_benar": "B",
-    "pembahasan_sop": "Standar waktu masak: 3-4 menit per porsi dengan api sedang agar bumbu meresap sempurna dan nasi tidak kering gosong.",
+    "pembahasan_sop": "Sesuai SOP-NasGorTelur-02 Revisi 02: Tumis sayur & bumbu ECO di api sedang, lalu setelah nasi 170 gr masuk masak 3-4 menit dengan API BESAR hingga matang kering merata, dan wajib 2 slice timun.",
     "bobot": 4
   },
   {
@@ -8710,19 +8710,19 @@ export const BANK_SOAL_MINGGUAN: SoalUjianMingguan[] = [
     "topik": "Kitchen - Prosedur Lengkap SOP Nasi Goreng Revisi Terbaru",
     "pilar_kompetensi": "sop_jobdesk",
     "tingkat_kesulitan": "Sulit",
-    "kode_sop": "HC-SOP-KIT-05",
-    "pertanyaan": "Tuliskan secara lengkap dan runtut resep serta tahapan memasak 1 porsi Nasi Goreng berdasarkan SOP resmi revisi terbaru HC-SOP-KIT-05! Sebutkan gramatur bumbu eco, minyak, mix sayur, saos ricebowl, minyak wijen, intensitas api, dan standar waktu memasaknya!",
+    "kode_sop": "SOP-NasGorTelur-02",
+    "pertanyaan": "Tuliskan secara lengkap dan runtut resep serta tahapan memasak 1 porsi Nasi Goreng berdasarkan SOP resmi terbaru SOP-NasGorTelur-02 Revisi 02 (10 Okt 2025)! Sebutkan gramatur wajib timbang (nasi & bumbu ECO), minyak, mix sayur, intensitas api, standar waktu, dan pelengkap timunnya!",
     "kata_kunci_essay": [
+      "nasi 170",
       "bumbu eco 20",
+      "wajib timbang",
       "minyak 15",
-      "bawang putih",
-      "mix vegetable 30",
-      "saos ricebowl 15",
-      "minyak wijen 2 tetes",
-      "api sedang",
-      "3-4 menit"
+      "mix sayur 30",
+      "api besar",
+      "3-4 menit",
+      "2 slice timun"
     ],
-    "pembahasan_sop": "Resep baku: Minyak 15 ml, bawang putih geprek tumis harum, mix sayur 30 gr, 1 cup nasi dingin aduk api sedang, bumbu eco 20 gr, saos ricebowl 15 gr, minyak wijen 2 tetes, masak 3-4 menit.",
+    "pembahasan_sop": "Resep baku SOP-NasGorTelur-02 Revisi 02: Nasi 170 gr (wajib timbang), Bumbu ECO 20 gr (wajib timbang), Minyak 15 ml, Mix sayur 30 gr. Tumis sayur & bumbu ECO di api sedang hingga harum -> masukkan nasi 170 gr -> masak API BESAR 3-4 menit -> wajib 2 slice timun untuk semua pembelian nasi goreng.",
     "bobot": 10
   },
   {

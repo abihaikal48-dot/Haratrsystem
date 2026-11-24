@@ -942,9 +942,9 @@ export const MultiPageOfficialReport: React.FC<MultiPageOfficialReportProps> = (
                       </span>
                       <div className="border-t border-stone-400 pt-1.5 mx-auto max-w-[130px]">
                         <span className="font-bold text-stone-900 block text-[11px]">
-                          {targetOutlet?.kepala_outlet || 'Rian Hidayat'}
+                          {targetOutlet?.kepala_outlet || '-'}
                         </span>
-                        <span className="text-[9.5px] text-stone-500 block">Store Manager Outlet</span>
+                        <span className="text-[9.5px] text-stone-500 block">Kepala Outlet</span>
                       </div>
                     </div>
 
@@ -955,7 +955,7 @@ export const MultiPageOfficialReport: React.FC<MultiPageOfficialReportProps> = (
                       </span>
                       <div className="border-t border-stone-400 pt-1.5 mx-auto max-w-[130px]">
                         <span className="font-bold text-stone-900 block text-[11px]">
-                          {targetOutlet?.area_supervisor || 'Bambang Kusuma'}
+                          {targetOutlet?.area_supervisor || '-'}
                         </span>
                         <span className="text-[9.5px] text-stone-500 block">Pengawas Wilayah</span>
                       </div>
@@ -1336,7 +1336,7 @@ export const MultiPageOfficialReport: React.FC<MultiPageOfficialReportProps> = (
                     <div className="space-y-12">
                       <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">Kepala Outlet</span>
                       <div className="border-t border-stone-400 pt-1.5 mx-auto max-w-[140px]">
-                        <span className="font-bold text-stone-900 block">{targetOutlet?.kepala_outlet || 'Store Manager'}</span>
+                        <span className="font-bold text-stone-900 block">{targetOutlet?.kepala_outlet || '-'}</span>
                         <span className="text-[10px] text-stone-500">Penanggung Jawab Outlet</span>
                       </div>
                     </div>
@@ -1388,11 +1388,11 @@ export const MultiPageOfficialReport: React.FC<MultiPageOfficialReportProps> = (
                     </div>
                     <div>
                       <span className="text-[10px] text-stone-400 font-bold uppercase block">KEPALA OUTLET</span>
-                      <span className="font-bold text-stone-900">{targetOutlet?.kepala_outlet}</span>
+                      <span className="font-bold text-stone-900">{targetOutlet?.kepala_outlet || '-'}</span>
                     </div>
                     <div>
                       <span className="text-[10px] text-stone-400 font-bold uppercase block">AREA SPV</span>
-                      <span className="font-bold text-stone-900">{targetOutlet?.area_supervisor}</span>
+                      <span className="font-bold text-stone-900">{targetOutlet?.area_supervisor || '-'}</span>
                     </div>
                   </div>
                 </div>

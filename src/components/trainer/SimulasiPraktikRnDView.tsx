@@ -105,7 +105,7 @@ export const BATCH_1_PRODUCTS: ProductSOPItem[] = [
   },
   {
     id: 'b1-ayam-utuh',
-    name: 'Ayam Utuh / AU (Goreng & Packing)',
+    name: 'Ayam Utuh / AU (Goreng & Platting)',
     category: 'Menu Spesial Utuh',
     estimatedTime: '15 Menit',
     targetMinutes: 15,
@@ -113,11 +113,11 @@ export const BATCH_1_PRODUCTS: ProductSOPItem[] = [
       'Suhu kompor dan minyak stabil di 150°C (lebih rendah dari ayam potong reguler).',
       'Posisi karkas ayam dimekarkan perlahan saat dimasukkan ke dalam minyak panas.',
       'Waktu goreng tepat 12 menit dengan dibolak-balik perlahan tiap 3 menit.',
-      'Standar Packing Box AU: 1 ekor ayam utuh + 1 cup sambal bawang + 1 cup sambal daun jeruk + 5 potong timun dibungkus plastik bening 1/4 kg.'
+      'Standar Platting Piring AU: 1 ekor ayam utuh posisi tengkurap rapi (dilarang terlentang) + sambal bawang + sambal daun jeruk + 5 potong timun segar.'
     ],
-    equipment: ['Deep Fryer Suhu 150°C', 'Capitan Stainless Besar', 'Box Khusus Ayam Utuh (AU)', 'Cup Sambal Klip'],
+    equipment: ['Deep Fryer Suhu 150°C', 'Capitan Stainless Besar', 'Piring Besar Oval'],
     keySpec: 'Ayam utuh mekar simetris, kulit krispi merata, daging dada & paha matang tembus tulang',
-    dineInStandard: 'Piring oval besar beralas kertas roti HARA dengan 2 jenis sambal pendamping.',
+    dineInStandard: 'Piring oval besar posisi tengkurap rapi dengan 2 jenis sambal pendamping & 5 potong timun.',
     takeAwayStandard: 'Box eksklusif AU + 1 cup sambal bawang + 1 cup sambal daun jeruk + 5 slice timun di plastik 1/4 kg.'
   },
   {
@@ -929,7 +929,7 @@ export const SimulasiPraktikRnDView: React.FC<{ selectedOutletCode?: string }> =
     rows.push(['Indikator', 'Bobot', 'Standar Baku']);
     rows.push(['1. Akurasi Gramatur Bahan Baku', '30%', 'Toleransi +/- 5g. Nasi 170g, Sambal 30g, Bumbu ECO 20g, Kulit 50g mentah -> 60g matang']);
     rows.push(['2. Ketepatan Suhu & Durasi Waktu', '30%', 'Fryer 175°C / 160°C (12 mnt), Suhu Core >= 74°C, Tanak Nasi 15 mnt, Bayam 90 dtk']);
-    rows.push(['3. Standar Platting, Packing & Rasa', '25%', '2 slice timun wajib, box besar beralas kertas nasi utuh/seperempat, mentai diangkat 2 solet']);
+    rows.push(['3. Standar Platting & Rasa', '25%', 'Platting di piring bersih, 2 slice timun wajib, mentai diangkat 2 solet, packing cup/sealer khusus minuman selain teh']);
     rows.push(['4. Hygiene & Presentasi Gallery Walk', '15%', 'APD celemek/hairnet, 4 lap warna HARA (Kanebo, Orange, Basah Kotak, Kering Kotak)']);
 
     const csvContent = '\uFEFF' + rows.map((e) => e.map((val) => `"${String(val).replace(/"/g, '""')}"`).join(',')).join('\r\n');
@@ -1809,18 +1809,18 @@ export const SimulasiPraktikRnDView: React.FC<{ selectedOutletCode?: string }> =
                   );
                 })()}
 
-                {/* 3. Platting, Packing & Rasa 25% */}
+                {/* 3. Platting & Rasa 25% */}
                 <div className="p-4 rounded-xl border border-stone-200 bg-white space-y-2">
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="flex items-center gap-2">
                         <Utensils size={16} className="text-sky-700" />
                         <h4 className="text-xs font-bold font-['Outfit'] text-[#181411]">
-                          3. Standar Platting, Packing & Rasa (Bobot 25%)
+                          3. Standar Platting & Rasa (Bobot 25%)
                         </h4>
                       </div>
                       <p className="text-[11px] text-stone-500 mt-0.5">
-                        WAJIB 2 slice timun miring 45°, alas kertas nasi utuh/seperempat, mentai diangkat 2 solet, piring bersih tanpa noda minyak.
+                        Cukup platting rapi di piring bersih (2 slice timun wajib, mentai diangkat 2 solet); packing cup/sealer hanya untuk minuman selain teh.
                       </p>
                     </div>
                     <span className="font-['JetBrains_Mono'] text-base font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-200">

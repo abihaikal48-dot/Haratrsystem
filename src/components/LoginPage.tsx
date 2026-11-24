@@ -218,119 +218,99 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       {/* Calm architectural backdrop */}
       <GeometricBackdrop variant="login" />
 
-      {/* =================================================================== */}
-      {/* FOCUSED 2-MASCOT COMPOSITION (UNCLUTTERED & PURPOSEFUL)             */}
-      {/* =================================================================== */}
-
-      {/* 1. Pointing Web-Hero Hanging from Top-Right Edge -> Pointing to Portal Ujian Kru */}
-      {!brokenMascots.webhero && (
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: -36 }}
-          animate={
-            prefersReducedMotion
-              ? { opacity: 1 }
-              : { opacity: 1, y: 0, rotate: [-2, 2, -2] }
-          }
-          transition={{
-            opacity: { duration: 0.4 },
-            y: { type: 'spring', stiffness: 120, damping: 15 },
-            rotate: { repeat: Infinity, duration: 5.4, ease: 'easeInOut' },
-          }}
-          whileHover={prefersReducedMotion ? undefined : { scale: 1.04, rotate: 3 }}
-          onClick={() => triggerSpeech('webhero')}
-          style={{ transformOrigin: 'top center' }}
-          className="hidden sm:block absolute top-0 right-2 md:right-6 lg:right-12 xl:right-20 z-30 pointer-events-auto cursor-pointer"
-          title="Klik untuk sapaan dari Web-Hero HARA!"
-        >
-          <img
-            src="/assets/mascot/hara_web_hero.png"
-            alt="Maskot HARA cosplay superhero bergelantungan menunjuk ke Portal Ujian Kru"
-            referrerPolicy="no-referrer"
-            onError={() => handleMascotError('webhero')}
-            className="h-52 md:h-64 lg:h-76 xl:h-84 w-auto object-contain select-none drop-shadow-[0_14px_24px_rgba(15,23,42,0.14)]"
-            draggable={false}
-          />
-          <AnimatePresence>
-            {activeSpeechMascot === 'webhero' && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9, y: -6 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                className="absolute bottom-6 -left-44 bg-white border border-slate-200 shadow-lg rounded-2xl px-3.5 py-2 text-xs font-bold text-slate-800 whitespace-nowrap"
-              >
-                Kru baru? Klik Portal Ujian Kru di sebelah!
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
-      )}
-
-      {/* Clean Top Bar (Portal Ujian Kru positioned right beside the pointing Web-Hero) */}
-      <header className="w-full max-w-6xl mx-auto flex items-center justify-between gap-4 py-1 sm:pr-36 md:pr-44 lg:pr-52 xl:pr-60 z-30 relative">
+      {/* Clean Top Bar — Web-Hero dinamis tertambat langsung pada kontainer kanan agar selalu menunjuk Portal Ujian Kru di semua device */}
+      <header className="w-full max-w-6xl mx-auto flex items-center justify-between gap-3 py-1 relative z-30">
         <div className="flex items-center gap-3 shrink-0">
           <HaraLogo size="md" variant="full" />
         </div>
 
-        {onOpenPublicExam && (
-          <button
-            type="button"
-            onClick={onOpenPublicExam}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-red-50 text-[#96171B] border border-red-200 text-xs font-bold transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <span>Portal Ujian Kru Mandiri</span>
-            <ExternalLink size={13} />
-          </button>
-        )}
-      </header>
-
-      {/* Main Centered Login Card Stage */}
-      <main className="flex-1 w-full max-w-6xl mx-auto my-auto py-8 sm:py-16 flex flex-col items-center justify-center relative z-20">
-        {/* Mobile Header Mascots (Clean compact duo on small phones) */}
-        <div className="sm:hidden flex items-end justify-center gap-4 mb-2">
-          {!brokenMascots.sitting && (
-            <motion.img
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              src="/assets/mascot/hara_sitting.png"
-              alt="Maskot Duo HARA"
-              referrerPolicy="no-referrer"
-              onError={() => handleMascotError('sitting')}
-              className="h-28 w-auto object-contain select-none drop-shadow-md"
-              draggable={false}
-            />
+        <div className="relative flex items-center shrink-0">
+          {onOpenPublicExam && (
+            <button
+              type="button"
+              onClick={onOpenPublicExam}
+              className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-white hover:bg-red-50 text-[#96171B] border border-red-200 text-xs font-bold transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0 relative z-20 ${
+                !brokenMascots.webhero
+                  ? 'mr-[clamp(4.6rem,11vw,10.5rem)]'
+                  : ''
+              }`}
+            >
+              <span className="hidden sm:inline">Portal Ujian Kru Mandiri</span>
+              <span className="sm:hidden">Ujian Kru</span>
+              <ExternalLink size={13} />
+            </button>
           )}
+
+          {/* 1. Dynamic Hanging Web-Hero — Menempel presisi di sisi kanan tombol Portal Ujian Kru & menggantung dari tepi atas di semua resolusi */}
           {!brokenMascots.webhero && (
-            <motion.img
-              initial={prefersReducedMotion ? false : { opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              src="/assets/mascot/hara_web_hero.png"
-              alt="Web-Hero HARA menunjuk"
-              referrerPolicy="no-referrer"
-              onError={() => handleMascotError('webhero')}
-              className="h-32 w-auto object-contain select-none drop-shadow-md"
-              draggable={false}
-            />
-          )}
-        </div>
-
-        <div className="relative w-full max-w-[460px] mx-auto sm:mt-16">
-          {/* 2. Sitting Duo Perched Cleanly on Top Rim of the Login Card */}
-          {!brokenMascots.sitting && (
             <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.94 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: -32 }}
               animate={
                 prefersReducedMotion
                   ? { opacity: 1 }
-                  : { opacity: 1, y: [0, -5, 0], scale: 1 }
+                  : { opacity: 1, y: 0, rotate: [-2, 2, -2] }
+              }
+              transition={{
+                opacity: { duration: 0.4 },
+                y: { type: 'spring', stiffness: 120, damping: 15 },
+                rotate: { repeat: Infinity, duration: 5.4, ease: 'easeInOut' },
+              }}
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.04, rotate: 3 }}
+              onClick={() => triggerSpeech('webhero')}
+              style={{ transformOrigin: 'top center' }}
+              className="absolute -top-4 sm:-top-6 lg:-top-8 right-0 z-30 pointer-events-auto cursor-pointer"
+              title="Klik untuk sapaan dari Web-Hero HARA!"
+            >
+              <img
+                src="/assets/mascot/hara_web_hero.png"
+                alt="Maskot HARA cosplay superhero bergelantungan menunjuk ke Portal Ujian Kru"
+                referrerPolicy="no-referrer"
+                onError={() => handleMascotError('webhero')}
+                className="h-[clamp(6.8rem,15vw,16.5rem)] w-auto object-contain select-none drop-shadow-[0_14px_24px_rgba(15,23,42,0.14)]"
+                draggable={false}
+              />
+              <AnimatePresence>
+                {activeSpeechMascot === 'webhero' && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.9, y: -6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    className="absolute bottom-3 sm:bottom-6 right-full mr-2 bg-white border border-slate-200 shadow-lg rounded-2xl px-3.5 py-2 text-[11px] sm:text-xs font-bold text-slate-800 whitespace-nowrap z-40"
+                  >
+                    Kru baru? Klik Portal Ujian Kru di sebelah!
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </div>
+      </header>
+
+      {/* Main Centered Login Card Stage */}
+      <main className="flex-1 w-full max-w-6xl mx-auto my-auto py-6 sm:py-10 flex flex-col items-center justify-center relative z-20">
+        {/* Card Container dengan jarak atas dinamis mengikuti skala maskot duduk di semua ukuran layar */}
+        <div
+          className={`relative w-full max-w-[460px] mx-auto ${
+            !brokenMascots.sitting ? 'mt-[clamp(5.8rem,13vw,9.2rem)]' : 'mt-4'
+          }`}
+        >
+          {/* 2. Sitting Duo — Tertambat tepat di bibir atas kartu (bottom-[calc(100%-16px)]) sehingga selalu duduk presisi di HP, Tablet, Laptop, dan Monitor Lebar */}
+          {!brokenMascots.sitting && (
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.94 }}
+              animate={
+                prefersReducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: 1, y: [0, -4, 0], scale: 1 }
               }
               transition={{
                 opacity: { duration: 0.35 },
                 scale: { duration: 0.35 },
                 y: { repeat: Infinity, duration: 4.4, ease: 'easeInOut' },
               }}
-              whileHover={prefersReducedMotion ? undefined : { y: -10, rotate: -2 }}
+              whileHover={prefersReducedMotion ? undefined : { y: -8, rotate: -2 }}
               onClick={() => triggerSpeech('sitting')}
-              className="hidden sm:block absolute -top-32 lg:-top-36 left-4 z-30 pointer-events-auto cursor-pointer"
+              className="absolute bottom-[calc(100%-14px)] sm:bottom-[calc(100%-18px)] left-3 sm:left-5 z-30 pointer-events-auto cursor-pointer"
               title="Maskot Duo HARA duduk santai di atas kartu login"
             >
               <img
@@ -338,7 +318,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 alt="Maskot Duo HARA duduk santai"
                 referrerPolicy="no-referrer"
                 onError={() => handleMascotError('sitting')}
-                className="h-40 lg:h-44 w-auto object-contain select-none drop-shadow-[0_12px_20px_rgba(15,23,42,0.14)]"
+                className="h-[clamp(6.8rem,16vw,10.75rem)] w-auto object-contain select-none drop-shadow-[0_12px_20px_rgba(15,23,42,0.14)]"
                 draggable={false}
               />
               <AnimatePresence>
@@ -347,7 +327,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     initial={{ opacity: 0, scale: 0.9, y: 6 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9 }}
-                    className="absolute top-4 -right-40 bg-white border border-slate-200 shadow-lg rounded-2xl px-3.5 py-2 text-xs font-bold text-[#96171B] whitespace-nowrap"
+                    className="absolute top-3 left-full ml-2 bg-white border border-slate-200 shadow-lg rounded-2xl px-3.5 py-2 text-[11px] sm:text-xs font-bold text-[#96171B] whitespace-nowrap z-40"
                   >
                     Selamat datang di Portal HARA!
                   </motion.div>

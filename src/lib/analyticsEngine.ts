@@ -711,7 +711,7 @@ export function buildDynamicOfficialCrewReport(crewName: string): DetailedCrewRe
     jenjang_karir_rekomendasi: jenjangKarirRekomendasi,
 
     trainer_penilai: 'Haikal Abi (Lead Operational Trainer)',
-    kepala_outlet: `${targetOutlet?.kepala_outlet || 'Store Manager'} (Kepala Outlet)`,
+    kepala_outlet: targetOutlet?.kepala_outlet ? `${targetOutlet.kepala_outlet} (Kepala Outlet)` : '-',
   };
 
   return {

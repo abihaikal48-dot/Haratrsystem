@@ -25,6 +25,9 @@ import { generateOnboardingBatchPDF } from '../lib/pdfGenerator';
 import { OnboardingAnalyticsDashboard } from './OnboardingAnalyticsDashboard';
 import { OnboardingProductPracticeView } from './trainer/OnboardingProductPracticeView';
 import { OnboardingActivityLogView } from './trainer/OnboardingActivityLogView';
+import { BatchSearchDropdown } from './ui/BatchSearchDropdown';
+import { OutletNameCombobox } from './ui/OutletNameCombobox';
+import { resolveOrCreateOutletByName, stripHaraPrefix } from '../lib/outletAutoCode';
 
 interface KurikulumRoadmapViewProps {
   selectedOutletCode: string;
@@ -56,7 +59,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
   const [addParticipantModalOpen, setAddParticipantModalOpen] = useState(false);
   const [manualParticipantModalOpen, setManualParticipantModalOpen] = useState(false);
   const [manualNama, setManualNama] = useState('');
-  const [manualOutlet, setManualOutlet] = useState('HC-GTG01');
+  const [manualOutlet, setManualOutlet] = useState('');
   const [manualDivisi, setManualDivisi] = useState<Division>('Kitchen');
   const [manualTipe, setManualTipe] = useState<'Karyawan Baru (1-45 Hari)' | 'Retraining Karyawan Lama'>('Karyawan Baru (1-45 Hari)');
   const [selectedSessionDetail, setSelectedSessionDetail] = useState<OnboardingSessionDef | null>(null);
@@ -173,10 +176,26 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
     if (!activeBatch || !manualNama.trim()) return;
 
     const cleanNama = manualNama.trim();
+    const latestOutlets = db.getTable<Outlet>('outlets');
+    const resolved = manualOutlet.trim()
+      ? resolveOrCreateOutletByName(manualOutlet.trim(), latestOutlets, (newOut) => {
+          db.insertRow('outlets', newOut);
+        })
+      : null;
+
+    if (resolved?.created) {
+      setOutlets(db.getTable<Outlet>('outlets'));
+    }
+
+    const displayOutletName = resolved
+      ? stripHaraPrefix(resolved.outlet.nama_outlet)
+      : (manualOutlet.trim() || 'Kantor Lempongsari');
+    const canonicalOutletCode = resolved?.outlet.kode_outlet || displayOutletName;
+
     const newParticipant: OnboardingParticipant = {
       kru_id: `kru-m-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       nama_kru: cleanNama,
-      kode_outlet: manualOutlet || 'HC-GTG01',
+      kode_outlet: displayOutletName,
       divisi: manualDivisi || 'Kitchen',
       tipe: manualTipe,
       tanggal_masuk: new Date().toISOString().split('T')[0],
@@ -189,14 +208,14 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
       catatan: 'Peserta manual ditambahkan langsung di Batch.',
     };
 
-    // Auto register to Master Kru if not present
+    // Auto register to Master Kru if not present (simpan dengan kode outlet otomatis)
     const existingKru = db.getTable<Kru>('kru');
     if (!existingKru.some(k => k.nama_kru.toLowerCase().trim() === cleanNama.toLowerCase().trim())) {
       const newKruRow: Kru = {
         id: newParticipant.kru_id,
         nama_kru: cleanNama,
         divisi: manualDivisi || 'Kitchen',
-        kode_outlet: manualOutlet || 'HC-GTG01',
+        kode_outlet: canonicalOutletCode,
         tanggal_masuk: new Date().toISOString().split('T')[0],
         status_aktif: 'Aktif',
         catatan: `Peserta Manual Batch ${activeBatch.nama_batch}`,
@@ -214,6 +233,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
     db.saveOnboardingBatch(updatedBatch);
     setManualParticipantModalOpen(false);
     setManualNama('');
+    setManualOutlet('');
   };
 
   // Handle Edit Batch Submit
@@ -407,36 +427,27 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
           =================================================================== */}
       {activeSubTab === 'batches' && (
         <div className="space-y-6">
-          {/* Top Actions: Batch Selector & Add Batch Button */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-[#E6E1DA] shadow-[0_1px_3px_rgba(24,20,17,0.04)]">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-[#645D55] uppercase tracking-wider">
-                Pilih Batch Pelatihan:
+          {/* Top Actions: Searchable Batch Dropdown & Add Batch Button */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-[#E6E1DA] shadow-[0_1px_3px_rgba(24,20,17,0.04)]">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 min-w-0">
+              <span className="text-[11px] font-bold text-[#645D55] uppercase tracking-wider shrink-0 whitespace-nowrap">
+                Batch Pelatihan:
               </span>
-              <div className="flex flex-wrap gap-1.5">
-                {batches.map(b => (
-                  <button
-                    key={b.id}
-                    onClick={() => setSelectedBatchId(b.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                      selectedBatchId === b.id
-                        ? 'bg-[#96171B] text-white shadow-xs'
-                        : 'bg-[#FAF8F5] text-[#181411] border border-[#E6E1DA] hover:bg-slate-100'
-                    }`}
-                  >
-                    <span>{b.nomor_batch}</span>
-                    <span className="ml-1.5 text-[10px] opacity-80">({b.peserta?.length || 0} Kru)</span>
-                  </button>
-                ))}
-              </div>
+              <BatchSearchDropdown
+                batches={batches}
+                selectedBatchId={selectedBatchId}
+                onSelectBatch={setSelectedBatchId}
+                onCreateNewBatch={() => setNewBatchModalOpen(true)}
+                className="w-full sm:max-w-md"
+              />
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0 flex-wrap">
               <button
                 type="button"
                 onClick={handleExportPDF}
                 disabled={!activeBatch || (activeBatch.peserta?.length || 0) === 0}
-                className="btn-secondary-enterprise text-xs inline-flex items-center gap-1.5"
+                className="btn-secondary-enterprise text-xs inline-flex items-center gap-1.5 whitespace-nowrap"
                 title="Ekspor Laporan Batch ke PDF Vektor Resmi"
               >
                 <Download size={14} className="text-[#96171B]" />
@@ -446,7 +457,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
               <button
                 type="button"
                 onClick={() => setNewBatchModalOpen(true)}
-                className="btn-primary-enterprise text-xs inline-flex items-center gap-1.5"
+                className="btn-primary-enterprise text-xs inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Plus size={14} />
                 <span>Buka Batch Baru</span>
@@ -1250,8 +1261,8 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
           =================================================================== */}
       {manualParticipantModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-[#E6E1DA] shadow-2xl max-w-md w-full overflow-hidden text-[#181411]">
-            <div className="p-4 border-b border-[#E6E1DA] flex items-center justify-between bg-stone-50">
+          <div className="bg-white rounded-2xl border border-[#E6E1DA] shadow-2xl max-w-md w-full text-[#181411]">
+            <div className="p-4 border-b border-[#E6E1DA] flex items-center justify-between bg-stone-50 rounded-t-2xl">
               <h3 className="font-bold text-sm text-[#181411]">Tambah Peserta Manual (Pengganti)</h3>
               <button
                 type="button"
@@ -1274,16 +1285,22 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                   autoFocus
                 />
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-3">
                 <div>
-                  <label className="block font-bold text-[#645D55] mb-1">Outlet Tujuan:</label>
-                  <input
-                    type="text"
-                    required
+                  <label className="block font-bold text-[#645D55] mb-1">Nama Outlet Tujuan:</label>
+                  <OutletNameCombobox
                     value={manualOutlet}
-                    onChange={(e) => setManualOutlet(e.target.value)}
-                    placeholder="Contoh: Gito Gati, Monjali"
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-semibold text-[#181411]"
+                    valueMode="name"
+                    outlets={outlets}
+                    onChange={(val, meta) => {
+                      setManualOutlet(val);
+                      if (meta?.created) {
+                        setOutlets(db.getTable<Outlet>('outlets'));
+                      }
+                    }}
+                    placeholder="Pilih atau ketik nama outlet (kode otomatis)..."
+                    size="sm"
+                    allowCreateNew
                   />
                 </div>
                 <div>
