@@ -6,7 +6,7 @@ import {
   ExternalLink, Printer, Layers, Activity, Lock, ArrowRight,
   Sliders, Shield, Mail, Phone, Building2, User, Award,
   CheckCheck, Search, Filter, HelpCircle, Flame, Clock, CheckSquare,
-  Globe, Key, Terminal, UploadCloud, DownloadCloud, Zap, Eye, EyeOff
+  Globe, Key, Terminal, UploadCloud, DownloadCloud, Zap, Eye, EyeOff, Users
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
@@ -36,19 +36,27 @@ import { SystemSettings, LogAktivitas, Outlet, Kru, TNA,
 } from '../types';
 import { PageHeaderBanner } from './PageHeaderBanner';
 import { ModernOptionSelector } from './ModernOptionSelector';
+import { AccountManagementSection } from './AccountManagementSection';
+import { ConfirmModal } from './ui/ConfirmModal';
 
-export type SistemSubTab = 'export' | 'backup' | 'supabase' | 'settings' | 'diagnostics' | 'logs';
+export type SistemSubTab = 'accounts' | 'export' | 'backup' | 'supabase' | 'settings' | 'diagnostics' | 'logs';
 
 interface SistemDanEksporViewProps {
   initialSubTab?: SistemSubTab;
   onNavigateToTab?: (tab: string) => void;
+  currentUser?: AppUser;
+  onUserChanged?: () => void;
 }
 
 export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
   initialSubTab = 'settings',
   onNavigateToTab,
+  currentUser,
+  onUserChanged,
 }) => {
   const [activeTab, setActiveTab] = useState<SistemSubTab>(initialSubTab);
+  const [confirmRestoreModal, setConfirmRestoreModal] = useState(false);
+  const [confirmClearLogsModal, setConfirmClearLogsModal] = useState(false);
 
   // PIN Security Gate State (Required before exposing Supabase, System & Export controls)
   const [isPinUnlocked, setIsPinUnlocked] = useState<boolean>(false);
@@ -439,15 +447,12 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
   // Execute Restore
   const handleExecuteRestore = () => {
     if (!restoreContent) return;
-    if (
-      !window.confirm(
-        `Konfirmasi pemulihan database cadangan? Mode: ${
-          restoreMode === 'overwrite' ? 'GANTI TOTAL (OVERWRITE)' : 'GABUNGKAN (MERGE)'
-        }. Lanjutkan?`
-      )
-    ) {
-      return;
-    }
+    setConfirmRestoreModal(true);
+  };
+
+  const confirmExecuteRestore = () => {
+    setConfirmRestoreModal(false);
+    if (!restoreContent) return;
 
     const res = db.restoreBackupJSON(restoreContent, restoreMode);
     if (res.success) {
@@ -479,11 +484,14 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
 
   // Clear Activity Logs
   const handleClearLogs = () => {
-    if (window.confirm('Bersihkan seluruh riwayat log audit aktivitas sistem?')) {
-      db.clearActivityLogs();
-      showToast('Seluruh riwayat log aktivitas telah dibersihkan.');
-      loadData();
-    }
+    setConfirmClearLogsModal(true);
+  };
+
+  const confirmClearLogs = () => {
+    setConfirmClearLogsModal(false);
+    db.clearActivityLogs();
+    showToast('Seluruh riwayat log aktivitas telah dibersihkan.');
+    loadData();
   };
 
   // WhatsApp Blast Summary Generator
@@ -555,6 +563,27 @@ _Generated via HARA TRAINING & OPERATIONS System_
   // Sub Tab Config
   const SUB_TABS = [
     {
+      id: 'accounts' as SistemSubTab,
+      label: 'Manajemen Akun',
+      icon: Users,
+      badge: `${db.getTable('app_users').length} Akun`,
+      desc: 'Tambah akun, atur role/status, & reset sandi live ke Supabase',
+    },
+    {
+      id: 'settings' as SistemSubTab,
+      label: 'Konfigurasi Sistem & Bobot',
+      icon: Sliders,
+      badge: 'Bobot 100%',
+      desc: 'Atur bobot asesmen, passing grade, & metadata perusahaan',
+    },
+    {
+      id: 'supabase' as SistemSubTab,
+      label: 'Supabase Cloud Database',
+      icon: Database,
+      badge: sbStatus === 'connected' ? 'Aktif' : 'Konfigurasi',
+      desc: 'Sinkronisasi real-time multi-cabang, skema SQL, & migrasi',
+    },
+    {
       id: 'export' as SistemSubTab,
       label: 'Pusat Ekspor Data & CSV',
       icon: FileSpreadsheet,
@@ -567,20 +596,6 @@ _Generated via HARA TRAINING & OPERATIONS System_
       icon: Database,
       badge: 'JSON Backup',
       desc: 'Ekspor database penuh, impor cadangan, & reset sistem',
-    },
-    {
-      id: 'supabase' as SistemSubTab,
-      label: 'Supabase Cloud Database',
-      icon: Database,
-      badge: sbStatus === 'connected' ? 'Aktif' : 'Konfigurasi',
-      desc: 'Sinkronisasi real-time multi-cabang, skema SQL, & migrasi',
-    },
-    {
-      id: 'settings' as SistemSubTab,
-      label: 'Konfigurasi Sistem & Bobot',
-      icon: Sliders,
-      badge: 'Bobot 100%',
-      desc: 'Atur bobot asesmen, passing grade, & metadata perusahaan',
     },
     {
       id: 'diagnostics' as SistemSubTab,
@@ -776,6 +791,18 @@ _Generated via HARA TRAINING & OPERATIONS System_
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
         >
+      {/* ========================================================================= */}
+      {/* 0. MANAJEMEN AKUN PENGGUNA (LIVE SUPABASE SYNC) */}
+      {/* ========================================================================= */}
+      {activeTab === 'accounts' && (
+        <AccountManagementSection
+          currentUser={currentUser}
+          onUserChanged={onUserChanged}
+          onNotify={showToast}
+          allowSwitchSession={false}
+        />
+      )}
+
       {/* ========================================================================= */}
       {/* A. PUSAT EKSPOR MULTI-FORMAT (CSV, TEMPLATE CETAK, WHATSAPP BLAST) */}
       {/* ========================================================================= */}
@@ -2453,6 +2480,31 @@ CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) W
       )}
         </motion.div>
       </AnimatePresence>
+
+      {/* In-App Confirmation Modals */}
+      <ConfirmModal
+        isOpen={confirmRestoreModal}
+        title="Konfirmasi Pemulihan Database"
+        message={`Lanjutkan pemulihan database cadangan dengan mode ${
+          restoreMode === 'overwrite' ? 'GANTI TOTAL (OVERWRITE)' : 'GABUNGKAN (MERGE)'
+        }?`}
+        confirmLabel="Ya, Pulihkan Data"
+        cancelLabel="Batal"
+        isDestructive={restoreMode === 'overwrite'}
+        onConfirm={confirmExecuteRestore}
+        onCancel={() => setConfirmRestoreModal(false)}
+      />
+
+      <ConfirmModal
+        isOpen={confirmClearLogsModal}
+        title="Bersihkan Riwayat Audit Log"
+        message="Seluruh riwayat log aktivitas sistem akan dihapus. Tindakan ini tidak dapat dibatalkan."
+        confirmLabel="Ya, Bersihkan Log"
+        cancelLabel="Batal"
+        isDestructive={true}
+        onConfirm={confirmClearLogs}
+        onCancel={() => setConfirmClearLogsModal(false)}
+      />
     </div>
   );
 };

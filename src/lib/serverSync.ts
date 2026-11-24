@@ -127,9 +127,14 @@ export async function initClientDataFromServer(): Promise<boolean> {
   isSyncing = true;
 
   try {
-    const res = await fetch('/api/db/init');
+    const res = await fetch(`/api/db/init?_t=${Date.now()}`, {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' },
+    });
     if (!res.ok) {
       isSyncing = false;
+      // Fallback langsung ke Supabase jika endpoint /api tidak tersedia
+      await pullAllFromSupabase().catch(() => {});
       return false;
     }
 
@@ -189,12 +194,16 @@ export async function initClientDataFromServer(): Promise<boolean> {
       ];
 
       for (const tableKey of tablesToSync) {
+        if (db.isTableRecentlyMutated(tableKey)) continue;
         const remoteTable = data[tableKey];
         if (Array.isArray(remoteTable)) {
           if (tableKey === 'app_users' && remoteTable.length > 0) {
-            db.setDirectLocalOnly('app_users', remoteTable);
-            db.notify('app_users');
-            anyTableChanged = true;
+            const localUsers = db.getTable<any>('app_users');
+            if (JSON.stringify(localUsers) !== JSON.stringify(remoteTable)) {
+              db.setDirectLocalOnly('app_users', remoteTable);
+              db.notify('app_users');
+              anyTableChanged = true;
+            }
             continue;
           }
 
@@ -214,8 +223,8 @@ export async function initClientDataFromServer(): Promise<boolean> {
           }
 
           const localTable = db.getTable<any>(tableKey);
-          if (json.supabaseConnected && remoteTable.length > 0) {
-            // Saat Supabase live terhubung, jadikan snapshot cloud sebagai sumber utama agar edit/hapus antar web (termasuk haratrsystem.site) langsung sinkron
+          if (json.supabaseConnected) {
+            // Saat Supabase live terhubung, jadikan data cloud sebagai sumber otoritatif (termasuk array kosong saat semua baris dihapus)
             const localStr = JSON.stringify(localTable);
             const remoteStr = JSON.stringify(remoteTable);
             if (localStr !== remoteStr) {
@@ -244,15 +253,28 @@ export async function initClientDataFromServer(): Promise<boolean> {
 
       // Periksa tabel lain yang ada di server store
       for (const [key, val] of Object.entries(data)) {
-        if (!key.startsWith('_') && !tablesToSync.includes(key) && Array.isArray(val) && val.length > 0) {
+        if (!key.startsWith('_') && !tablesToSync.includes(key) && Array.isArray(val) && !db.isTableRecentlyMutated(key)) {
           const localTable = db.getTable<any>(key);
-          const { merged, changed } = mergeRecords(localTable, val, key);
-          if (changed) {
-            db.setDirectLocalOnly(key, merged);
-            db.notify(key);
-            anyTableChanged = true;
+          if (json.supabaseConnected) {
+            if (JSON.stringify(localTable) !== JSON.stringify(val)) {
+              db.setDirectLocalOnly(key, val);
+              db.notify(key);
+              anyTableChanged = true;
+            }
+          } else if (val.length > 0) {
+            const { merged, changed } = mergeRecords(localTable, val, key);
+            if (changed) {
+              db.setDirectLocalOnly(key, merged);
+              db.notify(key);
+              anyTableChanged = true;
+            }
           }
         }
+      }
+
+      // Jika server tidak terhubung ke Supabase, tarik langsung dari Supabase via browser client
+      if (!json.supabaseConnected) {
+        await pullAllFromSupabase().catch(() => {});
       }
 
       // 3. Auto-bootstrap sekali per sesi bila ada tabel master/operasional yang kosong di server tetapi ada di klien
@@ -280,7 +302,8 @@ export async function initClientDataFromServer(): Promise<boolean> {
       return anyTableChanged;
     }
   } catch (err) {
-    // Server fetch warning (offline mode fallback)
+    // Fallback langsung ke Supabase saat server proxy tidak terjangkau (misal static build)
+    await pullAllFromSupabase().catch(() => {});
   }
 
   isSyncing = false;
@@ -338,32 +361,46 @@ export async function saveCentralSupabaseConfig(url: string, anonKey: string): P
  * Jalankan polling otomatis (setiap 2.5 detik dan saat aplikasi dibuka/fokus)
  * Menjamin perubahan yang diinput di HP 1 langsung muncul di HP 2 secara otomatis.
  */
-export function startAutoSyncPolling(intervalMs: number = 2500): () => void {
+export function startAutoSyncPolling(intervalMs: number = 4000): () => void {
+  const runCycle = () => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    initClientDataFromServer().catch(() => {
+      pullAllFromSupabase().catch(() => {});
+    });
+  };
+
   // 1. Sinkronkan langsung saat pertama kali dipanggil
-  initClientDataFromServer().catch(() => {});
+  runCycle();
 
   // 2. Jalankan polling berkala
-  const timer = setInterval(() => {
-    initClientDataFromServer().catch(() => {});
-  }, intervalMs);
+  const timer = setInterval(runCycle, intervalMs);
 
-  // 3. Sinkronkan seketika saat window/tab kembali aktif (fokus)
+  // 3. Sinkronkan seketika saat window/tab kembali aktif (fokus / online)
   const onFocus = () => {
     initClientDataFromServer().catch(() => {});
+    pullAllFromSupabase().catch(() => {});
   };
 
   const onVisibilityChange = () => {
     if (!document.hidden) {
       initClientDataFromServer().catch(() => {});
+      pullAllFromSupabase().catch(() => {});
     }
   };
 
+  const onOnline = () => {
+    initClientDataFromServer().catch(() => {});
+    pullAllFromSupabase().catch(() => {});
+  };
+
   window.addEventListener('focus', onFocus);
+  window.addEventListener('online', onOnline);
   document.addEventListener('visibilitychange', onVisibilityChange);
 
   return () => {
     clearInterval(timer);
     window.removeEventListener('focus', onFocus);
+    window.removeEventListener('online', onOnline);
     document.removeEventListener('visibilitychange', onVisibilityChange);
   };
 }

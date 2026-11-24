@@ -921,7 +921,12 @@ export function App() {
           )}
 
           {currentTab === 'settings' && (
-            <SistemDanEksporView initialSubTab="settings" onNavigateToTab={setCurrentTab} />
+            <SistemDanEksporView
+              initialSubTab="settings"
+              onNavigateToTab={setCurrentTab}
+              currentUser={currentUser}
+              onUserChanged={refreshAppData}
+            />
           )}
 
           {currentTab === 'bantuan' && <BantuanView />}

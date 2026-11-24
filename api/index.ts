@@ -8,6 +8,9 @@ import {
   handleDbAutoProvision,
   handleAuthLogin,
   handleAuthChangePassword,
+  handleAuthUsersGet,
+  handleAuthUsersUpsert,
+  handleAuthUsersDelete,
   handleSyncSpreadsheet,
   handleWebhookAutoSync,
   handleWebhookScript,
@@ -87,6 +90,11 @@ export default async function handler(req: any, res: any) {
       break;
     case 'auth/change-password':
       if (method === 'POST') return handleAuthChangePassword(req, res);
+      break;
+    case 'auth/users':
+      if (method === 'GET') return handleAuthUsersGet(req, res);
+      if (method === 'POST') return handleAuthUsersUpsert(req, res);
+      if (method === 'DELETE') return handleAuthUsersDelete(req, res);
       break;
     case 'sync/spreadsheet':
       if (method === 'POST') return handleSyncSpreadsheet(req, res);

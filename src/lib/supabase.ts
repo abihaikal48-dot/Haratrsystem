@@ -672,8 +672,12 @@ export async function syncRowToSupabase(tableName: string, row: any): Promise<vo
   const targetTable = validTableMap[tableName];
 
   try {
-    // 1. Simpan ke app_store (canonical + sync_ key) agar selalu selaras dengan haratrsystem.site
-    const fullTableData = db.getTable(tableName);
+    // 1. Simpan ke app_store (canonical + sync_ key) agar selalu selaras antar device
+    const rawTableData = db.getTable<any>(tableName);
+    const fullTableData =
+      tableName === 'app_users' || tableName === 'users'
+        ? rawTableData.map(({ password_hash: _ph, password: _pw, ...rest }) => rest)
+        : rawTableData;
     const nowIso = new Date().toISOString();
     const { error: storeErr } = await supabase.from('app_store').upsert(
       [
@@ -687,7 +691,6 @@ export async function syncRowToSupabase(tableName: string, row: any): Promise<vo
     }
 
     // 2. Simpan juga ke structured table jika didukung dengan sanitasi kolom
-    // Kecualikan 'app_users' dari direct table upsert di client karena dilindungi kebijakan RLS
     if (targetTable && targetTable !== 'app_users' && row) {
       const sanitized = sanitizeRecordForTable(targetTable, row);
       const { error } = await supabase.from(targetTable).upsert(sanitized, { onConflict: 'id' });
@@ -750,7 +753,11 @@ export async function deleteRowFromSupabase(tableName: string, id: string): Prom
       await supabase.from(targetTable).delete().eq('id', id);
     }
     // Update snapshot di app_store (canonical + sync_ key)
-    const fullTableData = db.getTable(tableName);
+    const rawTableData = db.getTable<any>(tableName);
+    const fullTableData =
+      tableName === 'app_users' || tableName === 'users'
+        ? rawTableData.map(({ password_hash: _ph, password: _pw, ...rest }) => rest)
+        : rawTableData;
     const nowIso = new Date().toISOString();
     await supabase.from('app_store').upsert(
       [
@@ -873,8 +880,9 @@ export async function autoSeedSupabaseIfEmpty(): Promise<{
 }
 
 /**
- * Menarik (pull) data terbaru dari Supabase ke aplikasi (authoritative merge).
- * Supabase adalah Primary Database Cloud: data cloud diselaraskan ke local cache.
+ * Menarik (pull) data terbaru dari Supabase ke aplikasi secara otoritatif antar perangkat.
+ * Menghormati local write guard agar edit lokal tidak tertimpa saat masih in-flight,
+ * dan menerapkan penambahan/perubahan/penghapusan dari perangkat lain secara akurat.
  */
 export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRecords: number }> {
   const supabase = getSupabase();
@@ -882,66 +890,37 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
 
   try {
     let total = 0;
+    const changedTables = new Set<string>();
 
-    // Helper untuk merge array data secara cerdas berbasis 'id' (Safe Merge Anti-Reset)
-    const mergeTableData = (tableKey: string, remoteData: any[]) => {
-      if (!Array.isArray(remoteData) || remoteData.length === 0) return;
-      const rawLocal = db.getTable<any>(tableKey);
-      const localData = Array.isArray(rawLocal)
-        ? rawLocal
-        : rawLocal && typeof rawLocal === 'object'
-        ? [rawLocal]
-        : [];
-      const localMap = new Map<string, any>();
-      localData.forEach(item => {
-        if (item && item.id) localMap.set(String(item.id), item);
-      });
-
-      const seenIds = new Set<string>();
-      const mergedList: any[] = [];
-
-      // 1. Proses data dari Cloud Supabase
-      remoteData.forEach(remoteItem => {
-        if (!remoteItem || !remoteItem.id) {
-          if (remoteItem) mergedList.push(remoteItem);
-          return;
+    const applyIfChanged = (tableKey: string, nextValue: any[]) => {
+      if (db.isTableRecentlyMutated(tableKey)) return;
+      const sanitizedNext =
+        tableKey === 'app_users'
+          ? nextValue.map(({ password_hash: _ph, password: _pw, ...rest }) => ({
+              ...rest,
+              status_aktif:
+                rest.status_aktif === false || String(rest.status_aktif || '').toLowerCase() === 'nonaktif'
+                  ? 'Nonaktif'
+                  : 'Aktif',
+            }))
+          : nextValue;
+      const prev = db.getTable<any>(tableKey);
+      if (JSON.stringify(prev) !== JSON.stringify(sanitizedNext)) {
+        db.setDirectLocalOnly(tableKey, sanitizedNext);
+        changedTables.add(tableKey);
+        if (tableKey === 'penilaian_praktik_onboarding_produk') {
+          db.setDirectLocalOnly('penilaian_onboarding_rnd', sanitizedNext);
+          db.setDirectLocalOnly('penilaian_onboarding_tc', sanitizedNext);
+          changedTables.add('penilaian_onboarding_rnd');
         }
-        const strId = String(remoteItem.id);
-        seenIds.add(strId);
-        const localItem = localMap.get(strId);
-        if (localItem) {
-          const localTime = new Date(localItem.updated_at || localItem.created_at || 0).getTime();
-          const remoteTime = new Date(remoteItem.updated_at || remoteItem.created_at || 0).getTime();
-          if (localTime > remoteTime && localTime > 0) {
-            // Data lokal lebih baru: pertahankan lokal dan sync balik ke Supabase
-            mergedList.push({ ...remoteItem, ...localItem });
-            syncRecordToSupabase(tableKey, { ...remoteItem, ...localItem }).catch(() => {});
-          } else {
-            // Data cloud sama atau lebih baru
-            mergedList.push({ ...localItem, ...remoteItem });
-          }
-        } else {
-          mergedList.push(remoteItem);
-        }
-      });
-
-      // 2. Data lokal yang baru dibuat dan belum ada di cloud: wajib dipertahankan dan di-push ke Supabase
-      localData.forEach(localItem => {
-        if (localItem && localItem.id && !seenIds.has(String(localItem.id))) {
-          mergedList.push(localItem);
-          seenIds.add(String(localItem.id));
-          syncRecordToSupabase(tableKey, localItem).catch(() => {});
-        }
-      });
-
-      db.setDirectLocalOnly(tableKey, mergedList);
-      total += mergedList.length;
+      }
+      total += sanitizedNext.length;
     };
 
     // 1. Tarik dari app_store — kelompokkan berdasarkan key kanonis (hapus prefix sync_) dan ambil snapshot terbaru
-    const { data: storeData } = await supabase.from('app_store').select('*');
+    const { data: storeData, error: storeErr } = await supabase.from('app_store').select('*');
     const freshestSnapshots = new Map<string, { value: any; updatedAt: number; isCanonical: boolean }>();
-    if (storeData && storeData.length > 0) {
+    if (!storeErr && storeData && storeData.length > 0) {
       for (const item of storeData) {
         if (!item?.key) continue;
         const rawKey = String(item.key);
@@ -960,31 +939,26 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
       }
 
       for (const [cleanKey, entry] of freshestSnapshots.entries()) {
+        if (cleanKey === 'app_users') continue; // app_users diambil langsung dari tabel terstruktur di langkah 2
         if (Array.isArray(entry.value)) {
-          // Gunakan snapshot cloud terbaru sebagai sumber otoritatif agar sinkron penuh dengan haratrsystem.site
-          db.setDirectLocalOnly(cleanKey, entry.value);
-          if (cleanKey === 'penilaian_praktik_onboarding_produk') {
-            db.setDirectLocalOnly('penilaian_onboarding_rnd', entry.value);
-            db.setDirectLocalOnly('penilaian_onboarding_tc', entry.value);
-          }
-          total += entry.value.length;
+          applyIfChanged(cleanKey, entry.value);
         } else if (cleanKey === 'settings' && entry.value && typeof entry.value === 'object') {
-          db.setDirectLocalOnly('settings', [entry.value]);
-          total += 1;
+          applyIfChanged('settings', [entry.value]);
         }
       }
       setStatus('connected');
     }
 
-    // 2. Tarik tabel terstruktur utama hanya jika belum ada snapshot app_store
+    // 2. Tarik tabel terstruktur utama secara langsung (memastikan app_users & edit langsung di tabel Supabase selalu sinkron)
     const tablesToPull = [
+      'app_users',
       'penilaian_praktik_onboarding_produk',
       'onboarding_batches',
       'kru',
       'outlets',
       'bank_sop',
+      'bank_soal',
       'hasil_ujian_mingguan',
-      'app_users',
       'penilaian_sikap_kebersihan_kru',
       'penilaian_jobdesk_stasiun',
       'penilaian_tim_stasiun',
@@ -1001,29 +975,62 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
     ];
 
     for (const tbl of tablesToPull) {
+      if (db.isTableRecentlyMutated(tbl)) continue;
       try {
         const snapshot = freshestSnapshots.get(tbl);
         const { data, error } = await supabase.from(tbl).select('*').limit(1000);
-        const rawLocalTbl = db.getTable<any>(tbl);
-        const localData = Array.isArray(rawLocalTbl) ? rawLocalTbl : [];
-        if (!error && Array.isArray(data) && data.length > 0) {
-          if (!snapshot || !Array.isArray(snapshot.value) || snapshot.value.length === 0) {
-            mergeTableData(tbl, data);
-            if (tbl === 'penilaian_praktik_onboarding_produk') {
-              mergeTableData('penilaian_onboarding_rnd', data);
-              mergeTableData('penilaian_onboarding_tc', data);
+        if (!error && Array.isArray(data)) {
+          setStatus('connected');
+          if (tbl === 'app_users') {
+            if (data.length > 0) {
+              applyIfChanged('app_users', data);
+            } else if (snapshot && Array.isArray(snapshot.value) && snapshot.value.length > 0) {
+              applyIfChanged('app_users', snapshot.value);
+            }
+            continue;
+          }
+
+          const hydratedRows = data.map((r: any) =>
+            r?.raw_data && typeof r.raw_data === 'object' ? { ...r.raw_data, ...r } : r
+          );
+
+          if (!snapshot) {
+            // Tidak ada snapshot app_store: gunakan tabel terstruktur sebagai sumber otoritatif (tanpa membangkitkan baris yang sudah dihapus)
+            if (hydratedRows.length > 0) {
+              applyIfChanged(tbl, hydratedRows);
+            }
+          } else if (hydratedRows.length > 0) {
+            // Reconcile baris yang ditambahkan/diubah langsung di Supabase Table Editor setelah snapshot app_store
+            const baseList = Array.isArray(snapshot.value) ? [...snapshot.value] : [];
+            const newerRows = hydratedRows.filter((r: any) => {
+              const rTs = new Date(r.updated_at || r.created_at || 0).getTime();
+              return rTs > snapshot.updatedAt + 1500;
+            });
+            if (newerRows.length > 0) {
+              const mergedMap = new Map<string, any>();
+              baseList.forEach((item: any) => {
+                if (item?.id) mergedMap.set(String(item.id), item);
+              });
+              newerRows.forEach((item: any) => {
+                if (item?.id) {
+                  const prev = mergedMap.get(String(item.id));
+                  mergedMap.set(String(item.id), prev ? { ...prev, ...item } : item);
+                }
+              });
+              applyIfChanged(tbl, Array.from(mergedMap.values()));
             }
           }
-        } else if (!error && Array.isArray(data) && data.length === 0 && localData.length > 0 && !snapshot) {
-          syncTableToSupabase(tbl, localData).catch(() => {});
         }
       } catch {
         // Table mungkin belum dibuat via script SQL; app_store bertindak sebagai fallback
       }
     }
 
-    // Trigger update untuk seluruh komponen UI
-    db.notify('*');
+    // Trigger update untuk seluruh komponen UI yang terpengaruh
+    if (changedTables.size > 0) {
+      changedTables.forEach((t) => db.notify(t));
+      db.notify('*');
+    }
 
     return { success: true, totalRecords: total };
   } catch (err) {
@@ -1061,10 +1068,15 @@ export function initSupabaseRealtimeSync(): () => void {
           const newRec = payload.new as any;
           if (newRec && newRec.key && Array.isArray(newRec.value)) {
             const cleanKey = String(newRec.key).replace(/^sync_/, '');
-            db.setDirectLocalOnly(cleanKey, newRec.value);
+            if (db.isTableRecentlyMutated(cleanKey)) return;
+            const nextList =
+              cleanKey === 'app_users'
+                ? newRec.value.map(({ password_hash: _ph, password: _pw, ...rest }: any) => rest)
+                : newRec.value;
+            db.setDirectLocalOnly(cleanKey, nextList);
             if (cleanKey === 'penilaian_praktik_onboarding_produk') {
-              db.setDirectLocalOnly('penilaian_onboarding_rnd', newRec.value);
-              db.setDirectLocalOnly('penilaian_onboarding_tc', newRec.value);
+              db.setDirectLocalOnly('penilaian_onboarding_rnd', nextList);
+              db.setDirectLocalOnly('penilaian_onboarding_tc', nextList);
             }
             db.notify(cleanKey);
             db.notify('*');
@@ -1072,15 +1084,33 @@ export function initSupabaseRealtimeSync(): () => void {
           return;
         }
 
+        if (db.isTableRecentlyMutated(table)) return;
+
         // Tangani perubahan row pada table spesifik
         if (eventType === 'INSERT' || eventType === 'UPDATE') {
-          const row = payload.new;
-          if (row && (row as any).id) {
-            const rawList = db.getTable(table);
+          const rawRow = payload.new as any;
+          if (rawRow && rawRow.id) {
+            const row =
+              table === 'app_users'
+                ? (() => {
+                    const { password_hash: _ph, password: _pw, ...rest } = rawRow;
+                    return {
+                      ...rest,
+                      status_aktif:
+                        rest.status_aktif === false || String(rest.status_aktif || '').toLowerCase() === 'nonaktif'
+                          ? 'Nonaktif'
+                          : 'Aktif',
+                    };
+                  })()
+                : rawRow?.raw_data && typeof rawRow.raw_data === 'object'
+                ? { ...rawRow.raw_data, ...rawRow }
+                : rawRow;
+
+            const rawList = db.getTable<any>(table);
             const list = Array.isArray(rawList) ? [...rawList] : [];
-            const idx = list.findIndex((item: any) => item.id === (row as any).id);
+            const idx = list.findIndex((item: any) => item.id === row.id);
             if (idx >= 0) {
-              list[idx] = row;
+              list[idx] = { ...list[idx], ...row };
             } else {
               list.unshift(row);
             }
@@ -1095,7 +1125,7 @@ export function initSupabaseRealtimeSync(): () => void {
         } else if (eventType === 'DELETE') {
           const oldRow = payload.old;
           if (oldRow && (oldRow as any).id) {
-            const rawList = db.getTable(table);
+            const rawList = db.getTable<any>(table);
             const list = Array.isArray(rawList) ? rawList : [];
             const filtered = list.filter((item: any) => item.id !== (oldRow as any).id);
             db.setDirectLocalOnly(table, filtered);
@@ -1137,28 +1167,37 @@ export async function syncTableToSupabase(tableName: string, data: any[]): Promi
   if (!supabase) return false;
 
   try {
-    // 1. Simpan ke app_store key-value
-    await supabase.from('app_store').upsert({
-      key: tableName,
-      value: data,
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'key' });
+    const nowIso = new Date().toISOString();
+    const safeStoreData =
+      tableName === 'app_users' || tableName === 'users'
+        ? data.map(({ password_hash: _ph, password: _pw, ...rest }) => rest)
+        : data;
 
-    // 2. Simpan juga ke structured table jika ada dan data berupa array (kecualikan app_users karena dilindungi RLS)
+    // 1. Simpan ke app_store key-value (canonical + sync_ key agar selalu selaras antar device)
+    await supabase.from('app_store').upsert(
+      [
+        { key: tableName, value: safeStoreData, updated_at: nowIso },
+        { key: `sync_${tableName}`, value: safeStoreData, updated_at: nowIso },
+      ],
+      { onConflict: 'key' }
+    );
+
+    // 2. Simpan juga ke structured table jika ada dan data berupa array (kecualikan app_users karena dikelola dedicated account sync)
     const validTables = new Set([
       'outlets', 'kru', 'bank_sop', 'bank_soal', 'hasil_ujian_mingguan',
       'onboarding_batches', 'penilaian_praktik_onboarding_produk',
       'penilaian_sikap_kebersihan_kru', 'penilaian_jobdesk_stasiun',
-      'penugasan_trainer', 'attitude_hara', 'tna', 'rencana_training',
-      'observasi_lapangan', 'coaching_log', 'gap_analysis', 'kartu_keluhan',
-      'talent_tracker', 'ojt_monitoring'
+      'penilaian_tim_stasiun', 'penugasan_trainer', 'attitude_hara',
+      'tna', 'rencana_training', 'observasi_lapangan', 'coaching_log',
+      'gap_analysis', 'kartu_keluhan', 'talent_tracker', 'ojt_monitoring'
     ]);
 
     if (validTables.has(tableName) && Array.isArray(data) && data.length > 0) {
+      const sanitizedRows = data.map((item) => sanitizeRecordForTable(tableName, item));
       const chunks: any[][] = [];
       const chunkSize = 50;
-      for (let i = 0; i < data.length; i += chunkSize) {
-        chunks.push(data.slice(i, i + chunkSize));
+      for (let i = 0; i < sanitizedRows.length; i += chunkSize) {
+        chunks.push(sanitizedRows.slice(i, i + chunkSize));
       }
       for (const chunk of chunks) {
         const { error } = await supabase.from(tableName).upsert(chunk, { onConflict: 'id' });
@@ -1182,20 +1221,27 @@ export async function syncTableToSupabase(tableName: string, data: any[]): Promi
 
 /**
  * Sinkronkan record data secara otomatis dan instan ke Supabase.
- * Mengutamakan snapshot ke app_store dan upsert tersanitasi ke tabel terstruktur.
+ * Mengutamakan snapshot ke app_store (canonical + sync_ key) dan upsert tersanitasi ke tabel terstruktur.
  */
 export async function syncRecordToSupabase(table: string, record: any): Promise<boolean> {
   const supabase = getSupabase();
   if (!supabase || !record) return false;
 
   try {
-    // 1. Selalu perbarui snapshot tabel di app_store terlebih dahulu (Zero schema error)
-    const currentList = db.getTable(table);
-    await supabase.from('app_store').upsert({
-      key: table,
-      value: currentList,
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'key' });
+    // 1. Selalu perbarui snapshot tabel di app_store (canonical + sync_ key) terlebih dahulu
+    const currentList = db.getTable<any>(table);
+    const safeStoreList =
+      table === 'app_users' || table === 'users'
+        ? currentList.map(({ password_hash: _ph, password: _pw, ...rest }) => rest)
+        : currentList;
+    const nowIso = new Date().toISOString();
+    await supabase.from('app_store').upsert(
+      [
+        { key: table, value: safeStoreList, updated_at: nowIso },
+        { key: `sync_${table}`, value: safeStoreList, updated_at: nowIso },
+      ],
+      { onConflict: 'key' }
+    );
 
     // 2. Simpan juga ke structured table jika didukung dengan sanitasi kolom
     const validTableMap: Record<string, string> = {
@@ -1224,13 +1270,13 @@ export async function syncRecordToSupabase(table: string, record: any): Promise<
       penilaian_onboarding_tc: 'penilaian_praktik_onboarding_produk',
       penilaian_sikap_kebersihan_kru: 'penilaian_sikap_kebersihan_kru',
       penilaian_jobdesk_stasiun: 'penilaian_jobdesk_stasiun',
+      penilaian_tim_stasiun: 'penilaian_tim_stasiun',
       penugasan_trainer: 'penugasan_trainer',
       attitude_hara: 'attitude_hara',
       bank_sop_products: 'bank_sop',
     };
 
     const targetTable = validTableMap[table] || table;
-    // Kecualikan 'app_users' dari direct table upsert di client karena dilindungi kebijakan RLS
     if (targetTable !== 'app_users') {
       const sanitized = sanitizeRecordForTable(targetTable, record);
       const { error } = await supabase.from(targetTable).upsert(sanitized, { onConflict: 'id' });
@@ -1537,12 +1583,19 @@ export async function deleteRecordFromSupabase(table: string, id: string): Promi
 
   try {
     await supabase.from(table).delete().eq('id', id);
-    const currentList = db.getTable(table);
-    await supabase.from('app_store').upsert({
-      key: table,
-      value: currentList,
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'key' });
+    const rawList = db.getTable<any>(table);
+    const currentList =
+      table === 'app_users' || table === 'users'
+        ? rawList.map(({ password_hash: _ph, password: _pw, ...rest }) => rest)
+        : rawList;
+    const nowIso = new Date().toISOString();
+    await supabase.from('app_store').upsert(
+      [
+        { key: table, value: currentList, updated_at: nowIso },
+        { key: `sync_${table}`, value: currentList, updated_at: nowIso },
+      ],
+      { onConflict: 'key' }
+    );
     return true;
   } catch (e) {
     console.warn(`[Supabase Auto-Sync] Gagal menghapus dari ${table}:`, e);
@@ -1967,10 +2020,11 @@ export async function signInWithSupabaseAuth(
   const nowIso = new Date().toISOString();
 
   // 1. PRIORITAS UTAMA: Autentikasi langsung melalui backend (/api/auth/login)
-  //    Server membaca tabel live public.app_users & Supabase Auth via Service Role Key (bebas blokir RLS)
+  //    Server membaca tabel live public.app_users terlebih dahulu (bebas cache & langsung membaca edit tabel Supabase)
   try {
     const authRes = await fetch('/api/auth/login', {
       method: 'POST',
+      cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ identifier: inputId, password: inputPass }),
     });
@@ -2002,11 +2056,63 @@ export async function signInWithSupabaseAuth(
       };
     }
   } catch {
-    // Hanya lanjut fallback di bawah jika server API benar-benar tidak terjangkau (jaringan offline)
+    // Lanjut fallback langsung ke Supabase jika route /api tidak tersedia (hosting statis)
   }
 
-  // 2. Fallback langsung ke Supabase Auth (khusus jika hosting statis tanpa route /api)
+  // 2. Fallback langsung ke tabel live public.app_users di Supabase (membaca perubahan password tabel seketika!)
   const supabase = getSupabase();
+  if (supabase) {
+    try {
+      const { data: liveUsers, error: tableErr } = await supabase.from('app_users').select('*');
+      if (!tableErr && Array.isArray(liveUsers) && liveUsers.length > 0) {
+        const matched = liveUsers.find((u: any) => {
+          const em = String(u.email || '').trim().toLowerCase();
+          const un = String(u.username || '').trim().toLowerCase();
+          const id = String(u.id || '').trim().toLowerCase();
+          return em === inputId || un === inputId || id === `usr-${inputId}` || id === inputId;
+        });
+
+        if (!matched) {
+          return {
+            success: false,
+            message: 'Akun dengan email/username tersebut tidak ditemukan pada tabel app_users Supabase.',
+          };
+        }
+
+        if (matched.status_aktif === false || String(matched.status_aktif || '').toLowerCase() === 'nonaktif') {
+          return {
+            success: false,
+            message: 'Akun ini berstatus Nonaktif di Supabase. Hubungi Administrator HQ.',
+          };
+        }
+
+        const dbPass = String(matched.password_hash ?? matched.password ?? '').trim();
+        if (dbPass) {
+          if (inputPass !== dbPass) {
+            return {
+              success: false,
+              message: 'Kata sandi tidak sesuai dengan tabel app_users di Supabase.',
+            };
+          }
+          return {
+            success: true,
+            user: {
+              id: matched.id,
+              nama: matched.nama,
+              email: matched.email,
+              role: matched.role || 'Trainer',
+              kode_outlet: matched.kode_outlet || 'Kantor Lempongsari',
+              status_aktif: 'Aktif',
+              created_at: matched.created_at || nowIso,
+            },
+            authProvider: 'supabase_table',
+          };
+        }
+      }
+    } catch {}
+  }
+
+  // 3. Fallback terakhir: Supabase Auth (hanya jika tabel app_users tidak terbaca / password_hash kosong)
   const masterMatch = MASTER_STAFF_REGISTRY.find(
     (s) => s.email.toLowerCase() === inputId || s.username.toLowerCase() === inputId
   );
@@ -2050,7 +2156,7 @@ export async function signInWithSupabaseAuth(
 
   return {
     success: false,
-    message: 'Kata sandi tidak sesuai dengan Supabase Auth. Periksa kembali email dan kata sandi Anda.',
+    message: 'Kata sandi tidak sesuai dengan Supabase. Periksa kembali email dan kata sandi Anda.',
   };
 }
 
@@ -2068,6 +2174,7 @@ export async function changePasswordWithSupabaseAuth(
   try {
     const apiRes = await fetch('/api/auth/change-password', {
       method: 'POST',
+      cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ identifier: targetIdClean, oldPass, newPass }),
     });
@@ -2096,7 +2203,7 @@ export async function changePasswordWithSupabaseAuth(
         );
 
         if (matchedUser) {
-          const currentCloudPass = String(matchedUser.password_hash ?? '').trim();
+          const currentCloudPass = String(matchedUser.password_hash ?? matchedUser.password ?? '').trim();
           let verified = Boolean(currentCloudPass) && oldPass === currentCloudPass;
           if (!verified && matchedUser.email) {
             const { error: checkAuthErr } = await supabase.auth.signInWithPassword({
@@ -2122,6 +2229,227 @@ export async function changePasswordWithSupabaseAuth(
   }
 
   return { success: false, message: 'Server tidak terjangkau saat mengubah kata sandi.' };
+}
+
+export interface CloudAccountPayload {
+  id?: string;
+  nama: string;
+  email: string;
+  username?: string;
+  role: string;
+  kode_outlet?: string;
+  status_aktif?: 'Aktif' | 'Nonaktif';
+  password?: string;
+}
+
+/**
+ * Mengambil daftar akun live langsung dari Supabase (tabel public.app_users) tanpa mengekspos kata sandi.
+ */
+export async function fetchAccountsFromCloud(): Promise<{
+  success: boolean;
+  users: any[];
+  source: 'api_backend' | 'supabase_table' | 'local_cache';
+  message?: string;
+}> {
+  // 1. Coba melalui backend /api/auth/users
+  try {
+    const res = await fetch(`/api/auth/users?_t=${Date.now()}`, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.success && Array.isArray(data.users)) {
+        db.setDirectLocalOnly('app_users', data.users);
+        db.notify('app_users');
+        return { success: true, users: data.users, source: 'api_backend' };
+      }
+    }
+  } catch {}
+
+  // 2. Fallback langsung ke Supabase client
+  const supabase = getSupabase();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase.from('app_users').select('*').order('created_at', { ascending: true });
+      if (!error && Array.isArray(data)) {
+        const safeUsers = data.map(({ password_hash: _ph, password: _pw, ...rest }: any) => ({
+          ...rest,
+          status_aktif:
+            rest.status_aktif === false || String(rest.status_aktif || '').toLowerCase() === 'nonaktif'
+              ? 'Nonaktif'
+              : 'Aktif',
+        }));
+        db.setDirectLocalOnly('app_users', safeUsers);
+        db.notify('app_users');
+        return { success: true, users: safeUsers, source: 'supabase_table' };
+      }
+      if (error) {
+        return {
+          success: false,
+          users: db.getTable('app_users'),
+          source: 'local_cache',
+          message: error.message,
+        };
+      }
+    } catch {}
+  }
+
+  return { success: false, users: db.getTable('app_users'), source: 'local_cache' };
+}
+
+/**
+ * Menambah atau memperbarui akun (termasuk reset/ganti password) langsung ke tabel public.app_users Supabase.
+ */
+export async function saveAccountToCloud(payload: CloudAccountPayload): Promise<{
+  success: boolean;
+  message: string;
+  user?: any;
+}> {
+  db.markTableMutated('app_users');
+
+  // 1. Prioritas utama: lewat /api/auth/users
+  try {
+    const res = await fetch('/api/auth/users', {
+      method: 'POST',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) {
+      if (Array.isArray(data.users)) {
+        db.setDirectLocalOnly('app_users', data.users);
+        db.notify('app_users');
+      } else {
+        await fetchAccountsFromCloud();
+      }
+      return { success: true, message: data.message || 'Akun berhasil disimpan ke Supabase.', user: data.user };
+    }
+    if (res.status === 400 || res.status === 403 || res.status === 409) {
+      return { success: false, message: data.message || 'Validasi data akun gagal.' };
+    }
+  } catch {}
+
+  // 2. Fallback langsung ke tabel public.app_users Supabase (hosting statis)
+  const supabase = getSupabase();
+  if (!supabase) {
+    return { success: false, message: 'Koneksi Supabase belum aktif.' };
+  }
+
+  try {
+    const nowIso = new Date().toISOString();
+    const targetId = payload.id || `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const cleanEmail = payload.email.trim().toLowerCase();
+    const cleanUsername =
+      (payload.username || '').trim().toLowerCase() || cleanEmail.split('@')[0].replace(/[^a-z0-9._-]/g, '');
+    const isActive = payload.status_aktif !== 'Nonaktif';
+
+    const row: Record<string, any> = {
+      id: targetId,
+      nama: payload.nama.trim(),
+      email: cleanEmail,
+      username: cleanUsername,
+      role: payload.role,
+      kode_outlet: (payload.kode_outlet || 'Kantor Lempongsari').trim(),
+      status_aktif: isActive,
+      updated_at: nowIso,
+    };
+    if (!payload.id) row.created_at = nowIso;
+    if (payload.password && payload.password.trim()) {
+      row.password_hash = payload.password.trim();
+    }
+
+    let upsertErr: any = null;
+    {
+      const { error } = await supabase.from('app_users').upsert(row, { onConflict: 'id' });
+      if (error && (error.code === '22P02' || String(error.message || '').toLowerCase().includes('boolean'))) {
+        const retry = await supabase
+          .from('app_users')
+          .upsert({ ...row, status_aktif: isActive ? 'Aktif' : 'Nonaktif' }, { onConflict: 'id' });
+        upsertErr = retry.error;
+      } else {
+        upsertErr = error;
+      }
+    }
+
+    if (upsertErr) {
+      return { success: false, message: `Gagal menyimpan ke Supabase: ${upsertErr.message}` };
+    }
+
+    const refreshed = await fetchAccountsFromCloud();
+    // Mirror sanitized users to app_store
+    if (refreshed.users.length > 0) {
+      await supabase.from('app_store').upsert(
+        [
+          { key: 'app_users', value: refreshed.users, updated_at: nowIso },
+          { key: 'sync_app_users', value: refreshed.users, updated_at: nowIso },
+        ],
+        { onConflict: 'key' }
+      );
+    }
+
+    return {
+      success: true,
+      message: payload.id
+        ? 'Perubahan akun berhasil disimpan ke Supabase.'
+        : 'Akun baru berhasil ditambahkan ke Supabase.',
+    };
+  } catch (err: any) {
+    return { success: false, message: err?.message || 'Gagal menyimpan akun ke Supabase.' };
+  }
+}
+
+/**
+ * Menghapus akun langsung dari Supabase (public.app_users + app_store).
+ */
+export async function deleteAccountFromCloud(userId: string): Promise<{ success: boolean; message: string }> {
+  db.markTableMutated('app_users');
+
+  // 1. Prioritas utama: lewat /api/auth/users
+  try {
+    const res = await fetch('/api/auth/users', {
+      method: 'DELETE',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: userId }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) {
+      if (Array.isArray(data.users)) {
+        db.setDirectLocalOnly('app_users', data.users);
+        db.notify('app_users');
+      } else {
+        await fetchAccountsFromCloud();
+      }
+      return { success: true, message: data.message || 'Akun berhasil dihapus dari Supabase.' };
+    }
+    if (res.status === 400 || res.status === 404) {
+      return { success: false, message: data.message || 'Gagal menghapus akun.' };
+    }
+  } catch {}
+
+  // 2. Fallback langsung ke Supabase client
+  const supabase = getSupabase();
+  if (!supabase) {
+    return { success: false, message: 'Koneksi Supabase belum aktif.' };
+  }
+
+  try {
+    const { error } = await supabase.from('app_users').delete().eq('id', userId);
+    if (error) {
+      return { success: false, message: `Gagal menghapus akun di Supabase: ${error.message}` };
+    }
+    const refreshed = await fetchAccountsFromCloud();
+    const nowIso = new Date().toISOString();
+    await supabase.from('app_store').upsert(
+      [
+        { key: 'app_users', value: refreshed.users, updated_at: nowIso },
+        { key: 'sync_app_users', value: refreshed.users, updated_at: nowIso },
+      ],
+      { onConflict: 'key' }
+    );
+    return { success: true, message: 'Akun berhasil dihapus dari Supabase.' };
+  } catch (err: any) {
+    return { success: false, message: err?.message || 'Gagal menghapus akun.' };
+  }
 }
 
 export async function signOutSupabaseAuth(): Promise<void> {

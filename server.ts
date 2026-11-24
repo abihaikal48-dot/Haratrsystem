@@ -14,6 +14,9 @@ import {
   handleDbAutoProvision,
   handleAuthLogin,
   handleAuthChangePassword,
+  handleAuthUsersGet,
+  handleAuthUsersUpsert,
+  handleAuthUsersDelete,
   handleSyncSpreadsheet,
   handleWebhookAutoSync,
   handleWebhookScript,
@@ -44,6 +47,9 @@ app.post('/api/db/bootstrap', (req, res) => handleDbBootstrap(req, res));
 app.post('/api/db/auto-provision', (req, res) => handleDbAutoProvision(req, res));
 app.post('/api/auth/login', (req, res) => handleAuthLogin(req, res));
 app.post('/api/auth/change-password', (req, res) => handleAuthChangePassword(req, res));
+app.get('/api/auth/users', (req, res) => handleAuthUsersGet(req, res));
+app.post('/api/auth/users', (req, res) => handleAuthUsersUpsert(req, res));
+app.delete('/api/auth/users', (req, res) => handleAuthUsersDelete(req, res));
 app.post('/api/sync/spreadsheet', (req, res) => handleSyncSpreadsheet(req, res));
 app.post('/api/webhook/auto-sync', (req, res) => handleWebhookAutoSync(req, res));
 app.get('/api/webhook/script', (req, res) => handleWebhookScript(req, res));

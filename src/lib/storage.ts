@@ -3435,6 +3435,32 @@ class StorageDatabase {
     }
   }
 
+  private recentLocalMutations: Map<string, number> = new Map();
+
+  public markTableMutated(tableName: string): void {
+    const now = Date.now();
+    const clean = String(tableName || '').toLowerCase();
+    this.recentLocalMutations.set(clean, now);
+    this.recentLocalMutations.set(this.mapKey(clean), now);
+    if (
+      clean === 'penilaian_praktik_onboarding_produk' ||
+      clean === 'penilaian_onboarding_rnd' ||
+      clean === 'penilaian_onboarding_tc'
+    ) {
+      this.recentLocalMutations.set('penilaian_praktik_onboarding_produk', now);
+      this.recentLocalMutations.set('penilaian_onboarding_rnd', now);
+      this.recentLocalMutations.set('penilaian_onboarding_tc', now);
+    }
+  }
+
+  public isTableRecentlyMutated(tableName: string, windowMs: number = 4500): boolean {
+    const clean = String(tableName || '').toLowerCase();
+    const ts1 = this.recentLocalMutations.get(clean) || 0;
+    const ts2 = this.recentLocalMutations.get(this.mapKey(clean)) || 0;
+    const latest = Math.max(ts1, ts2);
+    return latest > 0 && Date.now() - latest < windowMs;
+  }
+
   public subscribe(key: string, callback: () => void): () => void {
     if (!this.listeners.has(key)) {
       this.listeners.set(key, new Set());
@@ -3446,28 +3472,36 @@ class StorageDatabase {
   }
 
   public notify(key: string = '*') {
-    // Defer listener execution to microtask/macrotask so React renders complete cleanly
+    // Defer listener execution to macrotask so React renders complete cleanly
     setTimeout(() => {
-      const specific = this.listeners.get(key);
-      if (specific) {
-        specific.forEach((cb) => {
-          try {
-            cb();
-          } catch (err) {
-            console.error('Storage listener error:', err);
+      const callbacks = new Set<() => void>();
+
+      if (key === '*') {
+        // Trigger EVERY subscribed listener (both '*' and table-specific subscribers like 'kru', 'outlets', 'app_users')
+        this.listeners.forEach((set) => {
+          set.forEach((cb) => callbacks.add(cb));
+        });
+      } else {
+        const mappedKey = this.mapKey(key);
+        this.listeners.get(key)?.forEach((cb) => callbacks.add(cb));
+        this.listeners.get(mappedKey)?.forEach((cb) => callbacks.add(cb));
+        // Also trigger any table-name subscriber whose mapped storage key matches `key` or `mappedKey`
+        this.listeners.forEach((set, listenerKey) => {
+          if (listenerKey === '*') {
+            set.forEach((cb) => callbacks.add(cb));
+          } else if (this.mapKey(listenerKey) === key || this.mapKey(listenerKey) === mappedKey) {
+            set.forEach((cb) => callbacks.add(cb));
           }
         });
       }
-      const wildcard = this.listeners.get('*');
-      if (wildcard) {
-        wildcard.forEach((cb) => {
-          try {
-            cb();
-          } catch (err) {
-            console.error('Storage listener error (*):', err);
-          }
-        });
-      }
+
+      callbacks.forEach((cb) => {
+        try {
+          cb();
+        } catch (err) {
+          console.error('Storage listener error:', err);
+        }
+      });
     }, 0);
   }
 
@@ -3596,6 +3630,7 @@ class StorageDatabase {
   }
 
   public setTable(tableName: string, data: any[]): void {
+    this.markTableMutated(tableName);
     this.setDirectLocalOnly(tableName, data);
 
     // Online Real-time Sync write to Supabase (Primary Cloud Database)
@@ -3610,6 +3645,7 @@ class StorageDatabase {
   }
 
   public setDirect(tableName: string, data: any[]): void {
+    this.markTableMutated(tableName);
     this.setDirectLocalOnly(tableName, data);
 
     // Online Real-time Sync write to Supabase (Primary Cloud Database)
@@ -3625,6 +3661,7 @@ class StorageDatabase {
   }
 
   public insertRow<T = any>(tableName: string, payload: any): T {
+    this.markTableMutated(tableName);
     const key = this.mapKey(tableName);
     const list = this.normalizeToArray<any>(this.get<any>(key, []));
     const id = (tableName.slice(0, 3) + '-' + Date.now()).toLowerCase();
@@ -3754,6 +3791,7 @@ class StorageDatabase {
   }
 
   public updateRow<T = any>(tableName: string, id: string, payload: any): boolean {
+    this.markTableMutated(tableName);
     const key = this.mapKey(tableName);
     const list = this.normalizeToArray<any>(this.get<any>(key, []));
     let idx = list.findIndex((item) => item && item.id === id);
@@ -3801,6 +3839,7 @@ class StorageDatabase {
   }
 
   public deleteRow(tableName: string, id: string): boolean {
+    this.markTableMutated(tableName);
     const key = this.mapKey(tableName);
     const list = this.normalizeToArray<any>(this.get<any>(key, []));
     const deletedItem = list.find((item) => item.id === id);
@@ -4232,10 +4271,16 @@ class StorageDatabase {
       case 'penilaian_onboarding':
       case 'onboarding_tc':
         return STORAGE_KEYS.PENILAIAN_ONBOARDING_TC;
+      case 'penilaian_praktik_onboarding_produk':
+      case 'penilaian_produk':
+        return STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK;
       case 'penilaian_onboarding_rnd':
       case 'penilaian_rnd':
       case 'onboarding_rnd':
         return STORAGE_KEYS.PENILAIAN_ONBOARDING_RND;
+      case 'penilaian_jobdesk_stasiun':
+      case 'jobdesk_stasiun':
+        return STORAGE_KEYS.PENILAIAN_JOBDESK_STASIUN;
       case 'retraining_records':
       case 'retraining':
         return STORAGE_KEYS.RETRAINING_RECORDS;
@@ -4264,6 +4309,7 @@ class StorageDatabase {
         return STORAGE_KEYS.OFFICIAL_AUDITS;
       case 'official_rapor_kru':
       case 'rapor_kru':
+        return STORAGE_KEYS.OFFICIAL_RAPOR_KRU;
       case 'onboarding_batches':
       case 'batch_onboarding':
       case 'onboarding':
@@ -4457,6 +4503,7 @@ class StorageDatabase {
   }
 
   public saveHasilUjianMingguan(result: HasilUjianKruMingguan): void {
+    this.markTableMutated('hasil_ujian_mingguan');
     const list = this.getHasilUjianMingguan();
     const existingIdx = list.findIndex(r => r.id === result.id);
     if (existingIdx >= 0) {
@@ -4512,6 +4559,7 @@ class StorageDatabase {
   }
 
   public saveOnboardingBatch(batch: OnboardingBatch): void {
+    this.markTableMutated('onboarding_batches');
     const list = this.getOnboardingBatches();
     const idx = list.findIndex(b => b.id === batch.id);
     if (idx >= 0) {
@@ -4548,6 +4596,7 @@ class StorageDatabase {
   }
 
   public deleteOnboardingBatch(batchId: string): void {
+    this.markTableMutated('onboarding_batches');
     const list = this.getOnboardingBatches();
     const updated = list.filter(b => b.id !== batchId);
     this.set(STORAGE_KEYS.ONBOARDING_BATCHES, updated);
@@ -4577,6 +4626,7 @@ class StorageDatabase {
   }
 
   public savePenilaianPraktikProduk(item: PenilaianPraktikOnboardingProduk): void {
+    this.markTableMutated('penilaian_praktik_onboarding_produk');
     const list = this.getPenilaianPraktikProduk();
     const idx = list.findIndex(p => p.id === item.id);
     let updated: PenilaianPraktikOnboardingProduk[];
@@ -4629,10 +4679,12 @@ class StorageDatabase {
   }
 
   public deletePenilaianPraktikProduk(id: string): void {
+    this.markTableMutated('penilaian_praktik_onboarding_produk');
     const list = this.getPenilaianPraktikProduk();
     const target = list.find(p => p.id === id);
     const updated = list.filter(p => p.id !== id);
     this.set(STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK, updated);
+    this.set(STORAGE_KEYS.PENILAIAN_ONBOARDING_RND, updated);
     this.addLog('HAPUS', 'Penilaian Praktik Produk SOP', `Hapus evaluasi ${target ? target.produk_nama : id}`);
 
     // Supabase auto-delete
@@ -4648,6 +4700,7 @@ class StorageDatabase {
 
   public deletePenilaianPraktikProdukBulk(ids: string[]): void {
     if (!ids || ids.length === 0) return;
+    this.markTableMutated('penilaian_praktik_onboarding_produk');
     const list = this.getPenilaianPraktikProduk();
     const idSet = new Set(ids);
     const updated = list.filter(p => !idSet.has(p.id));
@@ -4776,6 +4829,7 @@ class StorageDatabase {
   }
 
   public savePenilaianJobdeskStasiun(item: PenilaianJobdeskStasiun): void {
+    this.markTableMutated('penilaian_jobdesk_stasiun');
     const list = this.getPenilaianJobdeskStasiun();
     const idx = list.findIndex(p => p.id === item.id);
     let updated: PenilaianJobdeskStasiun[];
@@ -4801,6 +4855,7 @@ class StorageDatabase {
   }
 
   public deletePenilaianJobdeskStasiun(id: string): void {
+    this.markTableMutated('penilaian_jobdesk_stasiun');
     const list = this.getPenilaianJobdeskStasiun();
     const updated = list.filter(p => p.id !== id);
     this.set(STORAGE_KEYS.PENILAIAN_JOBDESK_STASIUN, updated);
@@ -4822,6 +4877,7 @@ class StorageDatabase {
   }
 
   public savePenilaianSikapKebersihanKru(item: PenilaianSikapKebersihanKru): void {
+    this.markTableMutated('penilaian_sikap_kebersihan_kru');
     const list = this.getPenilaianSikapKebersihanKru();
     const idx = list.findIndex(p => p.id === item.id);
     let updated: PenilaianSikapKebersihanKru[];
@@ -4850,6 +4906,7 @@ class StorageDatabase {
   }
 
   public deletePenilaianSikapKebersihanKru(id: string): void {
+    this.markTableMutated('penilaian_sikap_kebersihan_kru');
     const list = this.getPenilaianSikapKebersihanKru();
     const updated = list.filter(p => p.id !== id);
     this.set(STORAGE_KEYS.PENILAIAN_SIKAP_KEBERSIHAN_KRU, updated);
@@ -4871,6 +4928,7 @@ class StorageDatabase {
   }
 
   public savePenilaianTimStasiun(item: PenilaianTimStasiun): void {
+    this.markTableMutated('penilaian_tim_stasiun');
     const list = this.getPenilaianTimStasiun();
     const idx = list.findIndex(p => p.id === item.id);
     let updated: PenilaianTimStasiun[];
@@ -4899,6 +4957,7 @@ class StorageDatabase {
   }
 
   public deletePenilaianTimStasiun(id: string): void {
+    this.markTableMutated('penilaian_tim_stasiun');
     const list = this.getPenilaianTimStasiun();
     const updated = list.filter(p => p.id !== id);
     this.set(STORAGE_KEYS.PENILAIAN_TIM_STASIUN, updated);

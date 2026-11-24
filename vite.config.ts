@@ -14,6 +14,9 @@ import {
   handleDbAutoProvision,
   handleAuthLogin,
   handleAuthChangePassword,
+  handleAuthUsersGet,
+  handleAuthUsersUpsert,
+  handleAuthUsersDelete,
   handleSyncSpreadsheet,
   handleWebhookAutoSync,
   handleWebhookScript,
@@ -60,6 +63,9 @@ function haraSupabaseBackendPlugin(): Plugin {
         if (urlPath === '/api/db/auto-provision' && req.method === 'POST') return handleDbAutoProvision(req, res);
         if (urlPath === '/api/auth/login' && req.method === 'POST') return handleAuthLogin(req, res);
         if (urlPath === '/api/auth/change-password' && req.method === 'POST') return handleAuthChangePassword(req, res);
+        if (urlPath === '/api/auth/users' && req.method === 'GET') return handleAuthUsersGet(req, res);
+        if (urlPath === '/api/auth/users' && req.method === 'POST') return handleAuthUsersUpsert(req, res);
+        if (urlPath === '/api/auth/users' && req.method === 'DELETE') return handleAuthUsersDelete(req, res);
         if (urlPath === '/api/sync/spreadsheet' && req.method === 'POST') return handleSyncSpreadsheet(req, res);
         if (urlPath === '/api/webhook/auto-sync' && req.method === 'POST') return handleWebhookAutoSync(req, res);
         if (urlPath === '/api/webhook/script' && req.method === 'GET') return handleWebhookScript(req, res);

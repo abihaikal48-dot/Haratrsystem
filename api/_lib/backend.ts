@@ -1182,7 +1182,9 @@ export async function handleAuthLogin(req: any, res: any) {
     }
 
     // =========================================================================
-    // PATH A: Service Role active -> public.app_users & auth.users both live!
+    // PATH A: public.app_users is readable -> public.app_users.password_hash
+    //         is the LIVE, AUTHORITATIVE source of truth (edits made directly
+    //         in Supabase Table Editor take effect IMMEDIATELY on web login!)
     // =========================================================================
     if (dbReachable) {
       if (!userFound) {
@@ -1200,108 +1202,40 @@ export async function handleAuthLogin(req: any, res: any) {
         });
       }
 
-      const dbPass = String(userFound.password_hash ?? '').trim();
-      const rawMeta: Record<string, any> =
-        userFound.raw_data && typeof userFound.raw_data === 'object' ? { ...userFound.raw_data } : {};
-      const syncedPassword = typeof rawMeta.synced_password === 'string' ? rawMeta.synced_password : null;
-      const syncedAuthUpdatedAt =
-        typeof rawMeta.synced_auth_updated_at === 'string' ? rawMeta.synced_auth_updated_at : null;
-
-      // Inspect Supabase Auth user if Service Role is available
-      let authUser: any = null;
-      if (adminSupabase && userFound.email) {
-        try {
-          const { data: listData } = await adminSupabase.auth.admin.listUsers({ perPage: 200 });
-          authUser =
-            listData?.users?.find(
-              (au: any) => String(au.email || '').toLowerCase() === String(userFound.email).toLowerCase()
-            ) || null;
-          if (authUser && !authUser.email_confirmed_at) {
-            const { data: confirmed } = await adminSupabase.auth.admin.updateUserById(authUser.id, {
-              email_confirm: true,
-            });
-            if (confirmed?.user) authUser = confirmed.user;
-          }
-        } catch {}
-      }
-
-      const tableEditorChanged = Boolean(syncedPassword && dbPass && dbPass !== syncedPassword);
-      const authUpdatedMs = authUser?.updated_at ? new Date(authUser.updated_at).getTime() : 0;
-      const lastSignInMs = authUser?.last_sign_in_at ? new Date(authUser.last_sign_in_at).getTime() : 0;
-      const appUpdatedMs = userFound?.updated_at ? new Date(userFound.updated_at).getTime() : 0;
-      const authCreatedMs = authUser?.created_at ? new Date(authUser.created_at).getTime() : 0;
-
-      // Note: Supabase signInWithPassword always bumps auth.users.updated_at to ~last_sign_in_at (< 2.5s diff).
-      // A genuine password edit in Supabase Auth Dashboard advances updated_at WITHOUT advancing last_sign_in_at.
-      const isJustSignInBump = Boolean(lastSignInMs > 0 && Math.abs(authUpdatedMs - lastSignInMs) < 2500);
-      const authDashboardChanged = Boolean(
-        authUser &&
-          authUser.updated_at &&
-          !isJustSignInBump &&
-          (!syncedAuthUpdatedAt || authUser.updated_at !== syncedAuthUpdatedAt)
-      );
-      const firstTimeTableEditorNewer = Boolean(
-        !syncedPassword &&
-          dbPass &&
-          !authDashboardChanged &&
-          appUpdatedMs > Math.max(authCreatedMs, lastSignInMs) + 2500
-      );
-
-      // Decide authoritative password source cleanly
-      let source: 'auth' | 'table' | 'synced' = 'synced';
-      if (tableEditorChanged) {
-        if (authDashboardChanged && authUpdatedMs > appUpdatedMs) {
-          source = 'auth';
-        } else {
-          source = 'table';
-        }
-      } else if (firstTimeTableEditorNewer) {
-        source = 'table';
-      } else if (authDashboardChanged) {
-        source = 'auth';
-      }
-
+      const dbPass = String(userFound.password_hash ?? userFound.password ?? '').trim();
       let authenticated = false;
       let passwordToSync = dbPass;
-      let postLoginAuthUpdatedAt: string | null = authUser?.updated_at || syncedAuthUpdatedAt || null;
 
-      if (source === 'auth' && userFound.email) {
-        // Password changed in Supabase Authentication -> Users (strictly newer)
+      if (dbPass) {
+        // Strict verification against live public.app_users.password_hash:
+        // If user edited password_hash in Supabase Table Editor, ONLY the new password passes
+        // and the old password in auth.users is immediately rejected!
+        authenticated = inputPass === dbPass;
+        passwordToSync = dbPass;
+      } else if (userFound.email) {
+        // Only if password_hash column is empty, fall back to Supabase Auth verification
         const check = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), inputPass);
         authenticated = check.ok;
         passwordToSync = inputPass;
-        if (check.authUpdatedAt) postLoginAuthUpdatedAt = check.authUpdatedAt;
-      } else if (source === 'table') {
-        // Password edited directly in Supabase Table Editor (public.app_users)
-        authenticated = Boolean(dbPass) && inputPass === dbPass;
-        passwordToSync = dbPass;
-      } else {
-        // Normal synced state: verify against live Supabase Auth first when authUser exists
-        // so ANY out-of-band password reset in Supabase Auth Dashboard is immediately honored
-        if (authUser && userFound.email) {
-          const check = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), inputPass);
-          authenticated = check.ok;
-          passwordToSync = inputPass;
-          if (check.authUpdatedAt) postLoginAuthUpdatedAt = check.authUpdatedAt;
-        } else if (dbPass && inputPass === dbPass) {
-          authenticated = true;
-          passwordToSync = dbPass;
-        }
       }
 
       if (!authenticated) {
         return sendJson(res, 401, {
           success: false,
-          message: 'Kata sandi tidak sesuai dengan database Supabase.',
+          message: 'Kata sandi tidak sesuai dengan tabel app_users di database Supabase.',
         });
       }
 
-      // Keep Supabase Auth (auth.users) & public.app_users 100% synchronized after verified login
-      let latestAuthUpdatedAt = postLoginAuthUpdatedAt;
+      // Silently sync Supabase Auth (auth.users) to match public.app_users when Service Role is configured
       if (adminSupabase && userFound.email && passwordToSync.length >= 6) {
         try {
+          const { data: listData } = await adminSupabase.auth.admin.listUsers({ perPage: 200 });
+          const authUser =
+            listData?.users?.find(
+              (au: any) => String(au.email || '').toLowerCase() === String(userFound.email).toLowerCase()
+            ) || null;
           if (!authUser) {
-            const { data: created } = await adminSupabase.auth.admin.createUser({
+            await adminSupabase.auth.admin.createUser({
               email: String(userFound.email).toLowerCase(),
               password: passwordToSync,
               email_confirm: true,
@@ -1311,33 +1245,24 @@ export async function handleAuthLogin(req: any, res: any) {
                 kode_outlet: userFound.kode_outlet || 'Kantor Lempongsari',
               },
             });
-            if (created?.user?.updated_at) latestAuthUpdatedAt = created.user.updated_at;
-          } else if (source === 'table') {
-            const { data: updated } = await adminSupabase.auth.admin.updateUserById(authUser.id, {
+          } else {
+            await adminSupabase.auth.admin.updateUserById(authUser.id, {
               password: passwordToSync,
               email_confirm: true,
             });
-            if (updated?.user?.updated_at) latestAuthUpdatedAt = updated.user.updated_at;
           }
         } catch {}
       }
 
-      try {
-        const nextRaw = {
-          ...rawMeta,
-          synced_password: passwordToSync,
-          synced_auth_updated_at: latestAuthUpdatedAt,
-        };
-        await supabase!
-          .from('app_users')
-          .update({
-            password_hash: passwordToSync,
-            last_login: nowIso,
-            updated_at: nowIso,
-            raw_data: nextRaw,
-          })
-          .eq('id', userFound.id);
-      } catch {}
+      // If password_hash was empty and verified via Supabase Auth, persist it cleanly (using only existing schema columns)
+      if (!dbPass && passwordToSync) {
+        try {
+          await supabase!
+            .from('app_users')
+            .update({ password_hash: passwordToSync, updated_at: nowIso })
+            .eq('id', userFound.id);
+        } catch {}
+      }
 
       try {
         await supabase!.from('log_aktivitas').insert({
@@ -1354,12 +1279,14 @@ export async function handleAuthLogin(req: any, res: any) {
         id: userFound.id,
         nama: userFound.nama,
         email: userFound.email,
+        username: userFound.username || (userFound.email ? String(userFound.email).split('@')[0] : ''),
         role: userFound.role,
         kode_outlet: userFound.kode_outlet || 'Kantor Lempongsari',
         status_aktif: 'Aktif',
         created_at: userFound.created_at || nowIso,
       };
 
+      res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
       return sendJson(res, 200, {
         success: true,
         message: 'Login berhasil.',
@@ -1528,18 +1455,11 @@ export async function handleAuthChangePassword(req: any, res: any) {
       } catch {}
     }
 
-    const rawMeta =
-      userFound.raw_data && typeof userFound.raw_data === 'object' ? { ...userFound.raw_data } : {};
     const { error: updateErr } = await supabase
       .from('app_users')
       .update({
         password_hash: cleanNew,
         updated_at: nowIso,
-        raw_data: {
-          ...rawMeta,
-          synced_password: cleanNew,
-          synced_auth_updated_at: latestAuthUpdatedAt,
-        },
       })
       .eq('id', userFound.id);
 
@@ -1549,6 +1469,21 @@ export async function handleAuthChangePassword(req: any, res: any) {
         message: `Gagal menyimpan kata sandi ke Supabase: ${updateErr.message}`,
       });
     }
+
+    // Refresh sanitized app_store['app_users'] mirror
+    try {
+      const { data: allUsers } = await supabase.from('app_users').select('*');
+      if (Array.isArray(allUsers)) {
+        const safeList = allUsers.map((u: any) => stripUserSecrets(u));
+        await supabase.from('app_store').upsert(
+          [
+            { key: 'app_users', value: safeList, updated_at: nowIso },
+            { key: 'sync_app_users', value: safeList, updated_at: nowIso },
+          ],
+          { onConflict: 'key' }
+        );
+      }
+    } catch {}
 
     try {
       await supabase.from('log_aktivitas').insert({
@@ -1561,6 +1496,7 @@ export async function handleAuthChangePassword(req: any, res: any) {
       });
     } catch {}
 
+    res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
     return sendJson(res, 200, {
       success: true,
       message: 'Kata sandi berhasil diperbarui di Supabase Database & Auth.',
@@ -1570,6 +1506,280 @@ export async function handleAuthChangePassword(req: any, res: any) {
       success: false,
       message: err?.message || 'Gagal mengubah kata sandi.',
     });
+  }
+}
+
+const ALLOWED_USER_ROLES = new Set([
+  'Admin',
+  'Trainer',
+  'RnD',
+  'Area Supervisor',
+  'Kepala Outlet',
+  'SPV Rekrutmen',
+]);
+
+async function mirrorSanitizedUsersToAppStore(supabase: SupabaseClient) {
+  try {
+    const { data: liveUsers } = await supabase.from('app_users').select('*');
+    if (Array.isArray(liveUsers)) {
+      const safeUsers = liveUsers.map((u: any) => stripUserSecrets(u));
+      const nowIso = new Date().toISOString();
+      await supabase.from('app_store').upsert(
+        [
+          { key: 'app_users', value: safeUsers, updated_at: nowIso },
+          { key: 'sync_app_users', value: safeUsers, updated_at: nowIso },
+        ],
+        { onConflict: 'key' }
+      );
+      const store = readServerStore();
+      store.app_users = safeUsers;
+      writeServerStore(store);
+      return safeUsers;
+    }
+  } catch {}
+  return null;
+}
+
+export async function handleAuthUsersGet(_req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  try {
+    const supabase = getServerSupabase();
+    if (supabase) {
+      const { data, error } = await supabase.from('app_users').select('*').order('created_at', { ascending: true });
+      if (!error && Array.isArray(data)) {
+        const safeUsers = data.map((u: any) => ({
+          ...stripUserSecrets(u),
+          status_aktif: u.status_aktif === false || String(u.status_aktif || '').toLowerCase() === 'nonaktif' ? 'Nonaktif' : 'Aktif',
+        }));
+        const store = readServerStore();
+        store.app_users = safeUsers;
+        writeServerStore(store);
+        return sendJson(res, 200, { success: true, users: safeUsers, source: 'supabase_table' });
+      }
+    }
+    const store = readServerStore();
+    const fallbackUsers = (Array.isArray(store.app_users) ? store.app_users : MASTER_STAFF_REGISTRY).map((u: any) =>
+      stripUserSecrets(u)
+    );
+    return sendJson(res, 200, { success: true, users: fallbackUsers, source: 'server_cache' });
+  } catch (err: any) {
+    return sendJson(res, 500, { success: false, message: err?.message || 'Gagal memuat daftar akun.' });
+  }
+}
+
+export async function handleAuthUsersUpsert(req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  try {
+    const body = await parseRequestBody(req);
+    const {
+      id,
+      nama,
+      email,
+      username,
+      role,
+      kode_outlet,
+      status_aktif,
+      password,
+    } = body || {};
+
+    const cleanNama = String(nama || '').trim();
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanRole = String(role || 'Trainer').trim();
+    const cleanOutlet = String(kode_outlet || 'Kantor Lempongsari').trim();
+    const cleanPassword = typeof password === 'string' ? password.trim() : '';
+    const isActive = status_aktif !== false && String(status_aktif || 'Aktif').toLowerCase() !== 'nonaktif';
+
+    if (!cleanNama || cleanNama.length < 2) {
+      return sendJson(res, 400, { success: false, message: 'Nama lengkap minimal 2 karakter.' });
+    }
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return sendJson(res, 400, { success: false, message: 'Format alamat email tidak valid.' });
+    }
+    if (!ALLOWED_USER_ROLES.has(cleanRole)) {
+      return sendJson(res, 400, { success: false, message: 'Peran/role pengguna tidak valid.' });
+    }
+    if (cleanPassword && cleanPassword.length < 6) {
+      return sendJson(res, 400, { success: false, message: 'Kata sandi minimal 6 karakter.' });
+    }
+
+    const supabase = getServerSupabase();
+    const adminSupabase = getAdminSupabase();
+    if (!supabase) {
+      return sendJson(res, 503, { success: false, message: 'Koneksi Supabase belum tersedia di server.' });
+    }
+
+    const nowIso = new Date().toISOString();
+    const targetId = String(id || `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`).trim();
+    const cleanUsername =
+      String(username || '').trim().toLowerCase() ||
+      cleanEmail.split('@')[0].replace(/[^a-z0-9._-]/g, '');
+
+    const { data: existingRow } = await supabase
+      .from('app_users')
+      .select('id, email, password_hash, created_at')
+      .eq('id', targetId)
+      .maybeSingle();
+
+    if (!existingRow && !cleanPassword) {
+      return sendJson(res, 400, { success: false, message: 'Kata sandi awal (minimal 6 karakter) wajib diisi untuk akun baru.' });
+    }
+
+    const payload: Record<string, any> = {
+      id: targetId,
+      nama: cleanNama,
+      email: cleanEmail,
+      username: cleanUsername,
+      role: cleanRole,
+      kode_outlet: cleanOutlet,
+      status_aktif: isActive,
+      updated_at: nowIso,
+    };
+
+    if (!existingRow) {
+      payload.created_at = nowIso;
+      payload.password_hash = cleanPassword;
+    } else if (cleanPassword) {
+      payload.password_hash = cleanPassword;
+    }
+
+    // Handle boolean vs text status_aktif column gracefully
+    let upsertErr: any = null;
+    {
+      const { error } = await supabase.from('app_users').upsert(payload, { onConflict: 'id' });
+      if (error && (error.code === '22P02' || String(error.message || '').toLowerCase().includes('boolean'))) {
+        const retryPayload = { ...payload, status_aktif: isActive ? 'Aktif' : 'Nonaktif' };
+        const retry = await supabase.from('app_users').upsert(retryPayload, { onConflict: 'id' });
+        upsertErr = retry.error;
+      } else {
+        upsertErr = error;
+      }
+    }
+
+    if (upsertErr) {
+      return sendJson(res, 500, {
+        success: false,
+        message: `Gagal menyimpan akun ke tabel app_users Supabase: ${upsertErr.message}`,
+      });
+    }
+
+    // Sync Supabase Auth user if Service Role Key is configured
+    if (adminSupabase && cleanEmail) {
+      try {
+        const { data: listData } = await adminSupabase.auth.admin.listUsers({ perPage: 200 });
+        const existingAuth = listData?.users?.find(
+          (au: any) => String(au.email || '').toLowerCase() === cleanEmail ||
+            (existingRow?.email && String(au.email || '').toLowerCase() === String(existingRow.email).toLowerCase())
+        );
+        const passForAuth = cleanPassword || String(existingRow?.password_hash || '').trim();
+        if (existingAuth) {
+          const authPatch: Record<string, any> = {
+            email: cleanEmail,
+            email_confirm: true,
+            user_metadata: { nama: cleanNama, role: cleanRole, kode_outlet: cleanOutlet },
+          };
+          if (cleanPassword.length >= 6) authPatch.password = cleanPassword;
+          await adminSupabase.auth.admin.updateUserById(existingAuth.id, authPatch);
+        } else if (passForAuth.length >= 6) {
+          await adminSupabase.auth.admin.createUser({
+            email: cleanEmail,
+            password: passForAuth,
+            email_confirm: true,
+            user_metadata: { nama: cleanNama, role: cleanRole, kode_outlet: cleanOutlet },
+          });
+        }
+      } catch {}
+    }
+
+    const safeUsers = await mirrorSanitizedUsersToAppStore(supabase);
+    const savedUser =
+      safeUsers?.find((u: any) => u.id === targetId) || {
+        id: targetId,
+        nama: cleanNama,
+        email: cleanEmail,
+        username: cleanUsername,
+        role: cleanRole,
+        kode_outlet: cleanOutlet,
+        status_aktif: isActive ? 'Aktif' : 'Nonaktif',
+        created_at: existingRow?.created_at || nowIso,
+      };
+
+    return sendJson(res, 200, {
+      success: true,
+      message: existingRow
+        ? cleanPassword
+          ? `Profil & kata sandi ${cleanNama} berhasil diperbarui di Supabase.`
+          : `Profil akun ${cleanNama} berhasil diperbarui di Supabase.`
+        : `Akun baru ${cleanNama} berhasil dibuat dan disinkronkan ke Supabase.`,
+      user: savedUser,
+      users: safeUsers || undefined,
+    });
+  } catch (err: any) {
+    return sendJson(res, 500, { success: false, message: err?.message || 'Gagal menyimpan data akun.' });
+  }
+}
+
+export async function handleAuthUsersDelete(req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  try {
+    const body = await parseRequestBody(req);
+    const targetId = String(body?.id || '').trim();
+    if (!targetId) {
+      return sendJson(res, 400, { success: false, message: 'ID akun wajib diisi.' });
+    }
+
+    const supabase = getServerSupabase();
+    const adminSupabase = getAdminSupabase();
+    if (!supabase) {
+      return sendJson(res, 503, { success: false, message: 'Koneksi Supabase belum tersedia di server.' });
+    }
+
+    const { data: allUsers } = await supabase.from('app_users').select('id, email, role, status_aktif');
+    const target = (allUsers || []).find((u: any) => u.id === targetId);
+    if (!target) {
+      return sendJson(res, 404, { success: false, message: 'Akun tidak ditemukan di Supabase.' });
+    }
+
+    const activeAdmins = (allUsers || []).filter(
+      (u: any) =>
+        u.role === 'Admin' &&
+        u.status_aktif !== false &&
+        String(u.status_aktif || 'Aktif').toLowerCase() !== 'nonaktif'
+    );
+    if (target.role === 'Admin' && activeAdmins.length <= 1) {
+      return sendJson(res, 400, {
+        success: false,
+        message: 'Tidak dapat menghapus akun Admin aktif terakhir dalam sistem.',
+      });
+    }
+
+    const { error: delErr } = await supabase.from('app_users').delete().eq('id', targetId);
+    if (delErr) {
+      return sendJson(res, 500, {
+        success: false,
+        message: `Gagal menghapus akun di Supabase: ${delErr.message}`,
+      });
+    }
+
+    if (adminSupabase && target.email) {
+      try {
+        const { data: listData } = await adminSupabase.auth.admin.listUsers({ perPage: 200 });
+        const existingAuth = listData?.users?.find(
+          (au: any) => String(au.email || '').toLowerCase() === String(target.email).toLowerCase()
+        );
+        if (existingAuth) {
+          await adminSupabase.auth.admin.deleteUser(existingAuth.id);
+        }
+      } catch {}
+    }
+
+    const safeUsers = await mirrorSanitizedUsersToAppStore(supabase);
+    return sendJson(res, 200, {
+      success: true,
+      message: 'Akun berhasil dihapus dari Supabase.',
+      users: safeUsers || undefined,
+    });
+  } catch (err: any) {
+    return sendJson(res, 500, { success: false, message: err?.message || 'Gagal menghapus akun.' });
   }
 }
 
@@ -1588,6 +1798,10 @@ function mergeArraysById(existingList: any[], incomingList: any[]) {
 }
 
 export async function handleDbInit(_req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader?.('Pragma', 'no-cache');
+  res.setHeader?.('Expires', '0');
+
   try {
     if (!hasBootstrappedServer) {
       await seedSupabaseMasterDataIfEmpty().catch(() => {});
@@ -1613,44 +1827,59 @@ export async function handleDbInit(_req: any, res: any) {
             const ts = row.updated_at ? new Date(row.updated_at).getTime() : 0;
             const prev = freshestMap.get(cleanKey);
 
-            // Pick strictly newer timestamp; on equal timestamp, prefer canonical key or larger array
+            // Pick strictly newer timestamp; on equal timestamp, prefer canonical key
             if (
               !prev ||
               ts > prev.updatedAt ||
-              (ts === prev.updatedAt && (isCanonical && !prev.isCanonical))
+              (ts === prev.updatedAt && isCanonical && !prev.isCanonical)
             ) {
               freshestMap.set(cleanKey, { value: row.value, updatedAt: ts, isCanonical });
             }
           }
 
-          // Apply authoritative cloud snapshots directly (so deletes from haratrsystem.site propagate cleanly)
+          // Apply authoritative cloud snapshots directly (including empty arrays so deletes propagate cleanly)
           for (const [cleanKey, entry] of freshestMap.entries()) {
             store[cleanKey] = entry.value;
           }
         }
       } catch {}
 
-      // 2. Pull structured SQL tables (public.app_users is ALWAYS authoritative over app_store['app_users'])
+      // 2. Pull structured SQL tables (public.app_users is ALWAYS authoritative; other structured tables reconcile direct cloud edits)
       for (const table of ALL_MANAGED_TABLES) {
         if (table === 'settings' || !STRUCTURED_SQL_TABLES.has(table)) continue;
         try {
           const { data, error } = await supabase.from(table).select('*').limit(1000);
-          if (!error && Array.isArray(data) && data.length > 0) {
+          if (!error && Array.isArray(data)) {
+            supabaseReadOk = true;
             if (table === 'app_users') {
-              // Strip passwords before returning to browser; public.app_users always wins
-              store.app_users = data.map((r: any) => stripUserSecrets(r));
+              if (data.length > 0) {
+                store.app_users = data.map((r: any) => ({
+                  ...stripUserSecrets(r),
+                  status_aktif:
+                    r.status_aktif === false || String(r.status_aktif || '').toLowerCase() === 'nonaktif'
+                      ? 'Nonaktif'
+                      : 'Aktif',
+                }));
+              }
               continue;
             }
             const hydratedRows = data.map((r: any) =>
               r?.raw_data && typeof r.raw_data === 'object' ? { ...r.raw_data, ...r } : r
             );
             const snapshot = freshestMap.get(table);
-            if (!snapshot || !Array.isArray(snapshot.value) || snapshot.value.length === 0) {
-              store[table] = hydratedRows;
-            } else {
+            if (!snapshot) {
+              if (hydratedRows.length > 0) {
+                store[table] = hydratedRows;
+              }
+            } else if (hydratedRows.length > 0) {
+              // Merge rows added or edited directly in Supabase structured table after app_store snapshot
+              const snapshotById = new Map<string, any>();
+              (Array.isArray(snapshot.value) ? snapshot.value : []).forEach((s: any) => {
+                if (s && s.id) snapshotById.set(String(s.id), s);
+              });
               const newerStructured = hydratedRows.filter((r: any) => {
                 const rTs = new Date(r.updated_at || r.created_at || 0).getTime();
-                return rTs > snapshot.updatedAt + 2000;
+                return rTs > snapshot.updatedAt + 1500;
               });
               if (newerStructured.length > 0) {
                 store[table] = mergeArraysById(store[table] || [], newerStructured);
