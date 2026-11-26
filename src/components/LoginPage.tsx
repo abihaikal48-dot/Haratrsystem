@@ -13,6 +13,7 @@ import {
 } from '../lib/supabase';
 import { HaraLogo } from './HaraLogo';
 import { GeometricBackdrop } from './ui/GeometricBackdrop';
+import { PWAInstallSection } from './PWAInstallSection';
 
 interface LoginPageProps {
   onLoginSuccess: (user: AppUser) => void;
@@ -490,6 +491,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   )}
                 </button>
               </form>
+
+              {/* Login-Only PWA Install to Device */}
+              <PWAInstallSection />
 
               {/* Footer Protection Note */}
               <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">

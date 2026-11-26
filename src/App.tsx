@@ -38,6 +38,7 @@ import { LaporanDiagnostikView } from './components/reports/LaporanDiagnostikVie
 import { UnifiedLaporanEksekutifView } from './components/reports/UnifiedLaporanEksekutifView';
 import { UnifiedTrainingOJTView } from './components/trainer/UnifiedTrainingOJTView';
 import { GeometricBackdrop } from './components/ui/GeometricBackdrop';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { db } from './lib/storage';
 import {
   getSupabaseConfig,
@@ -599,6 +600,7 @@ export function App() {
             </motion.div>
           )}
         </AnimatePresence>
+        <OfflineIndicator />
       </MotionConfig>
     );
   }
@@ -627,6 +629,7 @@ export function App() {
             initialDivisi={directExamParams?.divisi}
           />
         </motion.div>
+        <OfflineIndicator />
       </MotionConfig>
     );
   }
@@ -1008,6 +1011,8 @@ export function App() {
           onLogout={handleLogout}
         />
       )}
+      {/* Non-intrusive Offline Status Notice */}
+      <OfflineIndicator />
     </div>
     </MotionConfig>
   );
