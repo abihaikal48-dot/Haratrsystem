@@ -167,22 +167,14 @@ export async function initClientDataFromServer(): Promise<boolean> {
         }
       }
 
-      // 2. Daftar tabel yang harus disinkronkan secara otomatis antar-HP
+      // 2. Daftar lengkap SELURUH tabel yang harus disinkronkan secara otomatis antar-perangkat
       const tablesToSync = [
         'app_users',
         'settings',
-        'penilaian_praktik_onboarding_produk',
-        'onboarding_batches',
-        'kru',
+        'exam_config',
         'outlets',
-        'bank_sop',
-        'bank_soal',
-        'penilaian_sikap_kebersihan_kru',
-        'penilaian_jobdesk_stasiun',
-        'penilaian_tim_stasiun',
-        'attitude_hara',
-        'hasil_ujian_mingguan',
-        'penugasan_trainer',
+        'kru',
+        'onboarding_batches',
         'tna',
         'rencana_training',
         'observasi_lapangan',
@@ -190,12 +182,50 @@ export async function initClientDataFromServer(): Promise<boolean> {
         'gap_analysis',
         'kartu_keluhan',
         'talent_tracker',
+        'bank_sop',
+        'bank_sop_products',
+        'bank_soal',
+        'penilaian_teori',
+        'penilaian_praktik',
+        'penilaian_lisan',
+        'penilaian_onboarding_tc',
+        'penilaian_praktik_onboarding_produk',
+        'penilaian_sikap_kebersihan_kru',
+        'penilaian_jobdesk_stasiun',
+        'penilaian_tim_stasiun',
+        'hasil_ujian_mingguan',
+        'attitude_hara',
+        'penugasan_trainer',
         'ojt_monitoring',
+        'retraining_records',
+        'jadwal_kunjungan',
+        'rapid_audits',
+        'trainee_outlet',
+        'laporan_trainer',
+        'onboarding_progress',
+        'official_audits',
+        'official_rapor_kru',
+        'trainer_financial_reports',
+        'log_aktivitas',
       ];
 
       for (const tableKey of tablesToSync) {
         if (db.isTableRecentlyMutated(tableKey)) continue;
         const remoteTable = data[tableKey];
+
+        if (tableKey === 'exam_config' && remoteTable) {
+          const cfgObj = Array.isArray(remoteTable) ? remoteTable[0] : remoteTable;
+          if (cfgObj && typeof cfgObj === 'object') {
+            const localCfg = db.getExamConfig();
+            if (JSON.stringify(localCfg) !== JSON.stringify(cfgObj)) {
+              db.setDirectLocalOnly('exam_config', [cfgObj]);
+              db.notify('exam_config');
+              anyTableChanged = true;
+            }
+          }
+          continue;
+        }
+
         if (Array.isArray(remoteTable)) {
           if (tableKey === 'app_users' && remoteTable.length > 0) {
             const localUsers = db.getTable<any>('app_users');
@@ -209,13 +239,8 @@ export async function initClientDataFromServer(): Promise<boolean> {
 
           if (tableKey === 'settings' && remoteTable.length > 0) {
             const localSettings = db.getTable<any>('settings');
-            const remoteSetting = remoteTable[0];
-            if (!localSettings.length) {
+            if (JSON.stringify(localSettings) !== JSON.stringify(remoteTable)) {
               db.setDirectLocalOnly('settings', remoteTable);
-              db.notify('settings');
-              anyTableChanged = true;
-            } else if (remoteSetting?.google_sheets_webhook_url && !localSettings[0]?.google_sheets_webhook_url) {
-              db.setDirectLocalOnly('settings', [{ ...localSettings[0], google_sheets_webhook_url: remoteSetting.google_sheets_webhook_url }]);
               db.notify('settings');
               anyTableChanged = true;
             }
@@ -316,7 +341,7 @@ export async function initClientDataFromServer(): Promise<boolean> {
 export async function pushToServer(
   table: string,
   recordOrRecords: any | any[],
-  action: 'UPSERT' | 'DELETE' = 'UPSERT'
+  action: 'UPSERT' | 'DELETE' | 'REPLACE' = 'UPSERT'
 ): Promise<boolean> {
   try {
     const payload = {
@@ -361,7 +386,7 @@ export async function saveCentralSupabaseConfig(url: string, anonKey: string): P
  * Jalankan polling otomatis (setiap 2.5 detik dan saat aplikasi dibuka/fokus)
  * Menjamin perubahan yang diinput di HP 1 langsung muncul di HP 2 secara otomatis.
  */
-export function startAutoSyncPolling(intervalMs: number = 4000): () => void {
+export function startAutoSyncPolling(intervalMs: number = 2500): () => void {
   const runCycle = () => {
     if (typeof document !== 'undefined' && document.hidden) return;
     initClientDataFromServer().catch(() => {

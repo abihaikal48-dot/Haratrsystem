@@ -3251,118 +3251,135 @@ class StorageDatabase {
           localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(u));
         }
       }
-      // Sync app_users strictly to only keep Administrator HQ and 4 official evaluators (Haikal, Jihan, Feri, Ari)
-      const storedAppUsers = localStorage.getItem(STORAGE_KEYS.APP_USERS);
-      if (storedAppUsers) {
-        try {
-          const list: AppUser[] = JSON.parse(storedAppUsers);
-          const validEmails = ['admin@harachicken.com', 'haikal@harachicken.com', 'jihan@harachicken.com', 'feri@harachicken.com', 'ari@harachicken.com'];
-          const filtered = list.filter(u => validEmails.includes(u.email.toLowerCase()));
-          // Ensure Feri and Jihan have role RnD, Haikal & Ari have Trainer, Admin has Admin
-          filtered.forEach(u => {
-            if (u.email.toLowerCase() === 'feri@harachicken.com' || u.email.toLowerCase() === 'jihan@harachicken.com') {
-              u.role = 'RnD';
-            } else if (u.email.toLowerCase() === 'haikal@harachicken.com' || u.email.toLowerCase() === 'ari@harachicken.com') {
-              u.role = 'Trainer';
-            } else if (u.email.toLowerCase() === 'admin@harachicken.com') {
-              u.role = 'Admin';
+      // Jalankan migrasi seed bawaan HANYA SEKALI per browser agar penambahan/pengeditan/penghapusan
+      // data (akun baru, outlet, kru, batch, penilaian sikap) TIDAK pernah ditimpa ulang saat reload!
+      const seedSyncFlag = 'hara_seed_sync_v2026_11_25_done';
+      if (!localStorage.getItem(seedSyncFlag)) {
+        const storedAppUsers = localStorage.getItem(STORAGE_KEYS.APP_USERS);
+        if (storedAppUsers) {
+          try {
+            const list: AppUser[] = JSON.parse(storedAppUsers);
+            if (Array.isArray(list)) {
+              const mergedUsers = [...list];
+              INITIAL_USERS.forEach((iu) => {
+                if (!mergedUsers.some((f) => f?.email?.toLowerCase() === iu.email.toLowerCase())) {
+                  mergedUsers.push(iu);
+                }
+              });
+              localStorage.setItem(STORAGE_KEYS.APP_USERS, JSON.stringify(mergedUsers));
             }
-          });
-          INITIAL_USERS.forEach(iu => {
-            if (!filtered.some(f => f.email.toLowerCase() === iu.email.toLowerCase())) {
-              filtered.push(iu);
-            }
-          });
-          localStorage.setItem(STORAGE_KEYS.APP_USERS, JSON.stringify(filtered));
-        } catch {
-          localStorage.setItem(STORAGE_KEYS.APP_USERS, JSON.stringify(INITIAL_USERS));
+          } catch {
+            localStorage.setItem(STORAGE_KEYS.APP_USERS, JSON.stringify(INITIAL_USERS));
+          }
         }
-      }
-      // Always sync INITIAL_OUTLETS into STORAGE_KEYS.OUTLETS & clear fictional placeholder kepala_outlet
-      const storedOutlets = localStorage.getItem(STORAGE_KEYS.OUTLETS);
-      let outletList: Outlet[] = INITIAL_OUTLETS;
-      if (storedOutlets) {
-        try {
-          const parsedOutlets: Outlet[] = JSON.parse(storedOutlets);
-          if (Array.isArray(parsedOutlets)) {
-            const cleanedOutlets = parsedOutlets.map((o) => ({
-              ...o,
-              kepala_outlet: isPlaceholderKepalaOutlet(o.kepala_outlet) ? '' : (o.kepala_outlet || ''),
-            }));
-            INITIAL_OUTLETS.forEach(io => {
-              const exists = cleanedOutlets.some(
-                o =>
-                  o.id === io.id ||
-                  o.kode_outlet.toLowerCase().trim() === io.kode_outlet.toLowerCase().trim()
+
+        const storedOutlets = localStorage.getItem(STORAGE_KEYS.OUTLETS);
+        let outletList: Outlet[] = INITIAL_OUTLETS;
+        if (storedOutlets) {
+          try {
+            const parsedOutlets: Outlet[] = JSON.parse(storedOutlets);
+            if (Array.isArray(parsedOutlets)) {
+              const cleanedOutlets = parsedOutlets.map((o) => ({
+                ...o,
+                kepala_outlet: isPlaceholderKepalaOutlet(o.kepala_outlet) ? '' : (o.kepala_outlet || ''),
+              }));
+              INITIAL_OUTLETS.forEach((io) => {
+                const exists = cleanedOutlets.some(
+                  (o) =>
+                    o.id === io.id ||
+                    o.kode_outlet.toLowerCase().trim() === io.kode_outlet.toLowerCase().trim()
+                );
+                if (!exists) {
+                  cleanedOutlets.push(io);
+                }
+              });
+              outletList = cleanedOutlets;
+            }
+          } catch {
+            outletList = INITIAL_OUTLETS;
+          }
+        }
+        localStorage.setItem(STORAGE_KEYS.OUTLETS, JSON.stringify(outletList));
+
+        const storedKru = localStorage.getItem(STORAGE_KEYS.KRU);
+        let kruList: Kru[] = INITIAL_KRU;
+        if (storedKru) {
+          try {
+            const parsed: Kru[] = JSON.parse(storedKru);
+            const filtered = parsed.filter((k) => k && k.nama_kru && !k.nama_kru.toLowerCase().includes('ridha'));
+            INITIAL_KRU.forEach((ik) => {
+              const idx = filtered.findIndex(
+                (f) => f.id === ik.id || f.nama_kru.toLowerCase().trim() === ik.nama_kru.toLowerCase().trim()
               );
-              if (!exists) {
-                cleanedOutlets.push(io);
+              if (idx >= 0) {
+                filtered[idx] = { ...filtered[idx], ...ik };
+              } else {
+                filtered.push(ik);
               }
             });
-            outletList = cleanedOutlets;
+            kruList = filtered;
+          } catch {
+            kruList = INITIAL_KRU;
           }
-        } catch {
-          outletList = INITIAL_OUTLETS;
         }
-      }
-      localStorage.setItem(STORAGE_KEYS.OUTLETS, JSON.stringify(outletList));
+        localStorage.setItem(STORAGE_KEYS.KRU, JSON.stringify(kruList));
 
-      // Always force sync kru into STORAGE_KEYS.KRU
-      const storedKru = localStorage.getItem(STORAGE_KEYS.KRU);
-      let kruList: Kru[] = INITIAL_KRU;
-      if (storedKru) {
-        try {
-          const parsed: Kru[] = JSON.parse(storedKru);
-          const filtered = parsed.filter(k => k && k.nama_kru && !k.nama_kru.toLowerCase().includes('ridha'));
-          // Merge missing INITIAL_KRU items into filtered
-          INITIAL_KRU.forEach(ik => {
-            const idx = filtered.findIndex(f => f.id === ik.id || f.nama_kru.toLowerCase().trim() === ik.nama_kru.toLowerCase().trim());
-            if (idx >= 0) {
-              filtered[idx] = { ...filtered[idx], ...ik };
-            } else {
-              filtered.push(ik);
-            }
-          });
-          kruList = filtered;
-        } catch {
-          kruList = INITIAL_KRU;
+        const storedBatches = localStorage.getItem(STORAGE_KEYS.ONBOARDING_BATCHES);
+        let batchList: OnboardingBatch[] = INITIAL_ONBOARDING_BATCHES;
+        if (storedBatches) {
+          try {
+            const parsed: OnboardingBatch[] = JSON.parse(storedBatches);
+            parsed.forEach((b) => {
+              if (Array.isArray(b.peserta)) {
+                b.peserta = b.peserta.filter((p) => p && p.nama_kru && !p.nama_kru.toLowerCase().includes('ridha'));
+              }
+            });
+            [...INITIAL_ONBOARDING_BATCHES].reverse().forEach((ib) => {
+              const idx = parsed.findIndex((p) => p.id === ib.id || p.nomor_batch === ib.nomor_batch);
+              if (idx >= 0) {
+                const existingExtra = (parsed[idx].peserta || []).filter(
+                  (ep) => !ib.peserta.some((ip) => ip.nama_kru.toLowerCase().trim() === ep.nama_kru.toLowerCase().trim())
+                );
+                parsed[idx] = {
+                  ...ib,
+                  peserta: [...ib.peserta, ...existingExtra],
+                };
+              } else {
+                parsed.unshift(ib);
+              }
+            });
+            batchList = parsed;
+          } catch {
+            batchList = INITIAL_ONBOARDING_BATCHES;
+          }
         }
-      }
-      localStorage.setItem(STORAGE_KEYS.KRU, JSON.stringify(kruList));
+        localStorage.setItem(STORAGE_KEYS.ONBOARDING_BATCHES, JSON.stringify(batchList));
 
-      // Always force sync INITIAL_ONBOARDING_BATCHES into STORAGE_KEYS.ONBOARDING_BATCHES
-      const storedBatches = localStorage.getItem(STORAGE_KEYS.ONBOARDING_BATCHES);
-      let batchList: OnboardingBatch[] = INITIAL_ONBOARDING_BATCHES;
-      if (storedBatches) {
-        try {
-          const parsed: OnboardingBatch[] = JSON.parse(storedBatches);
-          parsed.forEach(b => {
-            if (Array.isArray(b.peserta)) {
-              b.peserta = b.peserta.filter(p => p && p.nama_kru && !p.nama_kru.toLowerCase().includes('ridha'));
-            }
-          });
-          // Keep newest INITIAL_ONBOARDING_BATCHES synced cleanly (preserving custom batches)
-          [...INITIAL_ONBOARDING_BATCHES].reverse().forEach(ib => {
-            const idx = parsed.findIndex(p => p.id === ib.id || p.nomor_batch === ib.nomor_batch);
-            if (idx >= 0) {
-              // Preserve manually added extra participants if any, while ensuring all seed participants exist
-              const existingExtra = (parsed[idx].peserta || []).filter(
-                (ep) => !ib.peserta.some((ip) => ip.nama_kru.toLowerCase().trim() === ep.nama_kru.toLowerCase().trim())
+        const storedSikap = localStorage.getItem(STORAGE_KEYS.PENILAIAN_SIKAP_KEBERSIHAN_KRU);
+        let sikapList: PenilaianSikapKebersihanKru[] = INITIAL_PENILAIAN_SIKAP_KEBERSIHAN;
+        if (storedSikap) {
+          try {
+            const parsed: PenilaianSikapKebersihanKru[] = JSON.parse(storedSikap);
+            const filtered = parsed.filter((s) => s && s.nama_kru && !s.nama_kru.toLowerCase().includes('ridha'));
+            INITIAL_PENILAIAN_SIKAP_KEBERSIHAN.forEach((is) => {
+              const idx = filtered.findIndex(
+                (f) => f.id === is.id || f.nama_kru.toLowerCase().trim() === is.nama_kru.toLowerCase().trim()
               );
-              parsed[idx] = {
-                ...ib,
-                peserta: [...ib.peserta, ...existingExtra],
-              };
-            } else {
-              parsed.unshift(ib);
-            }
-          });
-          batchList = parsed;
-        } catch {
-          batchList = INITIAL_ONBOARDING_BATCHES;
+              if (idx >= 0) {
+                filtered[idx] = { ...filtered[idx], ...is };
+              } else {
+                filtered.push(is);
+              }
+            });
+            sikapList = filtered;
+          } catch {
+            sikapList = INITIAL_PENILAIAN_SIKAP_KEBERSIHAN;
+          }
         }
+        localStorage.setItem(STORAGE_KEYS.PENILAIAN_SIKAP_KEBERSIHAN_KRU, JSON.stringify(sikapList));
+        localStorage.setItem('hara_pd_peserta_matrix_tc', JSON.stringify(DAFTAR_PESERTA_ONBOARDING_TC));
+        localStorage.setItem(seedSyncFlag, 'done');
       }
-      localStorage.setItem(STORAGE_KEYS.ONBOARDING_BATCHES, JSON.stringify(batchList));
 
       // Migrate default active batch to Batch 24-25 Nov 2026 once
       const batch24Flag = 'hara_default_batch_2026_11_24_v1';
@@ -3373,31 +3390,6 @@ class StorageDatabase {
         }
         localStorage.setItem(batch24Flag, 'done');
       }
-
-      // Always force sync INITIAL_PENILAIAN_SIKAP_KEBERSIHAN into STORAGE_KEYS.PENILAIAN_SIKAP_KEBERSIHAN_KRU
-      const storedSikap = localStorage.getItem(STORAGE_KEYS.PENILAIAN_SIKAP_KEBERSIHAN_KRU);
-      let sikapList: PenilaianSikapKebersihanKru[] = INITIAL_PENILAIAN_SIKAP_KEBERSIHAN;
-      if (storedSikap) {
-        try {
-          const parsed: PenilaianSikapKebersihanKru[] = JSON.parse(storedSikap);
-          const filtered = parsed.filter(s => s && s.nama_kru && !s.nama_kru.toLowerCase().includes('ridha'));
-          INITIAL_PENILAIAN_SIKAP_KEBERSIHAN.forEach(is => {
-            const idx = filtered.findIndex(f => f.id === is.id || f.nama_kru.toLowerCase().trim() === is.nama_kru.toLowerCase().trim());
-            if (idx >= 0) {
-              filtered[idx] = { ...filtered[idx], ...is };
-            } else {
-              filtered.push(is);
-            }
-          });
-          sikapList = filtered;
-        } catch {
-          sikapList = INITIAL_PENILAIAN_SIKAP_KEBERSIHAN;
-        }
-      }
-      localStorage.setItem(STORAGE_KEYS.PENILAIAN_SIKAP_KEBERSIHAN_KRU, JSON.stringify(sikapList));
-
-      // Force update peserta matrix TC
-      localStorage.setItem('hara_pd_peserta_matrix_tc', JSON.stringify(DAFTAR_PESERTA_ONBOARDING_TC));
 
       // Sanitize active assessment sessions draft in localStorage if it contains "Ridha"
       const activeSessionsRaw = localStorage.getItem('hara_active_assessment_sessions');
@@ -3524,6 +3516,8 @@ class StorageDatabase {
     }
   }
 
+  private logSyncTimer: ReturnType<typeof setTimeout> | null = null;
+
   // Activity Log creation
   public addLog(aksi: 'TAMBAH' | 'UBAH' | 'HAPUS', tabel: string, detail: string) {
     const user = this.getCurrentUser();
@@ -3536,7 +3530,16 @@ class StorageDatabase {
       detail,
       created_at: new Date().toISOString(),
     };
-    this.set(STORAGE_KEYS.LOG_AKTIVITAS, [newLog, ...logs.slice(0, 49)]);
+    const nextLogs = [newLog, ...logs.slice(0, 49)];
+    this.set(STORAGE_KEYS.LOG_AKTIVITAS, nextLogs);
+    // Debounced background sync for activity logs across devices
+    if (this.logSyncTimer) clearTimeout(this.logSyncTimer);
+    this.logSyncTimer = setTimeout(() => {
+      const latestLogs = this.get<LogAktivitas[]>(STORAGE_KEYS.LOG_AKTIVITAS, []);
+      import('./supabase').then(({ syncTableToSupabase }) => {
+        syncTableToSupabase('log_aktivitas', latestLogs).catch(() => {});
+      }).catch(() => {});
+    }, 1500);
   }
 
   // Current User & Session
@@ -3605,8 +3608,15 @@ class StorageDatabase {
     return data;
   }
 
-  public setDirectLocalOnly(tableName: string, data: any[]): void {
+  public setDirectLocalOnly(tableName: string, data: any): void {
     const key = this.mapKey(tableName);
+    if (tableName.toLowerCase() === 'exam_config') {
+      const cfgObj = Array.isArray(data) ? data[0] : data;
+      if (cfgObj && typeof cfgObj === 'object') {
+        this.set(key, cfgObj);
+      }
+      return;
+    }
     let sanitizedData = this.normalizeToArray<any>(data);
     if (sanitizedData.length > 0 && typeof sanitizedData[0] === 'object' && sanitizedData[0] !== null) {
       const seenId = new Set<string>();
@@ -3638,9 +3648,9 @@ class StorageDatabase {
       syncTableToSupabase(tableName, data).catch(() => {});
     }).catch(() => {});
 
-    // Online Sync to central server store (Relay to all other devices)
+    // Online Sync to central server store (Authoritative REPLACE relay to all other devices)
     import('./serverSync').then(({ pushToServer }) => {
-      pushToServer(tableName, data, 'UPSERT').catch(() => {});
+      pushToServer(tableName, data, 'REPLACE').catch(() => {});
     }).catch(() => {});
   }
 
@@ -3653,11 +3663,10 @@ class StorageDatabase {
       syncTableToSupabase(tableName, data).catch(() => {});
     }).catch(() => {});
 
-    // Online Sync to central server store (Relay to all other devices)
+    // Online Sync to central server store (Authoritative REPLACE relay to all other devices)
     import('./serverSync').then(({ pushToServer }) => {
-      pushToServer(tableName, data, 'UPSERT').catch(() => {});
+      pushToServer(tableName, data, 'REPLACE').catch(() => {});
     }).catch(() => {});
-
   }
 
   public insertRow<T = any>(tableName: string, payload: any): T {
@@ -3861,7 +3870,14 @@ class StorageDatabase {
           }
         });
         if (batchesChanged) {
+          this.markTableMutated('onboarding_batches');
           this.set(STORAGE_KEYS.ONBOARDING_BATCHES, batches);
+          import('./supabase').then(({ syncTableToSupabase }) => {
+            syncTableToSupabase('onboarding_batches', batches).catch(() => {});
+          }).catch(() => {});
+          import('./serverSync').then(({ pushToServer }) => {
+            pushToServer('onboarding_batches', batches, 'REPLACE').catch(() => {});
+          }).catch(() => {});
         }
 
         const rawMatrix = localStorage.getItem('hara_pd_peserta_matrix_tc');
@@ -4362,6 +4378,7 @@ class StorageDatabase {
   }
 
   public saveOJTMonitoring(item: OJTCrewMonitoringRecord): void {
+    this.markTableMutated('ojt_monitoring');
     const list = this.getOJTMonitoring();
     const idx = list.findIndex(r => r.id === item.id || r.kru_id === item.kru_id);
     if (idx >= 0) {
@@ -4371,6 +4388,12 @@ class StorageDatabase {
     }
     this.set(STORAGE_KEYS.OJT_MONITORING, list);
     this.addLog('UBAH', 'Monitoring Kru Training', `Pembaruan status OJT kru: ${item.nama_kru}`);
+    import('./supabase').then(({ syncRecordToSupabase }) => {
+      syncRecordToSupabase('ojt_monitoring', item).catch(() => {});
+    }).catch(() => {});
+    import('./serverSync').then(({ pushToServer }) => {
+      pushToServer('ojt_monitoring', item, 'UPSERT').catch(() => {});
+    }).catch(() => {});
   }
 
   public toggleOJTDayCheck(kruId: string, dayNumber: number): boolean {
@@ -4534,8 +4557,15 @@ class StorageDatabase {
   }
 
   public saveExamConfig(cfg: TrainerExamConfig): void {
+    this.markTableMutated('exam_config');
     this.set(STORAGE_KEYS.EXAM_CONFIG, cfg);
     this.addLog('UBAH', 'Pengaturan Ujian', `Konfigurasi paket ujian diubah ke mode: ${cfg.mode} ${cfg.paket_terkunci ? `(${cfg.paket_terkunci})` : ''}`);
+    import('./supabase').then(({ syncTableToSupabase }) => {
+      syncTableToSupabase('exam_config', [cfg]).catch(() => {});
+    }).catch(() => {});
+    import('./serverSync').then(({ pushToServer }) => {
+      pushToServer('exam_config', [cfg], 'REPLACE').catch(() => {});
+    }).catch(() => {});
   }
 
   // ==========================================
@@ -4708,8 +4738,14 @@ class StorageDatabase {
     this.set(STORAGE_KEYS.PENILAIAN_ONBOARDING_RND, updated);
     this.addLog('HAPUS', 'Penilaian Praktik Produk SOP', `Hapus massal ${ids.length} data evaluasi onboarding`);
 
-    import('./supabase').then(({ deleteRecordFromSupabase }) => {
-      ids.forEach(id => deleteRecordFromSupabase('penilaian_praktik_onboarding_produk', id).catch(() => {}));
+    import('./supabase').then(async ({ syncTableToSupabase, getSupabase }) => {
+      await syncTableToSupabase('penilaian_praktik_onboarding_produk', updated).catch(() => {});
+      const sb = getSupabase();
+      if (sb) {
+        try {
+          await sb.from('penilaian_praktik_onboarding_produk').delete().in('id', ids);
+        } catch {}
+      }
     }).catch(() => {});
 
     import('./serverSync').then(({ pushToServer }) => {

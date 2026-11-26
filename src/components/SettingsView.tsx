@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { db } from '../lib/storage';
 import { SystemSettings, LogAktivitas } from '../types';
-import { pullAllFromSupabase } from '../lib/supabase';
+import { pullAllFromSupabase, changePasswordWithSupabaseAuth } from '../lib/supabase';
 import {
   getSavedGoogleSheetWebhook,
   saveGoogleSheetWebhook,
@@ -79,19 +79,29 @@ export const SettingsView: React.FC = () => {
   const [auditLogs, setAuditLogs] = useState<LogAktivitas[]>([]);
 
   useEffect(() => {
-    const data = db.getTable<SystemSettings>('settings');
-    if (data.length) {
-      setSettings(data[0]);
-      if (data[0].supervisor_security_pin) {
-        setPinValue(data[0].supervisor_security_pin);
+    const syncLocal = () => {
+      const data = db.getTable<SystemSettings>('settings');
+      if (data.length) {
+        setSettings(data[0]);
+        if (data[0].supervisor_security_pin) {
+          setPinValue(data[0].supervisor_security_pin);
+        }
+        if (data[0].google_sheets_webhook_url) {
+          setGoogleSheetsWebhookUrl(data[0].google_sheets_webhook_url);
+        }
       }
-      if (data[0].google_sheets_webhook_url) {
-        setGoogleSheetsWebhookUrl(data[0].google_sheets_webhook_url);
-      }
-    }
 
-    const logs = db.getTable<LogAktivitas>('logs');
-    setAuditLogs(logs);
+      const logs = db.getTable<LogAktivitas>('logs');
+      setAuditLogs(logs);
+    };
+
+    syncLocal();
+    const unsubSettings = db.subscribe('settings', syncLocal);
+    const unsubLogs = db.subscribe('log_aktivitas', syncLocal);
+    return () => {
+      unsubSettings();
+      unsubLogs();
+    };
   }, []);
 
   const handleSave = () => {
@@ -210,21 +220,17 @@ export const SettingsView: React.FC = () => {
     }
   };
 
-  const handleChangePassword = (e: React.FormEvent) => {
+  const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setPassStatus(null);
     if (!currentUser) return;
 
-    const storedKey = `hara_user_pass_${currentUser.id}`;
-    const customPass = localStorage.getItem(storedKey);
-    const expectedPass = customPass || (currentUser.email.includes('admin') ? 'admin123' : 'haikal123');
-
-    if (currentPass !== expectedPass && currentPass !== 'haikal123' && currentPass !== 'admin123' && currentPass !== 'password123') {
-      setPassStatus({ type: 'error', msg: 'Kata sandi saat ini yang Anda masukkan tidak sesuai.' });
+    if (!currentPass.trim()) {
+      setPassStatus({ type: 'error', msg: 'Masukkan kata sandi saat ini terlebih dahulu.' });
       return;
     }
 
-    if (newPass.length < 6) {
+    if (newPass.trim().length < 6) {
       setPassStatus({ type: 'error', msg: 'Kata sandi baru minimal harus 6 karakter.' });
       return;
     }
@@ -234,9 +240,19 @@ export const SettingsView: React.FC = () => {
       return;
     }
 
-    localStorage.setItem(storedKey, newPass);
+    const res = await changePasswordWithSupabaseAuth(
+      currentUser.email || currentUser.id,
+      currentPass,
+      newPass
+    );
+
+    if (!res.success) {
+      setPassStatus({ type: 'error', msg: res.message || 'Gagal memperbarui kata sandi.' });
+      return;
+    }
+
     db.addLog('UBAH', 'Keamanan', `User ${currentUser.nama} (${currentUser.role}) berhasil memperbarui kata sandi akun.`);
-    setPassStatus({ type: 'success', msg: 'Kata sandi akun berhasil diperbarui! Gunakan sandi baru pada sesi login berikutnya.' });
+    setPassStatus({ type: 'success', msg: res.message || 'Kata sandi akun berhasil diperbarui dan tersinkron ke semua perangkat!' });
     setCurrentPass('');
     setNewPass('');
     setConfirmPass('');

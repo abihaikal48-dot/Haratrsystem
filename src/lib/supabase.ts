@@ -63,6 +63,137 @@ let activeClient: SupabaseClient | null = null;
 let currentStatus: SupabaseStatus = 'connected';
 const statusListeners = new Set<(status: SupabaseStatus) => void>();
 
+const INTERNAL_AUTH_STORE_KEYS = new Set(['app_users_credentials', 'app_users_deleted_ids']);
+
+const CLIENT_TAB_ID =
+  typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `tab-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+let liveBroadcastChannel: any = null;
+let liveBroadcastReady = false;
+
+function isRlsErrorBrowser(err: any): boolean {
+  if (!err) return false;
+  const code = String(err.code || '').trim();
+  const msg = String(err.message || err.details || err.hint || '').toLowerCase();
+  return (
+    code === '42501' ||
+    msg.includes('row-level security') ||
+    msg.includes('row level security') ||
+    msg.includes('violates row-level') ||
+    msg.includes('permission denied') ||
+    msg.includes('policy')
+  );
+}
+
+function bytesToHex(bytes: Uint8Array): string {
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function sha256HexBrowser(input: string): Promise<string> {
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    const data = new TextEncoder().encode(input);
+    const hashBuf = await crypto.subtle.digest('SHA-256', data);
+    return bytesToHex(new Uint8Array(hashBuf));
+  }
+  return input;
+}
+
+async function hashPasswordBrowser(plain: string): Promise<string> {
+  const clean = String(plain || '').trim();
+  if (typeof crypto !== 'undefined' && crypto.subtle && typeof crypto.getRandomValues === 'function') {
+    const saltBytes = new Uint8Array(16);
+    crypto.getRandomValues(saltBytes);
+    const saltHex = bytesToHex(saltBytes);
+    const enc = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(clean), { name: 'PBKDF2' }, false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: enc.encode(saltHex), iterations: 100000, hash: 'SHA-256' },
+      keyMaterial,
+      256
+    );
+    return `pbkdf2$${saltHex}$${bytesToHex(new Uint8Array(bits))}`;
+  }
+  return clean;
+}
+
+async function verifyPasswordBrowser(plainInput: string, storedSecret: string): Promise<boolean> {
+  const cleanInput = String(plainInput || '').trim();
+  const cleanStored = String(storedSecret || '').trim();
+  if (!cleanInput || !cleanStored) return false;
+
+  if (cleanStored.startsWith('pbkdf2$')) {
+    const parts = cleanStored.split('$');
+    if (parts.length !== 3 || typeof crypto === 'undefined' || !crypto.subtle) return false;
+    const [, saltHex, expectedHex] = parts;
+    try {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(cleanInput), { name: 'PBKDF2' }, false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt: enc.encode(saltHex), iterations: 100000, hash: 'SHA-256' },
+        keyMaterial,
+        256
+      );
+      return bytesToHex(new Uint8Array(bits)) === expectedHex;
+    } catch {
+      return false;
+    }
+  }
+
+  // Exact match for direct Supabase Table Editor password_hash edits
+  return cleanInput === cleanStored;
+}
+
+function stripUserSecretsBrowser(user: any): any {
+  if (!user || typeof user !== 'object') return user;
+  const { password_hash: _ph, password: _pw, ...rest } = user;
+  return {
+    ...rest,
+    status_aktif:
+      rest.status_aktif === false || String(rest.status_aktif || '').toLowerCase() === 'nonaktif'
+        ? 'Nonaktif'
+        : 'Aktif',
+  };
+}
+
+function matchUserIdentifierBrowser(u: any, cleanId: string): boolean {
+  if (!u || !cleanId) return false;
+  const em = String(u.email || '').trim().toLowerCase();
+  const un = String(u.username || '').trim().toLowerCase();
+  const id = String(u.id || '').trim().toLowerCase();
+  return em === cleanId || un === cleanId || id === `usr-${cleanId}` || id === cleanId;
+}
+
+/**
+ * Mengirim sinyal broadcast real-time ke seluruh perangkat yang sedang membuka aplikasi.
+ * Bekerja instan (~100ms) tanpa memerlukan konfigurasi publikasi SQL supabase_realtime.
+ */
+export function broadcastTableChange(tableName: string, data: any): void {
+  const cleanKey = String(tableName || '').replace(/^sync_/, '');
+  if (!cleanKey || INTERNAL_AUTH_STORE_KEYS.has(cleanKey)) return;
+  if (!liveBroadcastChannel || !liveBroadcastReady) return;
+
+  try {
+    const safeData =
+      cleanKey === 'app_users' || cleanKey === 'users'
+        ? (Array.isArray(data) ? data.map((u) => stripUserSecretsBrowser(u)) : data)
+        : data;
+    liveBroadcastChannel.send({
+      type: 'broadcast',
+      event: 'hara_db_sync',
+      payload: {
+        table: cleanKey,
+        data: safeData,
+        senderId: CLIENT_TAB_ID,
+        updatedAt: new Date().toISOString(),
+      },
+    });
+  } catch {}
+}
+
 function setStatus(newStatus: SupabaseStatus) {
   if (currentStatus !== newStatus) {
     currentStatus = newStatus;
@@ -689,6 +820,7 @@ export async function syncRowToSupabase(tableName: string, row: any): Promise<vo
     if (!storeErr) {
       setStatus('connected');
     }
+    broadcastTableChange(tableName, fullTableData);
 
     // 2. Simpan juga ke structured table jika didukung dengan sanitasi kolom
     if (targetTable && targetTable !== 'app_users' && row) {
@@ -766,6 +898,7 @@ export async function deleteRowFromSupabase(tableName: string, id: string): Prom
       ],
       { onConflict: 'key' }
     );
+    broadcastTableChange(tableName, fullTableData);
   } catch (err) {
     console.warn(`[Supabase Sync] Gagal menghapus baris dari ${tableName}:`, err);
   }
@@ -926,6 +1059,7 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
         const rawKey = String(item.key);
         const isCanonical = !rawKey.startsWith('sync_');
         const cleanKey = rawKey.replace(/^sync_/, '');
+        if (INTERNAL_AUTH_STORE_KEYS.has(cleanKey)) continue;
         const ts = item.updated_at ? new Date(item.updated_at).getTime() : 0;
         const prev = freshestSnapshots.get(cleanKey);
 
@@ -939,7 +1073,17 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
       }
 
       for (const [cleanKey, entry] of freshestSnapshots.entries()) {
-        if (cleanKey === 'app_users') continue; // app_users diambil langsung dari tabel terstruktur di langkah 2
+        if (cleanKey === 'app_users') continue; // app_users direkonsiliasi penuh di langkah 2
+        if (cleanKey === 'exam_config' && entry.value && typeof entry.value === 'object') {
+          if (!db.isTableRecentlyMutated('exam_config')) {
+            const cfgObj = Array.isArray(entry.value) ? entry.value[0] : entry.value;
+            if (cfgObj && JSON.stringify(db.getExamConfig()) !== JSON.stringify(cfgObj)) {
+              db.setDirectLocalOnly('exam_config', [cfgObj]);
+              changedTables.add('exam_config');
+            }
+          }
+          continue;
+        }
         if (Array.isArray(entry.value)) {
           applyIfChanged(cleanKey, entry.value);
         } else if (cleanKey === 'settings' && entry.value && typeof entry.value === 'object') {
@@ -949,9 +1093,18 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
       setStatus('connected');
     }
 
-    // 2. Tarik tabel terstruktur utama secara langsung (memastikan app_users & edit langsung di tabel Supabase selalu sinkron)
+    // 2. Rekonsiliasi app_users gabungan (public.app_users + app_store fallback - penghapusan)
+    if (!db.isTableRecentlyMutated('app_users')) {
+      try {
+        const mergedAccounts = await loadMergedCloudAccountsBrowser(supabase);
+        if (mergedAccounts.users.length > 0) {
+          applyIfChanged('app_users', mergedAccounts.users);
+        }
+      } catch {}
+    }
+
+    // 3. Tarik tabel terstruktur utama secara langsung (memastikan edit langsung di tabel Supabase selalu sinkron)
     const tablesToPull = [
-      'app_users',
       'penilaian_praktik_onboarding_produk',
       'onboarding_batches',
       'kru',
@@ -981,26 +1134,15 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
         const { data, error } = await supabase.from(tbl).select('*').limit(1000);
         if (!error && Array.isArray(data)) {
           setStatus('connected');
-          if (tbl === 'app_users') {
-            if (data.length > 0) {
-              applyIfChanged('app_users', data);
-            } else if (snapshot && Array.isArray(snapshot.value) && snapshot.value.length > 0) {
-              applyIfChanged('app_users', snapshot.value);
-            }
-            continue;
-          }
-
           const hydratedRows = data.map((r: any) =>
             r?.raw_data && typeof r.raw_data === 'object' ? { ...r.raw_data, ...r } : r
           );
 
           if (!snapshot) {
-            // Tidak ada snapshot app_store: gunakan tabel terstruktur sebagai sumber otoritatif (tanpa membangkitkan baris yang sudah dihapus)
             if (hydratedRows.length > 0) {
               applyIfChanged(tbl, hydratedRows);
             }
           } else if (hydratedRows.length > 0) {
-            // Reconcile baris yang ditambahkan/diubah langsung di Supabase Table Editor setelah snapshot app_store
             const baseList = Array.isArray(snapshot.value) ? [...snapshot.value] : [];
             const newerRows = hydratedRows.filter((r: any) => {
               const rTs = new Date(r.updated_at || r.created_at || 0).getTime();
@@ -1042,8 +1184,8 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
 let realtimeChannelSubscription: any = null;
 
 /**
- * Setup Supabase Realtime channel listener.
- * Sinkronisasi data seketika saat ada perubahan dari kru/trainer lain.
+ * Setup Supabase Realtime channel listener (postgres_changes + Broadcast instan lintas device).
+ * Sinkronisasi data seketika untuk SEMUA modul saat ada tambah/ubah/hapus dari perangkat lain.
  */
 export function initSupabaseRealtimeSync(): () => void {
   const supabase = getSupabase();
@@ -1054,7 +1196,76 @@ export function initSupabaseRealtimeSync(): () => void {
       supabase.removeChannel(realtimeChannelSubscription);
     } catch {}
   }
+  if (liveBroadcastChannel) {
+    try {
+      supabase.removeChannel(liveBroadcastChannel);
+    } catch {}
+    liveBroadcastChannel = null;
+    liveBroadcastReady = false;
+  }
 
+  const applyIncomingSnapshot = (rawTable: string, incomingVal: any) => {
+    const cleanKey = String(rawTable || '').replace(/^sync_/, '');
+    if (!cleanKey || INTERNAL_AUTH_STORE_KEYS.has(cleanKey)) return;
+    if (db.isTableRecentlyMutated(cleanKey)) return;
+
+    if (cleanKey === 'exam_config' && incomingVal && typeof incomingVal === 'object') {
+      const cfgObj = Array.isArray(incomingVal) ? incomingVal[0] : incomingVal;
+      if (cfgObj) {
+        db.setDirectLocalOnly('exam_config', [cfgObj]);
+        db.notify('exam_config');
+        db.notify('*');
+      }
+      return;
+    }
+
+    if (cleanKey === 'settings' && incomingVal && typeof incomingVal === 'object') {
+      const nextSettings = Array.isArray(incomingVal) ? incomingVal : [incomingVal];
+      db.setDirectLocalOnly('settings', nextSettings);
+      db.notify('settings');
+      db.notify('*');
+      return;
+    }
+
+    if (Array.isArray(incomingVal)) {
+      const nextList =
+        cleanKey === 'app_users'
+          ? incomingVal.map((u: any) => stripUserSecretsBrowser(u))
+          : incomingVal;
+      db.setDirectLocalOnly(cleanKey, nextList);
+      if (cleanKey === 'penilaian_praktik_onboarding_produk') {
+        db.setDirectLocalOnly('penilaian_onboarding_rnd', nextList);
+        db.setDirectLocalOnly('penilaian_onboarding_tc', nextList);
+      }
+      db.notify(cleanKey);
+      db.notify('*');
+    }
+  };
+
+  // 1. Channel Broadcast Instan (bekerja seketika antar device tanpa perlu aktivasi publikasi SQL)
+  const bChannel = supabase
+    .channel('hara-live-broadcast', {
+      config: { broadcast: { self: false } },
+    })
+    .on('broadcast', { event: 'hara_db_sync' }, ({ payload }) => {
+      if (!payload || payload.senderId === CLIENT_TAB_ID) return;
+      if (payload.table && payload.data !== undefined) {
+        applyIncomingSnapshot(payload.table, payload.data);
+        if (payload.table === 'app_users') {
+          fetchAccountsFromCloud().catch(() => {});
+        }
+      }
+    })
+    .subscribe((status) => {
+      liveBroadcastReady = status === 'SUBSCRIBED';
+      if (status === 'SUBSCRIBED') {
+        setStatus('connected');
+      }
+    });
+
+  liveBroadcastChannel = bChannel;
+
+  // 2. Channel Postgres Changes (menangkap edit langsung dari Supabase Table Editor atau server)
   const channel = supabase
     .channel('hara-realtime-sync')
     .on(
@@ -1066,20 +1277,8 @@ export function initSupabaseRealtimeSync(): () => void {
 
         if (table === 'app_store') {
           const newRec = payload.new as any;
-          if (newRec && newRec.key && Array.isArray(newRec.value)) {
-            const cleanKey = String(newRec.key).replace(/^sync_/, '');
-            if (db.isTableRecentlyMutated(cleanKey)) return;
-            const nextList =
-              cleanKey === 'app_users'
-                ? newRec.value.map(({ password_hash: _ph, password: _pw, ...rest }: any) => rest)
-                : newRec.value;
-            db.setDirectLocalOnly(cleanKey, nextList);
-            if (cleanKey === 'penilaian_praktik_onboarding_produk') {
-              db.setDirectLocalOnly('penilaian_onboarding_rnd', nextList);
-              db.setDirectLocalOnly('penilaian_onboarding_tc', nextList);
-            }
-            db.notify(cleanKey);
-            db.notify('*');
+          if (newRec && newRec.key && newRec.value !== undefined) {
+            applyIncomingSnapshot(String(newRec.key), newRec.value);
           }
           return;
         }
@@ -1092,16 +1291,7 @@ export function initSupabaseRealtimeSync(): () => void {
           if (rawRow && rawRow.id) {
             const row =
               table === 'app_users'
-                ? (() => {
-                    const { password_hash: _ph, password: _pw, ...rest } = rawRow;
-                    return {
-                      ...rest,
-                      status_aktif:
-                        rest.status_aktif === false || String(rest.status_aktif || '').toLowerCase() === 'nonaktif'
-                          ? 'Nonaktif'
-                          : 'Aktif',
-                    };
-                  })()
+                ? stripUserSecretsBrowser(rawRow)
                 : rawRow?.raw_data && typeof rawRow.raw_data === 'object'
                 ? { ...rawRow.raw_data, ...rawRow }
                 : rawRow;
@@ -1156,6 +1346,13 @@ export function initSupabaseRealtimeSync(): () => void {
       } catch {}
       realtimeChannelSubscription = null;
     }
+    if (liveBroadcastChannel) {
+      try {
+        supabase.removeChannel(liveBroadcastChannel);
+      } catch {}
+      liveBroadcastChannel = null;
+      liveBroadcastReady = false;
+    }
   };
 }
 
@@ -1181,6 +1378,7 @@ export async function syncTableToSupabase(tableName: string, data: any[]): Promi
       ],
       { onConflict: 'key' }
     );
+    broadcastTableChange(tableName, safeStoreData);
 
     // 2. Simpan juga ke structured table jika ada dan data berupa array (kecualikan app_users karena dikelola dedicated account sync)
     const validTables = new Set([
@@ -1242,6 +1440,7 @@ export async function syncRecordToSupabase(table: string, record: any): Promise<
       ],
       { onConflict: 'key' }
     );
+    broadcastTableChange(table, safeStoreList);
 
     // 2. Simpan juga ke structured table jika didukung dengan sanitasi kolom
     const validTableMap: Record<string, string> = {
@@ -1360,7 +1559,8 @@ export async function getSupabaseTableStats(): Promise<SupabaseDiagnosticResult>
 
     if (!storeErr && Array.isArray(storeRows)) {
       for (const row of storeRows) {
-        if (row.key && Array.isArray(row.value)) {
+        const cleanKey = String(row.key || '').replace(/^sync_/, '');
+        if (row.key && !INTERNAL_AUTH_STORE_KEYS.has(cleanKey) && Array.isArray(row.value)) {
           appStoreStats[row.key] = row.value.length;
           totalAppStore += row.value.length;
         }
@@ -1551,12 +1751,15 @@ DECLARE
     'app_store', 'outlets', 'kru', 'bank_sop', 'bank_soal',
     'onboarding_batches', 'penilaian_praktik_onboarding_produk',
     'attitude_hara', 'penilaian_sikap_kebersihan_kru',
-    'penilaian_jobdesk_stasiun', 'penugasan_trainer',
-    'hasil_ujian_mingguan', 'kartu_keluhan', 'tna',
+    'penilaian_jobdesk_stasiun', 'penilaian_tim_stasiun',
+    'penugasan_trainer', 'hasil_ujian_mingguan', 'kartu_keluhan', 'tna',
     'rencana_training', 'observasi_lapangan', 'coaching_log',
     'gap_analysis', 'penilaian_teori', 'penilaian_praktik',
     'penilaian_lisan', 'talent_tracker', 'ojt_monitoring',
-    'log_aktivitas', 'app_users'
+    'retraining_records', 'jadwal_kunjungan', 'rapid_audits',
+    'trainee_outlet', 'laporan_trainer', 'onboarding_progress',
+    'official_audits', 'official_rapor_kru', 'trainer_financial_reports',
+    'exam_config', 'log_aktivitas', 'app_users'
   ];
 BEGIN
   FOREACH tbl IN ARRAY all_tables LOOP
@@ -1596,6 +1799,7 @@ export async function deleteRecordFromSupabase(table: string, id: string): Promi
       ],
       { onConflict: 'key' }
     );
+    broadcastTableChange(table, currentList);
     return true;
   } catch (e) {
     console.warn(`[Supabase Auto-Sync] Gagal menghapus dari ${table}:`, e);
@@ -2007,9 +2211,157 @@ export interface SupabaseAuthResult {
   message?: string;
 }
 
+interface BrowserCloudCred {
+  id: string;
+  email: string;
+  hash: string;
+  updated_at: string;
+  base_table_pass_sig: string;
+}
+
+interface BrowserDeletedRec {
+  id: string;
+  deleted_at: string;
+}
+
+async function readAppStoreKeyBrowser<T>(supabase: SupabaseClient, key: string, fallback: T): Promise<T> {
+  try {
+    const { data, error } = await supabase.from('app_store').select('value').eq('key', key).maybeSingle();
+    if (!error && data && data.value !== undefined && data.value !== null) {
+      return data.value as T;
+    }
+  } catch {}
+  return fallback;
+}
+
+async function writeAppStoreKeyBrowser(supabase: SupabaseClient, key: string, value: any): Promise<boolean> {
+  try {
+    const { error } = await supabase
+      .from('app_store')
+      .upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+async function loadMergedCloudAccountsBrowser(supabase: SupabaseClient): Promise<{
+  users: any[];
+  tableMap: Map<string, any>;
+  credMap: Map<string, BrowserCloudCred>;
+  deletedMap: Map<string, string>;
+}> {
+  const tableMap = new Map<string, any>();
+  try {
+    const { data, error } = await supabase.from('app_users').select('*').order('created_at', { ascending: true });
+    if (!error && Array.isArray(data)) {
+      data.forEach((row: any) => {
+        if (row?.id) tableMap.set(String(row.id), row);
+      });
+    }
+  } catch {}
+
+  const [storeUsersRaw, syncUsersRaw, credsRaw, deletedRaw] = await Promise.all([
+    readAppStoreKeyBrowser<any[]>(supabase, 'app_users', []),
+    readAppStoreKeyBrowser<any[]>(supabase, 'sync_app_users', []),
+    readAppStoreKeyBrowser<BrowserCloudCred[]>(supabase, 'app_users_credentials', []),
+    readAppStoreKeyBrowser<BrowserDeletedRec[]>(supabase, 'app_users_deleted_ids', []),
+  ]);
+
+  const credMap = new Map<string, BrowserCloudCred>();
+  if (Array.isArray(credsRaw)) {
+    credsRaw.forEach((c) => {
+      if (c && c.id && c.hash) credMap.set(String(c.id), c);
+    });
+  }
+
+  const deletedMap = new Map<string, string>();
+  if (Array.isArray(deletedRaw)) {
+    deletedRaw.forEach((d) => {
+      if (d && d.id) deletedMap.set(String(d.id), d.deleted_at || '1970-01-01T00:00:00.000Z');
+    });
+  }
+
+  const mergedById = new Map<string, any>();
+  tableMap.forEach((row, id) => {
+    mergedById.set(id, {
+      ...stripUserSecretsBrowser(row),
+      id,
+      username: row.username || (row.email ? String(row.email).split('@')[0] : id),
+      kode_outlet: row.kode_outlet || 'Kantor Lempongsari',
+      created_at: row.created_at || new Date().toISOString(),
+      updated_at: row.updated_at || row.created_at || '1970-01-01T00:00:00.000Z',
+    });
+  });
+
+  const storeCandidates = [
+    ...(Array.isArray(syncUsersRaw) ? syncUsersRaw : []),
+    ...(Array.isArray(storeUsersRaw) ? storeUsersRaw : []),
+  ];
+
+  for (const sRow of storeCandidates) {
+    if (!sRow || !sRow.id || !sRow.email) continue;
+    const id = String(sRow.id);
+    const prev = mergedById.get(id);
+    const sTs = new Date(sRow.updated_at || sRow.created_at || 0).getTime();
+    const pTs = prev ? new Date(prev.updated_at || prev.created_at || 0).getTime() : -1;
+    if (!prev || sTs > pTs) {
+      mergedById.set(id, {
+        ...(prev || {}),
+        ...stripUserSecretsBrowser(sRow),
+        id,
+        email: String(sRow.email).trim().toLowerCase(),
+        username: sRow.username || prev?.username || String(sRow.email).split('@')[0],
+        kode_outlet: sRow.kode_outlet || prev?.kode_outlet || 'Kantor Lempongsari',
+        created_at: sRow.created_at || prev?.created_at || new Date().toISOString(),
+        updated_at: sRow.updated_at || sRow.created_at || new Date().toISOString(),
+      });
+    }
+  }
+
+  const finalUsers: any[] = [];
+  mergedById.forEach((userObj, id) => {
+    const delAt = deletedMap.get(id);
+    if (delAt) {
+      const delTs = new Date(delAt).getTime();
+      const updTs = new Date(userObj.updated_at || userObj.created_at || 0).getTime();
+      if (delTs >= updTs) return;
+    }
+    finalUsers.push(userObj);
+  });
+
+  finalUsers.sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
+  return { users: finalUsers, tableMap, credMap, deletedMap };
+}
+
+async function resolveActivePasswordBrowser(
+  userId: string,
+  tableMap: Map<string, any>,
+  credMap: Map<string, BrowserCloudCred>
+): Promise<{ mode: 'cred_hash' | 'table_pass' | 'none'; secret: string; liveTablePass: string }> {
+  const tableRow = tableMap.get(userId);
+  const liveTablePass = String(tableRow?.password_hash ?? tableRow?.password ?? '').trim();
+  const cred = credMap.get(userId);
+
+  if (cred && cred.hash) {
+    if (liveTablePass) {
+      const liveSig = await sha256HexBrowser(liveTablePass);
+      if (cred.base_table_pass_sig && liveSig !== cred.base_table_pass_sig) {
+        return { mode: 'table_pass', secret: liveTablePass, liveTablePass };
+      }
+    }
+    return { mode: 'cred_hash', secret: cred.hash, liveTablePass };
+  }
+
+  if (liveTablePass) {
+    return { mode: 'table_pass', secret: liveTablePass, liveTablePass };
+  }
+
+  return { mode: 'none', secret: '', liveTablePass: '' };
+}
+
 /**
- * Autentikasi terpadu dengan Supabase Auth (signInWithPassword + auto-bridge signUp)
- * sekaligus sinkronisasi profil pada tabel app_users & backend /api/auth/login.
+ * Autentikasi terpadu dengan backend (/api/auth/login) dan fallback langsung Supabase (tahan RLS + membaca edit Table Editor).
  */
 export async function signInWithSupabaseAuth(
   identifier: string,
@@ -2020,7 +2372,6 @@ export async function signInWithSupabaseAuth(
   const nowIso = new Date().toISOString();
 
   // 1. PRIORITAS UTAMA: Autentikasi langsung melalui backend (/api/auth/login)
-  //    Server membaca tabel live public.app_users terlebih dahulu (bebas cache & langsung membaca edit tabel Supabase)
   try {
     const authRes = await fetch('/api/auth/login', {
       method: 'POST',
@@ -2048,7 +2399,6 @@ export async function signInWithSupabaseAuth(
         };
       }
     } else if (authRes.status === 400 || authRes.status === 401 || authRes.status === 403) {
-      // Penolakan resmi dari database Supabase -> hentikan segera, JANGAN fallback ke cache/password lama!
       const errData = await authRes.json().catch(() => ({}));
       return {
         success: false,
@@ -2056,42 +2406,36 @@ export async function signInWithSupabaseAuth(
       };
     }
   } catch {
-    // Lanjut fallback langsung ke Supabase jika route /api tidak tersedia (hosting statis)
+    // Lanjut fallback langsung ke Supabase jika route /api tidak tersedia
   }
 
-  // 2. Fallback langsung ke tabel live public.app_users di Supabase (membaca perubahan password tabel seketika!)
+  // 2. Fallback langsung ke Supabase gabungan (public.app_users + app_store credentials)
   const supabase = getSupabase();
   if (supabase) {
     try {
-      const { data: liveUsers, error: tableErr } = await supabase.from('app_users').select('*');
-      if (!tableErr && Array.isArray(liveUsers) && liveUsers.length > 0) {
-        const matched = liveUsers.find((u: any) => {
-          const em = String(u.email || '').trim().toLowerCase();
-          const un = String(u.username || '').trim().toLowerCase();
-          const id = String(u.id || '').trim().toLowerCase();
-          return em === inputId || un === inputId || id === `usr-${inputId}` || id === inputId;
-        });
-
+      const merged = await loadMergedCloudAccountsBrowser(supabase);
+      if (merged.users.length > 0) {
+        const matched = merged.users.find((u: any) => matchUserIdentifierBrowser(u, inputId));
         if (!matched) {
           return {
             success: false,
-            message: 'Akun dengan email/username tersebut tidak ditemukan pada tabel app_users Supabase.',
+            message: 'Akun dengan email/username tersebut tidak ditemukan di database.',
           };
         }
-
-        if (matched.status_aktif === false || String(matched.status_aktif || '').toLowerCase() === 'nonaktif') {
+        if (matched.status_aktif === 'Nonaktif') {
           return {
             success: false,
-            message: 'Akun ini berstatus Nonaktif di Supabase. Hubungi Administrator HQ.',
+            message: 'Akun ini berstatus Nonaktif. Hubungi Administrator HQ.',
           };
         }
 
-        const dbPass = String(matched.password_hash ?? matched.password ?? '').trim();
-        if (dbPass) {
-          if (inputPass !== dbPass) {
+        const resolved = await resolveActivePasswordBrowser(matched.id, merged.tableMap, merged.credMap);
+        if (resolved.mode === 'cred_hash' || resolved.mode === 'table_pass') {
+          const ok = await verifyPasswordBrowser(inputPass, resolved.secret);
+          if (!ok) {
             return {
               success: false,
-              message: 'Kata sandi tidak sesuai dengan tabel app_users di Supabase.',
+              message: 'Kata sandi tidak sesuai. Periksa kembali kata sandi Anda.',
             };
           }
           return {
@@ -2112,17 +2456,12 @@ export async function signInWithSupabaseAuth(
     } catch {}
   }
 
-  // 3. Fallback terakhir: Supabase Auth (hanya jika tabel app_users tidak terbaca / password_hash kosong)
+  // 3. Fallback terakhir: Supabase Auth
   const masterMatch = MASTER_STAFF_REGISTRY.find(
     (s) => s.email.toLowerCase() === inputId || s.username.toLowerCase() === inputId
   );
   const localUsers = db.getTable<any>('app_users');
-  const localMatch = localUsers.find(
-    (u) =>
-      String(u.email || '').trim().toLowerCase() === inputId ||
-      String(u.username || '').trim().toLowerCase() === inputId ||
-      String(u.id || '').trim().toLowerCase() === `usr-${inputId}`
-  );
+  const localMatch = localUsers.find((u) => matchUserIdentifierBrowser(u, inputId));
   const resolvedEmail =
     localMatch?.email ||
     masterMatch?.email ||
@@ -2156,12 +2495,12 @@ export async function signInWithSupabaseAuth(
 
   return {
     success: false,
-    message: 'Kata sandi tidak sesuai dengan Supabase. Periksa kembali email dan kata sandi Anda.',
+    message: 'Kata sandi tidak sesuai. Periksa kembali email dan kata sandi Anda.',
   };
 }
 
 /**
- * Mengubah kata sandi pada Supabase Database (public.app_users) & Supabase Auth melalui backend.
+ * Mengubah kata sandi dengan dukungan otomatis tanpa terblokir RLS pada tabel app_users.
  */
 export async function changePasswordWithSupabaseAuth(
   identifier: string,
@@ -2169,63 +2508,101 @@ export async function changePasswordWithSupabaseAuth(
   newPass: string
 ): Promise<{ success: boolean; message: string }> {
   const targetIdClean = identifier.trim().toLowerCase();
+  const cleanOld = oldPass.trim();
+  const cleanNew = newPass.trim();
 
-  // 1. PRIORITAS UTAMA: Ubah via backend /api/auth/change-password (memperbarui public.app_users & auth.users sekaligus)
+  if (cleanNew.length < 6) {
+    return { success: false, message: 'Kata sandi baru minimal 6 karakter.' };
+  }
+
+  // 1. PRIORITAS UTAMA: Ubah via backend /api/auth/change-password
   try {
     const apiRes = await fetch('/api/auth/change-password', {
       method: 'POST',
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifier: targetIdClean, oldPass, newPass }),
+      body: JSON.stringify({ identifier: targetIdClean, oldPass: cleanOld, newPass: cleanNew }),
     });
     const resData = await apiRes.json().catch(() => ({}));
     if (apiRes.ok && resData.success) {
-      return { success: true, message: resData.message || 'Kata sandi berhasil diperbarui di Supabase!' };
+      return { success: true, message: resData.message || 'Kata sandi berhasil diperbarui dan tersinkron ke semua perangkat!' };
     }
     if (apiRes.status === 400 || apiRes.status === 401 || apiRes.status === 404) {
       return { success: false, message: resData.message || 'Gagal memperbarui kata sandi.' };
     }
   } catch {
-    // Fallback client-side hanya bila server backend tidak terjangkau
+    // Fallback client-side bila route /api tidak terjangkau
   }
 
   const nowIso = new Date().toISOString();
   const supabase = getSupabase();
   if (supabase) {
     try {
-      const { data: cloudUsers, error: fetchErr } = await supabase.from('app_users').select('*');
-      if (!fetchErr && Array.isArray(cloudUsers) && cloudUsers.length > 0) {
-        const matchedUser = cloudUsers.find(
-          (u: any) =>
-            String(u.email || '').trim().toLowerCase() === targetIdClean ||
-            String(u.username || '').trim().toLowerCase() === targetIdClean ||
-            String(u.id || '').trim().toLowerCase() === `usr-${targetIdClean}`
-        );
-
-        if (matchedUser) {
-          const currentCloudPass = String(matchedUser.password_hash ?? matchedUser.password ?? '').trim();
-          let verified = Boolean(currentCloudPass) && oldPass === currentCloudPass;
-          if (!verified && matchedUser.email) {
-            const { error: checkAuthErr } = await supabase.auth.signInWithPassword({
-              email: matchedUser.email,
-              password: oldPass,
-            });
-            verified = !checkAuthErr;
-          }
-          if (!verified) {
-            return { success: false, message: 'Kata sandi saat ini salah atau tidak cocok.' };
-          }
-          const { error: updateErr } = await supabase
-            .from('app_users')
-            .update({ password_hash: newPass, updated_at: nowIso })
-            .eq('id', matchedUser.id);
-          if (updateErr) {
-            return { success: false, message: `Gagal memperbarui kata sandi: ${updateErr.message}` };
-          }
-          return { success: true, message: 'Kata sandi berhasil diperbarui di Supabase!' };
-        }
+      const merged = await loadMergedCloudAccountsBrowser(supabase);
+      const matchedUser = merged.users.find((u: any) => matchUserIdentifierBrowser(u, targetIdClean));
+      if (!matchedUser) {
+        return { success: false, message: 'Akun pengguna tidak ditemukan di database.' };
       }
-    } catch {}
+
+      const resolved = await resolveActivePasswordBrowser(matchedUser.id, merged.tableMap, merged.credMap);
+      let verified = false;
+      if (resolved.mode === 'cred_hash' || resolved.mode === 'table_pass') {
+        verified = await verifyPasswordBrowser(cleanOld, resolved.secret);
+      }
+      if (!verified && matchedUser.email) {
+        const { error: checkAuthErr } = await supabase.auth.signInWithPassword({
+          email: matchedUser.email,
+          password: cleanOld,
+        });
+        verified = !checkAuthErr;
+      }
+      if (!verified) {
+        return { success: false, message: 'Kata sandi saat ini salah atau tidak cocok.' };
+      }
+
+      const { error: updateErr } = await supabase
+        .from('app_users')
+        .update({ password_hash: cleanNew, updated_at: nowIso })
+        .eq('id', matchedUser.id);
+
+      const tableUpdated = !updateErr;
+      const baseSig = tableUpdated
+        ? await sha256HexBrowser(cleanNew)
+        : resolved.liveTablePass
+        ? await sha256HexBrowser(resolved.liveTablePass)
+        : '';
+
+      const newHash = await hashPasswordBrowser(cleanNew);
+      merged.credMap.set(matchedUser.id, {
+        id: matchedUser.id,
+        email: String(matchedUser.email || '').toLowerCase(),
+        hash: newHash,
+        updated_at: nowIso,
+        base_table_pass_sig: baseSig,
+      });
+
+      const storeSaved = await writeAppStoreKeyBrowser(
+        supabase,
+        'app_users_credentials',
+        Array.from(merged.credMap.values())
+      );
+
+      if (!tableUpdated && !storeSaved) {
+        return {
+          success: false,
+          message: isRlsErrorBrowser(updateErr)
+            ? 'Gagal menyimpan kata sandi karena izin penyimpanan cloud dibatasi.'
+            : `Gagal memperbarui kata sandi: ${updateErr?.message || 'Error'}`,
+        };
+      }
+
+      return {
+        success: true,
+        message: 'Kata sandi berhasil diperbarui dan langsung berlaku di semua perangkat!',
+      };
+    } catch (err: any) {
+      return { success: false, message: err?.message || 'Gagal memperbarui kata sandi.' };
+    }
   }
 
   return { success: false, message: 'Server tidak terjangkau saat mengubah kata sandi.' };
@@ -2243,7 +2620,7 @@ export interface CloudAccountPayload {
 }
 
 /**
- * Mengambil daftar akun live langsung dari Supabase (tabel public.app_users) tanpa mengekspos kata sandi.
+ * Mengambil daftar akun live langsung dari Supabase (gabungan tabel + cloud store, tanpa mengekspos kata sandi).
  */
 export async function fetchAccountsFromCloud(): Promise<{
   success: boolean;
@@ -2264,39 +2641,31 @@ export async function fetchAccountsFromCloud(): Promise<{
     }
   } catch {}
 
-  // 2. Fallback langsung ke Supabase client
+  // 2. Fallback langsung ke Supabase client (gabungan public.app_users + app_store minus deleted)
   const supabase = getSupabase();
   if (supabase) {
     try {
-      const { data, error } = await supabase.from('app_users').select('*').order('created_at', { ascending: true });
-      if (!error && Array.isArray(data)) {
-        const safeUsers = data.map(({ password_hash: _ph, password: _pw, ...rest }: any) => ({
-          ...rest,
-          status_aktif:
-            rest.status_aktif === false || String(rest.status_aktif || '').toLowerCase() === 'nonaktif'
-              ? 'Nonaktif'
-              : 'Aktif',
-        }));
-        db.setDirectLocalOnly('app_users', safeUsers);
+      const merged = await loadMergedCloudAccountsBrowser(supabase);
+      if (merged.users.length > 0) {
+        db.setDirectLocalOnly('app_users', merged.users);
         db.notify('app_users');
-        return { success: true, users: safeUsers, source: 'supabase_table' };
+        return { success: true, users: merged.users, source: 'supabase_table' };
       }
-      if (error) {
-        return {
-          success: false,
-          users: db.getTable('app_users'),
-          source: 'local_cache',
-          message: error.message,
-        };
-      }
-    } catch {}
+    } catch (err: any) {
+      return {
+        success: false,
+        users: db.getTable('app_users'),
+        source: 'local_cache',
+        message: err?.message,
+      };
+    }
   }
 
   return { success: false, users: db.getTable('app_users'), source: 'local_cache' };
 }
 
 /**
- * Menambah atau memperbarui akun (termasuk reset/ganti password) langsung ke tabel public.app_users Supabase.
+ * Menambah atau memperbarui akun (termasuk reset/ganti password) dengan dukungan otomatis tanpa terblokir RLS.
  */
 export async function saveAccountToCloud(payload: CloudAccountPayload): Promise<{
   success: boolean;
@@ -2318,29 +2687,41 @@ export async function saveAccountToCloud(payload: CloudAccountPayload): Promise<
       if (Array.isArray(data.users)) {
         db.setDirectLocalOnly('app_users', data.users);
         db.notify('app_users');
+        broadcastTableChange('app_users', data.users);
       } else {
-        await fetchAccountsFromCloud();
+        const refreshed = await fetchAccountsFromCloud();
+        broadcastTableChange('app_users', refreshed.users);
       }
-      return { success: true, message: data.message || 'Akun berhasil disimpan ke Supabase.', user: data.user };
+      return { success: true, message: data.message || 'Akun berhasil disimpan dan tersinkron ke semua perangkat.', user: data.user };
     }
     if (res.status === 400 || res.status === 403 || res.status === 409) {
       return { success: false, message: data.message || 'Validasi data akun gagal.' };
     }
   } catch {}
 
-  // 2. Fallback langsung ke tabel public.app_users Supabase (hosting statis)
+  // 2. Fallback langsung ke Supabase (tahan RLS via app_store + salted PBKDF2 hash)
   const supabase = getSupabase();
   if (!supabase) {
     return { success: false, message: 'Koneksi Supabase belum aktif.' };
   }
 
   try {
+    const merged = await loadMergedCloudAccountsBrowser(supabase);
     const nowIso = new Date().toISOString();
     const targetId = payload.id || `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const cleanEmail = payload.email.trim().toLowerCase();
     const cleanUsername =
       (payload.username || '').trim().toLowerCase() || cleanEmail.split('@')[0].replace(/[^a-z0-9._-]/g, '');
     const isActive = payload.status_aktif !== 'Nonaktif';
+    const existingProfile = merged.users.find((u) => u.id === targetId);
+    const existingTableRow = merged.tableMap.get(targetId);
+
+    const dupEmail = merged.users.find(
+      (u) => String(u.email || '').trim().toLowerCase() === cleanEmail && u.id !== targetId
+    );
+    if (dupEmail) {
+      return { success: false, message: `Email ${cleanEmail} sudah digunakan oleh akun lain.` };
+    }
 
     const row: Record<string, any> = {
       id: targetId,
@@ -2352,11 +2733,14 @@ export async function saveAccountToCloud(payload: CloudAccountPayload): Promise<
       status_aktif: isActive,
       updated_at: nowIso,
     };
-    if (!payload.id) row.created_at = nowIso;
+    if (!existingProfile) row.created_at = nowIso;
     if (payload.password && payload.password.trim()) {
       row.password_hash = payload.password.trim();
+    } else if (!existingProfile) {
+      row.password_hash = 'hara123';
     }
 
+    let tableSaved = false;
     let upsertErr: any = null;
     {
       const { error } = await supabase.from('app_users').upsert(row, { onConflict: 'id' });
@@ -2365,32 +2749,80 @@ export async function saveAccountToCloud(payload: CloudAccountPayload): Promise<
           .from('app_users')
           .upsert({ ...row, status_aktif: isActive ? 'Aktif' : 'Nonaktif' }, { onConflict: 'id' });
         upsertErr = retry.error;
+        tableSaved = !retry.error;
       } else {
         upsertErr = error;
+        tableSaved = !error;
       }
     }
 
-    if (upsertErr) {
-      return { success: false, message: `Gagal menyimpan ke Supabase: ${upsertErr.message}` };
+    const safeProfile = {
+      id: targetId,
+      nama: payload.nama.trim(),
+      email: cleanEmail,
+      username: cleanUsername,
+      role: payload.role,
+      kode_outlet: (payload.kode_outlet || 'Kantor Lempongsari').trim(),
+      status_aktif: isActive ? 'Aktif' : 'Nonaktif',
+      created_at: existingProfile?.created_at || existingTableRow?.created_at || nowIso,
+      updated_at: nowIso,
+    };
+
+    const nextUsers = [...merged.users.filter((u) => u.id !== targetId), safeProfile].sort((a, b) =>
+      String(a.created_at || '').localeCompare(String(b.created_at || ''))
+    );
+
+    // Clear deletion tombstone if recreated
+    if (merged.deletedMap.has(targetId)) {
+      merged.deletedMap.delete(targetId);
+      const nextDel = Array.from(merged.deletedMap.entries()).map(([id, deleted_at]) => ({ id, deleted_at }));
+      await writeAppStoreKeyBrowser(supabase, 'app_users_deleted_ids', nextDel);
     }
 
-    const refreshed = await fetchAccountsFromCloud();
-    // Mirror sanitized users to app_store
-    if (refreshed.users.length > 0) {
-      await supabase.from('app_store').upsert(
-        [
-          { key: 'app_users', value: refreshed.users, updated_at: nowIso },
-          { key: 'sync_app_users', value: refreshed.users, updated_at: nowIso },
-        ],
-        { onConflict: 'key' }
-      );
+    // Store salted credential hash if password provided or new account
+    const passToHash = (payload.password && payload.password.trim()) || (!existingProfile ? 'hara123' : '');
+    if (passToHash) {
+      const liveTablePass = tableSaved
+        ? passToHash
+        : String(existingTableRow?.password_hash ?? existingTableRow?.password ?? '').trim();
+      const baseSig = liveTablePass ? await sha256HexBrowser(liveTablePass) : '';
+      merged.credMap.set(targetId, {
+        id: targetId,
+        email: cleanEmail,
+        hash: await hashPasswordBrowser(passToHash),
+        updated_at: nowIso,
+        base_table_pass_sig: baseSig,
+      });
+      await writeAppStoreKeyBrowser(supabase, 'app_users_credentials', Array.from(merged.credMap.values()));
     }
+
+    const { error: storeErr } = await supabase.from('app_store').upsert(
+      [
+        { key: 'app_users', value: nextUsers, updated_at: nowIso },
+        { key: 'sync_app_users', value: nextUsers, updated_at: nowIso },
+      ],
+      { onConflict: 'key' }
+    );
+
+    if (!tableSaved && storeErr) {
+      return {
+        success: false,
+        message: isRlsErrorBrowser(upsertErr)
+          ? 'Gagal menyimpan akun karena izin cloud dibatasi.'
+          : `Gagal menyimpan akun: ${upsertErr?.message || storeErr.message}`,
+      };
+    }
+
+    db.setDirectLocalOnly('app_users', nextUsers);
+    db.notify('app_users');
+    broadcastTableChange('app_users', nextUsers);
 
     return {
       success: true,
       message: payload.id
-        ? 'Perubahan akun berhasil disimpan ke Supabase.'
-        : 'Akun baru berhasil ditambahkan ke Supabase.',
+        ? 'Perubahan akun berhasil disimpan dan tersinkron ke semua perangkat.'
+        : 'Akun baru berhasil ditambahkan dan tersinkron ke semua perangkat.',
+      user: safeProfile,
     };
   } catch (err: any) {
     return { success: false, message: err?.message || 'Gagal menyimpan akun ke Supabase.' };
@@ -2398,7 +2830,7 @@ export async function saveAccountToCloud(payload: CloudAccountPayload): Promise<
 }
 
 /**
- * Menghapus akun langsung dari Supabase (public.app_users + app_store).
+ * Menghapus akun secara sinkron antar perangkat (tahan RLS via tombstone di app_store).
  */
 export async function deleteAccountFromCloud(userId: string): Promise<{ success: boolean; message: string }> {
   db.markTableMutated('app_users');
@@ -2416,37 +2848,65 @@ export async function deleteAccountFromCloud(userId: string): Promise<{ success:
       if (Array.isArray(data.users)) {
         db.setDirectLocalOnly('app_users', data.users);
         db.notify('app_users');
+        broadcastTableChange('app_users', data.users);
       } else {
-        await fetchAccountsFromCloud();
+        const refreshed = await fetchAccountsFromCloud();
+        broadcastTableChange('app_users', refreshed.users);
       }
-      return { success: true, message: data.message || 'Akun berhasil dihapus dari Supabase.' };
+      return { success: true, message: data.message || 'Akun berhasil dihapus dan disinkronkan.' };
     }
     if (res.status === 400 || res.status === 404) {
       return { success: false, message: data.message || 'Gagal menghapus akun.' };
     }
   } catch {}
 
-  // 2. Fallback langsung ke Supabase client
+  // 2. Fallback langsung ke Supabase client (tahan RLS)
   const supabase = getSupabase();
   if (!supabase) {
     return { success: false, message: 'Koneksi Supabase belum aktif.' };
   }
 
   try {
-    const { error } = await supabase.from('app_users').delete().eq('id', userId);
-    if (error) {
-      return { success: false, message: `Gagal menghapus akun di Supabase: ${error.message}` };
+    const merged = await loadMergedCloudAccountsBrowser(supabase);
+    const target = merged.users.find((u) => u.id === userId);
+    if (!target) {
+      return { success: false, message: 'Akun tidak ditemukan.' };
     }
-    const refreshed = await fetchAccountsFromCloud();
+
+    const activeAdmins = merged.users.filter((u) => u.role === 'Admin' && u.status_aktif !== 'Nonaktif');
+    if (target.role === 'Admin' && activeAdmins.length <= 1) {
+      return { success: false, message: 'Tidak dapat menghapus satu-satunya akun Admin yang aktif.' };
+    }
+
     const nowIso = new Date().toISOString();
-    await supabase.from('app_store').upsert(
-      [
-        { key: 'app_users', value: refreshed.users, updated_at: nowIso },
-        { key: 'sync_app_users', value: refreshed.users, updated_at: nowIso },
-      ],
-      { onConflict: 'key' }
-    );
-    return { success: true, message: 'Akun berhasil dihapus dari Supabase.' };
+    const { error: delErr } = await supabase.from('app_users').delete().eq('id', userId);
+    const tableDeleted = !delErr;
+
+    const nextUsers = merged.users.filter((u) => u.id !== userId);
+    merged.credMap.delete(userId);
+    merged.deletedMap.set(userId, nowIso);
+
+    const nextDeletedArr = Array.from(merged.deletedMap.entries()).map(([id, deleted_at]) => ({ id, deleted_at }));
+    const [storeRes] = await Promise.all([
+      supabase.from('app_store').upsert(
+        [
+          { key: 'app_users', value: nextUsers, updated_at: nowIso },
+          { key: 'sync_app_users', value: nextUsers, updated_at: nowIso },
+        ],
+        { onConflict: 'key' }
+      ),
+      writeAppStoreKeyBrowser(supabase, 'app_users_credentials', Array.from(merged.credMap.values())),
+      writeAppStoreKeyBrowser(supabase, 'app_users_deleted_ids', nextDeletedArr),
+    ]);
+
+    if (!tableDeleted && storeRes.error) {
+      return { success: false, message: `Gagal menghapus akun: ${delErr?.message || storeRes.error.message}` };
+    }
+
+    db.setDirectLocalOnly('app_users', nextUsers);
+    db.notify('app_users');
+    broadcastTableChange('app_users', nextUsers);
+    return { success: true, message: 'Akun berhasil dihapus dan tersinkron ke semua perangkat.' };
   } catch (err: any) {
     return { success: false, message: err?.message || 'Gagal menghapus akun.' };
   }

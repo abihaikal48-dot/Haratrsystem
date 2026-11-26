@@ -118,18 +118,37 @@ export function App() {
 
   const refreshAppData = () => {
     const latestUser = db.getCurrentUser();
+    const allUsers = db.getTable<AppUser>('app_users');
+    const syncedProfile = latestUser
+      ? allUsers.find((u) => u.id === latestUser.id || u.email?.toLowerCase() === latestUser.email?.toLowerCase())
+      : null;
+    const resolvedUser: AppUser = syncedProfile
+      ? {
+          ...latestUser,
+          nama: syncedProfile.nama || latestUser.nama,
+          email: syncedProfile.email || latestUser.email,
+          role: syncedProfile.role || latestUser.role,
+          kode_outlet: syncedProfile.kode_outlet || latestUser.kode_outlet,
+          status_aktif: syncedProfile.status_aktif || latestUser.status_aktif,
+        }
+      : latestUser;
+
     setCurrentUser((prev) => {
       if (
         prev &&
-        latestUser &&
-        prev.id === latestUser.id &&
-        prev.role === latestUser.role &&
-        prev.nama === latestUser.nama &&
-        prev.email === latestUser.email
+        resolvedUser &&
+        prev.id === resolvedUser.id &&
+        prev.role === resolvedUser.role &&
+        prev.nama === resolvedUser.nama &&
+        prev.email === resolvedUser.email &&
+        prev.kode_outlet === resolvedUser.kode_outlet
       ) {
         return prev;
       }
-      return latestUser;
+      if (syncedProfile && resolvedUser) {
+        db.set('hara_pd_current_user', resolvedUser);
+      }
+      return resolvedUser;
     });
     setOutlets(db.getTable<Outlet>('outlets'));
     setSopList(db.getTable<BankSOP>('bank_sop'));
@@ -158,8 +177,8 @@ export function App() {
       unsubSupabase = initSupabaseRealtimeSync();
     }
 
-    // Auto-sync berkala server proxy multi-perangkat (HP 1 & HP 2 otomatis sinkron seketika saat disimpan)
-    const stopAutoSync = startAutoSyncPolling(5000);
+    // Auto-sync berkala multi-perangkat setiap 2.5 detik + instant Supabase Broadcast
+    const stopAutoSync = startAutoSyncPolling(2500);
 
     const handleHashChange = () => {
       if (window.location.hash.startsWith('#ujian')) {

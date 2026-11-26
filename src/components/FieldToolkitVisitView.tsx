@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Thermometer, Clock, AlertTriangle, CheckCircle2,
   Calculator, Printer, Flame, Utensils, Save,
@@ -29,8 +29,21 @@ export const FieldToolkitVisitView: React.FC<FieldToolkitVisitViewProps> = ({
   selectedOutletCode,
   onSelectOutletCode,
 }) => {
-  const outlets = useMemo(() => db.getTable<Outlet>('outlets'), []);
-  const allKru = useMemo(() => db.getTable<Kru>('kru').filter(k => k.status_aktif === 'Aktif'), []);
+  const [outlets, setOutlets] = useState<Outlet[]>(() => db.getTable<Outlet>('outlets'));
+  const [allKru, setAllKru] = useState<Kru[]>(() => db.getTable<Kru>('kru').filter(k => k.status_aktif === 'Aktif'));
+
+  useEffect(() => {
+    const reload = () => {
+      setOutlets(db.getTable<Outlet>('outlets'));
+      setAllKru(db.getTable<Kru>('kru').filter(k => k.status_aktif === 'Aktif'));
+    };
+    const unsubOutlets = db.subscribe('outlets', reload);
+    const unsubKru = db.subscribe('kru', reload);
+    return () => {
+      unsubOutlets();
+      unsubKru();
+    };
+  }, []);
 
   // Outlet State
   const [activeOutletCode, setActiveOutletCode] = useState<string>(

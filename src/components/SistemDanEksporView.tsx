@@ -20,6 +20,7 @@ import {
   saveSupabaseCredentials,
   removeSupabaseCredentials,
   subscribeSupabaseStatus,
+  SUPABASE_SQL_SCHEMA_SCRIPT,
   SupabaseStatus
 } from '../lib/supabase';
 import {
@@ -231,9 +232,7 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
 
   const handleCopySql = async () => {
     try {
-      const res = await fetch('/supabase_schema.sql');
-      const text = await res.text();
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(SUPABASE_SQL_SCHEMA_SCRIPT);
       setSbCopiedSql(true);
       setTimeout(() => setSbCopiedSql(false), 2500);
       showToast('Skrip SQL Schema Supabase berhasil disalin!');

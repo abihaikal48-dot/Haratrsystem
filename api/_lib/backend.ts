@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { GoogleGenAI } from '@google/genai';
 
@@ -769,15 +770,22 @@ export async function upsertStructuredRows(
 export const ALL_MANAGED_TABLES = [
   'app_users',
   'settings',
+  'exam_config',
   'outlets',
   'kru',
   'bank_sop',
+  'bank_sop_products',
   'bank_soal',
   'onboarding_batches',
+  'onboarding_progress',
   'penilaian_praktik_onboarding_produk',
+  'penilaian_onboarding_tc',
   'penilaian_sikap_kebersihan_kru',
   'penilaian_jobdesk_stasiun',
   'penilaian_tim_stasiun',
+  'penilaian_teori',
+  'penilaian_praktik',
+  'penilaian_lisan',
   'attitude_hara',
   'hasil_ujian_mingguan',
   'penugasan_trainer',
@@ -789,6 +797,15 @@ export const ALL_MANAGED_TABLES = [
   'kartu_keluhan',
   'talent_tracker',
   'ojt_monitoring',
+  'retraining_records',
+  'jadwal_kunjungan',
+  'rapid_audits',
+  'trainee_outlet',
+  'laporan_trainer',
+  'official_audits',
+  'official_rapor_kru',
+  'trainer_financial_reports',
+  'log_aktivitas',
 ];
 
 export const WEBHOOK_RELAY_TABLES = new Set([
@@ -1065,19 +1082,266 @@ export async function handleDbStatus(_req: any, res: any) {
   });
 }
 
-async function findLiveAppUser(supabase: SupabaseClient, cleanId: string): Promise<{ user: any | null; dbReachable: boolean }> {
-  const { data, error } = await supabase.from('app_users').select('*');
-  if (error || !Array.isArray(data)) {
-    return { user: null, dbReachable: false };
+const INTERNAL_AUTH_STORE_KEYS = new Set([
+  'app_users_credentials',
+  'app_users_deleted_ids',
+]);
+
+function isRlsError(error: any): boolean {
+  if (!error) return false;
+  const code = String(error.code || '');
+  const msg = String(error.message || '').toLowerCase();
+  return (
+    code === '42501' ||
+    msg.includes('row-level security') ||
+    msg.includes('row level security') ||
+    msg.includes('permission denied') ||
+    msg.includes('violates row-level')
+  );
+}
+
+function sha256Hex(value: string): string {
+  return crypto.createHash('sha256').update(String(value || '')).digest('hex');
+}
+
+function hashPasswordScrypt(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `scrypt$${salt}$${derived}`;
+}
+
+function verifyPasswordAgainstStored(inputPass: string, storedValue: string): boolean {
+  const cleanInput = String(inputPass || '').trim();
+  const cleanStored = String(storedValue || '').trim();
+  if (!cleanInput || !cleanStored) return false;
+
+  if (cleanStored.startsWith('scrypt$')) {
+    const parts = cleanStored.split('$');
+    if (parts.length !== 3) return false;
+    const [, salt, hexHash] = parts;
+    try {
+      const derived = crypto.scryptSync(cleanInput, salt, 64);
+      const expected = Buffer.from(hexHash, 'hex');
+      if (derived.length !== expected.length) return false;
+      return crypto.timingSafeEqual(derived, expected);
+    } catch {
+      return false;
+    }
   }
-  const matched =
-    data.find((u: any) => {
-      const em = String(u.email || '').trim().toLowerCase();
-      const un = String(u.username || '').trim().toLowerCase();
-      const id = String(u.id || '').trim().toLowerCase();
-      return em === cleanId || un === cleanId || id === `usr-${cleanId}` || id === cleanId;
-    }) || null;
-  return { user: matched, dbReachable: data.length > 0 };
+
+  if (cleanStored.startsWith('pbkdf2$')) {
+    const parts = cleanStored.split('$');
+    if (parts.length !== 3) return false;
+    const [, salt, hexHash] = parts;
+    try {
+      const derived = crypto.pbkdf2Sync(cleanInput, salt, 100000, 32, 'sha256');
+      const expected = Buffer.from(hexHash, 'hex');
+      if (derived.length !== expected.length) return false;
+      return crypto.timingSafeEqual(derived, expected);
+    } catch {
+      return false;
+    }
+  }
+
+  // Exact match for direct Supabase Table Editor password_hash edits
+  const a = Buffer.from(cleanInput, 'utf8');
+  const b = Buffer.from(cleanStored, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+interface CloudCredentialRecord {
+  id: string;
+  email: string;
+  hash: string;
+  updated_at: string;
+  base_table_pass_sig: string;
+}
+
+interface CloudDeletedRecord {
+  id: string;
+  deleted_at: string;
+}
+
+async function readAppStoreKey<T>(supabase: SupabaseClient, key: string, fallback: T): Promise<T> {
+  try {
+    const { data, error } = await supabase
+      .from('app_store')
+      .select('value')
+      .eq('key', key)
+      .maybeSingle();
+    if (!error && data && data.value !== undefined && data.value !== null) {
+      return data.value as T;
+    }
+  } catch {}
+  return fallback;
+}
+
+async function writeAppStoreKey(supabase: SupabaseClient, key: string, value: any): Promise<boolean> {
+  try {
+    const { error } = await supabase
+      .from('app_store')
+      .upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+function normalizeUserStatus(val: any): 'Aktif' | 'Nonaktif' {
+  if (val === false || String(val || '').toLowerCase() === 'nonaktif') return 'Nonaktif';
+  return 'Aktif';
+}
+
+function matchUserIdentifier(u: any, cleanId: string): boolean {
+  if (!u || !cleanId) return false;
+  const em = String(u.email || '').trim().toLowerCase();
+  const un = String(u.username || '').trim().toLowerCase();
+  const id = String(u.id || '').trim().toLowerCase();
+  return em === cleanId || un === cleanId || id === `usr-${cleanId}` || id === cleanId;
+}
+
+/**
+ * Loads the authoritative merged user directory combining:
+ * 1) Live public.app_users rows (if readable)
+ * 2) app_store['app_users'] profiles (handles accounts created/edited when public.app_users RLS blocks anon writes)
+ * 3) app_store['app_users_credentials'] (salted scrypt/pbkdf2 hashes for web password changes under RLS)
+ * 4) app_store['app_users_deleted_ids'] (tombstones for accounts deleted under RLS)
+ */
+async function loadMergedCloudAccounts(supabase: SupabaseClient): Promise<{
+  users: any[];
+  tableMap: Map<string, any>;
+  credMap: Map<string, CloudCredentialRecord>;
+  deletedMap: Map<string, string>;
+  tableReadable: boolean;
+}> {
+  const tableMap = new Map<string, any>();
+  let tableReadable = false;
+
+  try {
+    const { data, error } = await supabase.from('app_users').select('*').order('created_at', { ascending: true });
+    if (!error && Array.isArray(data)) {
+      tableReadable = true;
+      data.forEach((row: any) => {
+        if (row?.id) tableMap.set(String(row.id), row);
+      });
+    }
+  } catch {}
+
+  const [storeUsersRaw, syncUsersRaw, credsRaw, deletedRaw] = await Promise.all([
+    readAppStoreKey<any[]>(supabase, 'app_users', []),
+    readAppStoreKey<any[]>(supabase, 'sync_app_users', []),
+    readAppStoreKey<CloudCredentialRecord[]>(supabase, 'app_users_credentials', []),
+    readAppStoreKey<CloudDeletedRecord[]>(supabase, 'app_users_deleted_ids', []),
+  ]);
+
+  const credMap = new Map<string, CloudCredentialRecord>();
+  if (Array.isArray(credsRaw)) {
+    credsRaw.forEach((c) => {
+      if (c && c.id && c.hash) credMap.set(String(c.id), c);
+    });
+  }
+
+  const deletedMap = new Map<string, string>();
+  if (Array.isArray(deletedRaw)) {
+    deletedRaw.forEach((d) => {
+      if (d && d.id) deletedMap.set(String(d.id), d.deleted_at || '1970-01-01T00:00:00.000Z');
+    });
+  }
+
+  // Merge profiles by ID (preferring newer updated_at between table & app_store)
+  const mergedById = new Map<string, any>();
+
+  tableMap.forEach((row, id) => {
+    mergedById.set(id, {
+      ...stripUserSecrets(row),
+      id,
+      username: row.username || (row.email ? String(row.email).split('@')[0] : id),
+      kode_outlet: row.kode_outlet || 'Kantor Lempongsari',
+      status_aktif: normalizeUserStatus(row.status_aktif),
+      created_at: row.created_at || new Date().toISOString(),
+      updated_at: row.updated_at || row.created_at || '1970-01-01T00:00:00.000Z',
+    });
+  });
+
+  const storeCandidates = [
+    ...(Array.isArray(syncUsersRaw) ? syncUsersRaw : []),
+    ...(Array.isArray(storeUsersRaw) ? storeUsersRaw : []),
+  ];
+
+  for (const sRow of storeCandidates) {
+    if (!sRow || !sRow.id || !sRow.email) continue;
+    const id = String(sRow.id);
+    const prev = mergedById.get(id);
+    const sTs = new Date(sRow.updated_at || sRow.created_at || 0).getTime();
+    const pTs = prev ? new Date(prev.updated_at || prev.created_at || 0).getTime() : -1;
+
+    if (!prev || sTs > pTs) {
+      mergedById.set(id, {
+        ...(prev || {}),
+        ...stripUserSecrets(sRow),
+        id,
+        email: String(sRow.email).trim().toLowerCase(),
+        username: sRow.username || prev?.username || String(sRow.email).split('@')[0],
+        kode_outlet: sRow.kode_outlet || prev?.kode_outlet || 'Kantor Lempongsari',
+        status_aktif: normalizeUserStatus(sRow.status_aktif),
+        created_at: sRow.created_at || prev?.created_at || new Date().toISOString(),
+        updated_at: sRow.updated_at || sRow.created_at || new Date().toISOString(),
+      });
+    }
+  }
+
+  // Exclude deleted accounts unless recreated later
+  const finalUsers: any[] = [];
+  mergedById.forEach((userObj, id) => {
+    const delAt = deletedMap.get(id);
+    if (delAt) {
+      const delTs = new Date(delAt).getTime();
+      const updTs = new Date(userObj.updated_at || userObj.created_at || 0).getTime();
+      if (delTs >= updTs) return;
+    }
+    finalUsers.push(userObj);
+  });
+
+  // Sort deterministically by created_at ascending
+  finalUsers.sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
+
+  return { users: finalUsers, tableMap, credMap, deletedMap, tableReadable };
+}
+
+/**
+ * Resolves the active password verification source for a user:
+ * - If the user edited password_hash directly in Supabase Table Editor AFTER any web change,
+ *   the live public.app_users.password_hash wins immediately!
+ * - Otherwise, if a salted web credential exists in app_store['app_users_credentials'],
+ *   it wins (enabling password changes & resets even when public.app_users RLS blocks anon writes)!
+ * - Otherwise falls back to live public.app_users.password_hash.
+ */
+function resolveActivePasswordForUser(
+  userId: string,
+  tableMap: Map<string, any>,
+  credMap: Map<string, CloudCredentialRecord>
+): { mode: 'cred_hash' | 'table_pass' | 'none'; secret: string; liveTablePass: string } {
+  const tableRow = tableMap.get(userId);
+  const liveTablePass = String(tableRow?.password_hash ?? tableRow?.password ?? '').trim();
+  const cred = credMap.get(userId);
+
+  if (cred && cred.hash) {
+    if (liveTablePass) {
+      const liveSig = sha256Hex(liveTablePass);
+      // Detect direct manual edit in Supabase Table Editor!
+      if (cred.base_table_pass_sig && liveSig !== cred.base_table_pass_sig) {
+        return { mode: 'table_pass', secret: liveTablePass, liveTablePass };
+      }
+    }
+    return { mode: 'cred_hash', secret: cred.hash, liveTablePass };
+  }
+
+  if (liveTablePass) {
+    return { mode: 'table_pass', secret: liveTablePass, liveTablePass };
+  }
+
+  return { mode: 'none', secret: '', liveTablePass: '' };
 }
 
 async function verifyPasswordWithSupabaseAuth(
@@ -1105,7 +1369,6 @@ async function resolveEmailAndProfileWithoutServiceRole(
   supabase: SupabaseClient | null,
   cleanId: string
 ): Promise<{ email: string; profile: any | null }> {
-  // 1. Try sanitized app_store['app_users'] (readable via anon key, contains no passwords)
   if (supabase) {
     try {
       const { data: row } = await supabase
@@ -1114,12 +1377,7 @@ async function resolveEmailAndProfileWithoutServiceRole(
         .eq('key', 'app_users')
         .maybeSingle();
       if (Array.isArray(row?.value)) {
-        const hit = row.value.find((u: any) => {
-          const em = String(u?.email || '').trim().toLowerCase();
-          const un = String(u?.username || '').trim().toLowerCase();
-          const id = String(u?.id || '').trim().toLowerCase();
-          return em === cleanId || un === cleanId || id === `usr-${cleanId}` || id === cleanId;
-        });
+        const hit = row.value.find((u: any) => matchUserIdentifier(u, cleanId));
         if (hit?.email) {
           return { email: String(hit.email).trim().toLowerCase(), profile: stripUserSecrets(hit) };
         }
@@ -1127,27 +1385,19 @@ async function resolveEmailAndProfileWithoutServiceRole(
     } catch {}
   }
 
-  // 2. Try local server store profile (metadata only, NEVER password)
   const store = readServerStore();
-  const localHit = (Array.isArray(store.app_users) ? store.app_users : []).find((u: any) => {
-    const em = String(u?.email || '').trim().toLowerCase();
-    const un = String(u?.username || '').trim().toLowerCase();
-    const id = String(u?.id || '').trim().toLowerCase();
-    return em === cleanId || un === cleanId || id === `usr-${cleanId}` || id === cleanId;
-  });
+  const localHit = (Array.isArray(store.app_users) ? store.app_users : []).find((u: any) =>
+    matchUserIdentifier(u, cleanId)
+  );
   if (localHit?.email) {
     return { email: String(localHit.email).trim().toLowerCase(), profile: stripUserSecrets(localHit) };
   }
 
-  // 3. Try MASTER_STAFF_REGISTRY metadata (email/nama/role ONLY, NEVER password_hash!)
-  const masterHit = MASTER_STAFF_REGISTRY.find(
-    (u) => u.email.toLowerCase() === cleanId || u.username.toLowerCase() === cleanId || u.id.toLowerCase() === cleanId
-  );
+  const masterHit = MASTER_STAFF_REGISTRY.find((u) => matchUserIdentifier(u, cleanId));
   if (masterHit) {
     return { email: masterHit.email.toLowerCase(), profile: stripUserSecrets(masterHit) };
   }
 
-  // 4. Known default HQ username -> email mapping or direct email input
   if (cleanId.includes('@')) {
     return { email: cleanId, profile: null };
   }
@@ -1155,6 +1405,7 @@ async function resolveEmailAndProfileWithoutServiceRole(
 }
 
 export async function handleAuthLogin(req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
   try {
     const body = await parseRequestBody(req);
     const identifier = body?.identifier || body?.email || body?.username;
@@ -1172,134 +1423,101 @@ export async function handleAuthLogin(req: any, res: any) {
     const supabase = getServerSupabase();
     const adminSupabase = getAdminSupabase();
 
-    let userFound: any = null;
-    let dbReachable = false;
-
     if (supabase) {
-      const lookup = await findLiveAppUser(supabase, cleanId);
-      userFound = lookup.user;
-      dbReachable = lookup.dbReachable;
+      const merged = await loadMergedCloudAccounts(supabase);
+      const userFound = merged.users.find((u) => matchUserIdentifier(u, cleanId)) || null;
+
+      if (merged.users.length > 0) {
+        if (!userFound) {
+          return sendJson(res, 401, {
+            success: false,
+            message: 'Akun dengan email/username tersebut tidak terdaftar atau sudah dihapus.',
+          });
+        }
+
+        if (normalizeUserStatus(userFound.status_aktif) === 'Nonaktif') {
+          return sendJson(res, 403, {
+            success: false,
+            message: 'Akun ini berstatus Nonaktif. Hubungi Administrator HQ.',
+          });
+        }
+
+        const resolved = resolveActivePasswordForUser(userFound.id, merged.tableMap, merged.credMap);
+        let authenticated = false;
+
+        if (resolved.mode === 'cred_hash' || resolved.mode === 'table_pass') {
+          authenticated = verifyPasswordAgainstStored(inputPass, resolved.secret);
+        } else if (userFound.email) {
+          const check = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), inputPass);
+          authenticated = check.ok;
+        }
+
+        if (!authenticated) {
+          return sendJson(res, 401, {
+            success: false,
+            message: 'Kata sandi tidak sesuai dengan data akun Supabase.',
+          });
+        }
+
+        // Silently sync Supabase Auth if Service Role Key is configured
+        if (adminSupabase && userFound.email && inputPass.length >= 6) {
+          try {
+            const { data: listData } = await adminSupabase.auth.admin.listUsers({ perPage: 200 });
+            const authUser =
+              listData?.users?.find(
+                (au: any) => String(au.email || '').toLowerCase() === String(userFound.email).toLowerCase()
+              ) || null;
+            if (!authUser) {
+              await adminSupabase.auth.admin.createUser({
+                email: String(userFound.email).toLowerCase(),
+                password: inputPass,
+                email_confirm: true,
+                user_metadata: {
+                  nama: userFound.nama,
+                  role: userFound.role,
+                  kode_outlet: userFound.kode_outlet || 'Kantor Lempongsari',
+                },
+              });
+            } else {
+              await adminSupabase.auth.admin.updateUserById(authUser.id, {
+                password: inputPass,
+                email_confirm: true,
+              });
+            }
+          } catch {}
+        }
+
+        try {
+          await supabase.from('log_aktivitas').insert({
+            id: 'log-' + Date.now(),
+            user_nama: userFound.nama,
+            aksi: 'LOGIN',
+            tabel: 'app_users',
+            detail: `Pengguna ${userFound.nama} (${userFound.role}) berhasil login.`,
+            created_at: nowIso,
+          });
+        } catch {}
+
+        const safeUser = {
+          id: userFound.id,
+          nama: userFound.nama,
+          email: userFound.email,
+          username: userFound.username || (userFound.email ? String(userFound.email).split('@')[0] : ''),
+          role: userFound.role,
+          kode_outlet: userFound.kode_outlet || 'Kantor Lempongsari',
+          status_aktif: 'Aktif',
+          created_at: userFound.created_at || nowIso,
+        };
+
+        return sendJson(res, 200, {
+          success: true,
+          message: 'Login berhasil.',
+          user: safeUser,
+        });
+      }
     }
 
-    // =========================================================================
-    // PATH A: public.app_users is readable -> public.app_users.password_hash
-    //         is the LIVE, AUTHORITATIVE source of truth (edits made directly
-    //         in Supabase Table Editor take effect IMMEDIATELY on web login!)
-    // =========================================================================
-    if (dbReachable) {
-      if (!userFound) {
-        return sendJson(res, 401, {
-          success: false,
-          message: 'Akun dengan email/username tersebut tidak terdaftar di database Supabase.',
-        });
-      }
-
-      const statusVal = userFound.status_aktif;
-      if (statusVal === false || String(statusVal || '').toLowerCase() === 'nonaktif') {
-        return sendJson(res, 403, {
-          success: false,
-          message: 'Akun ini berstatus Nonaktif di database Supabase. Hubungi Administrator HQ.',
-        });
-      }
-
-      const dbPass = String(userFound.password_hash ?? userFound.password ?? '').trim();
-      let authenticated = false;
-      let passwordToSync = dbPass;
-
-      if (dbPass) {
-        // Strict verification against live public.app_users.password_hash:
-        // If user edited password_hash in Supabase Table Editor, ONLY the new password passes
-        // and the old password in auth.users is immediately rejected!
-        authenticated = inputPass === dbPass;
-        passwordToSync = dbPass;
-      } else if (userFound.email) {
-        // Only if password_hash column is empty, fall back to Supabase Auth verification
-        const check = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), inputPass);
-        authenticated = check.ok;
-        passwordToSync = inputPass;
-      }
-
-      if (!authenticated) {
-        return sendJson(res, 401, {
-          success: false,
-          message: 'Kata sandi tidak sesuai dengan tabel app_users di database Supabase.',
-        });
-      }
-
-      // Silently sync Supabase Auth (auth.users) to match public.app_users when Service Role is configured
-      if (adminSupabase && userFound.email && passwordToSync.length >= 6) {
-        try {
-          const { data: listData } = await adminSupabase.auth.admin.listUsers({ perPage: 200 });
-          const authUser =
-            listData?.users?.find(
-              (au: any) => String(au.email || '').toLowerCase() === String(userFound.email).toLowerCase()
-            ) || null;
-          if (!authUser) {
-            await adminSupabase.auth.admin.createUser({
-              email: String(userFound.email).toLowerCase(),
-              password: passwordToSync,
-              email_confirm: true,
-              user_metadata: {
-                nama: userFound.nama,
-                role: userFound.role,
-                kode_outlet: userFound.kode_outlet || 'Kantor Lempongsari',
-              },
-            });
-          } else {
-            await adminSupabase.auth.admin.updateUserById(authUser.id, {
-              password: passwordToSync,
-              email_confirm: true,
-            });
-          }
-        } catch {}
-      }
-
-      // If password_hash was empty and verified via Supabase Auth, persist it cleanly (using only existing schema columns)
-      if (!dbPass && passwordToSync) {
-        try {
-          await supabase!
-            .from('app_users')
-            .update({ password_hash: passwordToSync, updated_at: nowIso })
-            .eq('id', userFound.id);
-        } catch {}
-      }
-
-      try {
-        await supabase!.from('log_aktivitas').insert({
-          id: 'log-' + Date.now(),
-          user_nama: userFound.nama,
-          aksi: 'LOGIN',
-          tabel: 'app_users',
-          detail: `Pengguna ${userFound.nama} (${userFound.role}) berhasil login via Supabase.`,
-          created_at: nowIso,
-        });
-      } catch {}
-
-      const safeUser = {
-        id: userFound.id,
-        nama: userFound.nama,
-        email: userFound.email,
-        username: userFound.username || (userFound.email ? String(userFound.email).split('@')[0] : ''),
-        role: userFound.role,
-        kode_outlet: userFound.kode_outlet || 'Kantor Lempongsari',
-        status_aktif: 'Aktif',
-        created_at: userFound.created_at || nowIso,
-      };
-
-      res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
-      return sendJson(res, 200, {
-        success: true,
-        message: 'Login berhasil.',
-        user: safeUser,
-      });
-    }
-
-    // =========================================================================
-    // PATH B: Supabase configured, but SUPABASE_SERVICE_ROLE_KEY not set on server
-    //         (e.g. Vercel without Service Role Key where anon cannot read app_users)
-    //         -> STRICTLY verify via live Supabase Auth (signInWithPassword)!
-    //         -> NEVER fall back to hardcoded MASTER_STAFF_REGISTRY ('hara123')!
-    // =========================================================================
+    // Fallback: verify strictly via Supabase Auth when neither table nor app_store has users yet
     const { url: cfgUrl } = getServerSupabaseConfig();
     if (cfgUrl && cfgUrl.startsWith('http')) {
       const { email: resolvedEmail, profile } = await resolveEmailAndProfileWithoutServiceRole(supabase, cleanId);
@@ -1333,8 +1551,7 @@ export async function handleAuthLogin(req: any, res: any) {
 
       return sendJson(res, 401, {
         success: false,
-        message:
-          'Kata sandi tidak sesuai dengan Supabase Auth. Jika Anda baru mengubah sandi di Table Editor (app_users), tambahkan SUPABASE_SERVICE_ROLE_KEY di Environment Variables server atau ubah sandi lewat menu Authentication -> Users di Supabase.',
+        message: 'Email/username atau kata sandi tidak sesuai dengan Supabase.',
       });
     }
 
@@ -1351,6 +1568,7 @@ export async function handleAuthLogin(req: any, res: any) {
 }
 
 export async function handleAuthChangePassword(req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
   try {
     const body = await parseRequestBody(req);
     const { identifier, oldPass, newPass } = body || {};
@@ -1368,53 +1586,24 @@ export async function handleAuthChangePassword(req: any, res: any) {
 
     const supabase = getServerSupabase();
     const adminSupabase = getAdminSupabase();
-    const { url: cfgUrl } = getServerSupabaseConfig();
-    if (!supabase || !cfgUrl) {
+    if (!supabase) {
       return sendJson(res, 503, {
         success: false,
         message: 'Database Supabase belum terhubung untuk mengubah kata sandi.',
       });
     }
 
-    const { user: userFound, dbReachable } = await findLiveAppUser(supabase, cleanId);
-
-    // Fallback when SUPABASE_SERVICE_ROLE_KEY is missing on Vercel: change directly in Supabase Auth
-    if (!dbReachable) {
-      const { email: resolvedEmail } = await resolveEmailAndProfileWithoutServiceRole(supabase, cleanId);
-      const tempClient = createClient(
-        cfgUrl,
-        (process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY).trim(),
-        { auth: { persistSession: false, autoRefreshToken: false } }
-      );
-      const { data: signInData, error: signInErr } = await tempClient.auth.signInWithPassword({
-        email: resolvedEmail,
-        password: cleanOld,
-      });
-      if (signInErr || !signInData?.session) {
-        return sendJson(res, 401, {
-          success: false,
-          message: 'Kata sandi saat ini tidak cocok dengan Supabase Auth.',
-        });
-      }
-      const { error: updErr } = await tempClient.auth.updateUser({ password: cleanNew });
-      if (updErr) {
-        return sendJson(res, 500, {
-          success: false,
-          message: `Gagal memperbarui kata sandi di Supabase Auth: ${updErr.message}`,
-        });
-      }
-      return sendJson(res, 200, {
-        success: true,
-        message: 'Kata sandi berhasil diperbarui di Supabase Auth.',
-      });
-    }
-
+    const merged = await loadMergedCloudAccounts(supabase);
+    const userFound = merged.users.find((u) => matchUserIdentifier(u, cleanId)) || null;
     if (!userFound) {
-      return sendJson(res, 404, { success: false, message: 'Pengguna tidak ditemukan di Supabase.' });
+      return sendJson(res, 404, { success: false, message: 'Akun pengguna tidak ditemukan di Supabase.' });
     }
 
-    const currentPass = String(userFound.password_hash ?? '').trim();
-    let oldVerified = Boolean(currentPass) && cleanOld === currentPass;
+    const resolved = resolveActivePasswordForUser(userFound.id, merged.tableMap, merged.credMap);
+    let oldVerified = false;
+    if (resolved.mode === 'cred_hash' || resolved.mode === 'table_pass') {
+      oldVerified = verifyPasswordAgainstStored(cleanOld, resolved.secret);
+    }
     if (!oldVerified && userFound.email) {
       const check = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), cleanOld);
       oldVerified = check.ok;
@@ -1425,8 +1614,8 @@ export async function handleAuthChangePassword(req: any, res: any) {
     }
 
     const nowIso = new Date().toISOString();
-    let latestAuthUpdatedAt: string | null = null;
 
+    // 1. Sync Supabase Auth if Service Role Key is available
     if (adminSupabase && userFound.email) {
       try {
         const { data: listData } = await adminSupabase.auth.admin.listUsers({ perPage: 200 });
@@ -1434,13 +1623,12 @@ export async function handleAuthChangePassword(req: any, res: any) {
           (au: any) => String(au.email || '').toLowerCase() === String(userFound.email).toLowerCase()
         );
         if (existingAuth) {
-          const { data: updated } = await adminSupabase.auth.admin.updateUserById(existingAuth.id, {
+          await adminSupabase.auth.admin.updateUserById(existingAuth.id, {
             password: cleanNew,
             email_confirm: true,
           });
-          latestAuthUpdatedAt = updated?.user?.updated_at || null;
         } else {
-          const { data: created } = await adminSupabase.auth.admin.createUser({
+          await adminSupabase.auth.admin.createUser({
             email: String(userFound.email).toLowerCase(),
             password: cleanNew,
             email_confirm: true,
@@ -1450,40 +1638,51 @@ export async function handleAuthChangePassword(req: any, res: any) {
               kode_outlet: userFound.kode_outlet || 'Kantor Lempongsari',
             },
           });
-          latestAuthUpdatedAt = created?.user?.updated_at || null;
         }
       } catch {}
     }
 
-    const { error: updateErr } = await supabase
-      .from('app_users')
-      .update({
-        password_hash: cleanNew,
-        updated_at: nowIso,
-      })
-      .eq('id', userFound.id);
+    // 2. Attempt direct update to public.app_users
+    let tableUpdated = false;
+    let tableErr: any = null;
+    try {
+      const { error } = await supabase
+        .from('app_users')
+        .update({ password_hash: cleanNew, updated_at: nowIso })
+        .eq('id', userFound.id);
+      if (!error) {
+        tableUpdated = true;
+      } else {
+        tableErr = error;
+      }
+    } catch (e) {
+      tableErr = e;
+    }
 
-    if (updateErr) {
+    // 3. Always persist salted scrypt credential into cloud app_store so password change works even if public.app_users has RLS enabled!
+    const nextCreds = Array.from(merged.credMap.values()).filter((c) => c.id !== userFound.id);
+    nextCreds.push({
+      id: userFound.id,
+      email: String(userFound.email || '').toLowerCase(),
+      hash: hashPasswordScrypt(cleanNew),
+      updated_at: nowIso,
+      base_table_pass_sig: sha256Hex(tableUpdated ? cleanNew : resolved.liveTablePass),
+    });
+
+    const credSaved = await writeAppStoreKey(supabase, 'app_users_credentials', nextCreds);
+    if (!tableUpdated && !credSaved) {
       return sendJson(res, 500, {
         success: false,
-        message: `Gagal menyimpan kata sandi ke Supabase: ${updateErr.message}`,
+        message: `Gagal menyimpan kata sandi ke Supabase: ${tableErr?.message || 'Koneksi cloud gagal'}`,
       });
     }
 
-    // Refresh sanitized app_store['app_users'] mirror
-    try {
-      const { data: allUsers } = await supabase.from('app_users').select('*');
-      if (Array.isArray(allUsers)) {
-        const safeList = allUsers.map((u: any) => stripUserSecrets(u));
-        await supabase.from('app_store').upsert(
-          [
-            { key: 'app_users', value: safeList, updated_at: nowIso },
-            { key: 'sync_app_users', value: safeList, updated_at: nowIso },
-          ],
-          { onConflict: 'key' }
-        );
-      }
-    } catch {}
+    // Refresh sanitized profiles mirror
+    const updatedUsers = merged.users.map((u) =>
+      u.id === userFound.id ? { ...stripUserSecrets(u), updated_at: nowIso } : stripUserSecrets(u)
+    );
+    await writeAppStoreKey(supabase, 'app_users', updatedUsers);
+    await writeAppStoreKey(supabase, 'sync_app_users', updatedUsers);
 
     try {
       await supabase.from('log_aktivitas').insert({
@@ -1491,15 +1690,15 @@ export async function handleAuthChangePassword(req: any, res: any) {
         user_nama: userFound.nama,
         aksi: 'UBAH_PASSWORD',
         tabel: 'app_users',
-        detail: `Kata sandi akun ${userFound.nama} berhasil diperbarui di Supabase.`,
+        detail: `Kata sandi akun ${userFound.nama} berhasil diperbarui & disinkronkan ke semua perangkat.`,
         created_at: nowIso,
       });
     } catch {}
 
-    res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
     return sendJson(res, 200, {
       success: true,
-      message: 'Kata sandi berhasil diperbarui di Supabase Database & Auth.',
+      rlsFallbackUsed: !tableUpdated && isRlsError(tableErr),
+      message: 'Kata sandi berhasil diperbarui dan langsung aktif di semua perangkat!',
     });
   } catch (err: any) {
     return sendJson(res, 500, {
@@ -1518,26 +1717,22 @@ const ALLOWED_USER_ROLES = new Set([
   'SPV Rekrutmen',
 ]);
 
-async function mirrorSanitizedUsersToAppStore(supabase: SupabaseClient) {
+async function persistSanitizedUsersToStore(supabase: SupabaseClient, safeUsers: any[]) {
+  const nowIso = new Date().toISOString();
+  const cleanList = safeUsers.map((u) => stripUserSecrets(u));
   try {
-    const { data: liveUsers } = await supabase.from('app_users').select('*');
-    if (Array.isArray(liveUsers)) {
-      const safeUsers = liveUsers.map((u: any) => stripUserSecrets(u));
-      const nowIso = new Date().toISOString();
-      await supabase.from('app_store').upsert(
-        [
-          { key: 'app_users', value: safeUsers, updated_at: nowIso },
-          { key: 'sync_app_users', value: safeUsers, updated_at: nowIso },
-        ],
-        { onConflict: 'key' }
-      );
-      const store = readServerStore();
-      store.app_users = safeUsers;
-      writeServerStore(store);
-      return safeUsers;
-    }
+    await supabase.from('app_store').upsert(
+      [
+        { key: 'app_users', value: cleanList, updated_at: nowIso },
+        { key: 'sync_app_users', value: cleanList, updated_at: nowIso },
+      ],
+      { onConflict: 'key' }
+    );
   } catch {}
-  return null;
+  const store = readServerStore();
+  store.app_users = cleanList;
+  writeServerStore(store);
+  return cleanList;
 }
 
 export async function handleAuthUsersGet(_req: any, res: any) {
@@ -1545,12 +1740,9 @@ export async function handleAuthUsersGet(_req: any, res: any) {
   try {
     const supabase = getServerSupabase();
     if (supabase) {
-      const { data, error } = await supabase.from('app_users').select('*').order('created_at', { ascending: true });
-      if (!error && Array.isArray(data)) {
-        const safeUsers = data.map((u: any) => ({
-          ...stripUserSecrets(u),
-          status_aktif: u.status_aktif === false || String(u.status_aktif || '').toLowerCase() === 'nonaktif' ? 'Nonaktif' : 'Aktif',
-        }));
+      const merged = await loadMergedCloudAccounts(supabase);
+      if (merged.users.length > 0) {
+        const safeUsers = merged.users.map((u) => stripUserSecrets(u));
         const store = readServerStore();
         store.app_users = safeUsers;
         writeServerStore(store);
@@ -1608,23 +1800,36 @@ export async function handleAuthUsersUpsert(req: any, res: any) {
       return sendJson(res, 503, { success: false, message: 'Koneksi Supabase belum tersedia di server.' });
     }
 
+    const merged = await loadMergedCloudAccounts(supabase);
     const nowIso = new Date().toISOString();
     const targetId = String(id || `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`).trim();
     const cleanUsername =
       String(username || '').trim().toLowerCase() ||
       cleanEmail.split('@')[0].replace(/[^a-z0-9._-]/g, '');
 
-    const { data: existingRow } = await supabase
-      .from('app_users')
-      .select('id, email, password_hash, created_at')
-      .eq('id', targetId)
-      .maybeSingle();
-
-    if (!existingRow && !cleanPassword) {
-      return sendJson(res, 400, { success: false, message: 'Kata sandi awal (minimal 6 karakter) wajib diisi untuk akun baru.' });
+    const existingUser = merged.users.find((u) => u.id === targetId) || null;
+    const duplicateEmail = merged.users.find(
+      (u) => u.id !== targetId && String(u.email || '').trim().toLowerCase() === cleanEmail
+    );
+    if (duplicateEmail) {
+      return sendJson(res, 409, {
+        success: false,
+        message: `Email ${cleanEmail} sudah digunakan oleh akun ${duplicateEmail.nama}.`,
+      });
     }
 
-    const payload: Record<string, any> = {
+    if (!existingUser && !cleanPassword) {
+      return sendJson(res, 400, {
+        success: false,
+        message: 'Kata sandi awal (minimal 6 karakter) wajib diisi untuk akun baru.',
+      });
+    }
+
+    const tableRow = merged.tableMap.get(targetId);
+    const prevTablePass = String(tableRow?.password_hash ?? tableRow?.password ?? '').trim();
+
+    // 1. Attempt direct upsert into public.app_users
+    const tablePayload: Record<string, any> = {
       id: targetId,
       nama: cleanNama,
       email: cleanEmail,
@@ -1634,43 +1839,40 @@ export async function handleAuthUsersUpsert(req: any, res: any) {
       status_aktif: isActive,
       updated_at: nowIso,
     };
-
-    if (!existingRow) {
-      payload.created_at = nowIso;
-      payload.password_hash = cleanPassword;
+    if (!existingUser) {
+      tablePayload.created_at = nowIso;
+      tablePayload.password_hash = cleanPassword;
     } else if (cleanPassword) {
-      payload.password_hash = cleanPassword;
+      tablePayload.password_hash = cleanPassword;
     }
 
-    // Handle boolean vs text status_aktif column gracefully
-    let upsertErr: any = null;
-    {
-      const { error } = await supabase.from('app_users').upsert(payload, { onConflict: 'id' });
+    let tableSaved = false;
+    let tableErr: any = null;
+    try {
+      const { error } = await supabase.from('app_users').upsert(tablePayload, { onConflict: 'id' });
       if (error && (error.code === '22P02' || String(error.message || '').toLowerCase().includes('boolean'))) {
-        const retryPayload = { ...payload, status_aktif: isActive ? 'Aktif' : 'Nonaktif' };
+        const retryPayload = { ...tablePayload, status_aktif: isActive ? 'Aktif' : 'Nonaktif' };
         const retry = await supabase.from('app_users').upsert(retryPayload, { onConflict: 'id' });
-        upsertErr = retry.error;
+        tableSaved = !retry.error;
+        tableErr = retry.error;
       } else {
-        upsertErr = error;
+        tableSaved = !error;
+        tableErr = error;
       }
+    } catch (e) {
+      tableErr = e;
     }
 
-    if (upsertErr) {
-      return sendJson(res, 500, {
-        success: false,
-        message: `Gagal menyimpan akun ke tabel app_users Supabase: ${upsertErr.message}`,
-      });
-    }
-
-    // Sync Supabase Auth user if Service Role Key is configured
+    // 2. Sync Supabase Auth if Service Role Key is configured
     if (adminSupabase && cleanEmail) {
       try {
         const { data: listData } = await adminSupabase.auth.admin.listUsers({ perPage: 200 });
         const existingAuth = listData?.users?.find(
-          (au: any) => String(au.email || '').toLowerCase() === cleanEmail ||
-            (existingRow?.email && String(au.email || '').toLowerCase() === String(existingRow.email).toLowerCase())
+          (au: any) =>
+            String(au.email || '').toLowerCase() === cleanEmail ||
+            (existingUser?.email && String(au.email || '').toLowerCase() === String(existingUser.email).toLowerCase())
         );
-        const passForAuth = cleanPassword || String(existingRow?.password_hash || '').trim();
+        const passForAuth = cleanPassword || prevTablePass;
         if (existingAuth) {
           const authPatch: Record<string, any> = {
             email: cleanEmail,
@@ -1690,28 +1892,67 @@ export async function handleAuthUsersUpsert(req: any, res: any) {
       } catch {}
     }
 
-    const safeUsers = await mirrorSanitizedUsersToAppStore(supabase);
-    const savedUser =
-      safeUsers?.find((u: any) => u.id === targetId) || {
+    // 3. Always persist sanitized profile + salted password credential (if password set) in cloud app_store
+    //    so Account Management works seamlessly even when public.app_users has RLS enabled!
+    const savedProfile = {
+      id: targetId,
+      nama: cleanNama,
+      email: cleanEmail,
+      username: cleanUsername,
+      role: cleanRole,
+      kode_outlet: cleanOutlet,
+      status_aktif: isActive ? 'Aktif' : 'Nonaktif',
+      created_at: existingUser?.created_at || nowIso,
+      updated_at: nowIso,
+    };
+
+    const nextUsers = existingUser
+      ? merged.users.map((u) => (u.id === targetId ? savedProfile : stripUserSecrets(u)))
+      : [...merged.users.map((u) => stripUserSecrets(u)), savedProfile];
+
+    const storeOk = await writeAppStoreKey(supabase, 'app_users', nextUsers);
+    await writeAppStoreKey(supabase, 'sync_app_users', nextUsers);
+
+    // Clear deleted tombstone if this ID was previously deleted
+    if (merged.deletedMap.has(targetId)) {
+      const nextDeleted = Array.from(merged.deletedMap.entries())
+        .filter(([delId]) => delId !== targetId)
+        .map(([delId, deleted_at]) => ({ id: delId, deleted_at }));
+      await writeAppStoreKey(supabase, 'app_users_deleted_ids', nextDeleted);
+    }
+
+    let credOk = true;
+    if (cleanPassword) {
+      const nextCreds = Array.from(merged.credMap.values()).filter((c) => c.id !== targetId);
+      nextCreds.push({
         id: targetId,
-        nama: cleanNama,
         email: cleanEmail,
-        username: cleanUsername,
-        role: cleanRole,
-        kode_outlet: cleanOutlet,
-        status_aktif: isActive ? 'Aktif' : 'Nonaktif',
-        created_at: existingRow?.created_at || nowIso,
-      };
+        hash: hashPasswordScrypt(cleanPassword),
+        updated_at: nowIso,
+        base_table_pass_sig: sha256Hex(tableSaved ? cleanPassword : prevTablePass),
+      });
+      credOk = await writeAppStoreKey(supabase, 'app_users_credentials', nextCreds);
+    }
+
+    if (!tableSaved && (!storeOk || !credOk)) {
+      return sendJson(res, 500, {
+        success: false,
+        message: `Gagal menyimpan akun ke Supabase: ${tableErr?.message || 'Koneksi penyimpanan gagal'}`,
+      });
+    }
+
+    await persistSanitizedUsersToStore(supabase, nextUsers);
 
     return sendJson(res, 200, {
       success: true,
-      message: existingRow
+      rlsFallbackUsed: !tableSaved && isRlsError(tableErr),
+      message: existingUser
         ? cleanPassword
-          ? `Profil & kata sandi ${cleanNama} berhasil diperbarui di Supabase.`
-          : `Profil akun ${cleanNama} berhasil diperbarui di Supabase.`
-        : `Akun baru ${cleanNama} berhasil dibuat dan disinkronkan ke Supabase.`,
-      user: savedUser,
-      users: safeUsers || undefined,
+          ? `Profil & kata sandi ${cleanNama} berhasil diperbarui dan langsung aktif di semua perangkat.`
+          : `Profil akun ${cleanNama} berhasil diperbarui dan disinkronkan ke semua perangkat.`
+        : `Akun baru ${cleanNama} berhasil dibuat dan langsung bisa digunakan login di semua perangkat.`,
+      user: savedProfile,
+      users: nextUsers,
     });
   } catch (err: any) {
     return sendJson(res, 500, { success: false, message: err?.message || 'Gagal menyimpan data akun.' });
@@ -1733,17 +1974,14 @@ export async function handleAuthUsersDelete(req: any, res: any) {
       return sendJson(res, 503, { success: false, message: 'Koneksi Supabase belum tersedia di server.' });
     }
 
-    const { data: allUsers } = await supabase.from('app_users').select('id, email, role, status_aktif');
-    const target = (allUsers || []).find((u: any) => u.id === targetId);
+    const merged = await loadMergedCloudAccounts(supabase);
+    const target = merged.users.find((u) => u.id === targetId);
     if (!target) {
       return sendJson(res, 404, { success: false, message: 'Akun tidak ditemukan di Supabase.' });
     }
 
-    const activeAdmins = (allUsers || []).filter(
-      (u: any) =>
-        u.role === 'Admin' &&
-        u.status_aktif !== false &&
-        String(u.status_aktif || 'Aktif').toLowerCase() !== 'nonaktif'
+    const activeAdmins = merged.users.filter(
+      (u) => u.role === 'Admin' && normalizeUserStatus(u.status_aktif) === 'Aktif'
     );
     if (target.role === 'Admin' && activeAdmins.length <= 1) {
       return sendJson(res, 400, {
@@ -1752,12 +1990,14 @@ export async function handleAuthUsersDelete(req: any, res: any) {
       });
     }
 
-    const { error: delErr } = await supabase.from('app_users').delete().eq('id', targetId);
-    if (delErr) {
-      return sendJson(res, 500, {
-        success: false,
-        message: `Gagal menghapus akun di Supabase: ${delErr.message}`,
-      });
+    let tableDeleted = false;
+    let delErr: any = null;
+    try {
+      const { error } = await supabase.from('app_users').delete().eq('id', targetId);
+      tableDeleted = !error;
+      delErr = error;
+    } catch (e) {
+      delErr = e;
     }
 
     if (adminSupabase && target.email) {
@@ -1772,11 +2012,37 @@ export async function handleAuthUsersDelete(req: any, res: any) {
       } catch {}
     }
 
-    const safeUsers = await mirrorSanitizedUsersToAppStore(supabase);
+    const nowIso = new Date().toISOString();
+    const nextUsers = merged.users.filter((u) => u.id !== targetId).map((u) => stripUserSecrets(u));
+    const nextCreds = Array.from(merged.credMap.values()).filter((c) => c.id !== targetId);
+    const nextDeleted = [
+      ...Array.from(merged.deletedMap.entries())
+        .filter(([id]) => id !== targetId)
+        .map(([id, deleted_at]) => ({ id, deleted_at })),
+      { id: targetId, deleted_at: nowIso },
+    ];
+
+    const storeOk = await writeAppStoreKey(supabase, 'app_users', nextUsers);
+    await writeAppStoreKey(supabase, 'sync_app_users', nextUsers);
+    await writeAppStoreKey(supabase, 'app_users_credentials', nextCreds);
+    await writeAppStoreKey(supabase, 'app_users_deleted_ids', nextDeleted);
+
+    if (!tableDeleted && !storeOk) {
+      return sendJson(res, 500, {
+        success: false,
+        message: `Gagal menghapus akun di Supabase: ${delErr?.message || 'Koneksi penyimpanan gagal'}`,
+      });
+    }
+
+    const store = readServerStore();
+    store.app_users = nextUsers;
+    writeServerStore(store);
+
     return sendJson(res, 200, {
       success: true,
-      message: 'Akun berhasil dihapus dari Supabase.',
-      users: safeUsers || undefined,
+      rlsFallbackUsed: !tableDeleted && isRlsError(delErr),
+      message: `Akun ${target.nama} berhasil dihapus dan disinkronkan ke semua perangkat.`,
+      users: nextUsers,
     });
   } catch (err: any) {
     return sendJson(res, 500, { success: false, message: err?.message || 'Gagal menghapus akun.' });
@@ -1820,10 +2086,13 @@ export async function handleDbInit(_req: any, res: any) {
         if (!appErr && Array.isArray(appData)) {
           supabaseReadOk = true;
           for (const row of appData) {
-            if (!row?.key || !Array.isArray(row.value)) continue;
+            if (!row?.key || row.value === undefined || row.value === null) continue;
             const rawKey = String(row.key);
             const isCanonical = !rawKey.startsWith('sync_');
             const cleanKey = rawKey.replace(/^sync_/, '');
+            if (INTERNAL_AUTH_STORE_KEYS.has(cleanKey)) continue;
+            if (!Array.isArray(row.value) && typeof row.value !== 'object') continue;
+            const normalizedVal = Array.isArray(row.value) ? row.value : [row.value];
             const ts = row.updated_at ? new Date(row.updated_at).getTime() : 0;
             const prev = freshestMap.get(cleanKey);
 
@@ -1833,36 +2102,34 @@ export async function handleDbInit(_req: any, res: any) {
               ts > prev.updatedAt ||
               (ts === prev.updatedAt && isCanonical && !prev.isCanonical)
             ) {
-              freshestMap.set(cleanKey, { value: row.value, updatedAt: ts, isCanonical });
+              freshestMap.set(cleanKey, { value: normalizedVal, updatedAt: ts, isCanonical });
             }
           }
 
           // Apply authoritative cloud snapshots directly (including empty arrays so deletes propagate cleanly)
           for (const [cleanKey, entry] of freshestMap.entries()) {
+            if (cleanKey === 'app_users') continue;
             store[cleanKey] = entry.value;
           }
         }
       } catch {}
 
-      // 2. Pull structured SQL tables (public.app_users is ALWAYS authoritative; other structured tables reconcile direct cloud edits)
+      // 2. Load merged authoritative accounts (combines public.app_users + RLS fallback app_store minus deletions)
+      try {
+        const mergedAccounts = await loadMergedCloudAccounts(supabase);
+        if (mergedAccounts.users.length > 0) {
+          supabaseReadOk = true;
+          store.app_users = mergedAccounts.users.map((u) => stripUserSecrets(u));
+        }
+      } catch {}
+
+      // 3. Pull structured SQL tables (reconcile direct edits in Supabase Table Editor)
       for (const table of ALL_MANAGED_TABLES) {
-        if (table === 'settings' || !STRUCTURED_SQL_TABLES.has(table)) continue;
+        if (table === 'settings' || table === 'app_users' || !STRUCTURED_SQL_TABLES.has(table)) continue;
         try {
           const { data, error } = await supabase.from(table).select('*').limit(1000);
           if (!error && Array.isArray(data)) {
             supabaseReadOk = true;
-            if (table === 'app_users') {
-              if (data.length > 0) {
-                store.app_users = data.map((r: any) => ({
-                  ...stripUserSecrets(r),
-                  status_aktif:
-                    r.status_aktif === false || String(r.status_aktif || '').toLowerCase() === 'nonaktif'
-                      ? 'Nonaktif'
-                      : 'Aktif',
-                }));
-              }
-              continue;
-            }
             const hydratedRows = data.map((r: any) =>
               r?.raw_data && typeof r.raw_data === 'object' ? { ...r.raw_data, ...r } : r
             );
@@ -1872,11 +2139,6 @@ export async function handleDbInit(_req: any, res: any) {
                 store[table] = hydratedRows;
               }
             } else if (hydratedRows.length > 0) {
-              // Merge rows added or edited directly in Supabase structured table after app_store snapshot
-              const snapshotById = new Map<string, any>();
-              (Array.isArray(snapshot.value) ? snapshot.value : []).forEach((s: any) => {
-                if (s && s.id) snapshotById.set(String(s.id), s);
-              });
               const newerStructured = hydratedRows.filter((r: any) => {
                 const rTs = new Date(r.updated_at || r.created_at || 0).getTime();
                 return rTs > snapshot.updatedAt + 1500;
@@ -1889,6 +2151,10 @@ export async function handleDbInit(_req: any, res: any) {
         } catch {}
       }
     }
+
+    // Never leak internal credential/tombstone keys into client init payload
+    delete store.app_users_credentials;
+    delete store.app_users_deleted_ids;
 
     if (Array.isArray(store.app_users)) {
       store.app_users = store.app_users.map((u: any) => stripUserSecrets(u));
@@ -2119,16 +2385,19 @@ export async function handleDbSync(req: any, res: any) {
       currentStore[table] = currentStore[table].filter((r: any) => !idsToDelete.has(r.id));
 
       if (supabase) {
-        for (const id of idsToDelete) {
-          try {
-            await supabase.from(table).delete().eq('id', id);
-          } catch {}
+        if (STRUCTURED_SQL_TABLES.has(table)) {
+          for (const id of idsToDelete) {
+            try {
+              await supabase.from(table).delete().eq('id', id);
+            } catch {}
+          }
         }
         try {
+          const nowIso = new Date().toISOString();
           await supabase.from('app_store').upsert(
             [
-              { key: table, value: currentStore[table], updated_at: new Date().toISOString() },
-              { key: `sync_${table}`, value: currentStore[table], updated_at: new Date().toISOString() },
+              { key: table, value: currentStore[table], updated_at: nowIso },
+              { key: `sync_${table}`, value: currentStore[table], updated_at: nowIso },
             ],
             { onConflict: 'key' }
           );
@@ -2138,12 +2407,42 @@ export async function handleDbSync(req: any, res: any) {
       if (WEBHOOK_RELAY_TABLES.has(table) && incomingRecords.length > 0) {
         relayToGoogleSheetsWebhook(table, incomingRecords, webhookUrl, 'DELETE_RECORD').catch(() => {});
       }
+    } else if (action === 'REPLACE') {
+      // Authoritative full-table replacement (used by setTable / setDirect so removed rows stay removed)
+      const replacementList = Array.isArray(records) ? records : incomingRecords;
+      currentStore[table] =
+        table === 'app_users'
+          ? replacementList.map((u: any) => stripUserSecrets(u))
+          : replacementList;
+
+      if (table === 'settings' && currentStore.settings?.[0]?.google_sheets_webhook_url) {
+        currentStore._google_sheet_webhook = String(currentStore.settings[0].google_sheets_webhook_url).trim();
+      }
+
+      if (supabase) {
+        const nowIso = new Date().toISOString();
+        try {
+          await supabase.from('app_store').upsert(
+            [
+              { key: table, value: currentStore[table], updated_at: nowIso },
+              { key: `sync_${table}`, value: currentStore[table], updated_at: nowIso },
+            ],
+            { onConflict: 'key' }
+          );
+        } catch {}
+
+        if (table !== 'app_users' && STRUCTURED_SQL_TABLES.has(table) && currentStore[table].length > 0) {
+          await upsertStructuredRows(supabase, table, currentStore[table]).catch(() => {});
+        }
+      }
     } else {
       for (const inc of incomingRecords) {
         if (!inc) continue;
-        const keyId = inc.id || (table === 'settings' ? 'settings-1' : null);
+        const keyId = inc.id || (table === 'settings' ? 'settings-1' : table === 'exam_config' ? 'exam-config-1' : null);
         if (!keyId) continue;
-        const idx = currentStore[table].findIndex((r: any) => (r.id || (table === 'settings' ? 'settings-1' : null)) === keyId);
+        const idx = currentStore[table].findIndex(
+          (r: any) => (r.id || (table === 'settings' ? 'settings-1' : table === 'exam_config' ? 'exam-config-1' : null)) === keyId
+        );
         if (idx >= 0) {
           currentStore[table][idx] = { ...currentStore[table][idx], ...inc, id: keyId };
         } else {
@@ -2173,7 +2472,6 @@ export async function handleDbSync(req: any, res: any) {
         } catch {}
 
         if (table === 'app_users') {
-          // Sync user profile edits / new users to public.app_users without overwriting existing passwords
           for (const rec of incomingRecords) {
             if (!rec?.id) continue;
             try {
@@ -2192,7 +2490,7 @@ export async function handleDbSync(req: any, res: any) {
             } catch {}
           }
         } else if (STRUCTURED_SQL_TABLES.has(table)) {
-          await upsertStructuredRows(supabase, table, incomingRecords);
+          await upsertStructuredRows(supabase, table, incomingRecords).catch(() => {});
         }
       }
 

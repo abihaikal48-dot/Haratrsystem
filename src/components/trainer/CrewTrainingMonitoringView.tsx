@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   CalendarCheck, Users, AlertTriangle, CheckCircle2, Clock, Search,
   Filter, ChevronRight, Award, FileText, ArrowRight, ShieldCheck,
@@ -66,7 +66,20 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
     setTimeout(() => setToastMsg(null), 3500);
   };
 
-  const outlets = useMemo(() => db.getOutlets(), []);
+  const [outlets, setOutlets] = useState(() => db.getOutlets());
+
+  useEffect(() => {
+    const reload = () => {
+      setMonitoringList(db.getOJTMonitoring());
+      setOutlets(db.getOutlets());
+    };
+    const unsubOjt = db.subscribe('ojt_monitoring', reload);
+    const unsubOutlets = db.subscribe('outlets', reload);
+    return () => {
+      unsubOjt();
+      unsubOutlets();
+    };
+  }, []);
 
   // Filtered Crew Records
   const filteredList = useMemo(() => {
