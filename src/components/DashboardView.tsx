@@ -1,777 +1,681 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
-  Store,
-  Users,
-  Award,
-  AlertTriangle,
-  ClipboardCheck,
-  Clock,
-  Link2,
-  Copy,
-  Check,
-  X,
-  ArrowRight,
-  BookOpen,
-  FileWarning,
-  GraduationCap,
-  Sparkles,
-  BarChart3,
+  Users, Store, GraduationCap, Award, AlertTriangle, CheckCircle2,
+  ClipboardCheck, BarChart3, Search, ArrowRight, Layers, Clock,
+  Target, BookOpen, Filter
 } from 'lucide-react';
 import { db } from '../lib/storage';
 import {
-  CoachingLog,
-  HasilUjianKruMingguan,
-  KartuKeluhan,
-  Kru,
-  OJTCrewMonitoringRecord,
-  Outlet,
-  PenilaianPraktikOnboardingProduk,
-  TNA,
+  Outlet, Kru, TNA, KartuKeluhan, HasilUjianKruMingguan,
+  PenilaianPraktikOnboardingProduk, PenilaianPraktik, OJTCrewMonitoringRecord
 } from '../types';
 import { NavTab } from './Sidebar';
-import { ModernDashboardCharts } from './analytics/ModernDashboardCharts';
-import { resolveRealOutletName } from '../lib/googleSheetSync';
+import { PageHeaderBanner } from './PageHeaderBanner';
+import {
+  ModernDashboardCharts, DashboardDomain, OutletUnifiedStat
+} from './analytics/ModernDashboardCharts';
+import { DataAnalyticsCard } from './analytics/DataAnalyticsCard';
+import { getReadableOutletName, stripHaraPrefix } from '../lib/outletAutoCode';
 
 interface DashboardViewProps {
   onNavigate: (tab: NavTab) => void;
   selectedOutletCode: string;
   onOpenAICoach?: () => void;
-  onSelectOutletCode: (code: string) => void;
+  onSelectOutletCode?: (code: string) => void;
 }
 
-type ExecDashTab = 'outlets' | 'ujian' | 'ojt' | 'keluhan_tna';
+const normalizeOutletKey = (val: string | undefined, outlets: Outlet[]): string => {
+  const raw = (val || '').trim();
+  if (!raw) return 'Kantor Lempongsari';
+  const low = raw.toLowerCase();
+  const matched = outlets.find(
+    (o) =>
+      o.kode_outlet.toLowerCase() === low ||
+      o.nama_outlet.toLowerCase() === low ||
+      stripHaraPrefix(o.nama_outlet).toLowerCase() === low
+  );
+  return matched ? matched.kode_outlet : raw;
+};
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   onNavigate,
   selectedOutletCode,
-  onOpenAICoach,
   onSelectOutletCode,
 }) => {
-  const [outlets, setOutlets] = useState<Outlet[]>(() => db.getTable<Outlet>('outlets'));
-  const [kruList, setKruList] = useState<Kru[]>(() => db.getTable<Kru>('kru'));
-  const [practiceAssessments, setPracticeAssessments] = useState<PenilaianPraktikOnboardingProduk[]>(
-    () => db.getPenilaianPraktikProduk()
-  );
-  const [examResults, setExamResults] = useState<HasilUjianKruMingguan[]>(
-    () => db.getTable<HasilUjianKruMingguan>('hasil_ujian_mingguan')
-  );
-  const [ojtList, setOjtList] = useState<OJTCrewMonitoringRecord[]>(() => db.getOJTMonitoring());
-  const [coachingList, setCoachingList] = useState<CoachingLog[]>(
-    () => db.getTable<CoachingLog>('coaching')
-  );
-  const [keluhanList, setKeluhanList] = useState<KartuKeluhan[]>(
-    () => db.getTable<KartuKeluhan>('kartu_keluhan')
-  );
-  const [tnaList, setTnaList] = useState<TNA[]>(() => db.getTable<TNA>('tna'));
-
-  const [activeTab, setActiveTab] = useState<ExecDashTab>('outlets');
-
-  // Share Portal Ujian Modal
-  const [shareModalOpen, setShareModalOpen] = useState(false);
-  const [shareOutletCode, setShareOutletCode] = useState('');
-  const [shareNamaKru, setShareNamaKru] = useState('');
-  const [copiedLink, setCopiedLink] = useState(false);
-
-  const reloadData = () => {
-    setOutlets(db.getTable<Outlet>('outlets'));
-    setKruList(db.getTable<Kru>('kru'));
-    setPracticeAssessments(db.getPenilaianPraktikProduk());
-    setExamResults(db.getTable<HasilUjianKruMingguan>('hasil_ujian_mingguan'));
-    setOjtList(db.getOJTMonitoring());
-    setCoachingList(db.getTable<CoachingLog>('coaching'));
-    setKeluhanList(db.getTable<KartuKeluhan>('kartu_keluhan'));
-    setTnaList(db.getTable<TNA>('tna'));
-  };
+  const [tick, setTick] = useState(0);
+  const [domain, setDomain] = useState<DashboardDomain>('semua');
+  const [tableSearch, setTableSearch] = useState('');
+  const [tableStatusFilter, setTableStatusFilter] = useState<'ALL' | 'Unggul' | 'Lulus' | 'Perlu Pembinaan' | 'Belum Ada Data'>('ALL');
+  const [tableSort, setTableSort] = useState<'score_desc' | 'score_asc' | 'sessions_desc' | 'name_asc'>('score_desc');
 
   useEffect(() => {
-    reloadData();
-    const unsub = db.subscribe('*', reloadData);
-    return () => unsub();
+    const unsub = db.subscribe('*', () => setTick((t) => t + 1));
+    return unsub;
   }, []);
 
-  const matchesOutletScope = (rawCodeOrName?: string): boolean => {
-    if (selectedOutletCode === 'ALL') return true;
-    if (!rawCodeOrName) return false;
-    const selectedObj = outlets.find((o) => o.kode_outlet === selectedOutletCode);
-    const targetName = (selectedObj?.nama_outlet || resolveRealOutletName(selectedOutletCode))
-      .toLowerCase()
-      .trim();
-    const candidateName = resolveRealOutletName(rawCodeOrName).toLowerCase().trim();
-    return (
-      rawCodeOrName.toLowerCase().trim() === selectedOutletCode.toLowerCase().trim() ||
-      candidateName === targetName
+  const data = useMemo(() => {
+    void tick;
+    const outlets = db.getTable<Outlet>('outlets');
+    const allKru = db.getTable<Kru>('kru');
+    const allExams = db.getTable<HasilUjianKruMingguan>('hasil_ujian_mingguan');
+    const allPractice = db.getTable<PenilaianPraktikOnboardingProduk>('penilaian_praktik_onboarding_produk');
+    const allLegacyPractice = db.getTable<PenilaianPraktik>('penilaian_praktik');
+    const allBatches = db.getOnboardingBatches();
+    const allTna = db.getTable<TNA>('tna');
+    const allKeluhan = db.getTable<KartuKeluhan>('kartu_keluhan');
+    const allOjt = db.getTable<OJTCrewMonitoringRecord>('ojt_monitoring');
+
+    const matchesOutlet = (code?: string, altName?: string) => {
+      if (selectedOutletCode === 'ALL') return true;
+      const target = selectedOutletCode.toLowerCase();
+      const c = (code || '').toLowerCase();
+      const a = (altName || '').toLowerCase();
+      const resolved = normalizeOutletKey(code || altName, outlets).toLowerCase();
+      return c === target || a === target || resolved === target;
+    };
+
+    const kru = allKru.filter((k) => matchesOutlet(k.kode_outlet));
+    const exams = allExams.filter((e) => matchesOutlet(e.kode_outlet));
+    const practice = allPractice.filter((p) =>
+      matchesOutlet(p.outlet_penempatan || p.kode_outlet, p.nama_outlet)
     );
-  };
+    const legacyPractice = allLegacyPractice.filter((p) => matchesOutlet(p.kode_outlet));
+    const tna = allTna.filter((t) => matchesOutlet(t.kode_outlet));
+    const keluhan = allKeluhan.filter((k) => matchesOutlet(k.kode_outlet));
+    const ojt = allOjt.filter((o) => matchesOutlet(o.kode_outlet));
 
-  const activeOutlets = useMemo(
-    () => outlets.filter((o) => o.status_aktif !== 'Nonaktif'),
-    [outlets]
-  );
-
-  const scopedKru = useMemo(
-    () =>
-      kruList.filter(
-        (k) => k.status_aktif !== 'Nonaktif' && matchesOutletScope(k.kode_outlet)
-      ),
-    [kruList, selectedOutletCode, outlets]
-  );
-
-  const scopedPractices = useMemo(
-    () =>
-      practiceAssessments.filter((p) =>
-        matchesOutletScope(p.outlet_penempatan || p.nama_outlet || p.kode_outlet)
-      ),
-    [practiceAssessments, selectedOutletCode, outlets]
-  );
-
-  const scopedExams = useMemo(
-    () => examResults.filter((ex) => matchesOutletScope(ex.kode_outlet)),
-    [examResults, selectedOutletCode, outlets]
-  );
-
-  const scopedOjt = useMemo(
-    () => ojtList.filter((o) => matchesOutletScope(o.kode_outlet)),
-    [ojtList, selectedOutletCode, outlets]
-  );
-
-  const scopedKeluhan = useMemo(
-    () => keluhanList.filter((k) => matchesOutletScope(k.kode_outlet)),
-    [keluhanList, selectedOutletCode, outlets]
-  );
-
-  const scopedTna = useMemo(
-    () => tnaList.filter((t) => matchesOutletScope(t.kode_outlet)),
-    [tnaList, selectedOutletCode, outlets]
-  );
-
-  const avgCompetency = useMemo(() => {
-    const scores: number[] = [];
-    scopedPractices.forEach((p) => {
-      if (typeof p.skor_akhir === 'number') scores.push(p.skor_akhir);
+    // Build complete unified stats for EVERY outlet (master outlets + any placement outlet present in records)
+    const outletMap = new Map<string, { kode: string; nama: string }>();
+    outlets.forEach((o) => {
+      outletMap.set(o.kode_outlet, { kode: o.kode_outlet, nama: o.nama_outlet });
     });
-    scopedExams.forEach((ex) => {
-      if (typeof ex.skor_akhir_komposit === 'number') scores.push(ex.skor_akhir_komposit);
+
+    // Include any outlet referenced in practice/exams/kru not yet in master outlets
+    const registerExtraOutlet = (raw?: string) => {
+      if (!raw || !raw.trim()) return;
+      const key = normalizeOutletKey(raw, outlets);
+      if (!outletMap.has(key)) {
+        outletMap.set(key, { kode: key, nama: getReadableOutletName(key, outlets) });
+      }
+    };
+    allPractice.forEach((p) => registerExtraOutlet(p.outlet_penempatan || p.nama_outlet || p.kode_outlet));
+    allExams.forEach((e) => registerExtraOutlet(e.kode_outlet));
+
+    const outletUnifiedStats: OutletUnifiedStat[] = Array.from(outletMap.values()).map((o) => {
+      const codeLow = o.kode.toLowerCase();
+
+      const onbItems = allPractice.filter(
+        (p) => normalizeOutletKey(p.outlet_penempatan || p.nama_outlet || p.kode_outlet, outlets).toLowerCase() === codeLow
+      );
+      const legItems = allLegacyPractice.filter(
+        (p) => normalizeOutletKey(p.kode_outlet, outlets).toLowerCase() === codeLow
+      );
+      const onbScores = [
+        ...onbItems.map((p) => ({ sc: Number(p.skor_akhir || 0), pass: Number(p.skor_akhir || 0) >= 70 && !p.gagal_titik_kritis })),
+        ...legItems.map((p) => ({ sc: Number(p.skor_akhir || 0), pass: Number(p.skor_akhir || 0) >= 70 })),
+      ];
+
+      const trnItems = allExams.filter(
+        (e) => normalizeOutletKey(e.kode_outlet, outlets).toLowerCase() === codeLow
+      );
+      const trnScores = trnItems.map((e) => ({
+        sc: Number(e.skor_akhir_komposit || 0),
+        pass: Number(e.skor_akhir_komposit || 0) >= 70,
+      }));
+
+      const onboardingCount = onbScores.length;
+      const onboardingAvg = onboardingCount > 0
+        ? Math.round(onbScores.reduce((a, x) => a + x.sc, 0) / onboardingCount)
+        : 0;
+      const onboardingPassPct = onboardingCount > 0
+        ? Math.round((onbScores.filter((x) => x.pass).length / onboardingCount) * 100)
+        : 0;
+
+      const trainingCount = trnScores.length;
+      const trainingAvg = trainingCount > 0
+        ? Math.round(trnScores.reduce((a, x) => a + x.sc, 0) / trainingCount)
+        : 0;
+      const trainingPassPct = trainingCount > 0
+        ? Math.round((trnScores.filter((x) => x.pass).length / trainingCount) * 100)
+        : 0;
+
+      const allCombined = [...onbScores, ...trnScores];
+      const totalSesi = allCombined.length;
+      const compositeAvg = totalSesi > 0
+        ? Math.round(allCombined.reduce((a, x) => a + x.sc, 0) / totalSesi)
+        : 0;
+      const kelulusanPct = totalSesi > 0
+        ? Math.round((allCombined.filter((x) => x.pass).length / totalSesi) * 100)
+        : 0;
+
+      const status: OutletUnifiedStat['status'] =
+        totalSesi === 0
+          ? 'Belum Ada Data'
+          : compositeAvg >= 85
+          ? 'Unggul'
+          : compositeAvg >= 70
+          ? 'Lulus'
+          : 'Perlu Pembinaan';
+
+      return {
+        kode: o.kode,
+        nama: o.nama,
+        shortName: stripHaraPrefix(o.nama),
+        onboardingAvg,
+        onboardingCount,
+        onboardingPassPct,
+        trainingAvg,
+        trainingCount,
+        trainingPassPct,
+        compositeAvg,
+        totalSesi,
+        kelulusanPct,
+        status,
+      };
     });
-    if (scores.length === 0) return null;
-    return Number((scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1));
-  }, [scopedPractices, scopedExams]);
 
-  const practicePassRate = useMemo(() => {
-    if (scopedPractices.length === 0) return 0;
-    const passed = scopedPractices.filter((p) => (p.skor_akhir ?? 0) >= 70 && !p.gagal_titik_kritis).length;
-    return Math.round((passed / scopedPractices.length) * 100);
-  }, [scopedPractices]);
+    // Domain KPI summaries
+    const onboardingTotalSesi = practice.length + legacyPractice.length;
+    const onboardingAvgScore = onboardingTotalSesi > 0
+      ? Math.round(
+          (practice.reduce((a, p) => a + Number(p.skor_akhir || 0), 0) +
+            legacyPractice.reduce((a, p) => a + Number(p.skor_akhir || 0), 0)) /
+            onboardingTotalSesi
+        )
+      : 0;
+    const onboardingPassCount =
+      practice.filter((p) => Number(p.skor_akhir || 0) >= 70 && !p.gagal_titik_kritis).length +
+      legacyPractice.filter((p) => Number(p.skor_akhir || 0) >= 70).length;
+    const onboardingPassRate = onboardingTotalSesi > 0 ? Math.round((onboardingPassCount / onboardingTotalSesi) * 100) : 0;
+    const activeBatchesCount = allBatches.filter((b) => b.status === 'Berjalan').length;
+    const totalBatchParticipants = allBatches.reduce((a, b) => a + (b.peserta?.length || 0), 0);
+    const stopwatchOnTimeCount = practice.filter(
+      (p) => (p.waktu_detik ?? p.durasi_detik ?? 0) <= (p.target_detik ?? p.standar_durasi_detik ?? 99999)
+    ).length;
+    const stopwatchRate = practice.length > 0 ? Math.round((stopwatchOnTimeCount / practice.length) * 100) : 0;
 
-  const onTimeRate = useMemo(() => {
-    const timed = scopedPractices.filter((p) => (p.waktu_detik || p.durasi_detik || 0) > 0 && (p.target_detik || p.standar_durasi_detik || 0) > 0);
-    if (timed.length === 0) return 0;
-    const onTime = timed.filter((p) => (p.waktu_detik || p.durasi_detik || 0) <= (p.target_detik || p.standar_durasi_detik || 0)).length;
-    return Math.round((onTime / timed.length) * 100);
-  }, [scopedPractices]);
+    const trainingTotalExams = exams.length;
+    const trainingAvgScore = trainingTotalExams > 0
+      ? Math.round(exams.reduce((a, e) => a + Number(e.skor_akhir_komposit || 0), 0) / trainingTotalExams)
+      : 0;
+    const trainingPassRate = trainingTotalExams > 0
+      ? Math.round((exams.filter((e) => Number(e.skor_akhir_komposit || 0) >= 70).length / trainingTotalExams) * 100)
+      : 0;
+    const openTnaCount = tna.filter((t) => t.status !== 'Selesai').length;
+    const openKeluhanCount = keluhan.filter((k) => k.status !== 'Selesai').length;
+    const activeOjtCount = ojt.filter((o) => o.status_keseluruhan !== 'Lulus Bersertifikat').length;
 
-  const avgOjtProgress = useMemo(() => {
-    if (scopedOjt.length === 0) return 0;
-    return Math.round(
-      scopedOjt.reduce((sum, o) => sum + (o.progres_persen ?? 0), 0) / scopedOjt.length
-    );
-  }, [scopedOjt]);
+    const evaluatedOutletsCount = outletUnifiedStats.filter((o) => o.totalSesi > 0).length;
+    const remedialOutletsCount = outletUnifiedStats.filter((o) => o.totalSesi > 0 && o.compositeAvg < 70).length;
+    const unggulOutletsCount = outletUnifiedStats.filter((o) => o.status === 'Unggul').length;
 
-  const openKeluhanCount = useMemo(
-    () => scopedKeluhan.filter((k) => k.status !== 'Selesai').length,
-    [scopedKeluhan]
-  );
+    return {
+      outlets,
+      kru,
+      exams,
+      practice,
+      legacyPractice,
+      allBatches,
+      tna,
+      keluhan,
+      ojt,
+      outletUnifiedStats,
+      kpi: {
+        onboardingTotalSesi,
+        onboardingAvgScore,
+        onboardingPassRate,
+        activeBatchesCount,
+        totalBatchParticipants,
+        stopwatchRate,
+        trainingTotalExams,
+        trainingAvgScore,
+        trainingPassRate,
+        openTnaCount,
+        openKeluhanCount,
+        activeOjtCount,
+        totalOutlets: outletUnifiedStats.length,
+        evaluatedOutletsCount,
+        remedialOutletsCount,
+        unggulOutletsCount,
+      },
+    };
+  }, [tick, selectedOutletCode]);
 
-  const openTnaCount = useMemo(
-    () => scopedTna.filter((t) => t.status !== 'Selesai').length,
-    [scopedTna]
-  );
+  const filteredTableOutlets = useMemo(() => {
+    const q = tableSearch.trim().toLowerCase();
+    const list = data.outletUnifiedStats.filter((o) => {
+      if (tableStatusFilter !== 'ALL' && o.status !== tableStatusFilter) return false;
+      if (q && !o.nama.toLowerCase().includes(q) && !o.kode.toLowerCase().includes(q)) return false;
+      return true;
+    });
 
-  // Outlet Scorecard Rows (urutkan yang paling banyak evaluasi dulu)
-  const outletScorecards = useMemo(() => {
-    return activeOutlets
-      .map((o) => {
-        const targetName = resolveRealOutletName(o.nama_outlet || o.kode_outlet).toLowerCase();
-        const kruCount = kruList.filter(
-          (k) =>
-            k.status_aktif !== 'Nonaktif' &&
-            (k.kode_outlet === o.kode_outlet ||
-              resolveRealOutletName(k.kode_outlet).toLowerCase() === targetName)
-        ).length;
-        const oPractices = practiceAssessments.filter(
-          (p) =>
-            p.kode_outlet === o.kode_outlet ||
-            resolveRealOutletName(p.outlet_penempatan || p.nama_outlet || p.kode_outlet).toLowerCase() ===
-              targetName
-        );
-        const oExams = examResults.filter(
-          (ex) =>
-            ex.kode_outlet === o.kode_outlet ||
-            resolveRealOutletName(ex.kode_outlet).toLowerCase() === targetName
-        );
-        const allScores = [
-          ...oPractices.map((p) => p.skor_akhir ?? 0),
-          ...oExams.map((ex) => ex.skor_akhir_komposit ?? 0),
-        ];
-        const avgSkor =
-          allScores.length > 0
-            ? Number((allScores.reduce((a, b) => a + b, 0) / allScores.length).toFixed(1))
-            : null;
-        const passCount = oPractices.filter((p) => (p.skor_akhir ?? 0) >= 70 && !p.gagal_titik_kritis).length;
-        const passRate = oPractices.length > 0 ? Math.round((passCount / oPractices.length) * 100) : null;
-        const openIssues =
-          keluhanList.filter(
-            (k) =>
-              k.status !== 'Selesai' &&
-              (k.kode_outlet === o.kode_outlet ||
-                resolveRealOutletName(k.kode_outlet).toLowerCase() === targetName)
-          ).length +
-          tnaList.filter(
-            (t) =>
-              t.status !== 'Selesai' &&
-              (t.kode_outlet === o.kode_outlet ||
-                resolveRealOutletName(t.kode_outlet).toLowerCase() === targetName)
-          ).length;
+    return [...list].sort((a, b) => {
+      if (tableSort === 'score_desc') return b.compositeAvg - a.compositeAvg || b.totalSesi - a.totalSesi;
+      if (tableSort === 'score_asc') {
+        if (a.totalSesi === 0 && b.totalSesi > 0) return 1;
+        if (b.totalSesi === 0 && a.totalSesi > 0) return -1;
+        return a.compositeAvg - b.compositeAvg;
+      }
+      if (tableSort === 'sessions_desc') return b.totalSesi - a.totalSesi;
+      return a.nama.localeCompare(b.nama, 'id');
+    });
+  }, [data.outletUnifiedStats, tableSearch, tableStatusFilter, tableSort]);
 
-        return {
-          outlet: o,
-          kruCount,
-          sessionCount: oPractices.length + oExams.length,
-          avgSkor,
-          passRate,
-          openIssues,
-        };
-      })
-      .sort((a, b) => b.sessionCount - a.sessionCount);
-  }, [activeOutlets, kruList, practiceAssessments, examResults, keluhanList, tnaList]);
-
-  // Share Portal Exam Link
-  const effectiveShareOutlet =
-    shareOutletCode ||
-    (selectedOutletCode !== 'ALL' ? selectedOutletCode : outlets[0]?.kode_outlet || 'Kantor Lempongsari');
-
-  const generatedExamLink = useMemo(() => {
-    const base = typeof window !== 'undefined' ? window.location.origin + window.location.pathname : '';
-    const params = new URLSearchParams();
-    if (effectiveShareOutlet) params.set('outlet', effectiveShareOutlet);
-    if (shareNamaKru.trim()) params.set('nama', shareNamaKru.trim());
-    return `${base}#ujian?${params.toString()}`;
-  }, [effectiveShareOutlet, shareNamaKru]);
-
-  const handleCopyExamLink = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(generatedExamLink).catch(() => {});
-    }
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
-  };
+  const scopeLabel =
+    selectedOutletCode === 'ALL'
+      ? `Seluruh Jaringan (${data.kpi.totalOutlets} Outlet)`
+      : getReadableOutletName(selectedOutletCode, data.outlets);
 
   return (
-    <div className="space-y-6">
-      {/* Executive Command Header */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-[#96171B]">
-              HARA Chicken · Ringkasan Operasional &amp; Pelatihan Kru
-            </div>
-            <h1 className="font-['Outfit'] text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              Dashboard Eksekutif HARA
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-3xl">
-              Pantau kesiapan cabang, hasil praktik SOP (Prosedur 50% · Waktu 30% · Knowledge 20%), ujian kru, progres OJT, dan tindak lanjut TNA secara langsung.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => onNavigate('kurikulum-onboarding')}
-              className="min-h-[40px] px-4 py-2 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <ClipboardCheck size={14} />
-              <span>Penilaian Praktik</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShareModalOpen(true)}
-              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <Link2 size={14} className="text-[#96171B]" />
-              <span>Link Ujian Kru</span>
-            </button>
-
-            {onOpenAICoach && (
-              <button
-                type="button"
-                onClick={onOpenAICoach}
-                className="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Sparkles size={14} />
-                <span>AI Coach</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* 4 Executive KPI Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600">Outlet &amp; Kru Aktif</span>
-            <Store size={17} className="text-slate-400" />
-          </div>
-          <div>
-            <div className="font-['Outfit'] text-3xl font-extrabold text-slate-900 tabular-nums leading-none">
-              {scopedKru.length}
-            </div>
-            <p className="text-xs text-slate-500 mt-1.5 tabular-nums">
-              {activeOutlets.length} cabang aktif · {coachingList.length} sesi coaching
-            </p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600">Rata-Rata Kompetensi</span>
-            <Award size={17} className="text-[#96171B]" />
-          </div>
-          <div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-['Outfit'] text-3xl font-extrabold text-slate-900 tabular-nums leading-none">
-                {avgCompetency !== null ? avgCompetency : '—'}
-              </span>
-              {scopedPractices.length > 0 && (
-                <span className="text-xs font-bold text-emerald-700 tabular-nums">
-                  {practicePassRate}% lulus
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-slate-500 mt-1.5 tabular-nums">
-              {scopedPractices.length} praktik SOP · {scopedExams.length} ujian kru (KKM 70)
-            </p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600">Ketepatan Waktu &amp; OJT</span>
-            <Clock size={17} className="text-emerald-600" />
-          </div>
-          <div>
-            <div className="font-['Outfit'] text-3xl font-extrabold text-slate-900 tabular-nums leading-none">
-              {onTimeRate}%
-            </div>
-            <p className="text-xs text-slate-500 mt-1.5 tabular-nums">
-              Praktik tepat waktu · OJT rata-rata {avgOjtProgress}% ({scopedOjt.length} kru)
-            </p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600">Tindak Lanjut Terbuka</span>
-            <AlertTriangle
-              size={17}
-              className={openKeluhanCount + openTnaCount > 0 ? 'text-amber-600' : 'text-slate-400'}
-            />
-          </div>
-          <div>
-            <div className="font-['Outfit'] text-3xl font-extrabold text-slate-900 tabular-nums leading-none">
-              {openKeluhanCount + openTnaCount}
-            </div>
-            <p className="text-xs text-slate-500 mt-1.5 tabular-nums">
-              {openKeluhanCount} keluhan terbuka · {openTnaCount} TNA aktif
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Operational & Competency Charts */}
-      <ModernDashboardCharts
-        outlets={activeOutlets}
-        practiceAssessments={scopedPractices}
-        examResults={scopedExams}
-        tnaList={scopedTna}
-        selectedOutletCode={selectedOutletCode}
+    <div className="w-full max-w-full space-y-5 sm:space-y-6 overflow-x-clip">
+      {/* Unified Header Banner with Explicit Domain Separation Tabs */}
+      <PageHeaderBanner
+        category="PUSAT ANALITIK DATA"
+        title="Dashboard Operasional, Onboarding & Training"
+        description={`Cakupan aktif: ${scopeLabel} · Data dipisahkan secara terstruktur antara Onboarding (Batch & Praktik SOP), Training (Ujian Kru, OJT, TNA), dan Performa Seluruh Outlet.`}
+        icon={<BarChart3 size={20} />}
+        tabs={[
+          { id: 'semua', label: 'Semua Ringkasan', icon: Layers },
+          { id: 'onboarding', label: 'Onboarding (TC)', icon: GraduationCap, count: data.kpi.onboardingTotalSesi },
+          { id: 'training', label: 'Training & OJT', icon: Target, count: data.kpi.trainingTotalExams },
+          { id: 'outlet', label: 'Seluruh Outlet', icon: Store, count: data.kpi.totalOutlets },
+        ]}
+        activeTab={domain}
+        onSelectTab={(id) => setDomain(id as DashboardDomain)}
       />
 
-      {/* Quick Navigation Strip */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <button
-          type="button"
-          onClick={() => onNavigate('kurikulum-onboarding')}
-          className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-[#96171B]/50 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-red-50 text-[#96171B] flex items-center justify-center shrink-0">
-              <ClipboardCheck size={18} />
-            </div>
-            <div className="min-w-0">
-              <div className="font-['Outfit'] font-bold text-sm text-slate-900 truncate">
-                Praktik Produk SOP
-              </div>
-              <div className="text-xs text-slate-500 truncate">Stopwatch, Batch &amp; Catatan</div>
-            </div>
-          </div>
-          <ArrowRight size={15} className="text-slate-400 shrink-0" />
-        </button>
+      {/* Consolidated Visual Data Analytics Card (Training Completion, Active Batches & All Outlets) */}
+      {domain === 'semua' && (
+        <DataAnalyticsCard
+          scopeLabel={scopeLabel}
+          trainingPassRate={data.kpi.trainingPassRate}
+          trainingTotalExams={data.kpi.trainingTotalExams}
+          trainingAvgScore={data.kpi.trainingAvgScore}
+          ojtTotal={data.ojt.length}
+          ojtCompleted={data.ojt.length - data.kpi.activeOjtCount}
+          tnaTotal={data.tna.length}
+          tnaResolved={data.tna.length - data.kpi.openTnaCount}
+          batches={data.allBatches}
+          onboardingAvgScore={data.kpi.onboardingAvgScore}
+          onboardingPassRate={data.kpi.onboardingPassRate}
+          onboardingTotalSesi={data.kpi.onboardingTotalSesi}
+          stopwatchRate={data.kpi.stopwatchRate}
+          outletStats={data.outletUnifiedStats}
+          onSwitchDomain={(next) => setDomain(next)}
+        />
+      )}
 
-        <button
-          type="button"
-          onClick={() => onNavigate('laporan-diagnostik')}
-          className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-[#96171B]/50 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-              <BarChart3 size={18} />
-            </div>
-            <div className="min-w-0">
-              <div className="font-['Outfit'] font-bold text-sm text-slate-900 truncate">
-                Analitik Onboarding
-              </div>
-              <div className="text-xs text-slate-500 truncate">Grafik Outlet, Produk &amp; Waktu</div>
-            </div>
-          </div>
-          <ArrowRight size={15} className="text-slate-400 shrink-0" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onNavigate('monitoring-training')}
-          className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-[#96171B]/50 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-              <Users size={18} />
-            </div>
-            <div className="min-w-0">
-              <div className="font-['Outfit'] font-bold text-sm text-slate-900 truncate">
-                Monitoring OJT 30 Hari
-              </div>
-              <div className="text-xs text-slate-500 truncate">Progres evaluasi &amp; kesiapan kru</div>
-            </div>
-          </div>
-          <ArrowRight size={15} className="text-slate-400 shrink-0" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onNavigate('tna-rencana')}
-          className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-[#96171B]/50 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-              <FileWarning size={18} />
-            </div>
-            <div className="min-w-0">
-              <div className="font-['Outfit'] font-bold text-sm text-slate-900 truncate">
-                TNA &amp; Rencana Training
-              </div>
-              <div className="text-xs text-slate-500 truncate">{openTnaCount} temuan butuh tindak lanjut</div>
-            </div>
-          </div>
-          <ArrowRight size={15} className="text-slate-400 shrink-0" />
-        </button>
-      </section>
-
-      {/* Detail Tabs */}
-      <section className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <div className="px-4 sm:px-6 pt-3 border-b border-slate-200 flex items-center gap-1 overflow-x-auto no-scrollbar">
-          {[
-            { id: 'outlets' as ExecDashTab, label: `Skor Outlet (${activeOutlets.length})`, icon: Store },
-            { id: 'ujian' as ExecDashTab, label: `Ujian Kru (${scopedExams.length})`, icon: BookOpen },
-            { id: 'ojt' as ExecDashTab, label: `OJT 30 Hari (${scopedOjt.length})`, icon: GraduationCap },
-            { id: 'keluhan_tna' as ExecDashTab, label: `Keluhan & TNA (${openKeluhanCount + openTnaCount})`, icon: AlertTriangle },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
+      {/* =====================================================================
+          KPI CARDS — EXPLICITLY GROUPED BY DOMAIN
+          ===================================================================== */}
+      {domain === 'semua' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Card Group 1: Onboarding */}
+          <div className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#96171B] uppercase tracking-wider">
+                <GraduationCap size={14} /> Onboarding (TC)
+              </span>
               <button
-                key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[44px] px-3.5 py-2.5 text-xs font-bold border-b-2 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                  isActive
-                    ? 'border-[#96171B] text-[#96171B]'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
+                onClick={() => onNavigate('kurikulum-onboarding')}
+                className="text-[11px] font-semibold text-slate-500 hover:text-[#96171B] inline-flex items-center gap-1 cursor-pointer"
               >
-                <Icon size={14} />
-                <span>{tab.label}</span>
+                Buka <ArrowRight size={12} />
               </button>
-            );
-          })}
-        </div>
-
-        <div className="p-4 sm:p-6">
-          {activeTab === 'outlets' && (
-            <div className="overflow-x-auto border border-slate-200 rounded-xl">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600 uppercase text-[10px] font-bold border-b border-slate-200">
-                  <tr>
-                    <th className="p-3">Cabang Outlet</th>
-                    <th className="p-3">Kepala Outlet</th>
-                    <th className="p-3 text-center">Kru Aktif</th>
-                    <th className="p-3 text-center">Total Evaluasi</th>
-                    <th className="p-3 text-center">Rata-Rata Skor</th>
-                    <th className="p-3 text-center">Kelulusan</th>
-                    <th className="p-3 text-center">Isu Terbuka</th>
-                    <th className="p-3 text-right">Cakupan</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {outletScorecards.slice(0, 15).map(({ outlet, kruCount, sessionCount, avgSkor, passRate, openIssues }) => (
-                    <tr key={outlet.id} className="hover:bg-slate-50">
-                      <td className="p-3">
-                        <div className="font-bold text-slate-900">{outlet.nama_outlet}</div>
-                        <div className="text-[11px] font-mono text-slate-500">{outlet.kode_outlet}</div>
-                      </td>
-                      <td className="p-3 text-slate-700">{outlet.kepala_outlet || '-'}</td>
-                      <td className="p-3 text-center font-mono tabular-nums font-semibold text-slate-800">
-                        {kruCount}
-                      </td>
-                      <td className="p-3 text-center font-mono tabular-nums text-slate-700">
-                        {sessionCount}
-                      </td>
-                      <td className="p-3 text-center font-mono tabular-nums font-bold">
-                        <span className={avgSkor === null ? 'text-slate-400' : avgSkor >= 85 ? 'text-emerald-700' : avgSkor >= 70 ? 'text-slate-900' : 'text-rose-700'}>
-                          {avgSkor !== null ? avgSkor : '—'}
-                        </span>
-                      </td>
-                      <td className="p-3 text-center font-mono tabular-nums text-slate-700">
-                        {passRate !== null ? `${passRate}%` : '—'}
-                      </td>
-                      <td className="p-3 text-center font-mono tabular-nums text-slate-700">
-                        {openIssues}
-                      </td>
-                      <td className="p-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onSelectOutletCode(
-                              selectedOutletCode === outlet.kode_outlet ? 'ALL' : outlet.kode_outlet
-                            )
-                          }
-                          className="text-xs font-semibold text-[#96171B] hover:underline cursor-pointer"
-                        >
-                          {selectedOutletCode === outlet.kode_outlet ? 'Reset' : 'Filter'}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
             </div>
-          )}
-
-          {activeTab === 'ujian' && (
-            <div className="overflow-x-auto border border-slate-200 rounded-xl">
-              {scopedExams.length === 0 ? (
-                <div className="py-10 text-center text-xs text-slate-500">
-                  Belum ada hasil ujian mandiri untuk cakupan outlet ini.
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-3 rounded-xl bg-red-50/60 border border-red-100">
+                <div className="text-[11px] text-slate-500 font-medium">Rata-rata SOP</div>
+                <div className="text-2xl font-black font-mono text-[#96171B] tabular-nums mt-0.5">
+                  {data.kpi.onboardingAvgScore}
                 </div>
-              ) : (
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-600 uppercase text-[10px] font-bold border-b border-slate-200">
-                    <tr>
-                      <th className="p-3">Tanggal</th>
-                      <th className="p-3">Nama Kru</th>
-                      <th className="p-3">Outlet</th>
-                      <th className="p-3">Divisi</th>
-                      <th className="p-3 text-center">Skor</th>
-                      <th className="p-3 text-center">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    {scopedExams.slice(0, 15).map((ex) => {
-                      const passed = (ex.skor_akhir_komposit ?? 0) >= 70;
-                      return (
-                        <tr key={ex.id} className="hover:bg-slate-50">
-                          <td className="p-3 font-mono tabular-nums text-slate-600">{ex.tanggal}</td>
-                          <td className="p-3 font-bold text-slate-900">{ex.nama_kru}</td>
-                          <td className="p-3 text-slate-700">{resolveRealOutletName(ex.kode_outlet)}</td>
-                          <td className="p-3 text-slate-600">{ex.divisi}</td>
-                          <td className="p-3 text-center font-mono tabular-nums font-bold text-slate-900">
-                            {ex.skor_akhir_komposit ?? 0}
-                          </td>
-                          <td className="p-3 text-center">
-                            <span className={`text-xs font-semibold ${passed ? 'text-emerald-700' : 'text-rose-700'}`}>
-                              {ex.status_kelulusan || (passed ? 'Lulus' : 'Remedial')}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              )}
-            </div>
-          )}
-
-          {activeTab === 'ojt' && (
-            <div className="space-y-2.5">
-              {scopedOjt.length === 0 ? (
-                <div className="py-10 text-center text-xs text-slate-500">
-                  Belum ada data monitoring OJT 30 Hari pada cakupan ini.
-                </div>
-              ) : (
-                scopedOjt.slice(0, 10).map((ojt) => (
-                  <div
-                    key={ojt.id}
-                    className="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <div className="font-bold text-xs text-slate-900 truncate">{ojt.nama_kru}</div>
-                      <div className="text-[11px] text-slate-500">
-                        {resolveRealOutletName(ojt.nama_outlet || ojt.kode_outlet)} · {ojt.divisi} · {ojt.status_keseluruhan}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                      <div className="w-24 h-2 rounded-full bg-slate-100 overflow-hidden hidden sm:block">
-                        <div
-                          className="h-full bg-[#96171B] rounded-full"
-                          style={{ width: `${Math.min(100, ojt.progres_persen ?? 0)}%` }}
-                        />
-                      </div>
-                      <span className="font-mono tabular-nums text-xs font-bold text-slate-900">
-                        {ojt.progres_persen ?? 0}%
-                      </span>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
-
-          {activeTab === 'keluhan_tna' && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div className="space-y-2.5">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-700">
-                  Keluhan Pelanggan Aktif ({openKeluhanCount})
-                </h4>
-                {scopedKeluhan.filter((k) => k.status !== 'Selesai').length === 0 ? (
-                  <p className="text-xs text-slate-500 p-4 rounded-xl border border-dashed border-slate-200">
-                    Tidak ada keluhan aktif saat ini.
-                  </p>
-                ) : (
-                  scopedKeluhan
-                    .filter((k) => k.status !== 'Selesai')
-                    .slice(0, 6)
-                    .map((k) => (
-                      <div key={k.id} className="p-3.5 rounded-xl border border-slate-200 space-y-1">
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-bold text-slate-900">
-                            {resolveRealOutletName(k.kode_outlet)} · {k.kategori}
-                          </span>
-                          <span className="text-[11px] font-semibold text-rose-700">{k.status}</span>
-                        </div>
-                        <p className="text-xs text-slate-600 line-clamp-2">{k.deskripsi_keluhan}</p>
-                      </div>
-                    ))
-                )}
+                <div className="text-[10.5px] text-slate-500">KKM 70 · {data.kpi.onboardingPassRate}% lulus</div>
               </div>
-
-              <div className="space-y-2.5">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-700">
-                  Temuan TNA Terbuka ({openTnaCount})
-                </h4>
-                {scopedTna.filter((t) => t.status !== 'Selesai').length === 0 ? (
-                  <p className="text-xs text-slate-500 p-4 rounded-xl border border-dashed border-slate-200">
-                    Tidak ada temuan TNA terbuka saat ini.
-                  </p>
-                ) : (
-                  scopedTna
-                    .filter((t) => t.status !== 'Selesai')
-                    .slice(0, 6)
-                    .map((t) => (
-                      <div key={t.id} className="p-3.5 rounded-xl border border-slate-200 space-y-1">
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-bold text-slate-900">
-                            {resolveRealOutletName(t.kode_outlet)} · {t.divisi}
-                          </span>
-                          <span className="text-[11px] font-semibold text-amber-800">{t.prioritas}</span>
-                        </div>
-                        <p className="text-xs text-slate-600 line-clamp-2">{t.deskripsi_gap}</p>
-                      </div>
-                    ))
-                )}
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <div className="text-[11px] text-slate-500 font-medium">Total Praktik</div>
+                <div className="text-2xl font-black font-mono text-slate-900 tabular-nums mt-0.5">
+                  {data.kpi.onboardingTotalSesi}
+                </div>
+                <div className="text-[10.5px] text-slate-500">{data.allBatches.length} batch · {data.kpi.totalBatchParticipants} peserta</div>
               </div>
             </div>
-          )}
-        </div>
-      </section>
+          </div>
 
-      {/* Modal: Bagikan Link Portal Ujian Kru */}
-      {shareModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-5 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
-                Bagikan Tautan Portal Ujian Kru
+          {/* Card Group 2: Training */}
+          <div className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 uppercase tracking-wider">
+                <Target size={14} /> Training &amp; OJT
+              </span>
+              <button
+                type="button"
+                onClick={() => onNavigate('evaluasi-kompetensi')}
+                className="text-[11px] font-semibold text-slate-500 hover:text-blue-700 inline-flex items-center gap-1 cursor-pointer"
+              >
+                Buka <ArrowRight size={12} />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-100">
+                <div className="text-[11px] text-slate-500 font-medium">Rata-rata Ujian</div>
+                <div className="text-2xl font-black font-mono text-blue-700 tabular-nums mt-0.5">
+                  {data.kpi.trainingAvgScore}
+                </div>
+                <div className="text-[10.5px] text-slate-500">{data.kpi.trainingTotalExams} ujian · {data.kpi.trainingPassRate}% lulus</div>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <div className="text-[11px] text-slate-500 font-medium">OJT &amp; TNA Aktif</div>
+                <div className="text-2xl font-black font-mono text-slate-900 tabular-nums mt-0.5">
+                  {data.kpi.activeOjtCount + data.kpi.openTnaCount}
+                </div>
+                <div className="text-[10.5px] text-slate-500">{data.kpi.activeOjtCount} OJT · {data.kpi.openTnaCount} TNA</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Card Group 3: Seluruh Outlet */}
+          <div className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 uppercase tracking-wider">
+                <Store size={14} /> Cakupan Outlet
+              </span>
+              <button
+                type="button"
+                onClick={() => setDomain('outlet')}
+                className="text-[11px] font-semibold text-slate-500 hover:text-emerald-700 inline-flex items-center gap-1 cursor-pointer"
+              >
+                Semua Outlet <ArrowRight size={12} />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100">
+                <div className="text-[11px] text-slate-500 font-medium">Total Outlet</div>
+                <div className="text-2xl font-black font-mono text-emerald-700 tabular-nums mt-0.5">
+                  {data.kpi.totalOutlets}
+                </div>
+                <div className="text-[10.5px] text-slate-500">{data.kpi.evaluatedOutletsCount} sudah dievaluasi</div>
+              </div>
+              <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-100">
+                <div className="text-[11px] text-slate-500 font-medium">Perlu Pembinaan</div>
+                <div className="text-2xl font-black font-mono text-amber-800 tabular-nums mt-0.5">
+                  {data.kpi.remedialOutletsCount}
+                </div>
+                <div className="text-[10.5px] text-slate-500">{data.kpi.unggulOutletsCount} outlet unggul (≥85)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {domain === 'onboarding' && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+              <span>Rata-rata Praktik SOP</span>
+              <Award size={15} className="text-[#96171B]" />
+            </div>
+            <div className="text-3xl font-black font-mono text-[#96171B] mt-1.5 tabular-nums">{data.kpi.onboardingAvgScore}</div>
+            <div className="text-[11px] text-slate-500 mt-1">Skala 0–100 (50/30/20 · KKM 70)</div>
+          </div>
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+              <span>Tingkat Kelulusan</span>
+              <CheckCircle2 size={15} className="text-emerald-600" />
+            </div>
+            <div className="text-3xl font-black font-mono text-emerald-700 mt-1.5 tabular-nums">{data.kpi.onboardingPassRate}%</div>
+            <div className="text-[11px] text-slate-500 mt-1">Dari {data.kpi.onboardingTotalSesi} sesi uji praktik</div>
+          </div>
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+              <span>Kepatuhan Stopwatch</span>
+              <Clock size={15} className="text-amber-600" />
+            </div>
+            <div className="text-3xl font-black font-mono text-amber-700 mt-1.5 tabular-nums">{data.kpi.stopwatchRate}%</div>
+            <div className="text-[11px] text-slate-500 mt-1">Sesuai target durasi baku SOS</div>
+          </div>
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+              <span>Batch &amp; Peserta</span>
+              <Users size={15} className="text-slate-600" />
+            </div>
+            <div className="text-3xl font-black font-mono text-slate-900 mt-1.5 tabular-nums">{data.allBatches.length}</div>
+            <div className="text-[11px] text-slate-500 mt-1">{data.kpi.activeBatchesCount} berjalan · {data.kpi.totalBatchParticipants} kru</div>
+          </div>
+        </div>
+      )}
+
+      {domain === 'training' && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+              <span>Rata-rata Ujian Kru</span>
+              <BookOpen size={15} className="text-blue-600" />
+            </div>
+            <div className="text-3xl font-black font-mono text-blue-700 mt-1.5 tabular-nums">{data.kpi.trainingAvgScore}</div>
+            <div className="text-[11px] text-slate-500 mt-1">{data.kpi.trainingTotalExams} lembar ujian dinilai</div>
+          </div>
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+              <span>Kelulusan Ujian</span>
+              <CheckCircle2 size={15} className="text-emerald-600" />
+            </div>
+            <div className="text-3xl font-black font-mono text-emerald-700 mt-1.5 tabular-nums">{data.kpi.trainingPassRate}%</div>
+            <div className="text-[11px] text-slate-500 mt-1">Ambang batas KKM 70</div>
+          </div>
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+              <span>Program OJT 30 Hari</span>
+              <ClipboardCheck size={15} className="text-amber-600" />
+            </div>
+            <div className="text-3xl font-black font-mono text-slate-900 mt-1.5 tabular-nums">{data.ojt.length}</div>
+            <div className="text-[11px] text-slate-500 mt-1">{data.kpi.activeOjtCount} masih berjalan</div>
+          </div>
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+              <span>TNA &amp; Keluhan Terbuka</span>
+              <AlertTriangle size={15} className="text-rose-600" />
+            </div>
+            <div className="text-3xl font-black font-mono text-rose-700 mt-1.5 tabular-nums">
+              {data.kpi.openTnaCount + data.kpi.openKeluhanCount}
+            </div>
+            <div className="text-[11px] text-slate-500 mt-1">{data.kpi.openTnaCount} TNA · {data.kpi.openKeluhanCount} keluhan</div>
+          </div>
+        </div>
+      )}
+
+      {domain === 'outlet' && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <div className="text-xs text-slate-500 font-semibold">Total Outlet Terdaftar</div>
+            <div className="text-3xl font-black font-mono text-slate-900 mt-1.5 tabular-nums">{data.kpi.totalOutlets}</div>
+            <div className="text-[11px] text-slate-500 mt-1">Semua cabang tampil di grafik &amp; tabel</div>
+          </div>
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <div className="text-xs text-slate-500 font-semibold">Sudah Dievaluasi</div>
+            <div className="text-3xl font-black font-mono text-blue-700 mt-1.5 tabular-nums">{data.kpi.evaluatedOutletsCount}</div>
+            <div className="text-[11px] text-slate-500 mt-1">
+              {data.kpi.totalOutlets > 0 ? Math.round((data.kpi.evaluatedOutletsCount / data.kpi.totalOutlets) * 100) : 0}% cakupan jaringan
+            </div>
+          </div>
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <div className="text-xs text-slate-500 font-semibold">Outlet Unggul (≥85)</div>
+            <div className="text-3xl font-black font-mono text-emerald-700 mt-1.5 tabular-nums">{data.kpi.unggulOutletsCount}</div>
+            <div className="text-[11px] text-slate-500 mt-1">Siap operasional optimal</div>
+          </div>
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
+            <div className="text-xs text-slate-500 font-semibold">Perlu Pembinaan (&lt;70)</div>
+            <div className="text-3xl font-black font-mono text-rose-700 mt-1.5 tabular-nums">{data.kpi.remedialOutletsCount}</div>
+            <div className="text-[11px] text-slate-500 mt-1">Prioritas kunjungan &amp; coaching</div>
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          INTERACTIVE DATA-ANALYST CHARTS
+          ===================================================================== */}
+      <ModernDashboardCharts
+        domain={domain}
+        outlets={data.outlets}
+        outletUnifiedStats={data.outletUnifiedStats}
+        examHistory={data.exams}
+        practiceHistory={data.practice}
+        legacyPractice={data.legacyPractice}
+        selectedOutletCode={selectedOutletCode}
+        onSelectOutletCode={onSelectOutletCode}
+      />
+
+      {/* =====================================================================
+          MATRIKS SKOR SELURUH OUTLET (ZERO TRUNCATION — SUPPORTS 100+ OUTLETS)
+          ===================================================================== */}
+      {(domain === 'semua' || domain === 'outlet') && (
+        <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <h3 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+                Tabel Matriks Seluruh Outlet ({filteredTableOutlets.length} Cabang)
               </h3>
-              <button
-                type="button"
-                onClick={() => setShareModalOpen(false)}
-                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
-              >
-                <X size={18} />
-              </button>
+              <p className="text-xs text-slate-500">
+                Perbandingan langsung skor Onboarding vs Training pada setiap outlet. Klik baris outlet untuk memfokuskan seluruh dashboard.
+              </p>
             </div>
 
-            <div className="space-y-3 text-xs">
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">Outlet Penempatan</label>
-                <select
-                  value={effectiveShareOutlet}
-                  onChange={(e) => setShareOutletCode(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 bg-white text-slate-800 font-medium focus:border-[#96171B] outline-none"
-                >
-                  {outlets.map((o) => (
-                    <option key={o.id} value={o.kode_outlet}>
-                      {o.nama_outlet} ({o.kode_outlet})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">Nama Kru (Opsional)</label>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <div className="relative">
+                <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
-                  value={shareNamaKru}
-                  onChange={(e) => setShareNamaKru(e.target.value)}
-                  placeholder="Kosongkan agar kru mengisi nama sendiri..."
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 text-slate-800 focus:border-[#96171B] outline-none"
+                  value={tableSearch}
+                  onChange={(e) => setTableSearch(e.target.value)}
+                  placeholder="Cari nama/kode outlet..."
+                  className="pl-7 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:bg-white focus:border-[#96171B] w-44"
                 />
               </div>
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">Tautan Siap Bagikan</label>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-700 break-all">
-                  {generatedExamLink}
-                </div>
-              </div>
-            </div>
 
-            <div className="flex items-center justify-end gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setShareModalOpen(false)}
-                className="min-h-[44px] px-4 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              <div className="relative flex items-center">
+                <Filter size={12} className="absolute left-2.5 text-slate-400 pointer-events-none" />
+                <select
+                  value={tableStatusFilter}
+                  onChange={(e) => setTableStatusFilter(e.target.value as any)}
+                  className="pl-7 pr-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 outline-none focus:border-[#96171B]"
+                >
+                  <option value="ALL">Semua Status</option>
+                  <option value="Unggul">Unggul (≥85)</option>
+                  <option value="Lulus">Lulus (70–84)</option>
+                  <option value="Perlu Pembinaan">Perlu Pembinaan (&lt;70)</option>
+                  <option value="Belum Ada Data">Belum Ada Data</option>
+                </select>
+              </div>
+
+              <select
+                value={tableSort}
+                onChange={(e) => setTableSort(e.target.value as any)}
+                className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 outline-none focus:border-[#96171B]"
               >
-                Tutup
-              </button>
-              <button
-                type="button"
-                onClick={handleCopyExamLink}
-                className="min-h-[44px] px-4 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                {copiedLink ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copiedLink ? 'Tautan Disalin' : 'Salin Tautan'}</span>
-              </button>
+                <option value="score_desc">Urut: Skor Tertinggi</option>
+                <option value="score_asc">Urut: Skor Terendah</option>
+                <option value="sessions_desc">Urut: Sesi Terbanyak</option>
+                <option value="name_asc">Urut: Nama A–Z</option>
+              </select>
             </div>
           </div>
-        </div>
+
+          <div className="overflow-x-auto max-h-[460px] overflow-y-auto rounded-xl border border-slate-100">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="bg-slate-50 text-slate-500 uppercase text-[10.5px] font-bold sticky top-0 z-10 border-b border-slate-200">
+                <tr>
+                  <th className="py-2.5 px-3">#</th>
+                  <th className="py-2.5 px-3">Nama Outlet</th>
+                  <th className="py-2.5 px-3 text-center">Onboarding (SOP)</th>
+                  <th className="py-2.5 px-3 text-center">Training (Ujian)</th>
+                  <th className="py-2.5 px-3 text-center">Total Sesi</th>
+                  <th className="py-2.5 px-3 text-center">Skor Gabungan</th>
+                  <th className="py-2.5 px-3 text-center">Kelulusan</th>
+                  <th className="py-2.5 px-3 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredTableOutlets.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="py-8 text-center text-slate-400">
+                      Tidak ada outlet yang cocok dengan filter.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredTableOutlets.map((o, idx) => (
+                    <tr
+                      key={o.kode}
+                      onClick={() => onSelectOutletCode && onSelectOutletCode(o.kode)}
+                      className={`hover:bg-red-50/40 transition-colors cursor-pointer ${
+                        selectedOutletCode === o.kode ? 'bg-red-50/70' : ''
+                      }`}
+                    >
+                      <td className="py-2.5 px-3 font-mono text-slate-400 tabular-nums">{idx + 1}</td>
+                      <td className="py-2.5 px-3">
+                        <div className="font-bold text-slate-900">{o.nama}</div>
+                        <div className="text-[10px] font-mono text-slate-400">{o.kode}</div>
+                      </td>
+                      <td className="py-2.5 px-3 text-center font-mono tabular-nums">
+                        {o.onboardingCount > 0 ? (
+                          <span className="font-bold text-slate-800">
+                            {o.onboardingAvg} <span className="text-[10px] text-slate-400 font-normal">({o.onboardingCount}x)</span>
+                          </span>
+                        ) : (
+                          <span className="text-slate-300">—</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3 text-center font-mono tabular-nums">
+                        {o.trainingCount > 0 ? (
+                          <span className="font-bold text-blue-700">
+                            {o.trainingAvg} <span className="text-[10px] text-slate-400 font-normal">({o.trainingCount}x)</span>
+                          </span>
+                        ) : (
+                          <span className="text-slate-300">—</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700 tabular-nums">
+                        {o.totalSesi}
+                      </td>
+                      <td className="py-2.5 px-3 text-center font-mono font-black tabular-nums">
+                        <span
+                          className={
+                            o.totalSesi === 0
+                              ? 'text-slate-300'
+                              : o.compositeAvg >= 85
+                              ? 'text-emerald-700'
+                              : o.compositeAvg >= 70
+                              ? 'text-amber-700'
+                              : 'text-rose-700'
+                          }
+                        >
+                          {o.totalSesi > 0 ? o.compositeAvg : '—'}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3 text-center font-mono tabular-nums text-slate-700">
+                        {o.totalSesi > 0 ? `${o.kelulusanPct}%` : '—'}
+                      </td>
+                      <td className="py-2.5 px-3 text-center">
+                        <span
+                          className={`inline-flex px-2 py-0.5 rounded-lg text-[10.5px] font-bold border ${
+                            o.status === 'Unggul'
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : o.status === 'Lulus'
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : o.status === 'Perlu Pembinaan'
+                              ? 'bg-rose-50 text-rose-800 border-rose-200'
+                              : 'bg-slate-50 text-slate-400 border-slate-200'
+                          }`}
+                        >
+                          {o.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
     </div>
   );

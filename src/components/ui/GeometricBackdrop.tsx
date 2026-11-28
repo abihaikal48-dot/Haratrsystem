@@ -1,41 +1,40 @@
 import React from 'react';
 
 interface GeometricBackdropProps {
-  variant?: 'subtle' | 'vibrant' | 'exam' | 'login' | 'dashboard';
+  variant?: 'login' | 'dashboard';
 }
 
-export const GeometricBackdrop: React.FC<GeometricBackdropProps> = ({ variant = 'subtle' }) => {
-  return (
-    <div
-      className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none bg-[#F8FAFC]"
-      aria-hidden="true"
-    >
-      {/* Subtle architectural dot-grid canvas across all variants (calm, zero loud blobs) */}
+export const GeometricBackdrop: React.FC<GeometricBackdropProps> = ({ variant = 'login' }) => {
+  if (variant === 'login') {
+    return (
       <div
-        className="absolute inset-0 opacity-[0.45]"
-        style={{
-          backgroundImage: 'radial-gradient(#CBD5E1 1px, transparent 1px)',
-          backgroundSize: '24px 24px',
-        }}
-      />
-
-      {/* Quiet hairline top accent */}
-      <div
-        className={`absolute inset-x-0 top-0 h-px ${
-          variant === 'login' ? 'bg-[#96171B]/20' : 'bg-slate-200/80'
-        }`}
-      />
-
-      {/* Very subtle corner architectural wash on login/exam only */}
-      {variant === 'login' && (
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none bg-[#F8F9FB]"
+      >
+        {/* Clean, Subtle Ambient Brand Wash — Zero Clutter, Zero Corner Ornaments */}
         <div
-          className="absolute inset-x-0 top-0 h-72 opacity-50"
+          className="absolute -top-40 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full opacity-60 blur-3xl"
           style={{
             background:
-              'linear-gradient(180deg, rgba(241, 245, 249, 0.9) 0%, rgba(248, 250, 252, 0) 100%)',
+              'radial-gradient(ellipse at center, rgba(150,23,27,0.07) 0%, rgba(212,139,30,0.04) 45%, rgba(248,249,251,0) 75%)',
           }}
         />
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none bg-[#F8FAFC]"
+    >
+      <div
+        className="absolute top-0 right-0 w-[520px] h-[360px] rounded-full opacity-40 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(150,23,27,0.05) 0%, rgba(150,23,27,0) 70%)',
+        }}
+      />
     </div>
   );
 };

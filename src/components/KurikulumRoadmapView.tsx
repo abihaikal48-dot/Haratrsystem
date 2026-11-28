@@ -69,6 +69,8 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
   } | null>(null);
 
   const [deleteBatchTarget, setDeleteBatchTarget] = useState<OnboardingBatch | null>(null);
+  const [removeParticipantTarget, setRemoveParticipantTarget] = useState<OnboardingParticipant | null>(null);
+  const [silabusDayFilter, setSilabusDayFilter] = useState<'ALL' | 1 | 2 | 3>('ALL');
   const [batchNotice, setBatchNotice] = useState<string | null>(null);
 
   // New Batch Form State
@@ -292,26 +294,23 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
     db.saveOnboardingBatch(updatedBatch);
   };
 
-  // Handle Remove Participant
+  // Handle Remove Participant (opens safe in-app confirmation modal)
   const handleRemoveParticipant = (kruId: string) => {
     if (!activeBatch) return;
-    if (!confirm('Hapus peserta ini dari batch pelatihan?')) return;
-    const target = activeBatch.peserta.find(p => p.kru_id === kruId);
+    const target = activeBatch.peserta.find((p) => p.kru_id === kruId) || null;
+    if (target) setRemoveParticipantTarget(target);
+  };
+
+  const confirmRemoveParticipant = () => {
+    if (!activeBatch || !removeParticipantTarget) return;
+    const target = removeParticipantTarget;
     const updatedBatch: OnboardingBatch = {
       ...activeBatch,
-      peserta: activeBatch.peserta.filter(p => p.kru_id !== kruId),
+      peserta: activeBatch.peserta.filter((p) => p.kru_id !== target.kru_id),
     };
     db.saveOnboardingBatch(updatedBatch);
-    if (target) {
-      db.deleteRow('kru', kruId);
-      const allKru = db.getTable<Kru>('kru');
-      const matched = allKru.find(k => k.nama_kru.toLowerCase().trim() === target.nama_kru.toLowerCase().trim());
-      if (matched) {
-        db.deleteRow('kru', matched.id);
-      }
-    }
     setBatches(db.getOnboardingBatches());
-    setKruList(db.getTable<Kru>('kru').filter(k => k.status_aktif === 'Aktif'));
+    setRemoveParticipantTarget(null);
   };
 
   // Toggle Attendance
@@ -955,7 +954,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                           );
                         })}
                         <td className="py-2 px-2 text-center font-mono font-bold">
-                          <span className={p.nilai_praktik_rnd >= 85 ? 'text-emerald-700' : 'text-amber-700'}>
+                          <span className={p.nilai_praktik_rnd >= 85 ? 'text-emerald-700' : p.nilai_praktik_rnd >= 70 ? 'text-amber-700' : 'text-rose-700'}>
                             {p.nilai_praktik_rnd}
                           </span>
                         </td>
@@ -985,19 +984,45 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
           =================================================================== */}
       {activeSubTab === 'silabus' && (
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-[0_1px_3px_rgba(24,20,17,0.04)] space-y-6">
-            <div>
-              <h3 className="font-['Outfit'] text-base sm:text-lg font-bold text-slate-900 tracking-tight">
-                Silabus Resmi Onboarding & Retraining Kru HARA Chicken Indonesia
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Standarisasi 10 materi kurikulum (Total 25 Jam) dipandu oleh manajemen multidisiplin outlet
-              </p>
+          <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-[0_1px_3px_rgba(24,20,17,0.04)] space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[#E6E1DA]">
+              <div>
+                <h3 className="font-['Outfit'] text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+                  Silabus Resmi Onboarding &amp; Retraining Kru HARA Chicken
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Standarisasi 10 materi kurikulum (Total 25 Jam) · KKM Kelulusan 70 · Klik kartu sesi untuk melihat detail SOP.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {([
+                  { id: 'ALL', label: 'Semua (3 Hari)' },
+                  { id: 1, label: 'Hari 1' },
+                  { id: 2, label: 'Hari 2' },
+                  { id: 3, label: 'Hari 3' },
+                ] as const).map((d) => (
+                  <button
+                    key={String(d.id)}
+                    type="button"
+                    onClick={() => setSilabusDayFilter(d.id)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                      silabusDayFilter === d.id
+                        ? 'bg-[#96171B] text-white border-[#96171B]'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* 3 Days Grouped Display */}
             <div className="space-y-6">
-              {[1, 2, 3].map((hariNo) => {
+              {([1, 2, 3] as const)
+                .filter((hariNo) => silabusDayFilter === 'ALL' || silabusDayFilter === hariNo)
+                .map((hariNo) => {
                 const daySessions = MASTER_KURIKULUM_3HARI.filter(s => s.hari === hariNo);
                 const totalJam = daySessions.reduce((acc, curr) => acc + curr.durasi_jam, 0);
                 return (
@@ -1494,6 +1519,53 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                   className="px-4 py-2 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white font-bold cursor-pointer transition-colors shadow-xs"
                 >
                   Ya, Hapus Batch
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* MODAL: KONFIRMASI KELUARKAN PESERTA DARI BATCH */}
+      <AnimatePresence>
+        {removeParticipantTarget && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-white rounded-2xl border border-[#E6E1DA] shadow-2xl max-w-sm w-full p-5 space-y-4 text-xs text-[#181411]"
+            >
+              <div className="flex items-center justify-between pb-2 border-b border-[#E6E1DA]">
+                <h3 className="font-bold text-sm text-[#96171B] flex items-center gap-1.5">
+                  <Trash2 size={16} />
+                  <span>Keluarkan Peserta dari Batch?</span>
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setRemoveParticipantTarget(null)}
+                  className="text-[#645D55] hover:text-[#181411] cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <p className="text-[#645D55] leading-relaxed">
+                Keluarkan <strong>{removeParticipantTarget.nama_kru}</strong> dari daftar peserta batch ini? Data profil kru di Master Kru tetap tersimpan aman.
+              </p>
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRemoveParticipantTarget(null)}
+                  className="px-4 py-2 rounded-xl border border-[#E6E1DA] text-stone-600 font-bold hover:bg-stone-50 cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmRemoveParticipant}
+                  className="px-4 py-2 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white font-bold cursor-pointer shadow-xs"
+                >
+                  Ya, Keluarkan
                 </button>
               </div>
             </motion.div>

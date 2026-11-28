@@ -13,7 +13,7 @@ export const OfficialDocumentHeader: React.FC<OfficialDocumentHeaderProps> = ({
   docNumber,
   date,
   subLabel = 'Standar Operasional Prosedur & Pelatihan Kru Cabang',
-  extraInfo = 'Grand Galaxy City, Ruko RSK 5 No. 12, Bekasi Selatan',
+  extraInfo = 'Kantor Lempongsari, Sleman, Yogyakarta',
   className = '',
 }) => {
   const currentDate = date || new Date().toLocaleDateString('id-ID', {
@@ -36,7 +36,7 @@ export const OfficialDocumentHeader: React.FC<OfficialDocumentHeaderProps> = ({
                 <span className="text-[#D48B1E] ml-1">CHICKEN</span>
               </h1>
               <span className="bg-[#96171B]/10 text-[#96171B] border border-[#96171B]/20 text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
-                TRAINER
+                TROS
               </span>
             </div>
 

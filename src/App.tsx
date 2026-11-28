@@ -1,63 +1,65 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
 import { Sidebar, NavTab, ROLE_PERMISSIONS, WorkspaceMode } from './components/Sidebar';
 import { Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
-import { DashboardView } from './components/DashboardView';
-import { CrudSection, FieldDef, ColumnDef } from './components/CrudSection';
-import { TrainingVsOperasionalView } from './components/analytics/TrainingVsOperasionalView';
-import { KompetensiView } from './components/KompetensiView';
-import { PenilaianTeoriView } from './components/PenilaianTeoriView';
-import { PenilaianPraktikView } from './components/PenilaianPraktikView';
-import { PenilaianLisanView } from './components/PenilaianLisanView';
-import { LaporanView } from './components/LaporanView';
-import { UserManagementView } from './components/UserManagementView';
-import { SettingsView } from './components/SettingsView';
-import { BantuanView } from './components/BantuanView';
-import { OperasionalLapanganView, OperasionalSubTab } from './components/OperasionalLapanganView';
-import { PelatihanEvaluasiView, PelatihanSubTab } from './components/PelatihanEvaluasiView';
-import { SistemDanEksporView } from './components/SistemDanEksporView';
-import { PenugasanTrainerView } from './components/PenugasanTrainerView';
-import { TrainerJobdeskView } from './components/TrainerJobdeskView';
-import { KurikulumRoadmapView } from './components/KurikulumRoadmapView';
-import { JadwalKunjunganView } from './components/JadwalKunjunganView';
-import { FieldToolkitVisitView } from './components/FieldToolkitVisitView';
-import { AICoachModal } from './components/AICoachModal';
-import { CommandPaletteModal } from './components/CommandPaletteModal';
-import { AIActionModal, AIActionModalData, AIActionType } from './components/AIActionModal';
-import { GoogleWorkspaceModal } from './components/GoogleWorkspaceModal';
-import { OnlinePresenceModal } from './components/OnlinePresenceModal';
+import type { FieldDef, ColumnDef } from './components/CrudSection';
+import type { OperasionalSubTab } from './components/OperasionalLapanganView';
+import type { PelatihanSubTab } from './components/PelatihanEvaluasiView';
+import type { AIActionModalData, AIActionType } from './components/AIActionModal';
 import { LoginPage } from './components/LoginPage';
-import { UjianKruPublicView } from './components/UjianKruPublicView';
+import { WelcomeLandingPage } from './components/WelcomeLandingPage';
 import { PageHeaderBanner } from './components/PageHeaderBanner';
-import { SessionLockOverlay } from './components/SessionLockOverlay';
-import { HaraCultureView } from './components/culture/HaraCultureView';
-import { StationWorkspaceView } from './components/stations/StationWorkspaceView';
-import { AnalitikRadarView } from './components/analytics/AnalitikRadarView';
-import { LaporanDiagnostikView } from './components/reports/LaporanDiagnostikView';
-import { UnifiedLaporanEksekutifView } from './components/reports/UnifiedLaporanEksekutifView';
-import { UnifiedTrainingOJTView } from './components/trainer/UnifiedTrainingOJTView';
 import { GeometricBackdrop } from './components/ui/GeometricBackdrop';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { db } from './lib/storage';
 import {
   getSupabaseConfig,
   initSupabaseRealtimeSync,
-  autoSeedSupabaseIfEmpty,
   testSupabaseConnection,
   pullAllFromSupabase,
   initSupabasePresenceChannel,
   signOutSupabaseAuth,
 } from './lib/supabase';
-import { initClientDataFromServer, startAutoSyncPolling } from './lib/serverSync';
+import { startAutoSyncPolling } from './lib/serverSync';
 import { runDataIntegrityRepair } from './lib/dataIntegrityRepair';
 import { getReadableOutletName } from './lib/outletAutoCode';
-import { AppUser, Outlet, Kru, BankSOP, Division, ActiveUserPresence } from './types';
-import {
-  Sparkles, Calendar, Store, Users, BookOpen, Search,
-  Eye, MessageSquare, BarChart3, AlertTriangle, Award, FileText, CheckCircle2,
-  LayoutDashboard, CalendarCheck, UtensilsCrossed, FileCheck
-} from 'lucide-react';
+import { AppUser, Outlet, BankSOP, Division, ActiveUserPresence } from './types';
+import { Store, Users, CheckCircle2 } from 'lucide-react';
+
+// Route-level & modal code splitting for fast initial mobile load
+const DashboardView = lazy(() => import('./components/DashboardView').then((m) => ({ default: m.DashboardView })));
+const CrudSection = lazy(() => import('./components/CrudSection').then((m) => ({ default: m.CrudSection })));
+const TrainingVsOperasionalView = lazy(() => import('./components/analytics/TrainingVsOperasionalView').then((m) => ({ default: m.TrainingVsOperasionalView })));
+const UserManagementView = lazy(() => import('./components/UserManagementView').then((m) => ({ default: m.UserManagementView })));
+const BantuanView = lazy(() => import('./components/BantuanView').then((m) => ({ default: m.BantuanView })));
+const OperasionalLapanganView = lazy(() => import('./components/OperasionalLapanganView').then((m) => ({ default: m.OperasionalLapanganView })));
+const PelatihanEvaluasiView = lazy(() => import('./components/PelatihanEvaluasiView').then((m) => ({ default: m.PelatihanEvaluasiView })));
+const SistemDanEksporView = lazy(() => import('./components/SistemDanEksporView').then((m) => ({ default: m.SistemDanEksporView })));
+const PenugasanTrainerView = lazy(() => import('./components/PenugasanTrainerView').then((m) => ({ default: m.PenugasanTrainerView })));
+const TrainerJobdeskView = lazy(() => import('./components/TrainerJobdeskView').then((m) => ({ default: m.TrainerJobdeskView })));
+const KurikulumRoadmapView = lazy(() => import('./components/KurikulumRoadmapView').then((m) => ({ default: m.KurikulumRoadmapView })));
+const JadwalKunjunganView = lazy(() => import('./components/JadwalKunjunganView').then((m) => ({ default: m.JadwalKunjunganView })));
+const FieldToolkitVisitView = lazy(() => import('./components/FieldToolkitVisitView').then((m) => ({ default: m.FieldToolkitVisitView })));
+const UjianKruPublicView = lazy(() => import('./components/UjianKruPublicView').then((m) => ({ default: m.UjianKruPublicView })));
+const HaraCultureView = lazy(() => import('./components/culture/HaraCultureView').then((m) => ({ default: m.HaraCultureView })));
+const StationWorkspaceView = lazy(() => import('./components/stations/StationWorkspaceView').then((m) => ({ default: m.StationWorkspaceView })));
+const AnalitikRadarView = lazy(() => import('./components/analytics/AnalitikRadarView').then((m) => ({ default: m.AnalitikRadarView })));
+const UnifiedLaporanEksekutifView = lazy(() => import('./components/reports/UnifiedLaporanEksekutifView').then((m) => ({ default: m.UnifiedLaporanEksekutifView })));
+const UnifiedTrainingOJTView = lazy(() => import('./components/trainer/UnifiedTrainingOJTView').then((m) => ({ default: m.UnifiedTrainingOJTView })));
+
+const AICoachModal = lazy(() => import('./components/AICoachModal').then((m) => ({ default: m.AICoachModal })));
+const CommandPaletteModal = lazy(() => import('./components/CommandPaletteModal').then((m) => ({ default: m.CommandPaletteModal })));
+const AIActionModal = lazy(() => import('./components/AIActionModal').then((m) => ({ default: m.AIActionModal })));
+const GoogleWorkspaceModal = lazy(() => import('./components/GoogleWorkspaceModal').then((m) => ({ default: m.GoogleWorkspaceModal })));
+const OnlinePresenceModal = lazy(() => import('./components/OnlinePresenceModal').then((m) => ({ default: m.OnlinePresenceModal })));
+
+const ViewLoadingFallback: React.FC = () => (
+  <div className="w-full py-16 flex flex-col items-center justify-center gap-3 text-slate-500">
+    <span className="w-7 h-7 rounded-full border-2 border-slate-200 border-t-[#96171B] animate-spin" />
+    <span className="text-xs font-medium">Memuat modul Hara TROS...</span>
+  </div>
+);
 
 export function App() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => db.isLoggedIn());
@@ -66,6 +68,16 @@ export function App() {
       return 'public_ujian';
     }
     return 'login';
+  });
+  const [showWelcomeLanding, setShowWelcomeLanding] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    if (window.location.hash.startsWith('#ujian')) return false;
+    if (db.isLoggedIn()) return false;
+    try {
+      return sessionStorage.getItem('hara_tros_welcome_seen_v1') !== '1';
+    } catch {
+      return true;
+    }
   });
   const [directExamParams, setDirectExamParams] = useState<{
     outletCode: string;
@@ -107,7 +119,6 @@ export function App() {
   const [onlineUsers, setOnlineUsers] = useState<ActiveUserPresence[]>([]);
   const [aiActionData, setAiActionData] = useState<AIActionModalData | null>(null);
   const [globalToast, setGlobalToast] = useState<string | null>(null);
-  const [isSessionLocked, setIsSessionLocked] = useState<boolean>(false);
 
   // Master tab sub-view ('outlets' | 'kru')
   const [masterSubTab, setMasterSubTab] = useState<'outlets' | 'kru'>('outlets');
@@ -506,49 +517,43 @@ export function App() {
     { name: 'status_aktif', label: 'Status', type: 'select', options: ['Aktif', 'Nonaktif'] },
   ];
 
-  // Auto-lock on user inactivity
+  // Global Cmd+K / Ctrl+K shortcut for Quick Search Command Palette
   useEffect(() => {
-    if (!isAuthenticated || isSessionLocked) return;
-
-    const settingsList = db.getTable<any>('settings');
-    const timeoutMinutes = settingsList[0]?.inactivity_timeout_minutes ?? 15;
-    if (timeoutMinutes <= 0) return; // 0 = disabled
-
-    const timeoutMs = timeoutMinutes * 60 * 1000;
-    let timer: any = null;
-
-    const resetTimer = () => {
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(() => {
-        setIsSessionLocked(true);
-        db.addLog(
-          'UBAH',
-          'Keamanan',
-          `Sesi layar ${currentUser.nama} terkunci otomatis setelah inaktivitas ${timeoutMinutes} menit.`
-        );
-      }, timeoutMs);
+    if (!isAuthenticated) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandPaletteOpen((prev) => !prev);
+      }
     };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isAuthenticated]);
 
-    const activityEvents = ['mousedown', 'mousemove', 'keydown', 'scroll', 'touchstart'];
-    activityEvents.forEach((evt) => window.addEventListener(evt, resetTimer, { passive: true }));
-    resetTimer();
-
-    return () => {
-      if (timer) clearTimeout(timer);
-      activityEvents.forEach((evt) => window.removeEventListener(evt, resetTimer));
-    };
-  }, [isAuthenticated, isSessionLocked, currentUser.nama]);
+  const handleProceedFromWelcome = () => {
+    try {
+      sessionStorage.setItem('hara_tros_welcome_seen_v1', '1');
+    } catch {
+      // Ignore storage restrictions
+    }
+    setShowWelcomeLanding(false);
+  };
 
   const handleLogout = () => {
     signOutSupabaseAuth().catch(() => {});
     db.logout();
+    try {
+      sessionStorage.setItem('hara_tros_welcome_seen_v1', '1');
+    } catch {
+      // Ignore
+    }
+    setShowWelcomeLanding(false);
     setIsAuthenticated(false);
-    setIsSessionLocked(false);
     navigateToLoginOrDashboard();
     showToast('Berhasil logout dari sistem.');
   };
 
-  // If not logged in, render Public Portal (either Login Page or Crew Exam Page)
+  // If not logged in, render Public Portal (Welcome Landing -> Login Page, or Crew Exam Page)
   if (!isAuthenticated) {
     return (
       <MotionConfig reducedMotion="user">
@@ -561,30 +566,52 @@ export function App() {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             >
-              <UjianKruPublicView
-                onBackToHome={() => {
-                  setDirectExamParams(null);
-                  navigateToLoginOrDashboard();
-                }}
-                onGoToAdminLogin={() => {
-                  setDirectExamParams(null);
-                  navigateToLoginOrDashboard();
-                }}
-                initialOutlet={directExamParams?.outletCode}
-                initialNamaKru={directExamParams?.namaKru}
-                initialDivisi={directExamParams?.divisi}
+              <Suspense fallback={<ViewLoadingFallback />}>
+                <UjianKruPublicView
+                  onBackToHome={() => {
+                    setDirectExamParams(null);
+                    navigateToLoginOrDashboard();
+                  }}
+                  onGoToAdminLogin={() => {
+                    setDirectExamParams(null);
+                    handleProceedFromWelcome();
+                    navigateToLoginOrDashboard();
+                  }}
+                  initialOutlet={directExamParams?.outletCode}
+                  initialNamaKru={directExamParams?.namaKru}
+                  initialDivisi={directExamParams?.divisi}
+                />
+              </Suspense>
+            </motion.div>
+          ) : showWelcomeLanding ? (
+            <motion.div
+              key="welcome-landing"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <WelcomeLandingPage
+                onProceedToLogin={handleProceedFromWelcome}
+                onOpenPublicExam={navigateToUjian}
               />
             </motion.div>
           ) : (
             <motion.div
               key="login-page"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             >
               <LoginPage
                 onLoginSuccess={(user) => {
+                  try {
+                    sessionStorage.setItem('hara_tros_welcome_seen_v1', '1');
+                  } catch {
+                    // Ignore
+                  }
+                  setShowWelcomeLanding(false);
                   setIsAuthenticated(true);
                   setCurrentUser(user);
                   window.location.hash = '';
@@ -615,19 +642,21 @@ export function App() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
         >
-          <UjianKruPublicView
-            onBackToHome={() => {
-              setDirectExamParams(null);
-              navigateToLoginOrDashboard();
-            }}
-            onGoToAdminLogin={() => {
-              setDirectExamParams(null);
-              navigateToLoginOrDashboard();
-            }}
-            initialOutlet={directExamParams?.outletCode}
-            initialNamaKru={directExamParams?.namaKru}
-            initialDivisi={directExamParams?.divisi}
-          />
+          <Suspense fallback={<ViewLoadingFallback />}>
+            <UjianKruPublicView
+              onBackToHome={() => {
+                setDirectExamParams(null);
+                navigateToLoginOrDashboard();
+              }}
+              onGoToAdminLogin={() => {
+                setDirectExamParams(null);
+                navigateToLoginOrDashboard();
+              }}
+              initialOutlet={directExamParams?.outletCode}
+              initialNamaKru={directExamParams?.namaKru}
+              initialDivisi={directExamParams?.divisi}
+            />
+          </Suspense>
         </motion.div>
         <OfflineIndicator />
       </MotionConfig>
@@ -664,13 +693,15 @@ export function App() {
         }}
         onOpenAICoach={() => setAiCoachOpen(true)}
         onOpenPublicExam={navigateToUjian}
+        onOpenCommandPalette={() => setCommandPaletteOpen(true)}
         onLogout={handleLogout}
       />
 
       {/* Main Content Viewport */}
       <div className="relative z-10 flex-1 flex flex-col min-w-0 overflow-x-hidden">
-        {/* Command & Status Header (Passive Online indicator, zero DB config access) */}
+        {/* Command & Status Header */}
         <Header
+          currentTab={currentTab}
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
           currentUser={currentUser}
           onOpenCommandPalette={() => setCommandPaletteOpen(true)}
@@ -680,10 +711,6 @@ export function App() {
           onLogout={handleLogout}
           onlineCount={onlineUsers.length}
           onOpenPresenceModal={() => setPresenceModalOpen(true)}
-          onLockSession={() => {
-            setIsSessionLocked(true);
-            db.addLog('UBAH', 'Keamanan', `User ${currentUser.nama} mengunci layar sesi secara manual.`);
-          }}
         />
 
         {/* Viewport Router with Global Page Motion */}
@@ -697,6 +724,7 @@ export function App() {
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               className="space-y-6"
             >
+              <Suspense fallback={<ViewLoadingFallback />}>
           {currentTab === 'dashboard' && (
             <DashboardView
               onNavigate={setCurrentTab}
@@ -952,6 +980,7 @@ export function App() {
           )}
 
           {currentTab === 'bantuan' && <BantuanView />}
+              </Suspense>
             </motion.div>
           </AnimatePresence>
         </main>
@@ -964,53 +993,52 @@ export function App() {
         />
       </div>
 
-      {/* Dedicated Interactive AI Action Modal */}
-      <AIActionModal
-        data={aiActionData}
-        onClose={() => setAiActionData(null)}
-        onSuccess={(msg) => {
-          showToast(msg);
-          refreshAppData();
-        }}
-      />
+      {/* Lazy-Loaded Modals (Only mounted when open to minimize bundle overhead) */}
+      <Suspense fallback={null}>
+        {aiActionData && (
+          <AIActionModal
+            data={aiActionData}
+            onClose={() => setAiActionData(null)}
+            onSuccess={(msg) => {
+              showToast(msg);
+              refreshAppData();
+            }}
+          />
+        )}
 
-      {/* AI Trainer Operasional Assistant Chat Modal */}
-      <AICoachModal
-        isOpen={aiCoachOpen}
-        onClose={() => setAiCoachOpen(false)}
-        selectedOutletCode={selectedOutletCode}
-      />
+        {aiCoachOpen && (
+          <AICoachModal
+            isOpen={aiCoachOpen}
+            onClose={() => setAiCoachOpen(false)}
+            selectedOutletCode={selectedOutletCode}
+          />
+        )}
 
-      {/* Command Palette Modal (Ctrl+K) */}
-      <CommandPaletteModal
-        isOpen={commandPaletteOpen}
-        onClose={() => setCommandPaletteOpen(false)}
-        onSelectTab={setCurrentTab}
-        onOpenAICoach={() => setAiCoachOpen(true)}
-      />
+        {commandPaletteOpen && (
+          <CommandPaletteModal
+            isOpen={commandPaletteOpen}
+            onClose={() => setCommandPaletteOpen(false)}
+            onSelectTab={setCurrentTab}
+            onOpenAICoach={() => setAiCoachOpen(true)}
+          />
+        )}
 
-      {/* Google Workspace & Cloud Database Sync Modal */}
-      <GoogleWorkspaceModal
-        isOpen={googleWorkspaceOpen}
-        onClose={() => setGoogleWorkspaceOpen(false)}
-        onShowToast={showToast}
-      />
+        {googleWorkspaceOpen && (
+          <GoogleWorkspaceModal
+            isOpen={googleWorkspaceOpen}
+            onClose={() => setGoogleWorkspaceOpen(false)}
+            onShowToast={showToast}
+          />
+        )}
 
-      {/* Live Online Presence Modal */}
-      <OnlinePresenceModal
-        isOpen={presenceModalOpen}
-        onClose={() => setPresenceModalOpen(false)}
-        onlineUsers={onlineUsers}
-      />
-
-      {/* Session Inactivity & Manual Lock Screen Overlay */}
-      {isSessionLocked && isAuthenticated && (
-        <SessionLockOverlay
-          currentUser={currentUser}
-          onUnlock={() => setIsSessionLocked(false)}
-          onLogout={handleLogout}
-        />
-      )}
+        {presenceModalOpen && (
+          <OnlinePresenceModal
+            isOpen={presenceModalOpen}
+            onClose={() => setPresenceModalOpen(false)}
+            onlineUsers={onlineUsers}
+          />
+        )}
+      </Suspense>
       {/* Non-intrusive Offline Status Notice */}
       <OfflineIndicator />
     </div>

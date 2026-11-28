@@ -89,7 +89,11 @@ export default defineConfig(() => {
       haraSupabaseBackendPlugin(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+        includeAssets: [
+          'pwa-192x192.png',
+          'apple-touch-icon.png',
+          'assets/aistudio/1795675357234_eb3f1540.jpg',
+        ],
         manifest: {
           id: '/',
           name: 'Hara TROS — Trainer & Ops',
@@ -164,8 +168,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
     ],

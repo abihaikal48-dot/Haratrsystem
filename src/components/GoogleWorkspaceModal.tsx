@@ -128,14 +128,14 @@ export const GoogleWorkspaceModal: React.FC<GoogleWorkspaceModalProps> = ({
       const competencies = db.getCrewCompetencySummaries();
       const content = `LAPORAN RESMI PELATIHAN & STANDAR MUTU OPERASIONAL HARA CHICKEN
 Tanggal Diterbitkan: ${dateStr}
-Sistem: HARA TRAINER PRO Enterprise
+Sistem: Hara TROS (Trainer & Operations System)
 
 TOTAL KRU TERUJI: ${competencies.length} Personel
 Rincian Kompetensi:
 ${competencies.map((c) => `- ${c.namaKru} (${c.kode_outlet} - ${c.divisi}): Skor Akhir ${c.skorAkhir ?? '-'} [${c.badge}] (Teori ${c.skorTeori ?? '-'}%, Praktik ${c.skorPraktik ?? '-'}%, Lisan ${c.skorLisan ?? '-'}%)`).join('\n')}
 
 Catatan Pengawas:
-Data ini disinkronkan secara aman dari cloud system HARA TRAINER PRO.`;
+Data ini disinkronkan secara aman dari sistem cloud Hara TROS.`;
 
       const result = await uploadReportToGoogleDrive(filename, content);
       setGeneratedDriveUrl(result.webViewLink);

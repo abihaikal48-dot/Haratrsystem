@@ -192,27 +192,21 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Stasiun Kerja
+              Stasiun
             </label>
             <div className="grid grid-cols-2 gap-2">
-              {([
-                { id: 'Station 1', desc: 'Nasi, Minuman, Sambal & Penyajian' },
-                { id: 'Station 2', desc: 'Tepung, Goreng, Geprek & Topping' },
-              ] as const).map((st) => (
+              {(['Station 1', 'Station 2'] as const).map((st) => (
                 <button
-                  key={st.id}
+                  key={st}
                   type="button"
-                  onClick={() => setSelectedTimStation(st.id)}
-                  className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
-                    normalizedTimStation === st.id
+                  onClick={() => setSelectedTimStation(st)}
+                  className={`min-h-[40px] rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                    normalizedTimStation === st
                       ? 'bg-[#96171B] text-white border-[#96171B]'
                       : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100'
                   }`}
                 >
-                  <span className="font-bold text-xs block">{st.id}</span>
-                  <span className={`text-[11px] block mt-0.5 ${normalizedTimStation === st.id ? 'text-red-100' : 'text-slate-500'}`}>
-                    {st.desc}
-                  </span>
+                  {st}
                 </button>
               ))}
             </div>

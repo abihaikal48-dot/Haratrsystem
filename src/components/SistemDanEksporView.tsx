@@ -73,16 +73,16 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
     notif_prioritas_tinggi: 'Ya',
     ambang_pola_berulang: 3,
     hari_pola_berulang: 30,
-    nama_perusahaan: 'HARA TRAINING & OPERATIONS',
+    nama_perusahaan: 'Hara TROS — HARA Chicken',
     lead_trainer: 'Haikal Abi',
     jabatan_lead_trainer: 'Trainer Operasional Cabang',
     nik_trainer: 'HC-TRN-2024-001',
-    alamat_kantor: 'HQ Jl. Kebon Jeruk No. 88, Jakarta Barat',
+    alamat_kantor: 'Kantor Lempongsari, Sleman, Yogyakarta',
     telepon_kantor: '+62 812-3456-7890',
-    bobot_teori: 25,
+    bobot_teori: 20,
     bobot_praktik: 50,
-    bobot_lisan: 25,
-    passing_grade_lulus: 75,
+    bobot_lisan: 30,
+    passing_grade_lulus: 70,
     passing_grade_mahir: 85,
     inactivity_timeout_minutes: 15,
     supervisor_security_pin: '123456',
@@ -305,10 +305,10 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
       setSettings((prev) => ({
         ...prev,
         ...s,
-        bobot_teori: s.bobot_teori ?? 25,
+        bobot_teori: s.bobot_teori ?? 20,
         bobot_praktik: s.bobot_praktik ?? 50,
-        bobot_lisan: s.bobot_lisan ?? 25,
-        passing_grade_lulus: s.passing_grade_lulus ?? 75,
+        bobot_lisan: s.bobot_lisan ?? 30,
+        passing_grade_lulus: s.passing_grade_lulus ?? 70,
         passing_grade_mahir: s.passing_grade_mahir ?? 85,
         jabatan_lead_trainer: s.jabatan_lead_trainer ?? 'Trainer Operasional Cabang',
       }));
@@ -749,8 +749,8 @@ _Generated via HARA TRAINING & OPERATIONS System_
       {/* 1. UNIFIED MINIMALIST PAGE HEADER & SUB-TABS */}
       <PageHeaderBanner
         category="PENGATURAN SISTEM"
-        title="Pusat Pengaturan, Database Supabase & Ekspor"
-        description="Kelola koneksi Supabase Cloud, parameter asesmen, PIN keamanan, ekspor CSV, pencadangan JSON lengkap, diagnostik, dan audit log aktivitas."
+        title="Pengaturan Hara TROS, Akun & Ekspor"
+        description="Kelola akun pengguna, parameter penilaian, koneksi sinkronisasi cloud, pencadangan JSON, ekspor CSV, dan log aktivitas."
         icon={<Settings size={22} />}
         rightElement={
           <div className="flex items-center gap-2 flex-wrap">
@@ -1314,7 +1314,7 @@ _Generated via HARA TRAINING & OPERATIONS System_
                   <div className="text-[11px] text-slate-500">
                     {restoreFile
                       ? `Ukuran file: ${(restoreFile.size / 1024).toFixed(1)} KB`
-                      : 'Mendukung file backup hasil ekspor sistem HARA TRAINER PRO'}
+                      : 'Mendukung file backup hasil ekspor sistem Hara TROS'}
                   </div>
                 </div>
               </div>
@@ -2015,27 +2015,14 @@ CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) W
             <div className="border-b border-slate-100 pb-3">
               <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
                 <Lock size={16} className="text-[#96171B]" />
-                <span>Keamanan Akses, Kunci Sesi & PIN Pengaturan Sistem</span>
+                <span>Keamanan &amp; PIN Pengaturan Sistem</span>
               </h3>
               <p className="text-xs text-slate-500">
-                Ubah PIN pengaman tab Pengaturan Sistem & Supabase serta batas waktu kunci layar otomatis.
+                Ubah PIN pengaman tab Pengaturan Sistem &amp; konfigurasi Cloud Supabase.
               </p>
             </div>
 
-            <div className="grid md:grid-cols-4 gap-3 text-xs items-end">
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Timeout Kunci Layar (Menit)</label>
-                <input
-                  type="number"
-                  min={5}
-                  max={120}
-                  value={settings.inactivity_timeout_minutes ?? 15}
-                  onChange={(e) =>
-                    setSettings({ ...settings, inactivity_timeout_minutes: Number(e.target.value) })
-                  }
-                  className="input-enterprise text-xs font-bold"
-                />
-              </div>
+            <div className="grid md:grid-cols-3 gap-3 text-xs items-end">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">PIN Saat Ini</label>
                 <input

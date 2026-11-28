@@ -150,7 +150,7 @@ export const SettingsView: React.FC = () => {
             event: 'TEST_WEBHOOK_PING',
             timestamp: new Date().toISOString(),
             pengirim: currentUser?.nama || 'Trainer HARA',
-            message: 'Tes koneksi webhook Google Sheets sukses terkirim dari pengaturan HARA TRAINER PRO.',
+            message: 'Tes koneksi webhook Google Sheets sukses terkirim dari pengaturan Hara TROS.',
           },
         }),
       });
@@ -472,42 +472,8 @@ export const SettingsView: React.FC = () => {
             </form>
           </div>
 
-          {/* Card B: Inactivity Auto-Lock & Session Guard */}
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] space-y-4">
-              <div className="flex items-center gap-2 text-stone-900 font-bold text-sm border-b border-slate-100 pb-3">
-                <Clock size={18} className="text-amber-600" />
-                <span>Auto-Lock Sesi (Inactivity Timeout)</span>
-              </div>
-
-              <p className="text-xs text-stone-600 leading-relaxed">
-                Jika laptop atau perangkat Anda ditinggalkan di area outlet tanpa aktivitas, layar sistem akan terkunci secara otomatis demi melindungi kerahasiaan data operasional.
-              </p>
-
-              <div className="space-y-2">
-                <label className="block text-xs font-bold text-stone-700">
-                  Kunci Layar Otomatis Setelah:
-                </label>
-                <ModernOptionSelector
-                  value={String(settings.inactivity_timeout_minutes ?? 15)}
-                  onChange={(val) => setSettings({ ...settings, inactivity_timeout_minutes: Number(val) || 15 })}
-                  options={[
-                    { value: '5', label: '5 Menit' },
-                    { value: '10', label: '10 Menit' },
-                    { value: '15', label: '15 Menit (Standar)' },
-                    { value: '30', label: '30 Menit' },
-                    { value: '0', label: 'Nonaktif' },
-                  ]}
-                  inlineChips
-                  size="sm"
-                />
-                <p className="text-[11px] text-stone-400">
-                  Untuk membuka kembali layar yang terkunci, Anda cukup memasukkan kata sandi akun Anda tanpa kehilangan posisi tab aktif.
-                </p>
-              </div>
-            </div>
-
-            {/* Card C: PIN Keamanan Supervisor (2FA untuk Aksi Kritis) */}
+          {/* Card C: PIN Keamanan Supervisor (2FA untuk Aksi Kritis) */}
+          <div className="grid md:grid-cols-1 gap-6">
             <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2 text-stone-900 font-bold text-sm">

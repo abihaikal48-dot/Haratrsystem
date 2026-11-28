@@ -2248,15 +2248,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       )}
 
       {/* ===================================================================
-          SUB-TAB NAVIGATION BAR: PRAKTIK PRODUK, CATATAN TRAINER, REKAPITULASI & ANALITIK OUTLET
+          SUB-TAB NAVIGATION BAR: PRAKTIK PRODUK, CATATAN TRAINER & REKAPITULASI NILAI
           =================================================================== */}
       <div className="p-1.5 bg-white rounded-2xl border border-slate-200 shadow-2xs">
         <div className="flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth w-full">
           {[
             { id: 'produk' as const, label: 'Praktik Produk', icon: UtensilsCrossed, suffix: '' },
-            { id: 'jobdesk' as const, label: 'Catatan Trainer (Kebersihan & Tim)', icon: ClipboardCheck, suffix: `(${filteredSikapList.length + filteredTimList.length})` },
+            { id: 'jobdesk' as const, label: 'Catatan Trainer', icon: ClipboardCheck, suffix: `(${filteredSikapList.length + filteredTimList.length})` },
             { id: 'riwayat' as const, label: 'Rekapitulasi Nilai', icon: FileText, suffix: `(${filteredHistoryList.length})` },
-            { id: 'analitik_outlet' as const, label: 'Analitik Outlet', icon: Store, suffix: `(${candidateKrus.length > 0 ? candidateKrus.length : 12})` },
           ].map((t) => {
             const Icon = t.icon;
             const isAct = activeSubTab === t.id || (t.id === 'jobdesk' && activeSubTab === 'tim');
@@ -2339,7 +2338,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
           <div className="h-3.5 w-px bg-slate-200 hidden sm:block" />
 
-          {/* Batch Selector (Searchable Dropdown) */}
+          {/* Unified Batch Selector (Single source of truth for Praktik, Catatan Trainer & Rekapitulasi) */}
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="font-semibold text-slate-500 text-[11px] shrink-0">Batch:</span>
             <BatchSearchDropdown
@@ -2347,6 +2346,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               selectedBatchId={selectedBatchId}
               onSelectBatch={(bId) => {
                 setSelectedBatchId(bId);
+                setHistoryBatchFilter(bId);
                 const chosenBatch = batches.find(b => b.id === bId);
                 if (chosenBatch) {
                   updateActiveSession({
@@ -2355,7 +2355,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 }
               }}
               includeAllOption
-              allOptionLabel="Onboarding Umum (Semua Kru)"
+              allOptionLabel="Semua Batch"
               compact
               className="w-[220px] sm:w-[270px]"
             />
@@ -2371,61 +2371,45 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               value={tanggalUji}
               onChange={(e) => setTanggalUji(e.target.value)}
               className="py-1 px-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold focus:border-[#96171B] outline-none"
-            >
-            </input>
+            />
           </div>
         </div>
 
-        {/* Action Shortcuts & Anti-Reset Controls */}
+        {/* Contextual Toolbar Actions (No duplicate buttons across tabs) */}
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Status Auto-Save Proteksi Refresh */}
-          <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold" title="Draft disimpan otomatis">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Auto-Save</span>
-          </div>
+          {activeSubTab === 'produk' && (
+            <>
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold" title="Draft disimpan otomatis">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Auto-Save</span>
+              </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              const docUrl = getSavedGoogleSheetDocUrl();
-              if (docUrl) {
-                window.open(docUrl, '_blank');
-              } else {
-                setIsSheetLinkModalOpen(true);
-              }
-            }}
-            className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
-            title="Buka Spreadsheet di Google Drive"
-          >
-            <FileSpreadsheet size={13} className="text-emerald-700" />
-            <span>Google Sheet</span>
-            <ExternalLink size={10} className="opacity-70" />
-          </button>
+              <button
+                type="button"
+                onClick={handleOpenSOPTargetEditor}
+                className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                title="Ubah Target Waktu Baku SOP"
+              >
+                <Clock size={13} className="text-amber-700" />
+                <span>Target SOP</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={handleOpenSOPTargetEditor}
-            className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
-            title="Ubah Target Waktu Baku"
-          >
-            <Clock size={13} className="text-amber-700" />
-            <span>Target SOP</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleResetActiveDraft}
-            className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-500 hover:text-slate-800 text-xs transition-colors cursor-pointer"
-            title="Reset draft form ini"
-          >
-            <RotateCcw size={13} />
-          </button>
+              <button
+                type="button"
+                onClick={handleResetActiveDraft}
+                className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-500 hover:text-slate-800 text-xs transition-colors cursor-pointer"
+                title="Reset draft form ini"
+              >
+                <RotateCcw size={13} />
+              </button>
+            </>
+          )}
 
           <button
             type="button"
             onClick={handleSyncCohort}
             className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
-            title="Sinkronkan Cloud"
+            title="Sinkronkan Data Terbaru dari Cloud"
           >
             <RefreshCw size={12} />
             <span>Sinkron</span>
@@ -3696,26 +3680,12 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={historySearchQuery}
                     onChange={(e) => setHistorySearchQuery(e.target.value)}
                     placeholder="Cari kru / produk..."
-                    className="p-2 pl-7 rounded-lg border border-[#E6E1DA] text-xs font-semibold bg-[#FAF8F5] focus:bg-white focus:border-[#96171B] w-40 sm:w-52"
+                    className="p-2 pl-7 rounded-lg border border-[#E6E1DA] text-xs font-semibold bg-[#FAF8F5] focus:bg-white focus:border-[#96171B] w-44 sm:w-56"
                   />
                   <Search size={13} className="absolute left-2.5 top-3 text-neutral-400" />
                 </div>
 
-                {/* Filter Batch (Searchable Dropdown tersinkronisasi dengan pilihan Batch di atas halaman) */}
-                <BatchSearchDropdown
-                  batches={batches}
-                  selectedBatchId={historyBatchFilter}
-                  onSelectBatch={(nextVal) => {
-                    setHistoryBatchFilter(nextVal);
-                    setSelectedBatchId(nextVal);
-                  }}
-                  includeAllOption
-                  allOptionLabel="Semua Batch"
-                  compact
-                  className="w-[210px] sm:w-[250px]"
-                />
-
-                {/* Filter Status */}
+                {/* Filter Status (Batch sudah dikontrol oleh pemilih Batch tunggal di toolbar atas) */}
                 <select
                   value={historyStatusFilter}
                   onChange={(e) => setHistoryStatusFilter(e.target.value)}

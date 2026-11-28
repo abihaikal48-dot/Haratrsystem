@@ -24,7 +24,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
   );
   const [searchQuery, setSearchQuery] = useState('');
   const [filterDay, setFilterDay] = useState<'Semua' | 'Day 1' | 'Day 2'>('Semua');
-  const [filterStation, setFilterStation] = useState<'Semua' | 'Station 1' | 'Station 2' | 'Station 3'>('Semua');
+  const [filterStation, setFilterStation] = useState<'Semua' | 'Station 1' | 'Station 2'>('Semua');
   const [filterStatus, setFilterStatus] = useState<'Semua' | 'Lulus' | 'Remedial' | 'Gagal'>('Semua');
   const [filterOutlet, setFilterOutlet] = useState<string>(selectedOutletCode);
   const [sortBy, setSortBy] = useState<'newest' | 'score_high' | 'score_low' | 'name'>('newest');
@@ -294,23 +294,22 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
               className="w-full p-2 rounded-xl border border-[#E6E1DA] text-xs bg-white text-[#181411] font-medium"
             >
               <option value="Semua">Semua Hari</option>
-              <option value="Day 1">Day 1 (Station 1 Kitchen)</option>
-              <option value="Day 2">Day 2 (Station 2 & 3)</option>
+              <option value="Day 1">Day 1</option>
+              <option value="Day 2">Day 2</option>
             </select>
           </div>
 
           {/* Station Filter */}
           <div>
-            <label className="block text-[10px] font-bold text-[#645D55] uppercase mb-1">Stasiun Kerja</label>
+            <label className="block text-[10px] font-bold text-[#645D55] uppercase mb-1">Stasiun</label>
             <select
               value={filterStation}
               onChange={(e) => setFilterStation(e.target.value as any)}
               className="w-full p-2 rounded-xl border border-[#E6E1DA] text-xs bg-white text-[#181411] font-medium"
             >
               <option value="Semua">Semua Stasiun</option>
-              <option value="Station 1">Station 1 - Penggorengan</option>
-              <option value="Station 2">Station 2 - Saus & Geprek</option>
-              <option value="Station 3">Station 3 - Kasir & Bar</option>
+              <option value="Station 1">Station 1</option>
+              <option value="Station 2">Station 2</option>
             </select>
           </div>
 
@@ -340,9 +339,9 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
               className="w-full p-2 rounded-xl border border-[#E6E1DA] text-xs bg-white text-[#181411] font-medium"
             >
               <option value="Semua">Semua Status</option>
-              <option value="Lulus">Lulus (≥85)</option>
-              <option value="Remedial">Remedial (75-84)</option>
-              <option value="Gagal">Gagal (&lt;75)</option>
+              <option value="Lulus">Mahir (≥85)</option>
+              <option value="Remedial">Lulus KKM (70-84)</option>
+              <option value="Gagal">Remedial (&lt;70)</option>
             </select>
           </div>
 
