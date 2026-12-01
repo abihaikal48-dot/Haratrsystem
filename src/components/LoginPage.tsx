@@ -188,25 +188,32 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
       {/* Main Stage: Centered Login Card with Solo Boy (Left) & Solo Girl (Right) Leaning Flush Against Its Sides */}
       <main className="relative z-20 flex-1 w-full max-w-6xl mx-auto flex flex-col items-center justify-center px-4 sm:px-6 pt-16 sm:pt-20 md:pt-14 pb-10">
-        <div className="w-full flex items-end justify-center">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full flex items-end justify-center will-change-transform"
+        >
           {/* Left Solo Mascot — Boy Leaning Against Left Side of Login Card (sm+) */}
           {!leftMascotFailed && (
             <motion.div
               aria-hidden="true"
-              initial={prefersReducedMotion ? false : { opacity: 0, x: -18 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, x: -16, scale: 0.96 }}
               animate={
                 prefersReducedMotion
                   ? { opacity: 1 }
-                  : { opacity: 1, x: 0, rotate: [0, 1.1, 0] }
+                  : { opacity: 1, x: 0, scale: 1, rotate: [0, 1.1, 0] }
               }
               transition={
                 prefersReducedMotion
                   ? undefined
                   : {
-                      opacity: { duration: 0.42 },
-                      x: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
+                      opacity: { duration: 0.45, delay: 0.14 },
+                      x: { duration: 0.5, delay: 0.14, ease: [0.22, 1, 0.36, 1] },
+                      scale: { duration: 0.5, delay: 0.14, ease: [0.22, 1, 0.36, 1] },
                       rotate: {
                         duration: 5.4,
+                        delay: 0.65,
                         repeat: Infinity,
                         ease: 'easeInOut',
                       },
@@ -229,14 +236,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
           {/* Centered Standalone Login Card */}
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-20 w-full max-w-[390px] sm:w-[348px] md:w-[372px] lg:w-[392px] xl:w-[404px] shrink-0 bg-white rounded-2xl border border-slate-200/90 shadow-[0_22px_56px_-24px_rgba(15,23,42,0.14)] overflow-hidden"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.48, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-20 w-full max-w-[390px] sm:w-[348px] md:w-[372px] lg:w-[392px] xl:w-[404px] shrink-0 bg-white rounded-2xl border border-slate-200/90 shadow-[0_22px_56px_-24px_rgba(15,23,42,0.14)] overflow-hidden will-change-transform"
           >
             <div className="h-1 w-full bg-gradient-to-r from-[#96171B] via-[#B91C1C] to-[#D48B1E]" />
 
-            <div className="p-6 sm:p-7 md:p-8 space-y-5">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.38, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+              className="p-6 sm:p-7 md:p-8 space-y-5"
+            >
               {/* Heading */}
               <div className="text-center space-y-1">
                 <h1 className="font-['Outfit'] font-black text-xl sm:text-2xl text-[#0F172A] tracking-tight">
@@ -405,28 +417,29 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   )}
                 </div>
               )}
-            </div>
+            </motion.div>
           </motion.div>
 
           {/* Right Solo Mascot — Girl Leaning Against Right Side of Login Card (sm+) */}
           {!rightMascotFailed && (
             <motion.div
               aria-hidden="true"
-              initial={prefersReducedMotion ? false : { opacity: 0, x: 18 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, x: 16, scale: 0.96 }}
               animate={
                 prefersReducedMotion
                   ? { opacity: 1 }
-                  : { opacity: 1, x: 0, rotate: [0, -1.1, 0] }
+                  : { opacity: 1, x: 0, scale: 1, rotate: [0, -1.1, 0] }
               }
               transition={
                 prefersReducedMotion
                   ? undefined
                   : {
-                      opacity: { duration: 0.42, delay: 0.06 },
-                      x: { duration: 0.45, delay: 0.06, ease: [0.16, 1, 0.3, 1] },
+                      opacity: { duration: 0.45, delay: 0.18 },
+                      x: { duration: 0.5, delay: 0.18, ease: [0.22, 1, 0.36, 1] },
+                      scale: { duration: 0.5, delay: 0.18, ease: [0.22, 1, 0.36, 1] },
                       rotate: {
                         duration: 5.4,
-                        delay: 0.4,
+                        delay: 0.7,
                         repeat: Infinity,
                         ease: 'easeInOut',
                       },
@@ -446,15 +459,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <div className="w-20 md:w-24 lg:w-28 h-2.5 -mt-1.5 rounded-full bg-slate-900/10 blur-[4px]" />
             </motion.div>
           )}
-        </div>
+        </motion.div>
 
         {/* Narrow Mobile (< sm): Both Solo Boy (Left) & Solo Girl (Right) Crisp & Symmetrical Below Card */}
         {!mobileBgFailed && (
           <motion.div
             aria-hidden="true"
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.45, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
             className="sm:hidden w-full max-w-[390px] flex items-end justify-center gap-8 pt-4 pointer-events-none select-none"
           >
             <div className="flex flex-col items-center">

@@ -680,6 +680,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
   });
 
   const [formCatatanSikap, setFormCatatanSikap] = useState<string>('');
+  const [showExtraObsNotes, setShowExtraObsNotes] = useState<boolean>(false);
+  const [showSessionSettings, setShowSessionSettings] = useState<boolean>(false);
+  const [lastSavedBanner, setLastSavedBanner] = useState<{
+    namaKru: string;
+    produkNama: string;
+    skor: number;
+    status: string;
+  } | null>(null);
 
   // Riwayat Penilaian & Filter (sinkron otomatis dengan pilihan Batch utama di atas halaman)
   const [historyList, setHistoryList] = useState<PenilaianPraktikOnboardingProduk[]>(() => db.getPenilaianPraktikProduk());
@@ -1810,6 +1818,12 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     // 1. Simpan ke Local Storage & Supabase Database
     db.savePenilaianPraktikProduk(newRecord);
     setHistoryList(db.getPenilaianPraktikProduk());
+    setLastSavedBanner({
+      namaKru: effectiveKruNama,
+      produkNama: currProd,
+      skor: calculatedScores.skorAkhir,
+      status: calculatedScores.statusKelulusan,
+    });
     updateActiveSession({
       ...stoppedFields,
       isSaved: true,
@@ -2237,8 +2251,72 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     }
   };
 
+  // Helper terpadu untuk kontrol stopwatch tunggal
+  const applyTimerAction = (mode: 'toggle' | 'stop' | 'target' | 'add30' | 'sub30' | 'reset') => {
+    if (!activeSession) return;
+    const nowMs = Date.now();
+    const currProd = activeSession.productNama;
+    const currState = activeSession.productStates?.[currProd];
+    const liveSec = resolveLiveElapsedSeconds(activeSession, nowMs);
+
+    let timerFields: ReturnType<typeof buildAdjustTimerFields>;
+    if (mode === 'toggle') {
+      const nextRunning = !activeSession.isTimerRunning;
+      timerFields = nextRunning
+        ? buildStartTimerFields(liveSec, nowMs)
+        : buildStopTimerFields(activeSession, nowMs);
+    } else if (mode === 'stop') {
+      timerFields = buildStopTimerFields(activeSession, nowMs);
+    } else if (mode === 'target') {
+      timerFields = buildAdjustTimerFields(currentProductDef.stdDetik, false, nowMs);
+    } else if (mode === 'add30') {
+      timerFields = buildAdjustTimerFields(Math.max(0, liveSec + 30), !!activeSession.isTimerRunning, nowMs);
+    } else if (mode === 'sub30') {
+      timerFields = buildAdjustTimerFields(Math.max(0, liveSec - 30), !!activeSession.isTimerRunning, nowMs);
+    } else {
+      timerFields = buildAdjustTimerFields(0, false, nowMs);
+    }
+
+    const updatedSnapshot: ProductPracticeState = {
+      ...(currState || {
+        stepChecklist: activeChecklist,
+        knowledgeAnswers: activeSession.knowledgeAnswers,
+        skorKnowledge: activeSession.skorKnowledge,
+        suhuMinyakProbe: activeSession.suhuMinyakProbe,
+        gramaturAktual: activeSession.gramaturAktual,
+        catatanTrainer: activeSession.catatanTrainer,
+      }),
+      ...timerFields,
+    };
+
+    updateActiveSession({
+      ...timerFields,
+      productStates: {
+        ...(activeSession.productStates || {}),
+        [currProd]: updatedSnapshot,
+      },
+    });
+
+    if (mode === 'stop') {
+      showToast(`Timer "${currProd}" dihentikan pada ${formatTime(timerFields.timerSeconds)}.`);
+    }
+  };
+
+  // Tandai semua pertanyaan Uji Lisan sebagai Paham dalam 1 klik
+  const handleMarkAllKnowledgePassed = () => {
+    if (!activeSession || !currentProductDef) return;
+    const allPassed: Record<number, boolean> = {};
+    currentProductDef.autoQuestions.forEach((_, idx) => {
+      allPassed[idx] = true;
+    });
+    updateActiveSession({
+      knowledgeAnswers: allPassed,
+      skorKnowledge: 100,
+    });
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Toast Alert */}
       {toastMsg && (
         <div className="fixed top-5 right-5 z-50 bg-[#181411] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold border border-neutral-700 animate-in fade-in slide-in-from-top-2">
@@ -2248,331 +2326,459 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       )}
 
       {/* ===================================================================
-          SUB-TAB NAVIGATION BAR: PRAKTIK PRODUK, CATATAN TRAINER & REKAPITULASI NILAI
+          COMPACT WORKSPACE HEADER: SUB-TABS + COLLAPSIBLE PENGATURAN SESI
           =================================================================== */}
-      <div className="p-1.5 bg-white rounded-2xl border border-slate-200 shadow-2xs">
-        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth w-full">
-          {[
-            { id: 'produk' as const, label: 'Praktik Produk', icon: UtensilsCrossed, suffix: '' },
-            { id: 'jobdesk' as const, label: 'Catatan Trainer', icon: ClipboardCheck, suffix: `(${filteredSikapList.length + filteredTimList.length})` },
-            { id: 'riwayat' as const, label: 'Rekapitulasi Nilai', icon: FileText, suffix: `(${filteredHistoryList.length})` },
-          ].map((t) => {
-            const Icon = t.icon;
-            const isAct = activeSubTab === t.id || (t.id === 'jobdesk' && activeSubTab === 'tim');
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setActiveSubTab(t.id)}
-                className={`min-h-[40px] shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                  isAct
-                    ? 'bg-[#96171B] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                <Icon size={14} />
-                <span>{t.label}</span>
-                {t.suffix && (
-                  <span className={`font-mono tabular-nums text-[11px] ${isAct ? 'text-white/85' : 'text-slate-400'}`}>
-                    {t.suffix}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ===================================================================
-          BAR ATAS: LOKASI TETAP KANTOR LEMPONGSARI, PENILAI, BATCH, TANGGAL & AUTO-SAVE
-          =================================================================== */}
-      <div className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Badge Lokasi Permanen */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 text-[#96171B] border border-red-200 text-xs font-bold shrink-0">
-            <Building2 size={13} className="text-[#96171B]" />
-            <span>Kantor Lempongsari (TC)</span>
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs">
+        {/* Row 1: Sub-Tab Navigation + 1-Line Session Context Toggle */}
+        <div className="px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth">
+            {[
+              { id: 'produk' as const, label: 'Praktik Produk', icon: UtensilsCrossed, count: null as number | null },
+              { id: 'jobdesk' as const, label: 'Catatan Trainer', icon: ClipboardCheck, count: filteredSikapList.length + filteredTimList.length },
+              { id: 'riwayat' as const, label: 'Rekapitulasi Nilai', icon: FileText, count: filteredHistoryList.length },
+            ].map((t) => {
+              const Icon = t.icon;
+              const isAct = activeSubTab === t.id || (t.id === 'jobdesk' && activeSubTab === 'tim');
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setActiveSubTab(t.id)}
+                  className={`min-h-[40px] shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                    isAct
+                      ? 'bg-[#96171B] text-white shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  }`}
+                >
+                  <Icon size={14} />
+                  <span>{t.label}</span>
+                  {t.count !== null && (
+                    <span className={`font-mono tabular-nums text-[11px] ${isAct ? 'text-white/80' : 'text-slate-400'}`}>
+                      ({t.count})
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="h-3.5 w-px bg-slate-200 hidden sm:block" />
+          <div className="flex items-center gap-1.5 shrink-0">
+            {/* Compact Summary Trigger for Trainer / Batch / Tanggal */}
+            <button
+              type="button"
+              onClick={() => setShowSessionSettings((prev) => !prev)}
+              className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+                showSessionSettings
+                  ? 'bg-slate-900 text-white border-slate-900'
+                  : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+              }`}
+              title="Ubah Trainer, Batch, Tanggal, atau Target Waktu SOP"
+            >
+              <span className="truncate max-w-[140px] sm:max-w-[230px]">
+                {isCustomPenilai ? (customPenilai || 'Trainer') : namaPenilai}
+                {' · '}
+                {selectedBatchId === 'ALL'
+                  ? 'Semua Batch'
+                  : (batches.find((b) => b.id === selectedBatchId)?.nomor_batch || 'Batch Aktif')}
+              </span>
+              <ChevronDown
+                size={14}
+                className={`shrink-0 transition-transform duration-200 ${showSessionSettings ? 'rotate-180' : ''}`}
+              />
+            </button>
 
-          {/* Penilai Selector */}
-          <div className="flex items-center gap-1.5">
-            <span className="font-semibold text-slate-500 text-[11px]">Trainer:</span>
-            {!isCustomPenilai ? (
-              <select
-                value={namaPenilai}
-                onChange={(e) => {
-                  if (e.target.value === 'custom') {
-                    setIsCustomPenilai(true);
-                  } else {
-                    setNamaPenilai(e.target.value);
-                  }
-                }}
-                className="py-1 px-2 rounded-lg border border-slate-200 bg-white font-semibold text-slate-800 text-xs focus:border-[#96171B] outline-none"
-              >
-                {DAFTAR_PENILAI_DEFAULT.map(p => (
-                  <option key={p} value={p}>{p}</option>
-                ))}
-                <option value="custom">+ Nama Lain...</option>
-              </select>
-            ) : (
-              <div className="flex items-center gap-1">
-                <input
-                  type="text"
-                  value={customPenilai}
-                  onChange={(e) => setCustomPenilai(e.target.value)}
-                  placeholder="Ketik nama penilai..."
-                  className="py-1 px-2 rounded-lg border border-slate-200 text-xs font-semibold focus:border-[#96171B] outline-none"
+            <button
+              type="button"
+              onClick={handleSyncCohort}
+              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 border border-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              title="Sinkronkan Data Terbaru dari Cloud"
+            >
+              <RefreshCw size={13} />
+              <span className="hidden sm:inline">Sinkron</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Collapsible Session Settings Strip (Hidden by default to keep live workspace spacious) */}
+        {showSessionSettings && (
+          <div className="px-4 py-3 bg-slate-50/80 border-t border-slate-100 rounded-b-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+              {/* Penilai Selector */}
+              <div className="flex items-center gap-1.5">
+                <span className="font-semibold text-slate-500 text-[11px]">Trainer</span>
+                {!isCustomPenilai ? (
+                  <select
+                    value={namaPenilai}
+                    onChange={(e) => {
+                      if (e.target.value === 'custom') {
+                        setIsCustomPenilai(true);
+                      } else {
+                        setNamaPenilai(e.target.value);
+                      }
+                    }}
+                    className="min-h-[36px] py-1 px-2.5 rounded-lg border border-slate-200 bg-white font-semibold text-slate-800 text-xs focus:border-[#96171B] outline-none"
+                  >
+                    {DAFTAR_PENILAI_DEFAULT.map(p => (
+                      <option key={p} value={p}>{p}</option>
+                    ))}
+                    <option value="custom">+ Nama Lain...</option>
+                  </select>
+                ) : (
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="text"
+                      value={customPenilai}
+                      onChange={(e) => setCustomPenilai(e.target.value)}
+                      placeholder="Ketik nama penilai..."
+                      className="min-h-[36px] py-1 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold focus:border-[#96171B] outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setIsCustomPenilai(false)}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 cursor-pointer"
+                      aria-label="Kembali ke daftar trainer"
+                    >
+                      <X size={13} />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Unified Batch Selector */}
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="font-semibold text-slate-500 text-[11px] shrink-0">Batch</span>
+                <BatchSearchDropdown
+                  batches={batches}
+                  selectedBatchId={selectedBatchId}
+                  onSelectBatch={(bId) => {
+                    setSelectedBatchId(bId);
+                    setHistoryBatchFilter(bId);
+                    const chosenBatch = batches.find(b => b.id === bId);
+                    if (chosenBatch) {
+                      updateActiveSession({
+                        batch: `${chosenBatch.nomor_batch} - ${chosenBatch.nama_batch}`,
+                      });
+                    }
+                  }}
+                  includeAllOption
+                  allOptionLabel="Semua Batch"
+                  compact
+                  className="w-[210px] sm:w-[260px]"
                 />
+              </div>
+
+              {/* Tanggal Pelaksanaan */}
+              <div className="flex items-center gap-1.5">
+                <span className="font-semibold text-slate-500 text-[11px]">Tanggal</span>
+                <input
+                  type="date"
+                  value={tanggalUji}
+                  onChange={(e) => setTanggalUji(e.target.value)}
+                  className="min-h-[36px] py-1 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:border-[#96171B] outline-none"
+                />
+              </div>
+            </div>
+
+            {activeSubTab === 'produk' && (
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setIsCustomPenilai(false)}
-                  className="p-1 rounded text-slate-400 hover:text-slate-700"
+                  onClick={handleOpenSOPTargetEditor}
+                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <X size={13} />
+                  <Clock size={13} className="text-amber-700" />
+                  <span>Ubah Target SOP</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetActiveDraft}
+                  className="min-h-[36px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <RotateCcw size={12} />
+                  <span>Reset Form</span>
                 </button>
               </div>
             )}
           </div>
-
-          <div className="h-3.5 w-px bg-slate-200 hidden sm:block" />
-
-          {/* Unified Batch Selector (Single source of truth for Praktik, Catatan Trainer & Rekapitulasi) */}
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="font-semibold text-slate-500 text-[11px] shrink-0">Batch:</span>
-            <BatchSearchDropdown
-              batches={batches}
-              selectedBatchId={selectedBatchId}
-              onSelectBatch={(bId) => {
-                setSelectedBatchId(bId);
-                setHistoryBatchFilter(bId);
-                const chosenBatch = batches.find(b => b.id === bId);
-                if (chosenBatch) {
-                  updateActiveSession({
-                    batch: `${chosenBatch.nomor_batch} - ${chosenBatch.nama_batch}`,
-                  });
-                }
-              }}
-              includeAllOption
-              allOptionLabel="Semua Batch"
-              compact
-              className="w-[220px] sm:w-[270px]"
-            />
-          </div>
-
-          <div className="h-3.5 w-px bg-slate-200 hidden sm:block" />
-
-          {/* Tanggal Pelaksanaan */}
-          <div className="flex items-center gap-1.5">
-            <span className="font-semibold text-slate-500 text-[11px]">Tanggal:</span>
-            <input
-              type="date"
-              value={tanggalUji}
-              onChange={(e) => setTanggalUji(e.target.value)}
-              className="py-1 px-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold focus:border-[#96171B] outline-none"
-            />
-          </div>
-        </div>
-
-        {/* Contextual Toolbar Actions (No duplicate buttons across tabs) */}
-        <div className="flex items-center gap-2 flex-wrap">
-          {activeSubTab === 'produk' && (
-            <>
-              <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold" title="Draft disimpan otomatis">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Auto-Save</span>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleOpenSOPTargetEditor}
-                className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
-                title="Ubah Target Waktu Baku SOP"
-              >
-                <Clock size={13} className="text-amber-700" />
-                <span>Target SOP</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleResetActiveDraft}
-                className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-500 hover:text-slate-800 text-xs transition-colors cursor-pointer"
-                title="Reset draft form ini"
-              >
-                <RotateCcw size={13} />
-              </button>
-            </>
-          )}
-
-          <button
-            type="button"
-            onClick={handleSyncCohort}
-            className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
-            title="Sinkronkan Data Terbaru dari Cloud"
-          >
-            <RefreshCw size={12} />
-            <span>Sinkron</span>
-          </button>
-        </div>
+        )}
       </div>
 
       {/* ===================================================================
-          SUB-TAB 1: PRAKTIK PRODUK (INDIVIDU)
+          SUB-TAB 1: PRAKTIK PRODUK (FAST, ERGONOMIC, TOUCH-FIRST COCKPIT)
           =================================================================== */}
-      {activeSubTab === 'produk' && (
-        <div className="w-full space-y-5">
-          {/* CONCURRENT MULTI-KRU SAFE SWITCHER & CANDIDATE/PRODUCT SELECTOR RIBBON */}
-          <div className="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
-            {/* Row 1: Safe Participant Navigation Bar (ZERO inline delete X inside swipeable tabs!) */}
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                {/* Left: Prev/Next + Searchable Quick Switcher Dropdown */}
-                <div className="flex items-center gap-1.5 relative">
+      {activeSubTab === 'produk' && activeSession && (() => {
+        const queue = activeSession.productQueue && activeSession.productQueue.length > 0
+          ? activeSession.productQueue
+          : [activeSession.productNama];
+        const currentIdx = activeSession.currentProductIndex || 0;
+        const hasNext = (currentIdx + 1) < queue.length;
+        const activeDisplayName = activeSession.isManualName
+          ? (activeSession.manualNameInput.trim() || 'Peserta Mandiri')
+          : activeSession.namaKru;
+        const activePlacement = getCandidatePlacement(activeDisplayName);
+        const passedStepsCount = activeChecklist.filter((s) => s.tercapai).length;
+        const allStepsChecked = activeChecklist.length > 0 && passedStepsCount === activeChecklist.length;
+        const passedKnowledgeCount = calculatedScores.linkedQuestions.filter(
+          (lq) => activeSession.knowledgeAnswers[lq.index] ?? true
+        ).length;
+        const allKnowledgePassed =
+          calculatedScores.linkedQuestions.length > 0 &&
+          passedKnowledgeCount === calculatedScores.linkedQuestions.length;
+        const hasExtraNotes = Boolean(
+          (activeSession.catatanKebersihan || '').trim() ||
+          (activeSession.catatanKerjasama || '').trim()
+        );
+
+        // Map skor terakhir peserta aktif untuk tiap menu di batch aktif (indikator progres 1-pandang)
+        const activeKruLower = activeDisplayName.toLowerCase().trim();
+        const savedByProductMap = new Map<string, PenilaianPraktikOnboardingProduk>();
+        filteredHistoryList.forEach((h) => {
+          const sameKru =
+            (!activeSession.isManualName && h.kru_id === activeSession.kruId) ||
+            (h.nama_kru || '').toLowerCase().trim() === activeKruLower;
+          if (sameKru && h.produk_nama && !savedByProductMap.has(h.produk_nama)) {
+            savedByProductMap.set(h.produk_nama, h);
+          }
+        });
+
+        const sameStationProducts = allAvailableProducts.filter((p) =>
+          currentProductDef.station === 'Station 2' ? p.station === 'Station 2' : p.station !== 'Station 2'
+        );
+
+        // Cari menu berikutnya yang belum dinilai pada station aktif (untuk tombol 1-klik pasca simpan)
+        const nextUnevaluatedProduct =
+          sameStationProducts.find(
+            (p) => p.nama !== currentProductDef.nama && !savedByProductMap.has(p.nama)
+          ) ||
+          sameStationProducts.find((p) => p.nama !== currentProductDef.nama) ||
+          null;
+
+        const handleJumpToNextProduct = () => {
+          setLastSavedBanner(null);
+          if (hasNext) {
+            const nextIdx = currentIdx + 1;
+            switchSessionProduct(queue[nextIdx], nextIdx);
+          } else if (nextUnevaluatedProduct) {
+            switchSessionProduct(nextUnevaluatedProduct.nama);
+          } else {
+            setProductSearchQuery('');
+            setIsProductPickerOpen(true);
+          }
+        };
+
+        return (
+          <div className="w-full space-y-4">
+            {/* POST-SAVE QUICK-NEXT BANNER (Continuous Kitchen Evaluation Rhythm) */}
+            {lastSavedBanner && (
+              <div className="px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="flex items-center gap-2.5 text-xs text-emerald-950 min-w-0">
+                  <CheckCircle2 size={17} className="text-emerald-600 shrink-0" />
+                  <div className="min-w-0">
+                    <span className="font-bold">Penilaian tersimpan!</span>{' '}
+                    <span className="text-emerald-800">
+                      {lastSavedBanner.namaKru} · {lastSavedBanner.produkNama} ·{' '}
+                      <strong className="font-mono tabular-nums">Skor {lastSavedBanner.skor}</strong> ({lastSavedBanner.status})
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
-                    onClick={() => handleStepSession(-1)}
-                    disabled={sessions.length <= 1}
-                    className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border text-xs font-bold transition-colors ${
-                      sessions.length > 1
-                        ? 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer'
-                        : 'border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed'
-                    }`}
-                    title="Peserta Sebelumnya"
-                    aria-label="Peserta Sebelumnya"
+                    onClick={handleJumpToNextProduct}
+                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <ChevronLeft size={16} />
+                    <span>
+                      {hasNext
+                        ? 'Menu Antrean Berikutnya'
+                        : nextUnevaluatedProduct
+                        ? `Lanjut: ${nextUnevaluatedProduct.nama}`
+                        : 'Pilih Menu Lain'}
+                    </span>
+                    <ChevronRight size={14} />
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLastSavedBanner(null);
+                      setCrewPickerMode('replace');
+                      setCrewPickerSearch('');
+                      setCrewPickerFilter('ALL');
+                      setIsCrewPickerOpen(true);
+                    }}
+                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100/60 border border-emerald-200 text-emerald-900 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    Ganti Peserta
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLastSavedBanner(null)}
+                    className="p-1.5 rounded-lg text-emerald-700 hover:bg-emerald-100 cursor-pointer"
+                    aria-label="Tutup notifikasi"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* CLEAN 1-ROW PARTICIPANT + MENU SELECTOR BAR */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+              {/* Multi-Crew Tab Strip — ONLY rendered when observing 2+ crew simultaneously */}
+              {sessions.length > 1 && (
+                <div className="px-4 py-2 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0">
+                    {sessions.map((sess, idx) => {
+                      const isActive = sess.id === activeTabId;
+                      const displayName = sess.isManualName
+                        ? (sess.manualNameInput.trim() || `Peserta ${idx + 1}`)
+                        : sess.namaKru;
+                      const doneCount = (sess.completedProducts || []).length;
+
+                      return (
+                        <button
+                          key={sess.id}
+                          type="button"
+                          onClick={() => {
+                            setLastSavedBanner(null);
+                            setActiveTabId(sess.id);
+                          }}
+                          className={`min-h-[36px] px-3 py-1.5 rounded-xl text-left transition-colors border shrink-0 flex items-center gap-2 cursor-pointer select-none ${
+                            isActive
+                              ? 'bg-slate-900 text-white border-slate-900'
+                              : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                          }`}
+                        >
+                          <span
+                            className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                              isActive
+                                ? 'bg-[#96171B] text-white'
+                                : sess.isSaved
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            {sess.isSaved ? '✓' : idx + 1}
+                          </span>
+                          <span className="text-xs font-bold truncate max-w-[130px]">{displayName}</span>
+                          {doneCount > 0 && (
+                            <span className={`text-[10px] font-mono tabular-nums shrink-0 ${isActive ? 'text-slate-300' : 'text-slate-400'}`}>
+                              {doneCount}✓
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={(e) => handleCloseSession(activeSession.id, e)}
+                    className="min-h-[34px] px-2.5 py-1 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                    title="Tutup tab peserta aktif"
+                  >
+                    <Trash2 size={13} />
+                    <span className="hidden sm:inline">Tutup</span>
+                  </button>
+                </div>
+              )}
+
+              {/* Primary Row: Peserta + Menu SOP + Compact Multi-Kru Trigger */}
+              <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2.5">
+                {/* 1. Participant Picker */}
+                <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                  {!activeSession.isManualName ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCrewPickerMode('replace');
+                        setCrewPickerSearch('');
+                        setCrewPickerFilter('ALL');
+                        setIsCrewPickerOpen(true);
+                      }}
+                      className="min-h-[46px] px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-[#96171B]/50 flex items-center gap-2.5 text-left transition-colors cursor-pointer min-w-0 flex-1"
+                      title="Klik untuk ganti peserta uji"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-[#96171B] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                        {(activeDisplayName || 'K')[0].toUpperCase()}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-[13px] text-slate-900 truncate flex items-center gap-1">
+                          <span className="truncate">{activeDisplayName}</span>
+                          <ChevronDown size={14} className="text-slate-400 shrink-0" />
+                        </div>
+                        <div className="text-[11px] text-slate-500 truncate">
+                          {activePlacement}
+                          {savedByProductMap.size > 0 && (
+                            <span className="text-emerald-700 font-semibold">
+                              {' · '}{savedByProductMap.size} menu selesai
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </button>
+                  ) : (
+                    <input
+                      type="text"
+                      value={activeSession.manualNameInput}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        updateActiveSession({
+                          manualNameInput: val,
+                          namaKru: val.trim() || 'Peserta Mandiri',
+                          outletCode: 'Kantor Lempongsari',
+                        });
+                      }}
+                      placeholder="Ketik nama lengkap kru..."
+                      className="min-h-[46px] flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-red-300 text-xs font-bold text-slate-900 bg-red-50/20 focus:border-[#96171B] outline-none"
+                    />
+                  )}
 
                   <button
                     type="button"
                     onClick={() => {
-                      setSessionSwitcherSearch('');
-                      setIsSessionSwitcherOpen((prev) => !prev);
+                      updateActiveSession({
+                        isManualName: !activeSession.isManualName,
+                        manualNameInput: activeSession.isManualName ? '' : activeSession.namaKru,
+                      });
                     }}
-                    className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 inline-flex items-center gap-2 cursor-pointer transition-colors"
-                    title="Cari & Pindah Peserta Terbuka"
+                    className="min-h-[38px] px-2 rounded-lg text-[11px] text-slate-500 hover:text-[#96171B] hover:bg-red-50 font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                    title="Ubah mode pilih daftar atau ketik manual"
                   >
-                    <Users size={14} className="text-[#96171B] shrink-0" />
-                    <span className="tabular-nums">
-                      Peserta {Math.max(1, sessions.findIndex(s => s.id === activeTabId) + 1)}/{sessions.length}
-                    </span>
-                    <ChevronDown size={14} className="text-slate-400 shrink-0" />
+                    {activeSession.isManualName ? 'Daftar' : 'Manual'}
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleStepSession(1)}
-                    disabled={sessions.length <= 1}
-                    className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border text-xs font-bold transition-colors ${
-                      sessions.length > 1
-                        ? 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer'
-                        : 'border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed'
-                    }`}
-                    title="Peserta Berikutnya"
-                    aria-label="Peserta Berikutnya"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
-
-                  {/* Searchable Open-Tabs Quick Switcher Popover */}
-                  {isSessionSwitcherOpen && (
-                    <div className="absolute left-0 top-12 z-40 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl border border-slate-200 shadow-xl p-3 space-y-2.5">
-                      <div className="flex items-center justify-between pb-1.5 border-b border-slate-100">
-                        <span className="text-xs font-bold text-slate-900">
-                          Pindah Cepat Tab Peserta ({sessions.length})
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setIsSessionSwitcherOpen(false)}
-                          className="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-                        >
-                          <X size={14} />
-                        </button>
-                      </div>
-
-                      {sessions.length > 3 && (
-                        <div className="relative">
-                          <Search size={13} className="absolute left-2.5 top-2.5 text-slate-400" />
-                          <input
-                            type="text"
-                            value={sessionSwitcherSearch}
-                            onChange={(e) => setSessionSwitcherSearch(e.target.value)}
-                            placeholder="Cari nama peserta di tab aktif..."
-                            className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs focus:bg-white focus:border-[#96171B] outline-none"
-                            autoFocus
-                          />
-                        </div>
-                      )}
-
-                      <div className="max-h-60 overflow-y-auto space-y-1">
-                        {sessions
-                          .filter((s) => {
-                            if (!sessionSwitcherSearch.trim()) return true;
-                            const nm = s.isManualName ? s.manualNameInput : s.namaKru;
-                            return nm.toLowerCase().includes(sessionSwitcherSearch.toLowerCase());
-                          })
-                          .map((sess, sIdx) => {
-                            const isAct = sess.id === activeTabId;
-                            const nm = sess.isManualName
-                              ? (sess.manualNameInput.trim() || `Peserta ${sIdx + 1}`)
-                              : sess.namaKru;
-                            const plc = getCandidatePlacement(nm);
-                            return (
-                              <button
-                                key={sess.id}
-                                type="button"
-                                onClick={() => {
-                                  setActiveTabId(sess.id);
-                                  setIsSessionSwitcherOpen(false);
-                                }}
-                                className={`w-full min-h-[44px] px-3 py-2 rounded-xl text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                                  isAct
-                                    ? 'bg-slate-900 text-white'
-                                    : 'bg-white hover:bg-slate-50 text-slate-800 border border-slate-100'
-                                }`}
-                              >
-                                <div className="min-w-0">
-                                  <div className="font-bold text-xs truncate">{nm}</div>
-                                  <div className={`text-[10.5px] truncate ${isAct ? 'text-slate-300' : 'text-slate-500'}`}>
-                                    {plc} · {sess.productNama}
-                                  </div>
-                                </div>
-                                <div className="text-right shrink-0 font-mono tabular-nums text-[10.5px]">
-                                  {sess.isTimerRunning ? (
-                                    <span className={isAct ? 'text-amber-300 font-bold' : 'text-amber-700 font-bold'}>
-                                      {formatTime(sess.timerSeconds)}
-                                    </span>
-                                  ) : sess.isSaved ? (
-                                    <span className={isAct ? 'text-emerald-300' : 'text-emerald-700'}>Tersimpan</span>
-                                  ) : (
-                                    <span className={isAct ? 'text-slate-400' : 'text-slate-400'}>Siap</span>
-                                  )}
-                                </div>
-                              </button>
-                            );
-                          })}
-                      </div>
-                    </div>
-                  )}
                 </div>
 
-                {/* Right: Separated Safe Actions (Open Batch, Add Tab, Confirmed Close Active Tab) */}
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBatchCrewSearch('');
-                      setBatchCrewFilter('ALL');
-                      setBatchCrewModalOpen(true);
-                    }}
-                    className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                    title="Buka banyak kru sekaligus dari daftar batch"
-                  >
-                    <Users size={14} className="text-[#96171B]" />
-                    <span>Buka Sekaligus</span>
-                  </button>
+                {/* 2. Menu SOP Selector (Opens Searchable Menu & Antrean Modal) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProductSearchQuery('');
+                    setIsProductPickerOpen(true);
+                  }}
+                  className="min-h-[46px] px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-[#96171B]/50 flex items-center gap-2.5 text-left transition-colors cursor-pointer min-w-0 flex-1"
+                  title="Pilih menu praktik SOP atau atur antrean menu"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
+                    <UtensilsCrossed size={14} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold text-[13px] text-slate-900 truncate flex items-center gap-1">
+                      <span className="truncate">{currentProductDef.nama}</span>
+                      <ChevronDown size={14} className="text-slate-400 shrink-0" />
+                    </div>
+                    <div className="text-[11px] text-slate-500 truncate">
+                      {currentProductDef.station} · Target {(currentProductDef.stdDetik / 60).toFixed(1)} mnt
+                      {queue.length > 1 && (
+                        <span className="text-amber-700 font-semibold">
+                          {' · '}Antrean {currentIdx + 1}/{queue.length}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </button>
 
+                {/* 3. Subtle Secondary Multi-Crew Actions */}
+                <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => {
@@ -2581,311 +2787,134 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       setCrewPickerFilter('ALL');
                       setIsCrewPickerOpen(true);
                     }}
-                    className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[#96171B]/30 bg-red-50/50 text-[#96171B] hover:bg-red-50 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                    title="Tambah tab peserta baru"
+                    className="min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                    title="Tambah tab peserta paralel"
                   >
-                    <UserPlus size={14} />
-                    <span>+ Tab Peserta</span>
+                    <UserPlus size={14} className="text-[#96171B]" />
+                    <span>+ Tab</span>
                   </button>
-
-                  {sessions.length > 1 && activeSession && (
-                    <button
-                      type="button"
-                      onClick={(e) => handleCloseSession(activeSession.id, e)}
-                      className="min-h-[40px] px-3 py-1.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                      title="Tutup tab peserta yang sedang aktif (dengan konfirmasi aman)"
-                    >
-                      <Trash2 size={13} />
-                      <span className="hidden sm:inline">Tutup Tab</span>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBatchCrewSearch('');
+                      setBatchCrewFilter('ALL');
+                      setBatchCrewModalOpen(true);
+                    }}
+                    className="min-h-[42px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                    title="Buka beberapa peserta sekaligus"
+                  >
+                    <Users size={14} />
+                    <span className="hidden xl:inline">Multi-Kru</span>
+                  </button>
                 </div>
               </div>
 
-              {/* Swipe-Safe Participant Tab Strip (ONLY switches active participant — NEVER deletes on tap/swipe!) */}
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
-                {sessions.map((sess, idx) => {
-                  const isActive = sess.id === activeTabId;
-                  const displayName = sess.isManualName
-                    ? (sess.manualNameInput.trim() || `Peserta ${idx + 1}`)
-                    : sess.namaKru;
-                  const placement = getCandidatePlacement(displayName);
-                  const doneCount = (sess.completedProducts || []).length;
-
-                  return (
-                    <button
-                      key={sess.id}
-                      type="button"
-                      onClick={() => setActiveTabId(sess.id)}
-                      className={`min-h-[48px] px-3.5 py-2 rounded-xl text-left transition-all border shrink-0 flex items-center gap-2.5 cursor-pointer select-none ${
-                        isActive
-                          ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                          : 'bg-slate-50/80 text-slate-700 border-slate-200 hover:bg-white hover:border-slate-300'
-                      }`}
-                    >
-                      <span
-                        className={`w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0 ${
-                          isActive
-                            ? 'bg-[#96171B] text-white'
-                            : sess.isTimerRunning
-                            ? 'bg-amber-100 text-amber-800'
-                            : sess.isSaved
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-slate-200 text-slate-700'
-                        }`}
-                      >
-                        {sess.isSaved ? '✓' : idx + 1}
-                      </span>
-
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold truncate max-w-[140px] flex items-center gap-1.5">
-                          <span className="truncate">{displayName}</span>
-                          {sess.isTimerRunning && (
-                            <span className="font-mono tabular-nums text-[10px] text-amber-400 shrink-0">
-                              {formatTime(sess.timerSeconds)}
-                            </span>
-                          )}
-                        </div>
-                        <div className={`text-[10.5px] truncate max-w-[150px] ${isActive ? 'text-slate-300' : 'text-slate-500'}`}>
-                          {placement} · {sess.productNama}
-                          {doneCount > 0 ? ` (${doneCount} selesai)` : ''}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Row 2: Active Session Kru Selector & Safe SOP Product Queue */}
-            {activeSession && (() => {
-              const queue = activeSession.productQueue && activeSession.productQueue.length > 0
-                ? activeSession.productQueue
-                : [activeSession.productNama];
-              const currentIdx = activeSession.currentProductIndex || 0;
-              const activeDisplayName = activeSession.isManualName
-                ? (activeSession.manualNameInput.trim() || 'Peserta Mandiri')
-                : activeSession.namaKru;
-              const activePlacement = getCandidatePlacement(activeDisplayName);
-
-              return (
-                <div className="pt-3.5 border-t border-slate-100 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
-                  {/* Left: Upgraded Searchable Participant Selector Trigger */}
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    {!activeSession.isManualName ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCrewPickerMode('replace');
-                          setCrewPickerSearch('');
-                          setCrewPickerFilter('ALL');
-                          setIsCrewPickerOpen(true);
-                        }}
-                        className="min-h-[44px] px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-[#96171B]/50 flex items-center gap-2.5 text-left transition-colors cursor-pointer"
-                        title="Klik untuk memilih atau mengganti peserta dari daftar searchable"
-                      >
-                        <div className="w-8 h-8 rounded-lg bg-[#96171B] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                          {(activeDisplayName || 'K')[0].toUpperCase()}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="font-bold text-xs text-slate-900 truncate max-w-[180px] flex items-center gap-1.5">
-                            <span className="truncate">{activeDisplayName}</span>
-                            <ChevronDown size={13} className="text-slate-400 shrink-0" />
-                          </div>
-                          <div className="text-[11px] text-slate-500 flex items-center gap-1 truncate">
-                            <Store size={11} className="text-[#96171B] shrink-0" />
-                            <span>Penempatan: <strong className="text-slate-700">{activePlacement}</strong></span>
-                          </div>
-                        </div>
-                      </button>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={activeSession.manualNameInput}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            updateActiveSession({
-                              manualNameInput: val,
-                              namaKru: val.trim() || 'Peserta Mandiri',
-                              outletCode: 'Kantor Lempongsari',
-                            });
+              {/* Queued Multi-Menu Strip — ONLY shown when trainer queued 2+ custom menus */}
+              {queue.length > 1 && (
+                <div className="px-4 py-2 bg-amber-50/50 border-t border-amber-100 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-0">
+                    <span className="text-[11px] font-bold text-amber-900 shrink-0 mr-1">
+                      Antrean ({currentIdx + 1}/{queue.length}):
+                    </span>
+                    {queue.map((prodName, pIdx) => {
+                      const isCurrent = pIdx === currentIdx;
+                      const isDone = (activeSession.completedProducts || []).some(cp => cp.productNama === prodName);
+                      return (
+                        <button
+                          key={`${prodName}-${pIdx}`}
+                          type="button"
+                          onClick={() => {
+                            setLastSavedBanner(null);
+                            switchSessionProduct(prodName, pIdx);
                           }}
-                          placeholder="Ketik nama lengkap kru..."
-                          className="min-h-[42px] px-3 py-1.5 rounded-xl border border-red-300 text-xs font-bold text-slate-800 bg-red-50/20 focus:border-[#96171B] outline-none"
-                        />
-                      </div>
-                    )}
-
+                          className={`min-h-[30px] shrink-0 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors whitespace-nowrap ${
+                            isCurrent
+                              ? 'bg-slate-900 text-white border-slate-900'
+                              : isDone
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : 'bg-white text-slate-700 border-amber-200 hover:bg-amber-50'
+                          }`}
+                        >
+                          {isDone ? '✓ ' : `${pIdx + 1}. `}{prodName}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
                       onClick={() => {
-                        updateActiveSession({
-                          isManualName: !activeSession.isManualName,
-                          manualNameInput: activeSession.isManualName ? '' : activeSession.namaKru,
-                        });
+                        setLastSavedBanner(null);
+                        const prevIdx = (currentIdx - 1 + queue.length) % queue.length;
+                        switchSessionProduct(queue[prevIdx], prevIdx);
                       }}
-                      className="min-h-[36px] px-2.5 rounded-lg text-[11px] text-[#96171B] font-semibold hover:bg-red-50 cursor-pointer transition-colors"
+                      className="min-h-[30px] min-w-[30px] flex items-center justify-center rounded-lg border border-amber-200 bg-white hover:bg-amber-50 text-slate-700 cursor-pointer"
+                      aria-label="Menu antrean sebelumnya"
                     >
-                      {activeSession.isManualName ? 'Pilih dari Daftar' : 'Ketik Manual'}
+                      <ChevronLeft size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLastSavedBanner(null);
+                        const nextIdx = (currentIdx + 1) % queue.length;
+                        switchSessionProduct(queue[nextIdx], nextIdx);
+                      }}
+                      className="min-h-[30px] min-w-[30px] flex items-center justify-center rounded-lg border border-amber-200 bg-white hover:bg-amber-50 text-slate-700 cursor-pointer"
+                      aria-label="Menu antrean berikutnya"
+                    >
+                      <ChevronRight size={14} />
                     </button>
                   </div>
-
-                  {/* Right: Active SOP Product, Quick Prev/Next & Safe Queue Switcher (ZERO inline X!) */}
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-wrap">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {/* Prominent Button: Pilih & Atur Menu SOP */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setProductSearchQuery('');
-                          setIsProductPickerOpen(true);
-                        }}
-                        className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#96171B] hover:bg-[#7D1216] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer shrink-0"
-                        title="Pilih, tambah paket preset, urutkan, atau hapus menu SOP"
-                      >
-                        <UtensilsCrossed size={14} />
-                        <span>Pilih &amp; Atur Menu SOP</span>
-                        <span className="text-[10.5px] bg-white/20 px-1.5 py-0.5 rounded-md font-mono tabular-nums">
-                          {queue.length}
-                        </span>
-                      </button>
-
-                      {/* Prev/Next Product Quick Buttons */}
-                      {queue.length > 1 && (
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const prevIdx = (currentIdx - 1 + queue.length) % queue.length;
-                              switchSessionProduct(queue[prevIdx], prevIdx);
-                            }}
-                            className="min-h-[40px] min-w-[36px] flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer"
-                            title="Menu Sebelumnya"
-                            aria-label="Menu Sebelumnya"
-                          >
-                            <ChevronLeft size={15} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const nextIdx = (currentIdx + 1) % queue.length;
-                              switchSessionProduct(queue[nextIdx], nextIdx);
-                            }}
-                            className="min-h-[40px] min-w-[36px] flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer"
-                            title="Menu Berikutnya"
-                            aria-label="Menu Berikutnya"
-                          >
-                            <ChevronRight size={15} />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Swipe-Safe Product Queue Chips (ONLY switches active product — NEVER deletes on swipe!) */}
-                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full">
-                      {queue.map((prodName, pIdx) => {
-                        const isCurrent = pIdx === currentIdx;
-                        const completedRecord = (activeSession.completedProducts || []).find(cp => cp.productNama === prodName);
-                        const isDone = !!completedRecord;
-
-                        return (
-                          <button
-                            key={`${prodName}-${pIdx}`}
-                            type="button"
-                            onClick={() => switchSessionProduct(prodName, pIdx)}
-                            className={`min-h-[38px] shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 border cursor-pointer select-none ${
-                              isCurrent
-                                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
-                                : isDone
-                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100/70'
-                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white'
-                            }`}
-                            title={`Beralih ke ${prodName}`}
-                          >
-                            <span
-                              className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono tabular-nums ${
-                                isCurrent
-                                  ? 'bg-white/20 text-white'
-                                  : isDone
-                                  ? 'bg-emerald-600 text-white'
-                                  : 'bg-slate-200 text-slate-700'
-                              }`}
-                            >
-                              {isDone ? '✓' : pIdx + 1}
-                            </span>
-                            <span className="truncate max-w-[125px]">{prodName}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
                 </div>
-              );
-            })()}
-          </div>
+              )}
+            </div>
 
-          {/* MAIN ASSESSMENT COCKPIT: BALANCED 5 : 7 SPLIT */}
-          {activeSession && (
+            {/* MAIN ASSESSMENT WORKSPACE: STICKY LEFT (4) + CALM RIGHT (8) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              {/* LEFT COLUMN: STOPWATCH SOS, KONTROL, PARAMETER TEKNIS & HASIL SKOR */}
-              <div className="lg:col-span-5 space-y-5">
-                {/* DIGITAL SOS STOPWATCH CARD */}
-                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                    <span className="font-bold text-xs text-slate-800 flex items-center gap-1.5">
-                      <Clock size={14} className="text-[#96171B]" />
-                      <span>Pengukuran Waktu Praktik (SOS)</span>
-                    </span>
-                    <span className="text-[11px] font-semibold text-slate-500">
-                      Target: <strong className="text-slate-800">{(currentProductDef.stdDetik / 60).toFixed(1)} menit</strong> ({currentProductDef.stdDetik}s)
-                    </span>
-                  </div>
-
-                  {/* Stopwatch Digits & Controls */}
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <div>
-                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                          <span>Durasi Berjalan</span>
-                          {activeSession.isTimerRunning && (
-                            <span className="text-[9.5px] font-semibold text-emerald-700 normal-case tracking-normal">
-                              • Aktif di latar belakang
-                            </span>
-                          )}
-                        </span>
-                        <div className="text-3xl sm:text-4xl font-black font-mono tabular-nums tracking-tight text-slate-900 mt-0.5">
-                          {formatTime(activeSession.timerSeconds)}
-                          <span className="text-xs font-normal text-slate-500 ml-1.5">
-                            ({(activeSession.timerSeconds / 60).toFixed(1)} menit)
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Realtime Status Indicator */}
-                      <div className="text-right">
+              {/* LEFT STICKY COLUMN: SINGLE STOPWATCH + CLEAN LIGHT SCORE SUMMARY */}
+              <div className="lg:col-span-4 lg:sticky lg:top-4">
+                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-5">
+                  {/* 1. SINGLE STOPWATCH (SOS) */}
+                  <div className="space-y-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-slate-500">
+                        Timer Praktik · Target {(currentProductDef.stdDetik / 60).toFixed(1)} mnt
+                      </span>
+                      <span className="text-xs font-bold shrink-0">
                         {activeSession.timerSeconds === 0 ? (
-                          <span className="text-[10.5px] font-semibold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded">
-                            Belum dimulai
-                          </span>
+                          <span className="text-slate-400 font-medium">Siap</span>
                         ) : activeSession.timerSeconds <= currentProductDef.stdDetik ? (
-                          <span className="text-[10.5px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
-                            ✓ Memenuhi SOS
+                          <span className="text-emerald-700 inline-flex items-center gap-1">
+                            <CheckCircle2 size={13} />
+                            <span>Sesuai SOS</span>
                           </span>
                         ) : activeSession.timerSeconds <= currentProductDef.stdDetik + 30 ? (
-                          <span className="text-[10.5px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                            ⚠️ Deviasi +{activeSession.timerSeconds - currentProductDef.stdDetik}s
+                          <span className="text-amber-700 inline-flex items-center gap-1 font-mono tabular-nums">
+                            <AlertTriangle size={13} />
+                            <span>+{activeSession.timerSeconds - currentProductDef.stdDetik}d</span>
                           </span>
                         ) : (
-                          <span className="text-[10.5px] font-bold text-rose-800 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded">
-                            ⛔ Overtime +{activeSession.timerSeconds - currentProductDef.stdDetik}s
+                          <span className="text-rose-700 inline-flex items-center gap-1 font-mono tabular-nums">
+                            <ShieldAlert size={13} />
+                            <span>+{activeSession.timerSeconds - currentProductDef.stdDetik}d</span>
                           </span>
                         )}
-                      </div>
+                      </span>
                     </div>
 
-                    {/* Progress Bar */}
-                    <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                    {/* Clean Timer Display */}
+                    <div className="flex items-baseline justify-between gap-2">
+                      <div className="text-4xl sm:text-5xl font-black font-mono tabular-nums tracking-tight text-slate-900 leading-none">
+                        {formatTime(activeSession.timerSeconds)}
+                      </div>
+                      <span className="text-xs text-slate-400 font-mono tabular-nums">
+                        {(activeSession.timerSeconds / 60).toFixed(1)} / {(currentProductDef.stdDetik / 60).toFixed(1)} mnt
+                      </span>
+                    </div>
+
+                    {/* Slim Progress Bar */}
+                    <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
                       <div
                         className={`h-full transition-all duration-300 rounded-full ${
                           activeSession.timerSeconds <= currentProductDef.stdDetik
@@ -2900,50 +2929,23 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       />
                     </div>
 
-                    {/* Button Group */}
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    {/* Primary Timer Controls */}
+                    <div className="grid grid-cols-3 gap-2">
                       <button
                         type="button"
-                        onClick={() => {
-                          const nowMs = Date.now();
-                          const currProd = activeSession.productNama;
-                          const currState = activeSession.productStates?.[currProd];
-                          const nextRunning = !activeSession.isTimerRunning;
-                          const timerFields = nextRunning
-                            ? buildStartTimerFields(resolveLiveElapsedSeconds(activeSession, nowMs), nowMs)
-                            : buildStopTimerFields(activeSession, nowMs);
-
-                          const updatedSnapshot: ProductPracticeState = {
-                            ...(currState || {
-                              stepChecklist: activeChecklist,
-                              knowledgeAnswers: activeSession.knowledgeAnswers,
-                              skorKnowledge: activeSession.skorKnowledge,
-                              suhuMinyakProbe: activeSession.suhuMinyakProbe,
-                              gramaturAktual: activeSession.gramaturAktual,
-                              catatanTrainer: activeSession.catatanTrainer,
-                            }),
-                            ...timerFields,
-                          };
-                          updateActiveSession({
-                            ...timerFields,
-                            productStates: {
-                              ...(activeSession.productStates || {}),
-                              [currProd]: updatedSnapshot,
-                            },
-                          });
-                        }}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold text-white shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer ${
+                        onClick={() => applyTimerAction('toggle')}
+                        className={`col-span-2 min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold text-white transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                           activeSession.isTimerRunning
                             ? 'bg-amber-600 hover:bg-amber-700'
                             : 'bg-[#96171B] hover:bg-[#7A1216]'
                         }`}
                       >
-                        {activeSession.isTimerRunning ? <Pause size={13} /> : <Play size={13} />}
+                        {activeSession.isTimerRunning ? <Pause size={15} /> : <Play size={15} />}
                         <span>
                           {activeSession.isTimerRunning
                             ? 'Jeda'
                             : activeSession.timerSeconds > 0
-                            ? 'Lanjut'
+                            ? 'Lanjutkan'
                             : 'Mulai'}
                         </span>
                       </button>
@@ -2951,423 +2953,304 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       <button
                         type="button"
                         disabled={!activeSession.isTimerRunning && activeSession.timerSeconds === 0}
-                        onClick={() => {
-                          const nowMs = Date.now();
-                          const currProd = activeSession.productNama;
-                          const currState = activeSession.productStates?.[currProd];
-                          const stoppedFields = buildStopTimerFields(activeSession, nowMs);
-
-                          const updatedSnapshot: ProductPracticeState = {
-                            ...(currState || {
-                              stepChecklist: activeChecklist,
-                              knowledgeAnswers: activeSession.knowledgeAnswers,
-                              skorKnowledge: activeSession.skorKnowledge,
-                              suhuMinyakProbe: activeSession.suhuMinyakProbe,
-                              gramaturAktual: activeSession.gramaturAktual,
-                              catatanTrainer: activeSession.catatanTrainer,
-                            }),
-                            ...stoppedFields,
-                          };
-                          updateActiveSession({
-                            ...stoppedFields,
-                            productStates: {
-                              ...(activeSession.productStates || {}),
-                              [currProd]: updatedSnapshot,
-                            },
-                          });
-                          showToast(`Timer "${currProd}" selesai pada ${formatTime(stoppedFields.timerSeconds)}.`);
-                        }}
-                        className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
-                        title="Hentikan timer dan kunci durasi selesai"
+                        onClick={() => applyTimerAction('stop')}
+                        className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-35 disabled:cursor-not-allowed text-slate-800 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                        title="Hentikan timer dan kunci waktu akhir"
                       >
                         <Square size={11} className="fill-current" />
-                        <span>Selesai</span>
+                        <span>Stop</span>
                       </button>
+                    </div>
 
+                    {/* Quiet Quick-Adjust Row */}
+                    <div className="flex items-center justify-between gap-1 text-[11px] text-slate-500">
                       <button
                         type="button"
-                        onClick={() => {
-                          const nowMs = Date.now();
-                          const currProd = activeSession.productNama;
-                          const currState = activeSession.productStates?.[currProd];
-                          const adjusted = buildAdjustTimerFields(currentProductDef.stdDetik, false, nowMs);
-                          const updatedSnapshot: ProductPracticeState = {
-                            ...(currState || {
-                              stepChecklist: activeChecklist,
-                              knowledgeAnswers: activeSession.knowledgeAnswers,
-                              skorKnowledge: activeSession.skorKnowledge,
-                              suhuMinyakProbe: activeSession.suhuMinyakProbe,
-                              gramaturAktual: activeSession.gramaturAktual,
-                              catatanTrainer: activeSession.catatanTrainer,
-                            }),
-                            ...adjusted,
-                          };
-                          updateActiveSession({
-                            ...adjusted,
-                            productStates: {
-                              ...(activeSession.productStates || {}),
-                              [currProd]: updatedSnapshot,
-                            },
-                          });
-                        }}
-                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold transition-colors cursor-pointer"
-                        title="Set tepat target"
+                        onClick={() => applyTimerAction('target')}
+                        className="px-2 py-1 rounded-lg hover:bg-slate-100 hover:text-slate-900 font-semibold transition-colors cursor-pointer"
                       >
-                        Target ({(currentProductDef.stdDetik / 60).toFixed(1)}m)
+                        Pas Target
                       </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const nowMs = Date.now();
-                          const liveSec = resolveLiveElapsedSeconds(activeSession, nowMs);
-                          const newSec = Math.max(0, liveSec + 30);
-                          const adjusted = buildAdjustTimerFields(newSec, !!activeSession.isTimerRunning, nowMs);
-                          const currProd = activeSession.productNama;
-                          const currState = activeSession.productStates?.[currProd];
-                          const updatedSnapshot: ProductPracticeState = {
-                            ...(currState || {
-                              stepChecklist: activeChecklist,
-                              knowledgeAnswers: activeSession.knowledgeAnswers,
-                              skorKnowledge: activeSession.skorKnowledge,
-                              suhuMinyakProbe: activeSession.suhuMinyakProbe,
-                              gramaturAktual: activeSession.gramaturAktual,
-                              catatanTrainer: activeSession.catatanTrainer,
-                            }),
-                            ...adjusted,
-                          };
-                          updateActiveSession({
-                            ...adjusted,
-                            productStates: {
-                              ...(activeSession.productStates || {}),
-                              [currProd]: updatedSnapshot,
-                            },
-                          });
-                        }}
-                        className="px-2 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-800 text-xs font-mono font-bold transition-colors cursor-pointer"
-                      >
-                        +30s
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const nowMs = Date.now();
-                          const liveSec = resolveLiveElapsedSeconds(activeSession, nowMs);
-                          const newSec = Math.max(0, liveSec - 30);
-                          const adjusted = buildAdjustTimerFields(newSec, !!activeSession.isTimerRunning, nowMs);
-                          const currProd = activeSession.productNama;
-                          const currState = activeSession.productStates?.[currProd];
-                          const updatedSnapshot: ProductPracticeState = {
-                            ...(currState || {
-                              stepChecklist: activeChecklist,
-                              knowledgeAnswers: activeSession.knowledgeAnswers,
-                              skorKnowledge: activeSession.skorKnowledge,
-                              suhuMinyakProbe: activeSession.suhuMinyakProbe,
-                              gramaturAktual: activeSession.gramaturAktual,
-                              catatanTrainer: activeSession.catatanTrainer,
-                            }),
-                            ...adjusted,
-                          };
-                          updateActiveSession({
-                            ...adjusted,
-                            productStates: {
-                              ...(activeSession.productStates || {}),
-                              [currProd]: updatedSnapshot,
-                            },
-                          });
-                        }}
-                        className="px-2 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-800 text-xs font-mono font-bold transition-colors cursor-pointer"
-                      >
-                        -30s
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const nowMs = Date.now();
-                          const adjusted = buildAdjustTimerFields(0, false, nowMs);
-                          const currProd = activeSession.productNama;
-                          const currState = activeSession.productStates?.[currProd];
-                          const updatedSnapshot: ProductPracticeState = {
-                            ...(currState || {
-                              stepChecklist: activeChecklist,
-                              knowledgeAnswers: activeSession.knowledgeAnswers,
-                              skorKnowledge: activeSession.skorKnowledge,
-                              suhuMinyakProbe: activeSession.suhuMinyakProbe,
-                              gramaturAktual: activeSession.gramaturAktual,
-                              catatanTrainer: activeSession.catatanTrainer,
-                            }),
-                            ...adjusted,
-                          };
-                          updateActiveSession({
-                            ...adjusted,
-                            productStates: {
-                              ...(activeSession.productStates || {}),
-                              [currProd]: updatedSnapshot,
-                            },
-                          });
-                        }}
-                        className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 text-xs transition-colors cursor-pointer"
-                        title="Reset stopwatch ke 0"
-                      >
-                        <RotateCcw size={13} />
-                      </button>
+                      <div className="flex items-center gap-0.5">
+                        <button
+                          type="button"
+                          onClick={() => applyTimerAction('sub30')}
+                          className="px-2 py-1 rounded-lg hover:bg-slate-100 hover:text-slate-900 font-mono font-semibold transition-colors cursor-pointer"
+                        >
+                          -30d
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => applyTimerAction('add30')}
+                          className="px-2 py-1 rounded-lg hover:bg-slate-100 hover:text-slate-900 font-mono font-semibold transition-colors cursor-pointer"
+                        >
+                          +30d
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => applyTimerAction('reset')}
+                          className="px-2 py-1 rounded-lg hover:bg-slate-100 hover:text-slate-900 font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                          title="Reset stopwatch ke 00:00"
+                        >
+                          <RotateCcw size={11} />
+                          <span>Reset</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Info Produk Gabungan / Gramatur (Tanpa Penilaian Suhu Minyak) */}
+                  {/* Produk Gabungan Info (if applicable) */}
                   {currentProductDef.tipeProduk === 'gabungan' && currentProductDef.komponenProduk && currentProductDef.komponenProduk.length > 0 && (
-                    <div className="p-3 rounded-xl border border-amber-200 bg-amber-50/50 space-y-1.5 text-xs">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-amber-950 text-[11px] uppercase tracking-wider">
-                          Produk Gabungan ({currentProductDef.komponenProduk.length} Menu)
-                        </span>
-                        <span className="text-[10.5px] font-bold text-slate-700 font-mono">
-                          {currentProductDef.station}
-                        </span>
+                    <div className="p-3 rounded-xl border border-amber-200/80 bg-amber-50/50 text-xs space-y-0.5">
+                      <div className="text-[11px] font-bold text-amber-950">
+                        Paket Gabungan ({currentProductDef.komponenProduk.length} Menu)
                       </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {currentProductDef.komponenProduk.map((item) => (
-                          <span
-                            key={item}
-                            className="px-2 py-0.5 rounded-md bg-white border border-amber-200 text-[11px] font-semibold text-slate-800"
-                          >
-                            {item}
-                          </span>
-                        ))}
+                      <div className="text-[11px] text-slate-700 leading-relaxed">
+                        {currentProductDef.komponenProduk.join(' · ')}
                       </div>
                     </div>
                   )}
-                </div>
 
-                {/* LIVE COMPOSITE SCORING CARD */}
-                <div className="p-5 sm:p-6 rounded-2xl bg-[#181411] text-white shadow-md space-y-4 border border-neutral-800">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                    <div>
-                      <span className="text-[9.5px] font-bold text-slate-400 uppercase tracking-wider block">
-                        SKOR KOMPOSIT AKTIF
-                      </span>
-                      <span className="text-xs font-bold text-white">
-                        {activeSession.isManualName ? activeSession.manualNameInput : activeSession.namaKru}
-                      </span>
-                    </div>
-
-                    <div className={`px-2 py-0.5 rounded text-[11px] font-bold border flex items-center gap-1 ${
-                      calculatedScores.isKompetenMandiri
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                        : calculatedScores.isLulusKompeten
-                        ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
-                        : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                    }`}>
-                      {calculatedScores.isKompetenMandiri ? (
-                        <>
-                          <CheckCircle2 size={12} />
-                          <span>LULUS MAHIR (GRADE A)</span>
-                        </>
-                      ) : calculatedScores.isLulusKompeten ? (
-                        <>
-                          <CheckCircle2 size={12} />
-                          <span>LULUS KOMPETEN (≥70)</span>
-                        </>
-                      ) : (
-                        <>
-                          <AlertTriangle size={12} />
-                          <span>REMEDIAL (&lt;70)</span>
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between py-1 gap-3">
-                    <div>
-                      <div className="text-4xl font-black font-mono tabular-nums tracking-tight text-white">
-                        {calculatedScores.skorAkhir}
-                        <span className="text-sm font-normal text-slate-400 ml-1">/ 100</span>
-                      </div>
-                      <span className="text-[10.5px] text-slate-400">Standar Bobot 50/30/20 · KKM 70</span>
-                    </div>
-
-                    {/* 3-Pillar Breakdown (50 / 30 / 20) */}
-                    <div className="space-y-1 text-[11px] font-mono tabular-nums text-slate-300 text-right">
-                      <div>Prosedur (50%): <strong className="text-white">{calculatedScores.skorProsedur}</strong></div>
-                      <div>Waktu SOS (30%): <strong className="text-white">{calculatedScores.skorWaktu}</strong></div>
+                  {/* 2. CALM COMPACT SCORE SUMMARY (LIGHT SURFACE) */}
+                  <div className="pt-4 border-t border-slate-100 space-y-3">
+                    <div className="flex items-baseline justify-between gap-2">
                       <div>
-                        Knowledge (20%):{' '}
-                        <strong className={calculatedScores.knowledgeCappedByCritical ? 'text-amber-300' : 'text-white'}>
-                          {calculatedScores.skorKnowledge}
-                        </strong>
+                        <div className="text-[11px] font-medium text-slate-500">Skor Akhir · KKM 70</div>
+                        <div className="text-3xl font-black font-mono tabular-nums text-slate-900 mt-0.5 leading-none">
+                          {calculatedScores.skorAkhir}
+                          <span className="text-xs font-normal text-slate-400 ml-1">/ 100</span>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-
-                  {/* Titik Kritis Warning */}
-                  {calculatedScores.hasTitikKritisViolation && (
-                    <div className="p-2.5 rounded-lg bg-rose-950/70 border border-rose-800 text-rose-200 text-xs flex items-start gap-2">
-                      <ShieldAlert size={15} className="shrink-0 text-rose-400 mt-0.5" />
-                      <span>
-                        Pelanggaran Titik Kritis: Skor Prosedur &amp; Knowledge dibatasi maks. 60, Skor Akhir maks. 69 (Remedial otomatis).
+                      <span
+                        className={`text-xs font-bold inline-flex items-center gap-1 ${
+                          calculatedScores.isKompetenMandiri
+                            ? 'text-emerald-700'
+                            : calculatedScores.isLulusKompeten
+                            ? 'text-sky-700'
+                            : 'text-rose-700'
+                        }`}
+                      >
+                        {calculatedScores.isKompetenMandiri ? (
+                          <>
+                            <CheckCircle2 size={14} />
+                            <span>Lulus Mahir</span>
+                          </>
+                        ) : calculatedScores.isLulusKompeten ? (
+                          <>
+                            <CheckCircle2 size={14} />
+                            <span>Lulus Kompeten</span>
+                          </>
+                        ) : (
+                          <>
+                            <AlertTriangle size={14} />
+                            <span>Remedial</span>
+                          </>
+                        )}
                       </span>
                     </div>
-                  )}
+
+                    {/* Crisp 3-Column Breakdown */}
+                    <div className="grid grid-cols-3 gap-2 text-center">
+                      <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                        <div className="text-[10px] text-slate-500 font-medium">SOP 50%</div>
+                        <div className="text-sm font-bold font-mono tabular-nums text-slate-900 mt-0.5">
+                          {calculatedScores.skorProsedur}
+                        </div>
+                      </div>
+                      <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                        <div className="text-[10px] text-slate-500 font-medium">Waktu 30%</div>
+                        <div className="text-sm font-bold font-mono tabular-nums text-slate-900 mt-0.5">
+                          {calculatedScores.skorWaktu}
+                        </div>
+                      </div>
+                      <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                        <div className="text-[10px] text-slate-500 font-medium">Lisan 20%</div>
+                        <div className="text-sm font-bold font-mono tabular-nums text-slate-900 mt-0.5">
+                          {calculatedScores.skorKnowledge}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Titik Kritis Violation Notice (only when triggered) */}
+                    {calculatedScores.hasTitikKritisViolation && (
+                      <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2 leading-relaxed">
+                        <ShieldAlert size={15} className="shrink-0 text-rose-600 mt-0.5" />
+                        <span>
+                          Titik Kritis belum tercapai: skor akhir otomatis dibatasi maksimal 69 (Remedial).
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              {/* RIGHT COLUMN: SOP PROCEDURE CHECKLIST, KNOWLEDGE QUESTIONS & NOTES */}
-              <div className="lg:col-span-7 space-y-5">
-                {/* SOP CHECKLIST STEPS */}
-                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-xs text-slate-800">
-                        Langkah Prosedur SOP ({activeChecklist.length} Langkah)
+              {/* RIGHT ASSESSMENT COLUMN: 3 DIRECT, CALM SECTIONS */}
+              <div className="lg:col-span-8 space-y-4">
+                {/* SECTION 1: CHECKLIST LANGKAH SOP (50%) */}
+                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <div>
+                      <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                        1. Checklist Langkah SOP
                       </h3>
-                      <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-rose-50 text-[#96171B] border border-rose-200">
-                        {currentProductDef.nama}
-                      </span>
+                      <div className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
+                        <span className="font-mono tabular-nums font-semibold text-slate-700">
+                          {passedStepsCount}/{activeChecklist.length} sesuai
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>Ketuk langkah jika terlewat</span>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    {!allStepsChecked && (
                       <button
                         type="button"
                         onClick={() => {
                           const allChecked = activeChecklist.map(s => ({ ...s, tercapai: true }));
                           updateActiveSession({ stepChecklist: allChecked });
                         }}
-                        className="text-[10.5px] font-bold text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                        className="min-h-[34px] px-3 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
                       >
-                        ✓ Centang Semua
+                        Centang Semua
                       </button>
-                      <span className="text-slate-300">|</span>
-                      <span className="text-[10.5px] font-bold text-[#96171B] font-mono tabular-nums">
-                        Bobot: 50%
-                      </span>
-                    </div>
+                    )}
                   </div>
 
-                  {/* Scrollable Step Items Container */}
-                  <div className="max-h-[380px] overflow-y-auto pr-1 space-y-2">
+                  <div className="space-y-2">
                     {activeChecklist.map((step) => (
-                      <div
+                      <button
                         key={step.nomor}
+                        type="button"
                         onClick={() => handleToggleStep(step.nomor)}
-                        className={`min-h-[48px] p-3 rounded-xl border transition-all flex items-start gap-3 cursor-pointer ${
+                        className={`w-full text-left min-h-[50px] p-3.5 rounded-xl border transition-colors flex items-start gap-3 cursor-pointer ${
                           step.tercapai
-                            ? 'bg-white border-slate-200 hover:border-emerald-300'
-                            : 'bg-rose-50/50 border-rose-200'
+                            ? 'bg-white border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/20'
+                            : 'bg-rose-50/70 border-rose-200'
                         }`}
                       >
-                        <div className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                          step.tercapai
-                            ? 'bg-emerald-600 text-white border-emerald-600'
-                            : 'bg-white border-rose-300 text-transparent'
-                        }`}>
-                          <Check size={12} strokeWidth={3} />
+                        <div
+                          className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                            step.tercapai
+                              ? 'bg-emerald-600 text-white border-emerald-600'
+                              : 'bg-white border-rose-300 text-transparent'
+                          }`}
+                        >
+                          <Check size={13} strokeWidth={3} />
                         </div>
 
-                        <div className="flex-1 text-xs">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-slate-900 font-mono tabular-nums">#{step.nomor}</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 text-[11px]">
+                            <span className="font-semibold text-slate-500 font-mono tabular-nums">
+                              Langkah {step.nomor}
+                            </span>
                             {step.isKritis && (
-                              <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                                TITIK KRITIS
-                              </span>
+                              <>
+                                <span aria-hidden="true" className="text-slate-300">·</span>
+                                <span className="font-bold text-amber-800 inline-flex items-center gap-1">
+                                  <ShieldAlert size={11} />
+                                  <span>Titik Kritis</span>
+                                </span>
+                              </>
                             )}
                           </div>
-                          <p className={`mt-0.5 leading-relaxed text-xs ${
-                            step.tercapai ? 'text-slate-800' : 'text-rose-800 line-through'
-                          }`}>
+                          <p
+                            className={`mt-0.5 leading-relaxed text-[13px] ${
+                              step.tercapai ? 'text-slate-800 font-medium' : 'text-rose-900 line-through'
+                            }`}
+                          >
                             {step.langkah}
                           </p>
+                          {!step.tercapai && step.isKritis && (
+                            <div className="mt-1 text-[11px] font-semibold text-rose-700">
+                              Titik kritis terlewat — skor akhir otomatis dibatasi maksimal 69.
+                            </div>
+                          )}
                         </div>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>
 
-                {/* KNOWLEDGE SOP LISAN QUESTIONS (20% — TERIKAT PROSEDUR & TITIK KRITIS) */}
-                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                {/* SECTION 2: UJI LISAN KNOWLEDGE SOP (20%) */}
+                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
                     <div>
-                      <span className="font-bold text-slate-900 text-sm font-['Outfit'] block">
-                        Knowledge SOP Terikat Prosedur (Bobot: 20%)
-                      </span>
-                      <span className="text-[11px] text-slate-500">
-                        Tiap soal tersinkron ke langkah SOP produk; kegagalan titik kritis otomatis membatasi skor Knowledge ≤ 60.
-                      </span>
+                      <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                        2. Uji Lisan Knowledge SOP
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {passedKnowledgeCount}/{calculatedScores.linkedQuestions.length} paham · Tandai pemahaman peserta
+                      </p>
                     </div>
-                    <div className="text-right">
-                      <span className="text-sm font-mono tabular-nums font-bold text-[#96171B] block">
-                        {calculatedScores.skorKnowledge} / 100
-                      </span>
-                      {calculatedScores.knowledgeCappedByCritical && (
-                        <span className="text-[10px] font-semibold text-rose-700">
-                          Dibatasi ≤60 (awal {calculatedScores.skorKnowledgeAwal})
-                        </span>
-                      )}
-                    </div>
+                    {!allKnowledgePassed && (
+                      <button
+                        type="button"
+                        onClick={handleMarkAllKnowledgePassed}
+                        className="min-h-[34px] px-3 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        Paham Semua
+                      </button>
+                    )}
                   </div>
 
-                  <div className="space-y-2.5 pt-0.5">
+                  <div className="space-y-2.5">
                     {calculatedScores.linkedQuestions.map((lq) => {
                       const isPassed = activeSession.knowledgeAnswers[lq.index] ?? true;
                       return (
                         <div
                           key={lq.index}
-                          className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
+                          className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-start justify-between gap-3 transition-colors ${
                             lq.linkedStepFailed
                               ? 'border-rose-200 bg-rose-50/40'
-                              : 'border-slate-200 bg-slate-50/70'
+                              : 'border-slate-200 bg-slate-50/50'
                           }`}
                         >
                           <div className="flex-1 min-w-0 space-y-1">
-                            <div className="flex items-center gap-2 flex-wrap text-[10.5px]">
-                              {lq.linkedStepNomor !== null && (
-                                <span
-                                  className={`font-semibold ${
-                                    lq.linkedStepFailed
-                                      ? 'text-rose-700'
-                                      : lq.isLinkedKritis
-                                      ? 'text-amber-800'
-                                      : 'text-slate-500'
-                                  }`}
-                                >
-                                  Sinkron Langkah #{lq.linkedStepNomor}
-                                  {lq.isLinkedKritis ? ' · Titik Kritis' : ''}
-                                  {lq.linkedStepFailed ? ' · Belum Tercapai di Praktik' : ''}
-                                </span>
-                              )}
-                            </div>
-                            <span className="font-semibold text-slate-900 text-xs block leading-snug">
+                            {lq.linkedStepNomor !== null && (
+                              <div
+                                className={`text-[11px] font-medium ${
+                                  lq.linkedStepFailed
+                                    ? 'text-rose-700 font-semibold'
+                                    : lq.isLinkedKritis
+                                    ? 'text-amber-800'
+                                    : 'text-slate-500'
+                                }`}
+                              >
+                                Langkah #{lq.linkedStepNomor}
+                                {lq.isLinkedKritis ? ' · Titik Kritis' : ''}
+                                {lq.linkedStepFailed ? ' · Belum Tercapai di Praktik' : ''}
+                              </div>
+                            )}
+                            <div className="font-semibold text-slate-900 text-[13px] leading-snug">
                               {lq.index + 1}. {lq.tanya}
-                            </span>
-                            <span className="text-[11px] text-slate-600 block leading-snug">
-                              Kunci SOP: {lq.kunci}
-                            </span>
+                            </div>
+                            <div className="text-xs text-slate-600 leading-relaxed">
+                              <span className="font-semibold text-slate-700">Kunci:</span> {lq.kunci}
+                            </div>
                           </div>
 
                           <div className="flex items-center gap-1.5 shrink-0">
                             <button
                               type="button"
                               onClick={() => handleToggleKnowledgeQuestion(lq.index, true)}
-                              className={`min-h-[44px] sm:min-h-[34px] flex-1 sm:flex-none px-3.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+                              className={`min-h-[40px] flex-1 sm:flex-none px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                                 isPassed
-                                  ? 'bg-emerald-600 text-white shadow-2xs'
+                                  ? 'bg-emerald-600 text-white'
                                   : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
                               }`}
                             >
-                              ✓ Paham
+                              Paham
                             </button>
                             <button
                               type="button"
                               onClick={() => handleToggleKnowledgeQuestion(lq.index, false)}
-                              className={`min-h-[44px] sm:min-h-[34px] flex-1 sm:flex-none px-3.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+                              className={`min-h-[40px] flex-1 sm:flex-none px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                                 !isPassed
-                                  ? 'bg-rose-600 text-white shadow-2xs'
+                                  ? 'bg-rose-600 text-white'
                                   : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
                               }`}
                             >
-                              ✕ Belum
+                              Belum
                             </button>
                           </div>
                         </div>
@@ -3376,174 +3259,181 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   </div>
                 </div>
 
-                {/* CATATAN TRAINER: KEBERSIHAN, KERJASAMA & EVALUASI UMUM (NON-NILAI) */}
-                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4 text-xs">
-                  <div className="pb-2.5 border-b border-slate-100">
-                    <h3 className="font-['Outfit'] font-bold text-sm text-slate-900">
-                      Catatan Trainer
+                {/* SECTION 3: CATATAN EVALUASI MENU (OPSIONAL) */}
+                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                      3. Catatan Evaluasi <span className="text-xs font-normal text-slate-400">(Opsional)</span>
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Catatan kebersihan dan kerjasama hanya untuk pegangan trainer, tidak memengaruhi nilai akhir 50/30/20.
-                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSubTab('jobdesk')}
+                      className="text-xs font-semibold text-[#96171B] hover:underline cursor-pointer"
+                    >
+                      Catatan Trainer →
+                    </button>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                      <label className="font-semibold text-slate-700 text-xs block mb-1.5">
-                        Kebersihan Meja &amp; Alat (Opsional)
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={activeSession.catatanKebersihan || ''}
-                        onChange={(e) => updateActiveSession({ catatanKebersihan: e.target.value })}
-                        placeholder="Contoh: Meja rapi, alat masak bersih, seragam dan celemek lengkap..."
-                        className="w-full p-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#96171B] resize-y"
-                      />
-                    </div>
+                  <textarea
+                    value={activeSession.catatanTrainer || ''}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const pNotes = { ...(activeSession.productNotes || {}) };
+                      pNotes[activeSession.productNama] = val;
+                      updateActiveSession({
+                        catatanTrainer: val,
+                        productNotes: pNotes,
+                      });
+                    }}
+                    placeholder={`Tulis saran atau poin perbaikan untuk praktik ${currentProductDef.nama}...`}
+                    rows={3}
+                    className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B] resize-y leading-relaxed"
+                  />
 
-                    <div>
-                      <label className="font-semibold text-slate-700 text-xs block mb-1.5">
-                        Kerjasama Tim di {currentProductDef.station} (Opsional)
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={activeSession.catatanKerjasama || ''}
-                        onChange={(e) => updateActiveSession({ catatanKerjasama: e.target.value })}
-                        placeholder="Contoh: Kompak dengan rekan, saling bantu saat ramai, koordinasi lancar..."
-                        className="w-full p-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#96171B] resize-y"
+                  {/* Subtle Collapsible Toggle for Quick Inline Kebersihan/Kerjasama Note */}
+                  <div className="pt-1 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => setShowExtraObsNotes((prev) => !prev)}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 cursor-pointer py-1"
+                    >
+                      <ChevronDown
+                        size={14}
+                        className={`transition-transform duration-200 ${showExtraObsNotes || hasExtraNotes ? 'rotate-180' : ''}`}
                       />
-                    </div>
-                  </div>
+                      <span>Catatan tambahan kebersihan / kerjasama</span>
+                    </button>
 
-                  <div>
-                    <label className="font-semibold text-slate-700 text-xs block mb-1.5">
-                      Catatan Evaluasi Menu ({currentProductDef.nama})
-                    </label>
-                    <textarea
-                      value={activeSession.catatanTrainer || ''}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        const pNotes = { ...(activeSession.productNotes || {}) };
-                        pNotes[activeSession.productNama] = val;
-                        updateActiveSession({
-                          catatanTrainer: val,
-                          productNotes: pNotes,
-                        });
-                      }}
-                      placeholder={`Tulis saran atau catatan khusus untuk praktik ${currentProductDef.nama}...`}
-                      rows={2}
-                      className="w-full p-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#96171B] resize-y"
-                    />
+                    {(showExtraObsNotes || hasExtraNotes) && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2.5">
+                        <div>
+                          <label className="font-semibold text-slate-700 text-xs block mb-1">
+                            Kebersihan Meja &amp; Alat
+                          </label>
+                          <textarea
+                            rows={2}
+                            value={activeSession.catatanKebersihan || ''}
+                            onChange={(e) => updateActiveSession({ catatanKebersihan: e.target.value })}
+                            placeholder="Contoh: Meja bersih, peralatan langsung dirapikan..."
+                            className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#96171B] resize-y"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="font-semibold text-slate-700 text-xs block mb-1">
+                            Kerjasama di {currentProductDef.station}
+                          </label>
+                          <textarea
+                            rows={2}
+                            value={activeSession.catatanKerjasama || ''}
+                            onChange={(e) => updateActiveSession({ catatanKerjasama: e.target.value })}
+                            placeholder="Contoh: Koordinasi lancar dan saling bantu..."
+                            className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#96171B] resize-y"
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
-          )}
 
-          {/* DOCKED STICKY BOTTOM ACTION BAR (ERGONOMIC SINGLE-SCREEN SAVE) */}
-          {activeSession && (() => {
-            const queue = activeSession.productQueue && activeSession.productQueue.length > 0
-              ? activeSession.productQueue
-              : [activeSession.productNama];
-            const currentIdx = activeSession.currentProductIndex || 0;
-            const hasNext = (currentIdx + 1) < queue.length;
-            const effName = activeSession.isManualName
-              ? (activeSession.manualNameInput.trim() || 'Peserta')
-              : activeSession.namaKru;
-            const placement = getCandidatePlacement(effName);
+            {/* CLEAN STICKY SAVE BAR (NO DUPLICATE TIMER) */}
+            <div className="sticky bottom-16 md:bottom-3 z-30 bg-white/95 backdrop-blur-md border border-slate-200 py-2.5 px-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm rounded-2xl">
+              <div className="flex items-center gap-1.5 flex-wrap text-xs min-w-0">
+                <span className="font-bold text-slate-900 truncate max-w-[160px] sm:max-w-[200px]">
+                  {activeDisplayName}
+                </span>
+                <span className="text-slate-300" aria-hidden="true">·</span>
+                <span className="font-semibold text-slate-600 truncate max-w-[150px]">
+                  {currentProductDef.nama}
+                </span>
+                <span className="text-slate-300" aria-hidden="true">·</span>
+                <span
+                  className={`font-mono tabular-nums font-bold ${
+                    calculatedScores.isLulusKompeten ? 'text-emerald-700' : 'text-rose-700'
+                  }`}
+                >
+                  Skor {calculatedScores.skorAkhir}
+                </span>
+              </div>
 
-            return (
-              <div className="sticky bottom-16 md:bottom-2 z-30 bg-white/95 backdrop-blur-md border border-slate-200 py-3 px-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md rounded-2xl">
-                {/* Left: Summary of active evaluation */}
-                <div className="flex items-center gap-2 text-xs flex-wrap">
-                  <span className="font-bold text-slate-900">{effName}</span>
-                  <span className="text-slate-400">·</span>
-                  <span className="text-slate-600">{placement}</span>
-                  <span className="text-slate-400">·</span>
-                  <span className="font-bold text-[#96171B]">{currentProductDef.nama}</span>
-                  <span className="text-slate-400">·</span>
-                  <span className="font-mono tabular-nums font-bold text-slate-900">
-                    Skor {calculatedScores.skorAkhir} ({calculatedScores.statusKelulusan})
-                  </span>
-                </div>
-
-                {/* Right: Action Buttons */}
-                <div className="flex items-center gap-2 w-full sm:w-auto">
+              <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                {hasNext && (
                   <button
                     type="button"
                     onClick={handleSaveAssessment}
-                    className="min-h-[44px] sm:min-h-[38px] flex-1 sm:flex-none px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-xs transition-colors cursor-pointer"
-                    title="Simpan menu ini saja tanpa berpindah"
+                    className="min-h-[42px] sm:min-h-[40px] flex-1 sm:flex-none px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
+                    title="Simpan menu ini tanpa berpindah"
                   >
-                    Simpan Menu
+                    Simpan Saja
                   </button>
+                )}
 
-                  <button
-                    type="button"
-                    onClick={handleSaveAndAdvanceProduct}
-                    className="min-h-[44px] sm:min-h-[38px] flex-1 sm:flex-none px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <CheckCircle2 size={15} />
-                    <span>
-                      {hasNext ? 'Simpan & Lanjut' : 'Simpan & Selesai'}
-                    </span>
-                  </button>
+                <button
+                  type="button"
+                  onClick={hasNext ? handleSaveAndAdvanceProduct : handleSaveAssessment}
+                  className="min-h-[42px] sm:min-h-[40px] flex-1 sm:flex-none px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                >
+                  <CheckCircle2 size={15} />
+                  <span>{hasNext ? 'Simpan & Lanjut' : 'Simpan Penilaian'}</span>
+                </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const finalPenilai = isCustomPenilai ? (customPenilai.trim() || 'Haikal') : namaPenilai;
-                      const recordToExport: PenilaianPraktikOnboardingProduk = {
-                        id: `prak-${Date.now()}`,
-                        tanggal: tanggalUji,
-                        batch_id: selectedBatchId !== 'ALL' ? selectedBatchId : '',
-                        nama_batch: selectedBatchId !== 'ALL' ? (batches.find(b => b.id === selectedBatchId)?.nama_batch || '') : '',
-                        kode_outlet: activeSession.outletCode,
-                        kru_id: activeSession.isManualName ? `manual-${Date.now()}` : activeSession.kruId,
-                        nama_kru: effName,
-                        divisi: currentProductDef.divisi,
-                        day: activeSession.day,
-                        batch_name: activeSession.batch,
-                        station: currentProductDef.station,
-                        station_label: currentProductDef.station,
-                        produk_nama: activeSession.productNama,
-                        tipe_produk: currentProductDef.tipeProduk || 'satuan',
-                        produk_gabungan_items: currentProductDef.komponenProduk,
-                        waktu_detik: resolveLiveElapsedSeconds(activeSession),
-                        target_detik: currentProductDef.stdDetik,
-                        suhu_minyak_aktual: 0,
-                        gramatur_aktual: currentProductDef.requiresGramatur ? activeSession.gramaturAktual : 0,
-                        skor_prosedur: calculatedScores.skorProsedur,
-                        skor_waktu: calculatedScores.skorWaktu,
-                        skor_knowledge: calculatedScores.skorKnowledge,
-                        skor_akhir: calculatedScores.skorAkhir,
-                        status: calculatedScores.statusKelulusan,
-                        gagal_titik_kritis: calculatedScores.hasTitikKritisViolation,
-                        titik_kritis_gagal_detail: calculatedScores.failedCriticalPoints,
-                        penilai_nama: finalPenilai,
-                        catatan: activeSession.catatanTrainer || (calculatedScores.isKompetenMandiri ? 'Praktik sangat rapi dan sesuai SOP.' : 'Dibutuhkan pendampingan lanjutan.'),
-                        catatan_kebersihan: activeSession.catatanKebersihan || undefined,
-                        catatan_kerjasama: activeSession.catatanKerjasama || undefined,
-                        checklist_langkah: (activeChecklist || []).map(s => ({
-                          nomor: s.nomor,
-                          langkah: s.langkah,
-                          tercapai: !!s.tercapai,
-                        })),
-                        created_at: new Date().toISOString(),
-                      };
-                      exportPenilaianPraktikProdukPDF(recordToExport);
-                    }}
-                    className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
-                    title="Unduh PDF Lembar Evaluasi Resmi"
-                  >
-                    <Download size={15} />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const finalPenilai = isCustomPenilai ? (customPenilai.trim() || 'Haikal') : namaPenilai;
+                    const recordToExport: PenilaianPraktikOnboardingProduk = {
+                      id: `prak-${Date.now()}`,
+                      tanggal: tanggalUji,
+                      batch_id: selectedBatchId !== 'ALL' ? selectedBatchId : '',
+                      nama_batch: selectedBatchId !== 'ALL' ? (batches.find(b => b.id === selectedBatchId)?.nama_batch || '') : '',
+                      kode_outlet: activeSession.outletCode,
+                      kru_id: activeSession.isManualName ? `manual-${Date.now()}` : activeSession.kruId,
+                      nama_kru: activeDisplayName,
+                      divisi: currentProductDef.divisi,
+                      day: activeSession.day,
+                      batch_name: activeSession.batch,
+                      station: currentProductDef.station,
+                      station_label: currentProductDef.station,
+                      produk_nama: activeSession.productNama,
+                      tipe_produk: currentProductDef.tipeProduk || 'satuan',
+                      produk_gabungan_items: currentProductDef.komponenProduk,
+                      waktu_detik: resolveLiveElapsedSeconds(activeSession),
+                      target_detik: currentProductDef.stdDetik,
+                      suhu_minyak_aktual: 0,
+                      gramatur_aktual: currentProductDef.requiresGramatur ? activeSession.gramaturAktual : 0,
+                      skor_prosedur: calculatedScores.skorProsedur,
+                      skor_waktu: calculatedScores.skorWaktu,
+                      skor_knowledge: calculatedScores.skorKnowledge,
+                      skor_akhir: calculatedScores.skorAkhir,
+                      status: calculatedScores.statusKelulusan,
+                      gagal_titik_kritis: calculatedScores.hasTitikKritisViolation,
+                      titik_kritis_gagal_detail: calculatedScores.failedCriticalPoints,
+                      penilai_nama: finalPenilai,
+                      catatan: activeSession.catatanTrainer || (calculatedScores.isKompetenMandiri ? 'Praktik sangat rapi dan sesuai SOP.' : 'Dibutuhkan pendampingan lanjutan.'),
+                      catatan_kebersihan: activeSession.catatanKebersihan || undefined,
+                      catatan_kerjasama: activeSession.catatanKerjasama || undefined,
+                      checklist_langkah: (activeChecklist || []).map(s => ({
+                        nomor: s.nomor,
+                        langkah: s.langkah,
+                        tercapai: !!s.tercapai,
+                      })),
+                      created_at: new Date().toISOString(),
+                    };
+                    exportPenilaianPraktikProdukPDF(recordToExport);
+                  }}
+                  className="min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer inline-flex items-center justify-center"
+                  title="Unduh PDF Lembar Evaluasi Resmi"
+                  aria-label="Unduh PDF Lembar Evaluasi"
+                >
+                  <Download size={15} />
+                </button>
               </div>
-            );
-          })()}
-        </div>
-      )}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* ===================================================================
           SUB-TAB 2: REKAPITULASI NILAI PRAKTIK ONBOARDING (50/30/20 + CATATAN TRAINER)

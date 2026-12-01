@@ -6,10 +6,12 @@ import {
 import { CrewTrainingMonitoringView } from './CrewTrainingMonitoringView';
 import { ProgramOJT30HariView } from './ProgramOJT30HariView';
 import { OnboardingActivityLogView } from './OnboardingActivityLogView';
+import { NewCrewTrainingEffectivenessView } from './NewCrewTrainingEffectivenessView';
 import { PageHeaderBanner } from '../PageHeaderBanner';
 
 export type TrainingOJTSubTab =
   | 'monitoring'
+  | 'efektivitas'
   | 'panduan'
   | 'logbook';
 
@@ -32,13 +34,18 @@ export const UnifiedTrainingOJTView: React.FC<UnifiedTrainingOJTViewProps> = ({
       <PageHeaderBanner
         category="MONITORING TRAINING & OJT"
         title="Pusat Pemantauan OJT 30 Hari Kru Outlet"
-        description="Monitoring terpadu evaluasi harian kru OJT (H1-H45), tracking kepatuhan standar SOP stasiun kerja, dan rekam logbook audit supervisi operasional outlet."
+        description="Monitoring terpadu evaluasi harian kru OJT (H1-H45), pengukuran efektivitas training kru baru, tracking kepatuhan standar SOP stasiun kerja, dan rekam logbook audit supervisi outlet."
         icon={<CalendarCheck size={22} />}
         tabs={[
           {
             id: 'monitoring',
             label: 'Matriks Monitoring OJT (H1 - H45)',
             icon: Users,
+          },
+          {
+            id: 'efektivitas',
+            label: 'Efektivitas Training Kru Baru',
+            icon: TrendingUp,
           },
           {
             id: 'panduan',
@@ -63,14 +70,22 @@ export const UnifiedTrainingOJTView: React.FC<UnifiedTrainingOJTViewProps> = ({
         />
       )}
 
-      {/* Tab 2: Panduan & Peta Kepatuhan SOP Harian */}
+      {/* Tab 2: Efektivitas Training Kru Baru (Kirkpatrick L1-L4 & Pre/Post) */}
+      {activeTab === 'efektivitas' && (
+        <NewCrewTrainingEffectivenessView
+          selectedOutletCode={selectedOutletCode}
+          onOpenRaporKru={onOpenRaporKru}
+        />
+      )}
+
+      {/* Tab 3: Panduan & Peta Kepatuhan SOP Harian */}
       {activeTab === 'panduan' && (
         <ProgramOJT30HariView
           selectedOutletCode={selectedOutletCode}
         />
       )}
 
-      {/* Tab 3: Logbook Aktivitas & Audit Lapangan */}
+      {/* Tab 4: Logbook Aktivitas & Audit Lapangan */}
       {activeTab === 'logbook' && (
         <OnboardingActivityLogView
           selectedOutletCode={selectedOutletCode}

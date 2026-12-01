@@ -488,6 +488,46 @@ const INITIAL_OUTLETS: Outlet[] = [
     created_at: '2026-11-23T08:00:00.000Z',
   },
   {
+    id: 'out-plr01',
+    nama_outlet: 'Hara Chicken Pleret',
+    kode_outlet: 'HC-PLR01',
+    alamat: 'Jl. Pleret, Bantul, Yogyakarta',
+    kepala_outlet: '',
+    area_supervisor: '',
+    status_aktif: 'Aktif',
+    created_at: '2026-11-30T08:00:00.000Z',
+  },
+  {
+    id: 'out-jkl13',
+    nama_outlet: 'Hara Chicken Jakal 13',
+    kode_outlet: 'HC-JKL13',
+    alamat: 'Jl. Kaliurang Km 13, Sleman, Yogyakarta',
+    kepala_outlet: '',
+    area_supervisor: '',
+    status_aktif: 'Aktif',
+    created_at: '2026-11-30T08:00:00.000Z',
+  },
+  {
+    id: 'out-cbg01',
+    nama_outlet: 'Hara Chicken Cebongan',
+    kode_outlet: 'HC-CBG01',
+    alamat: 'Cebongan, Mlati, Sleman, Yogyakarta',
+    kepala_outlet: '',
+    area_supervisor: '',
+    status_aktif: 'Aktif',
+    created_at: '2026-11-30T08:00:00.000Z',
+  },
+  {
+    id: 'out-nlg01',
+    nama_outlet: 'Hara Chicken Nologaten',
+    kode_outlet: 'HC-NLG01',
+    alamat: 'Nologaten, Caturtunggal, Depok, Sleman, Yogyakarta',
+    kepala_outlet: '',
+    area_supervisor: '',
+    status_aktif: 'Aktif',
+    created_at: '2026-11-30T08:00:00.000Z',
+  },
+  {
     id: 'out-pool01',
     nama_outlet: 'Crew Support Mobile Outlet (Tim Pooling)',
     kode_outlet: 'HC-POOL01',
@@ -1575,6 +1615,163 @@ const INITIAL_KRU: Kru[] = [
     status_aktif: 'Aktif',
     catatan: 'Peserta 13 - Batch 24-25 Nov 2026 - SPV Area',
     created_at: '2026-11-23T08:00:00.000Z',
+  },
+  // BATCH ONBOARDING TC 1 - 2 DESEMBER 2026 (12 PESERTA)
+  {
+    id: 'kru-ob-1201-01',
+    nama_kru: 'Fajar Rizki Andika',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-PLR01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Pleret',
+    tanggal_masuk: '2026-12-01',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 1 - Batch 1-2 Des 2026 - Penempatan: Pleret',
+    created_at: '2026-11-30T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1201-02',
+    nama_kru: 'Azzahra Alya Putri Roccillia',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-PTP01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Patangpuluhan',
+    tanggal_masuk: '2026-12-01',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 2 - Batch 1-2 Des 2026 - Penempatan: Patangpuluhan',
+    created_at: '2026-11-30T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1201-03',
+    nama_kru: 'Rizal Egi Prayogo',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-MGL01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Magelang Tidar',
+    tanggal_masuk: '2026-12-01',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 3 - Batch 1-2 Des 2026 - Penempatan: Magelang Tidar',
+    created_at: '2026-11-30T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1201-04',
+    nama_kru: 'Lista Rodhatul Janah',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-PLG01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Palagan',
+    tanggal_masuk: '2026-12-01',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 4 - Batch 1-2 Des 2026 - Penempatan: Palagan',
+    created_at: '2026-11-30T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1201-05',
+    nama_kru: 'Ari Suci Wulandari',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-JKL13',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Jakal 13',
+    tanggal_masuk: '2026-12-01',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 5 - Batch 1-2 Des 2026 - Penempatan: Jakal 13',
+    created_at: '2026-11-30T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1201-06',
+    nama_kru: 'Irsyad Aditya',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-CBG01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Cebongan',
+    tanggal_masuk: '2026-12-01',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 6 - Batch 1-2 Des 2026 - Penempatan: Cebongan',
+    created_at: '2026-11-30T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1201-07',
+    nama_kru: 'Yuliana Rizka Andini',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-GLG01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Glagahsari',
+    tanggal_masuk: '2026-12-01',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 7 - Batch 1-2 Des 2026 - Penempatan: Glagahsari',
+    created_at: '2026-11-30T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1201-08',
+    nama_kru: 'Bima Aditia',
+    jabatan: 'Crew Support Mobile Outlet (Tim Pooling)',
+    divisi: 'Helper',
+    kode_outlet: 'HC-POOL01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Crew Support Mobile Outlet (Tim Pooling)',
+    tanggal_masuk: '2026-12-01',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 8 - Batch 1-2 Des 2026 - Crew Support Mobile Outlet (Tim Pooling)',
+    created_at: '2026-11-30T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1201-09',
+    nama_kru: 'Siti Astuti',
+    jabatan: 'Crew Support Mobile Outlet (Tim Pooling)',
+    divisi: 'Helper',
+    kode_outlet: 'HC-POOL01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Crew Support Mobile Outlet (Tim Pooling)',
+    tanggal_masuk: '2026-12-01',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 9 - Batch 1-2 Des 2026 - Crew Support Mobile Outlet (Tim Pooling)',
+    created_at: '2026-11-30T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1201-10',
+    nama_kru: 'Mustaqim Sirohul Aziz',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-WTJ01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Wates Sutijab',
+    tanggal_masuk: '2026-12-01',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 10 - Batch 1-2 Des 2026 - Penempatan: Wates Sutijab',
+    created_at: '2026-11-30T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1201-11',
+    nama_kru: 'Fahdli Apriyanto',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-NLG01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Nologaten',
+    tanggal_masuk: '2026-12-01',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 11 - Batch 1-2 Des 2026 - Penempatan: Nologaten',
+    created_at: '2026-11-30T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1201-12',
+    nama_kru: 'Aditya Anggara Putra',
+    jabatan: 'Kru Kitchen (Onboarding TC)',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-PRB01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Prambanan',
+    tanggal_masuk: '2026-12-01',
+    status_aktif: 'Aktif',
+    catatan: 'Peserta 12 - Batch 1-2 Des 2026 - Penempatan: Prambanan',
+    created_at: '2026-11-30T08:00:00.000Z',
   },
 ];
 
@@ -3253,7 +3450,7 @@ class StorageDatabase {
       }
       // Jalankan migrasi seed bawaan HANYA SEKALI per browser agar penambahan/pengeditan/penghapusan
       // data (akun baru, outlet, kru, batch, penilaian sikap) TIDAK pernah ditimpa ulang saat reload!
-      const seedSyncFlag = 'hara_seed_sync_v2026_11_25_done';
+      const seedSyncFlag = 'hara_seed_sync_v2026_12_01_done';
       if (!localStorage.getItem(seedSyncFlag)) {
         const storedAppUsers = localStorage.getItem(STORAGE_KEYS.APP_USERS);
         if (storedAppUsers) {
@@ -3381,14 +3578,19 @@ class StorageDatabase {
         localStorage.setItem(seedSyncFlag, 'done');
       }
 
-      // Migrate default active batch to Batch 24-25 Nov 2026 once
-      const batch24Flag = 'hara_default_batch_2026_11_24_v1';
-      if (!localStorage.getItem(batch24Flag)) {
+      // Migrate default active batch to Batch 1-2 Des 2026 once
+      const batchDec01Flag = 'hara_default_batch_2026_12_01_v1';
+      if (!localStorage.getItem(batchDec01Flag)) {
         const curSel = localStorage.getItem('hara_onboarding_selected_batch_id');
-        if (!curSel || curSel === 'batch-ob-2026-11-17' || curSel === 'batch-ob-2026-10-30') {
-          localStorage.setItem('hara_onboarding_selected_batch_id', 'batch-ob-2026-11-24');
+        if (
+          !curSel ||
+          curSel === 'batch-ob-2026-11-24' ||
+          curSel === 'batch-ob-2026-11-17' ||
+          curSel === 'batch-ob-2026-10-30'
+        ) {
+          localStorage.setItem('hara_onboarding_selected_batch_id', 'batch-ob-2026-12-01');
         }
-        localStorage.setItem(batch24Flag, 'done');
+        localStorage.setItem(batchDec01Flag, 'done');
       }
 
       // Sanitize active assessment sessions draft in localStorage if it contains "Ridha"
