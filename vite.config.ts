@@ -8,6 +8,7 @@ import {
   seedSupabaseMasterDataIfEmpty,
   handleHealth,
   handleDbStatus,
+  handleDbVersion,
   handleDbInit,
   handleDbConfig,
   handleDbSync,
@@ -57,6 +58,7 @@ function haraSupabaseBackendPlugin(): Plugin {
 
         if (urlPath === '/api/health' && req.method === 'GET') return handleHealth(req, res);
         if (urlPath === '/api/db/status' && req.method === 'GET') return handleDbStatus(req, res);
+        if (urlPath === '/api/db/version' && req.method === 'GET') return handleDbVersion(req, res);
         if (urlPath === '/api/db/init' && req.method === 'GET') return handleDbInit(req, res);
         if (urlPath === '/api/db/config' && req.method === 'POST') return handleDbConfig(req, res);
         if (urlPath === '/api/db/sync' && req.method === 'POST') return handleDbSync(req, res);

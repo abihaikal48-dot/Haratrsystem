@@ -4,10 +4,10 @@ import crypto from 'crypto';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { GoogleGenAI } from '@google/genai';
 
-export const DEFAULT_SUPABASE_URL = 'https://bjkbvlpaaeekdqqlxavq.supabase.co';
-export const DEFAULT_SUPABASE_KEY = 'sb_publishable_0WCq2C1TbRnvmQAPtfKBOA_AlDQlkYf';
+export const DEFAULT_SUPABASE_URL = '';
+export const DEFAULT_SUPABASE_KEY = '';
 export const DEFAULT_GOOGLE_SHEETS_WEBHOOK =
-  'https://script.google.com/macros/s/AKfycbyOdNACeBvN7gDxGPV0THoUDyYxTbr9CYm7aI8BtRAd4dV_Dz0gFmV4fjoEJDjkWWfPFg/exec';
+  process.env.GOOGLE_SHEETS_WEBHOOK_URL || '';
 
 export const MASTER_STAFF_REGISTRY = [
   {
@@ -68,7 +68,43 @@ let cachedAdminSupabase: SupabaseClient | null = null;
 let cachedAdminSig = '';
 let inMemoryFallbackStore: Record<string, any[]> = {};
 
+let serverStoreRevision = 1;
+const serverTableRevisions: Record<string, number> = {};
+let hasLoadedCloudInit = false;
+let lastCloudInitAt = 0;
+
+function bumpStoreRevision(tableName?: string) {
+  serverStoreRevision += 1;
+  if (tableName) {
+    serverTableRevisions[tableName] = serverStoreRevision;
+  }
+}
+
+export function resetServerSupabaseClients() {
+  cachedSupabase = null;
+  cachedSupabaseSig = '';
+  cachedAdminSupabase = null;
+  cachedAdminSig = '';
+  hasLoadedCloudInit = false;
+  lastCloudInitAt = 0;
+}
+
 export function getServerSupabaseConfig() {
+  try {
+    const store = readServerStore();
+    const runtimeCfg = store?._supabase_config;
+    if (runtimeCfg && typeof runtimeCfg === 'object') {
+      if (runtimeCfg.disconnected === true) {
+        return { url: '', key: '', publicAnonKey: '', hasServiceRole: false, isCustomRuntime: true };
+      }
+      const rtUrl = String(runtimeCfg.url || '').trim();
+      const rtKey = String(runtimeCfg.anonKey || '').trim();
+      if (rtUrl.startsWith('http') && rtKey.length >= 20) {
+        return { url: rtUrl, key: rtKey, publicAnonKey: rtKey, hasServiceRole: false, isCustomRuntime: true };
+      }
+    }
+  } catch {}
+
   const url = (
     process.env.SUPABASE_URL ||
     process.env.VITE_SUPABASE_URL ||
@@ -77,7 +113,7 @@ export function getServerSupabaseConfig() {
   const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || '').trim();
   const anonKey = (process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY).trim();
   const key = serviceKey || anonKey;
-  return { url, key, hasServiceRole: Boolean(serviceKey) };
+  return { url, key, publicAnonKey: anonKey, hasServiceRole: Boolean(serviceKey), isCustomRuntime: false };
 }
 
 export function getServerSupabase(): SupabaseClient | null {
@@ -1710,6 +1746,7 @@ export async function handleAuthChangePassword(req: any, res: any) {
 
 const ALLOWED_USER_ROLES = new Set([
   'Admin',
+  'Onboarding',
   'Trainer',
   'RnD',
   'Area Supervisor',
@@ -1722,16 +1759,14 @@ async function persistSanitizedUsersToStore(supabase: SupabaseClient, safeUsers:
   const cleanList = safeUsers.map((u) => stripUserSecrets(u));
   try {
     await supabase.from('app_store').upsert(
-      [
-        { key: 'app_users', value: cleanList, updated_at: nowIso },
-        { key: 'sync_app_users', value: cleanList, updated_at: nowIso },
-      ],
+      { key: 'app_users', value: cleanList, updated_at: nowIso },
       { onConflict: 'key' }
     );
   } catch {}
   const store = readServerStore();
   store.app_users = cleanList;
   writeServerStore(store);
+  bumpStoreRevision('app_users');
   return cleanList;
 }
 
@@ -2063,23 +2098,42 @@ function mergeArraysById(existingList: any[], incomingList: any[]) {
   return Array.from(map.values());
 }
 
-export async function handleDbInit(_req: any, res: any) {
+export async function handleDbVersion(_req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const { url: cfgUrl } = getServerSupabaseConfig();
+  return sendJson(res, 200, {
+    success: true,
+    revision: serverStoreRevision,
+    tableRevisions: serverTableRevisions,
+    supabaseConfigured: Boolean(cfgUrl),
+    timestamp: new Date().toISOString(),
+  });
+}
+
+export async function handleDbInit(req: any, res: any) {
   res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader?.('Pragma', 'no-cache');
   res.setHeader?.('Expires', '0');
 
   try {
+    const parsedUrl = new URL(String(req?.url || '/api/db/init'), 'http://localhost');
+    const forceRefresh = parsedUrl.searchParams.get('refresh') === '1';
+    const requestedTablesParam = (parsedUrl.searchParams.get('tables') || '').trim();
+    const requestedTables = requestedTablesParam
+      ? requestedTablesParam.split(',').map((t) => t.trim()).filter(Boolean)
+      : null;
+
     if (!hasBootstrappedServer) {
       await seedSupabaseMasterDataIfEmpty().catch(() => {});
     }
     const store = readServerStore();
     const supabase = getServerSupabase();
-    const { url: cfgUrl } = getServerSupabaseConfig();
-    const publicAnonKey = (process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY).trim();
-    let supabaseReadOk = false;
+    const { url: cfgUrl, publicAnonKey } = getServerSupabaseConfig();
+    const cacheAgeMs = Date.now() - lastCloudInitAt;
+    const shouldFetchCloud = Boolean(supabase) && (forceRefresh || !hasLoadedCloudInit || cacheAgeMs > 5 * 60 * 1000);
+    let supabaseReadOk = Boolean(supabase && hasLoadedCloudInit);
 
-    if (supabase) {
-      // 1. Read app_store and pick the freshest authoritative snapshot per canonical key (between key & sync_key)
+    if (supabase && shouldFetchCloud) {
       const freshestMap = new Map<string, { value: any; updatedAt: number; isCanonical: boolean }>();
       try {
         const { data: appData, error: appErr } = await supabase.from('app_store').select('*');
@@ -2096,7 +2150,6 @@ export async function handleDbInit(_req: any, res: any) {
             const ts = row.updated_at ? new Date(row.updated_at).getTime() : 0;
             const prev = freshestMap.get(cleanKey);
 
-            // Pick strictly newer timestamp; on equal timestamp, prefer canonical key
             if (
               !prev ||
               ts > prev.updatedAt ||
@@ -2106,7 +2159,6 @@ export async function handleDbInit(_req: any, res: any) {
             }
           }
 
-          // Apply authoritative cloud snapshots directly (including empty arrays so deletes propagate cleanly)
           for (const [cleanKey, entry] of freshestMap.entries()) {
             if (cleanKey === 'app_users') continue;
             store[cleanKey] = entry.value;
@@ -2114,7 +2166,6 @@ export async function handleDbInit(_req: any, res: any) {
         }
       } catch {}
 
-      // 2. Load merged authoritative accounts (combines public.app_users + RLS fallback app_store minus deletions)
       try {
         const mergedAccounts = await loadMergedCloudAccounts(supabase);
         if (mergedAccounts.users.length > 0) {
@@ -2123,36 +2174,27 @@ export async function handleDbInit(_req: any, res: any) {
         }
       } catch {}
 
-      // 3. Pull structured SQL tables (reconcile direct edits in Supabase Table Editor)
+      // Only fall back to structured SQL tables if app_store had no snapshot for that table
       for (const table of ALL_MANAGED_TABLES) {
         if (table === 'settings' || table === 'app_users' || !STRUCTURED_SQL_TABLES.has(table)) continue;
+        if (freshestMap.has(table)) continue;
         try {
           const { data, error } = await supabase.from(table).select('*').limit(1000);
-          if (!error && Array.isArray(data)) {
+          if (!error && Array.isArray(data) && data.length > 0) {
             supabaseReadOk = true;
-            const hydratedRows = data.map((r: any) =>
+            store[table] = data.map((r: any) =>
               r?.raw_data && typeof r.raw_data === 'object' ? { ...r.raw_data, ...r } : r
             );
-            const snapshot = freshestMap.get(table);
-            if (!snapshot) {
-              if (hydratedRows.length > 0) {
-                store[table] = hydratedRows;
-              }
-            } else if (hydratedRows.length > 0) {
-              const newerStructured = hydratedRows.filter((r: any) => {
-                const rTs = new Date(r.updated_at || r.created_at || 0).getTime();
-                return rTs > snapshot.updatedAt + 1500;
-              });
-              if (newerStructured.length > 0) {
-                store[table] = mergeArraysById(store[table] || [], newerStructured);
-              }
-            }
           }
         } catch {}
       }
+
+      if (supabaseReadOk) {
+        hasLoadedCloudInit = true;
+        lastCloudInitAt = Date.now();
+      }
     }
 
-    // Never leak internal credential/tombstone keys into client init payload
     delete store.app_users_credentials;
     delete store.app_users_deleted_ids;
 
@@ -2171,7 +2213,9 @@ export async function handleDbInit(_req: any, res: any) {
       });
     }
 
-    writeServerStore(store);
+    if (shouldFetchCloud) {
+      writeServerStore(store);
+    }
 
     const sheetsWebhook =
       process.env.GOOGLE_SHEETS_WEBHOOK_URL ||
@@ -2179,9 +2223,21 @@ export async function handleDbInit(_req: any, res: any) {
       store.settings?.[0]?.google_sheets_webhook_url ||
       DEFAULT_GOOGLE_SHEETS_WEBHOOK;
 
+    let responseData: Record<string, any> = store;
+    if (requestedTables && requestedTables.length > 0) {
+      responseData = {};
+      for (const tbl of requestedTables) {
+        if (store[tbl] !== undefined) {
+          responseData[tbl] = store[tbl];
+        }
+      }
+    }
+
     return sendJson(res, 200, {
       success: true,
-      data: store,
+      revision: serverStoreRevision,
+      tableRevisions: serverTableRevisions,
+      data: responseData,
       supabaseConfig: cfgUrl && publicAnonKey ? { url: cfgUrl, anonKey: publicAnonKey } : null,
       supabaseConnected: Boolean(supabase && supabaseReadOk),
       googleSheetsWebhookUrl: sheetsWebhook,
@@ -2305,11 +2361,36 @@ export async function handleDbAutoProvision(req: any, res: any) {
 export async function handleDbConfig(req: any, res: any) {
   try {
     const body = await parseRequestBody(req);
-    const { url, anonKey, googleSheetsWebhookUrl, webhookUrl } = body || {};
+    const { url, anonKey, disconnect, googleSheetsWebhookUrl, webhookUrl } = body || {};
     const store = readServerStore();
-    if (url || anonKey) {
-      store._supabase_config = { url, anonKey };
+
+    if (disconnect === true) {
+      store._supabase_config = { disconnected: true };
+      writeServerStore(store);
+      resetServerSupabaseClients();
+      bumpStoreRevision();
+      return sendJson(res, 200, {
+        success: true,
+        message: 'Koneksi Supabase server berhasil diputus.',
+        supabaseConfig: null,
+      });
     }
+
+    if (url && anonKey) {
+      const cleanUrl = String(url).trim();
+      const cleanKey = String(anonKey).trim();
+      if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
+        return sendJson(res, 400, { success: false, message: 'Project URL harus diawali dengan https://' });
+      }
+      if (cleanKey.length < 20) {
+        return sendJson(res, 400, { success: false, message: 'Anon Key Supabase tidak valid.' });
+      }
+      store._supabase_config = { url: cleanUrl, anonKey: cleanKey, disconnected: false };
+      writeServerStore(store);
+      resetServerSupabaseClients();
+      bumpStoreRevision();
+    }
+
     const targetWebhook = googleSheetsWebhookUrl || webhookUrl;
     if (targetWebhook) {
       store._google_sheet_webhook = String(targetWebhook).trim();
@@ -2325,11 +2406,15 @@ export async function handleDbConfig(req: any, res: any) {
           .upsert({ key: 'settings', value: store.settings, updated_at: new Date().toISOString() }, { onConflict: 'key' })
           .then(() => {}, () => {});
       }
+      writeServerStore(store);
+      bumpStoreRevision('settings');
     }
-    writeServerStore(store);
+
+    const activeCfg = getServerSupabaseConfig();
     return sendJson(res, 200, {
       success: true,
-      message: 'Konfigurasi Supabase & Webhook Google Sheets berhasil disimpan terpusat di server.',
+      message: 'Konfigurasi Supabase & Webhook berhasil disimpan terpusat di server.',
+      supabaseConfig: activeCfg.url ? { url: activeCfg.url, anonKey: activeCfg.publicAnonKey } : null,
       googleSheetsWebhookUrl: store._google_sheet_webhook || DEFAULT_GOOGLE_SHEETS_WEBHOOK,
     });
   } catch (err: any) {
@@ -2347,27 +2432,6 @@ export async function handleDbSync(req: any, res: any) {
 
     const supabase = getServerSupabase();
     const currentStore = readServerStore();
-
-    // Always pull the latest cloud snapshot for this table first so edits from haratrsystem.site aren't clobbered
-    if (supabase) {
-      try {
-        const { data: existingRows } = await supabase
-          .from('app_store')
-          .select('key, value, updated_at')
-          .in('key', [table, `sync_${table}`]);
-        if (Array.isArray(existingRows) && existingRows.length > 0) {
-          existingRows.sort((a: any, b: any) => {
-            const ta = a.updated_at ? new Date(a.updated_at).getTime() : 0;
-            const tb = b.updated_at ? new Date(b.updated_at).getTime() : 0;
-            if (tb !== ta) return tb - ta;
-            return a.key === table ? -1 : 1;
-          });
-          if (Array.isArray(existingRows[0]?.value)) {
-            currentStore[table] = existingRows[0].value;
-          }
-        }
-      } catch {}
-    }
 
     if (!Array.isArray(currentStore[table])) {
       currentStore[table] = [];
@@ -2395,10 +2459,7 @@ export async function handleDbSync(req: any, res: any) {
         try {
           const nowIso = new Date().toISOString();
           await supabase.from('app_store').upsert(
-            [
-              { key: table, value: currentStore[table], updated_at: nowIso },
-              { key: `sync_${table}`, value: currentStore[table], updated_at: nowIso },
-            ],
+            { key: table, value: currentStore[table], updated_at: nowIso },
             { onConflict: 'key' }
           );
         } catch {}
@@ -2408,7 +2469,6 @@ export async function handleDbSync(req: any, res: any) {
         relayToGoogleSheetsWebhook(table, incomingRecords, webhookUrl, 'DELETE_RECORD').catch(() => {});
       }
     } else if (action === 'REPLACE') {
-      // Authoritative full-table replacement (used by setTable / setDirect so removed rows stay removed)
       const replacementList = Array.isArray(records) ? records : incomingRecords;
       currentStore[table] =
         table === 'app_users'
@@ -2423,10 +2483,7 @@ export async function handleDbSync(req: any, res: any) {
         const nowIso = new Date().toISOString();
         try {
           await supabase.from('app_store').upsert(
-            [
-              { key: table, value: currentStore[table], updated_at: nowIso },
-              { key: `sync_${table}`, value: currentStore[table], updated_at: nowIso },
-            ],
+            { key: table, value: currentStore[table], updated_at: nowIso },
             { onConflict: 'key' }
           );
         } catch {}
@@ -2463,10 +2520,7 @@ export async function handleDbSync(req: any, res: any) {
 
         try {
           await supabase.from('app_store').upsert(
-            [
-              { key: table, value: storePayload, updated_at: nowIso },
-              { key: `sync_${table}`, value: storePayload, updated_at: nowIso },
-            ],
+            { key: table, value: storePayload, updated_at: nowIso },
             { onConflict: 'key' }
           );
         } catch {}
@@ -2498,6 +2552,7 @@ export async function handleDbSync(req: any, res: any) {
         relayToGoogleSheetsWebhook(table, incomingRecords, webhookUrl, 'UPSERT_RECORD').catch(() => {});
       }
     }
+    bumpStoreRevision(table);
 
     writeServerStore(currentStore);
     return sendJson(res, 200, {

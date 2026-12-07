@@ -7,7 +7,7 @@ import {
 import { db } from '../lib/storage';
 import {
   Outlet, Kru, TNA, KartuKeluhan, HasilUjianKruMingguan,
-  PenilaianPraktikOnboardingProduk, PenilaianPraktik, OJTCrewMonitoringRecord
+  PenilaianPraktikOnboardingProduk, PenilaianPraktik, OJTCrewMonitoringRecord, AppUser
 } from '../types';
 import { NavTab } from './Sidebar';
 import { PageHeaderBanner } from './PageHeaderBanner';
@@ -16,12 +16,14 @@ import {
 } from './analytics/ModernDashboardCharts';
 import { DataAnalyticsCard } from './analytics/DataAnalyticsCard';
 import { getReadableOutletName, stripHaraPrefix } from '../lib/outletAutoCode';
+import { canAccessTab, getAllowedDashboardDomains } from '../lib/rbac';
 
 interface DashboardViewProps {
   onNavigate: (tab: NavTab) => void;
   selectedOutletCode: string;
   onOpenAICoach?: () => void;
   onSelectOutletCode?: (code: string) => void;
+  currentUser?: AppUser;
 }
 
 const normalizeOutletKey = (val: string | undefined, outlets: Outlet[]): string => {
@@ -41,12 +43,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onNavigate,
   selectedOutletCode,
   onSelectOutletCode,
+  currentUser,
 }) => {
+  const allowedDomains = useMemo(
+    () => getAllowedDashboardDomains(currentUser?.role),
+    [currentUser?.role]
+  );
   const [tick, setTick] = useState(0);
-  const [domain, setDomain] = useState<DashboardDomain>('semua');
+  const [domain, setDomain] = useState<DashboardDomain>(() => allowedDomains[0] || 'semua');
   const [tableSearch, setTableSearch] = useState('');
   const [tableStatusFilter, setTableStatusFilter] = useState<'ALL' | 'Unggul' | 'Lulus' | 'Perlu Pembinaan' | 'Belum Ada Data'>('ALL');
   const [tableSort, setTableSort] = useState<'score_desc' | 'score_asc' | 'sessions_desc' | 'name_asc'>('score_desc');
+
+  useEffect(() => {
+    if (!allowedDomains.includes(domain)) {
+      setDomain(allowedDomains[0] || 'semua');
+    }
+  }, [allowedDomains, domain]);
 
   useEffect(() => {
     const unsub = db.subscribe('*', () => setTick((t) => t + 1));
@@ -272,14 +285,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <PageHeaderBanner
         category="PUSAT ANALITIK DATA"
         title="Dashboard Operasional, Onboarding & Training"
-        description={`Cakupan aktif: ${scopeLabel} · Data dipisahkan secara terstruktur antara Onboarding (Batch & Praktik SOP), Training (Ujian Kru, OJT, TNA), dan Performa Seluruh Outlet.`}
+        description={`Cakupan aktif: ${scopeLabel} · Ringkasan metrik disesuaikan dengan hak akses peran ${currentUser?.role || 'Staf'}.`}
         icon={<BarChart3 size={20} />}
         tabs={[
-          { id: 'semua', label: 'Semua Ringkasan', icon: Layers },
-          { id: 'onboarding', label: 'Onboarding (TC)', icon: GraduationCap, count: data.kpi.onboardingTotalSesi },
-          { id: 'training', label: 'Training & OJT', icon: Target, count: data.kpi.trainingTotalExams },
-          { id: 'outlet', label: 'Seluruh Outlet', icon: Store, count: data.kpi.totalOutlets },
-        ]}
+          { id: 'semua' as DashboardDomain, label: 'Semua Ringkasan', icon: Layers },
+          { id: 'onboarding' as DashboardDomain, label: 'Onboarding (TC)', icon: GraduationCap, count: data.kpi.onboardingTotalSesi },
+          { id: 'training' as DashboardDomain, label: 'Training & OJT', icon: Target, count: data.kpi.trainingTotalExams },
+          { id: 'outlet' as DashboardDomain, label: 'Seluruh Outlet', icon: Store, count: data.kpi.totalOutlets },
+        ].filter((t) => allowedDomains.includes(t.id))}
         activeTab={domain}
         onSelectTab={(id) => setDomain(id as DashboardDomain)}
       />
@@ -316,13 +329,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#96171B] uppercase tracking-wider">
                 <GraduationCap size={14} /> Onboarding (TC)
               </span>
-              <button
-                type="button"
-                onClick={() => onNavigate('kurikulum-onboarding')}
-                className="text-[11px] font-semibold text-slate-500 hover:text-[#96171B] inline-flex items-center gap-1 cursor-pointer"
-              >
-                Buka <ArrowRight size={12} />
-              </button>
+              {canAccessTab(currentUser?.role, 'kurikulum-onboarding') && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('kurikulum-onboarding')}
+                  className="text-[11px] font-semibold text-slate-500 hover:text-[#96171B] inline-flex items-center gap-1 cursor-pointer"
+                >
+                  Buka <ArrowRight size={12} />
+                </button>
+              )}
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-xl bg-red-50/60 border border-red-100">
@@ -348,13 +363,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 uppercase tracking-wider">
                 <Target size={14} /> Training &amp; OJT
               </span>
-              <button
-                type="button"
-                onClick={() => onNavigate('evaluasi-kompetensi')}
-                className="text-[11px] font-semibold text-slate-500 hover:text-blue-700 inline-flex items-center gap-1 cursor-pointer"
-              >
-                Buka <ArrowRight size={12} />
-              </button>
+              {canAccessTab(currentUser?.role, 'evaluasi-kompetensi') && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('evaluasi-kompetensi')}
+                  className="text-[11px] font-semibold text-slate-500 hover:text-blue-700 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  Buka <ArrowRight size={12} />
+                </button>
+              )}
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-100">

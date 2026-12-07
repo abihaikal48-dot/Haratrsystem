@@ -42,15 +42,17 @@ interface AccountManagementSectionProps {
 
 const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
   { value: 'Admin', label: 'Admin (Akses Penuh Semua Fitur)' },
+  { value: 'Onboarding', label: 'Onboarding (Khusus Batch, Praktik TC & OJT)' },
   { value: 'Trainer', label: 'Trainer (Kurikulum & Penilaian Kompetensi)' },
-  { value: 'RnD', label: 'RnD (Research & Development / Penilai Onboarding)' },
+  { value: 'RnD', label: 'RnD (Research & Development / Penilai Praktik)' },
   { value: 'Area Supervisor', label: 'Area Supervisor (Audit & Monitoring Wilayah)' },
-  { value: 'Kepala Outlet', label: 'Kepala Outlet (Operasional Cabang)' },
-  { value: 'SPV Rekrutmen', label: 'SPV Rekrutmen (Talent Tracker & Penempatan Kru)' },
+  { value: 'Kepala Outlet', label: 'Kepala Outlet (Operasional Cabang Terkunci)' },
+  { value: 'SPV Rekrutmen', label: 'SPV Rekrutmen (Onboarding & Penempatan Kru)' },
 ];
 
 const ROLE_BADGE_STYLES: Record<string, string> = {
   Admin: 'bg-[#96171B]/10 text-[#96171B] border-[#96171B]/25',
+  Onboarding: 'bg-teal-50 text-teal-800 border-teal-200',
   Trainer: 'bg-amber-50 text-amber-800 border-amber-200',
   RnD: 'bg-purple-50 text-purple-800 border-purple-200',
   'Area Supervisor': 'bg-blue-50 text-blue-800 border-blue-200',

@@ -18,13 +18,13 @@ import {
   initSupabaseRealtimeSync,
   testSupabaseConnection,
   pullAllFromSupabase,
-  initSupabasePresenceChannel,
   signOutSupabaseAuth,
 } from './lib/supabase';
 import { startAutoSyncPolling } from './lib/serverSync';
 import { runDataIntegrityRepair } from './lib/dataIntegrityRepair';
 import { getReadableOutletName } from './lib/outletAutoCode';
-import { AppUser, Outlet, BankSOP, Division, ActiveUserPresence } from './types';
+import { getRolePermission } from './lib/rbac';
+import { AppUser, Outlet, BankSOP, Division } from './types';
 import { Store, Users, CheckCircle2 } from 'lucide-react';
 
 // Route-level & modal code splitting for fast initial mobile load
@@ -52,7 +52,6 @@ const AICoachModal = lazy(() => import('./components/AICoachModal').then((m) => 
 const CommandPaletteModal = lazy(() => import('./components/CommandPaletteModal').then((m) => ({ default: m.CommandPaletteModal })));
 const AIActionModal = lazy(() => import('./components/AIActionModal').then((m) => ({ default: m.AIActionModal })));
 const GoogleWorkspaceModal = lazy(() => import('./components/GoogleWorkspaceModal').then((m) => ({ default: m.GoogleWorkspaceModal })));
-const OnlinePresenceModal = lazy(() => import('./components/OnlinePresenceModal').then((m) => ({ default: m.OnlinePresenceModal })));
 
 const ViewLoadingFallback: React.FC = () => (
   <div className="w-full py-16 flex flex-col items-center justify-center gap-3 text-slate-500">
@@ -115,8 +114,6 @@ export function App() {
   const [aiCoachOpen, setAiCoachOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [googleWorkspaceOpen, setGoogleWorkspaceOpen] = useState(false);
-  const [presenceModalOpen, setPresenceModalOpen] = useState(false);
-  const [onlineUsers, setOnlineUsers] = useState<ActiveUserPresence[]>([]);
   const [aiActionData, setAiActionData] = useState<AIActionModalData | null>(null);
   const [globalToast, setGlobalToast] = useState<string | null>(null);
 
@@ -189,8 +186,8 @@ export function App() {
       unsubSupabase = initSupabaseRealtimeSync();
     }
 
-    // Auto-sync berkala multi-perangkat setiap 2.5 detik + instant Supabase Broadcast
-    const stopAutoSync = startAutoSyncPolling(2500);
+    // Auto-sync hemat egress: cek delta versi tiap 60 detik + instant Supabase Broadcast
+    const stopAutoSync = startAutoSyncPolling(60000);
 
     const handleHashChange = () => {
       if (window.location.hash.startsWith('#ujian')) {
@@ -216,43 +213,25 @@ export function App() {
     };
   }, []);
 
-  // Supabase Realtime Presence tracking (Login & Authenticated sessions)
-  useEffect(() => {
-    const { isConfigured } = getSupabaseConfig();
-    if (!isConfigured) return;
-
-    const userPayload = isAuthenticated
-      ? {
-          id: currentUser.id,
-          nama: currentUser.nama,
-          role: currentUser.role,
-          outlet: selectedOutletCode === 'ALL' ? (currentUser.kode_outlet || 'HQ Nasional') : selectedOutletCode,
-        }
-      : {
-          id: 'guest-portal',
-          nama: 'Pengunjung Portal Login',
-          role: 'Portal Publik',
-          outlet: 'Gerbang Masuk',
-        };
-
-    const unsubPresence = initSupabasePresenceChannel(userPayload, (users) => {
-      setOnlineUsers(users);
-    });
-
-    return () => {
-      unsubPresence();
-    };
-  }, [isAuthenticated, currentUser.id, currentUser.nama, currentUser.role, currentUser.kode_outlet, selectedOutletCode]);
-
-  // Role-Based Access Control: Route Guard
+  // Role-Based Access Control: Route Guard & Outlet Lock for Kepala Outlet
   useEffect(() => {
     if (!isAuthenticated) return;
-    const userRole = currentUser?.role || 'Trainer';
-    const roleConfig = ROLE_PERMISSIONS[userRole] || ROLE_PERMISSIONS['Trainer'];
+    const roleConfig = getRolePermission(currentUser?.role);
     if (!roleConfig.allowedTabs.includes(currentTab)) {
       setCurrentTab(roleConfig.defaultTab);
     }
-  }, [currentUser?.role, currentTab, isAuthenticated]);
+    if (!roleConfig.canSwitchGlobalOutlet && currentUser?.kode_outlet) {
+      const matched = outlets.find(
+        (o) =>
+          o.kode_outlet.toLowerCase() === currentUser.kode_outlet.toLowerCase() ||
+          o.nama_outlet.toLowerCase().includes(currentUser.kode_outlet.toLowerCase())
+      );
+      const lockedCode = matched ? matched.kode_outlet : currentUser.kode_outlet;
+      if (selectedOutletCode !== lockedCode) {
+        setSelectedOutletCode(lockedCode);
+      }
+    }
+  }, [currentUser?.role, currentUser?.kode_outlet, currentTab, isAuthenticated, outlets, selectedOutletCode]);
 
   const navigateToUjian = () => {
     setPublicMode('public_ujian');
@@ -665,7 +644,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="relative flex min-h-screen bg-[#F8FAFC] text-[#0F172A] selection:bg-[#96171B] selection:text-white">
+    <div className="relative flex min-h-screen bg-[#F7F6F3] text-[#0F172A] selection:bg-[#96171B] selection:text-white">
       {/* Subtle outer-margin geometric backdrop */}
       <GeometricBackdrop variant="dashboard" />
 
@@ -709,8 +688,6 @@ export function App() {
           onSelectOutletCode={setSelectedOutletCode}
           outlets={outlets}
           onLogout={handleLogout}
-          onlineCount={onlineUsers.length}
-          onOpenPresenceModal={() => setPresenceModalOpen(true)}
         />
 
         {/* Viewport Router with Global Page Motion */}
@@ -731,6 +708,7 @@ export function App() {
               selectedOutletCode={selectedOutletCode}
               onOpenAICoach={() => setAiCoachOpen(true)}
               onSelectOutletCode={setSelectedOutletCode}
+              currentUser={currentUser}
             />
           )}
 
@@ -985,11 +963,12 @@ export function App() {
           </AnimatePresence>
         </main>
 
-        {/* Mobile Bottom Navigation (Training Workflow, md:hidden) */}
+        {/* Mobile Bottom Navigation (Role-Aware, md:hidden) */}
         <BottomNav
           currentTab={currentTab}
           onSelectTab={setCurrentTab}
           onOpenMenu={() => setMobileSidebarOpen(true)}
+          currentUser={currentUser}
         />
       </div>
 
@@ -1020,6 +999,7 @@ export function App() {
             onClose={() => setCommandPaletteOpen(false)}
             onSelectTab={setCurrentTab}
             onOpenAICoach={() => setAiCoachOpen(true)}
+            currentUser={currentUser}
           />
         )}
 
@@ -1028,14 +1008,6 @@ export function App() {
             isOpen={googleWorkspaceOpen}
             onClose={() => setGoogleWorkspaceOpen(false)}
             onShowToast={showToast}
-          />
-        )}
-
-        {presenceModalOpen && (
-          <OnlinePresenceModal
-            isOpen={presenceModalOpen}
-            onClose={() => setPresenceModalOpen(false)}
-            onlineUsers={onlineUsers}
           />
         )}
       </Suspense>

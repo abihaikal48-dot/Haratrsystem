@@ -2,13 +2,13 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Menu, Search, Bell, Building2,
   ChevronDown, Check, LogOut,
-  CheckCheck, Users, RefreshCw, X
+  CheckCheck, RefreshCw, X
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AppUser, Outlet, TNA, KartuKeluhan, HasilUjianKruMingguan, LogAktivitas } from '../types';
-import { getSupabaseStatus, subscribeSupabaseStatus, SupabaseStatus, testSupabaseConnection } from '../lib/supabase';
-import { checkServerStatus, forceSyncAllNow } from '../lib/serverSync';
+import { forceSyncAllNow } from '../lib/serverSync';
 import { db } from '../lib/storage';
+import { getRolePermission } from '../lib/rbac';
 import { NavTab, TAB_DISPLAY_TITLES } from './Sidebar';
 
 interface HeaderProps {
@@ -36,17 +36,15 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectOutletCode,
   outlets,
   onLogout,
-  onlineCount = 0,
-  onOpenPresenceModal,
 }) => {
   const [openMenu, setOpenMenu] = useState<'none' | 'outlet' | 'notif' | 'user'>('none');
   const [outletSearch, setOutletSearch] = useState('');
-  const [supabaseStatus, setSupabaseStatus] = useState<SupabaseStatus>(() => getSupabaseStatus());
-  const [serverProxyOnline, setServerProxyOnline] = useState<boolean>(false);
   const [isManualSyncing, setIsManualSyncing] = useState<boolean>(false);
   const [readNotifIds, setReadNotifIds] = useState<Set<string>>(new Set());
   const [notifTick, setNotifTick] = useState(0);
   const headerRef = useRef<HTMLElement>(null);
+
+  const canSwitchOutlet = getRolePermission(currentUser?.role).canSwitchGlobalOutlet;
 
   // Close dropdowns on outside click or Escape
   useEffect(() => {
@@ -68,35 +66,9 @@ export const Header: React.FC<HeaderProps> = ({
   }, [openMenu]);
 
   useEffect(() => {
-    const unsub = subscribeSupabaseStatus(setSupabaseStatus);
     const unsubDb = db.subscribe('*', () => setNotifTick((t) => t + 1));
-
-    let isMounted = true;
-    const checkPing = async () => {
-      try {
-        const [directRes, srvStatus] = await Promise.all([
-          testSupabaseConnection().catch(() => ({ success: false })),
-          checkServerStatus().catch(() => ({ online: false, supabaseConfigured: false })),
-        ]);
-        if (isMounted) {
-          setServerProxyOnline(Boolean(srvStatus.online && srvStatus.supabaseConfigured));
-          if (directRes.success || (srvStatus.online && srvStatus.supabaseConfigured)) {
-            setSupabaseStatus('connected');
-          }
-        }
-      } catch {
-        // Status updated via subscribeSupabaseStatus
-      }
-    };
-
-    checkPing();
-    const interval = setInterval(checkPing, 30000);
-
     return () => {
-      isMounted = false;
-      unsub();
       unsubDb();
-      clearInterval(interval);
     };
   }, []);
 
@@ -104,17 +76,11 @@ export const Header: React.FC<HeaderProps> = ({
     if (isManualSyncing) return;
     setIsManualSyncing(true);
     try {
-      const res = await forceSyncAllNow();
-      if (res.connected) {
-        setSupabaseStatus('connected');
-        setServerProxyOnline(true);
-      }
+      await forceSyncAllNow();
     } finally {
       setTimeout(() => setIsManualSyncing(false), 450);
     }
   };
-
-  const isCloudOnline = supabaseStatus === 'connected' || serverProxyOnline;
 
   const [notifFilter, setNotifFilter] = useState<'ALL' | 'UNREAD'>('ALL');
   const notifications = useMemo(() => {
@@ -240,30 +206,40 @@ export const Header: React.FC<HeaderProps> = ({
           </span>
         </div>
 
-        {/* Searchable Outlet Scope Selector */}
+        {/* Outlet Scope Selector (Locked Badge for Single-Outlet Roles) */}
         <div className="relative min-w-0">
-          <button
-            type="button"
-            onClick={() => toggleMenu('outlet')}
-            className={`min-h-[38px] md:min-h-[36px] flex items-center gap-1.5 sm:gap-2 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border ${
-              openMenu === 'outlet'
-                ? 'bg-red-50/70 border-red-200 text-[#96171B]'
-                : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800'
-            }`}
-            title="Pilih Cakupan Outlet"
-          >
-            <Building2 size={14} className="text-[#96171B] shrink-0" />
-            <span className="max-w-[125px] sm:max-w-[200px] truncate">{selectedOutletName}</span>
-            <ChevronDown
-              size={13}
-              className={`text-slate-400 shrink-0 transition-transform duration-200 ${
-                openMenu === 'outlet' ? 'rotate-180 text-[#96171B]' : ''
+          {canSwitchOutlet ? (
+            <button
+              type="button"
+              onClick={() => toggleMenu('outlet')}
+              className={`min-h-[38px] md:min-h-[36px] flex items-center gap-1.5 sm:gap-2 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border ${
+                openMenu === 'outlet'
+                  ? 'bg-red-50/70 border-red-200 text-[#96171B]'
+                  : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800'
               }`}
-            />
-          </button>
+              title="Pilih Cakupan Outlet"
+            >
+              <Building2 size={14} className="text-[#96171B] shrink-0" />
+              <span className="max-w-[125px] sm:max-w-[200px] truncate">{selectedOutletName}</span>
+              <ChevronDown
+                size={13}
+                className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+                  openMenu === 'outlet' ? 'rotate-180 text-[#96171B]' : ''
+                }`}
+              />
+            </button>
+          ) : (
+            <div
+              className="min-h-[38px] md:min-h-[36px] flex items-center gap-1.5 sm:gap-2 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-semibold whitespace-nowrap border bg-slate-50 border-slate-200 text-slate-800"
+              title="Cakupan Outlet Terkunci Sesuai Peran Akun"
+            >
+              <Building2 size={14} className="text-[#96171B] shrink-0" />
+              <span className="max-w-[140px] sm:max-w-[220px] truncate">{selectedOutletName}</span>
+            </div>
+          )}
 
           <AnimatePresence>
-            {openMenu === 'outlet' && (
+            {canSwitchOutlet && openMenu === 'outlet' && (
               <motion.div
                 initial={{ opacity: 0, y: 6, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -381,48 +357,21 @@ export const Header: React.FC<HeaderProps> = ({
           </kbd>
         </button>
 
-        {/* Realtime Online Presence */}
-        {onOpenPresenceModal && (
-          <button
-            type="button"
-            onClick={onOpenPresenceModal}
-            className="hidden sm:inline-flex min-h-[36px] items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            title="Pengguna aktif saat ini"
-          >
-            <Users size={13} className="text-slate-600" />
-            <span className="tabular-nums">{onlineCount}</span>
-          </button>
-        )}
-
-        {/* Cloud Sync Trigger */}
+        {/* Manual Cloud Sync Trigger */}
         <button
           type="button"
           onClick={handleManualSync}
           disabled={isManualSyncing}
-          aria-live="polite"
-          className="min-h-[38px] min-w-[38px] md:min-h-[36px] md:min-w-0 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          title={
-            isCloudOnline
-              ? 'Terhubung ke Cloud · Klik untuk sinkronkan data terbaru'
-              : 'Menyambungkan ke server · Klik untuk coba ulang'
-          }
+          className="min-h-[38px] min-w-[38px] md:min-h-[36px] md:min-w-0 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
+          title="Sinkronkan data terbaru dengan server"
         >
-          <span
-            className={`w-2 h-2 rounded-full shrink-0 ${
-              isCloudOnline
-                ? 'bg-emerald-500'
-                : supabaseStatus === 'connecting'
-                ? 'bg-amber-500'
-                : 'bg-rose-500'
-            }`}
-          />
-          <span className="hidden sm:inline font-semibold text-slate-700">
-            {isManualSyncing ? 'Sinkron...' : isCloudOnline ? 'Sinkron' : 'Offline'}
-          </span>
           <RefreshCw
             size={13}
-            className={`text-slate-400 shrink-0 ${isManualSyncing ? 'animate-spin text-[#96171B]' : ''}`}
+            className={`text-slate-500 shrink-0 ${isManualSyncing ? 'animate-spin text-[#96171B]' : ''}`}
           />
+          <span className="hidden sm:inline font-semibold text-slate-700">
+            {isManualSyncing ? 'Sinkron...' : 'Sinkron'}
+          </span>
         </button>
 
         {/* Notification Bell */}

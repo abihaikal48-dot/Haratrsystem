@@ -10,6 +10,9 @@ import { getSupabaseConfig, saveSupabaseCredentials, pullAllFromSupabase, testSu
 let isSyncing = false;
 let lastSyncTimestamp: string | null = null;
 let hasAutoBootstrappedSession = false;
+let lastKnownRevision = 0;
+let lastKnownTableRevisions: Record<string, number> = {};
+let lastVisibilitySyncAt = 0;
 
 const BOOTSTRAP_TABLES = [
   'app_users',
@@ -122,23 +125,40 @@ function mergeRecords<T extends { id?: string; created_at?: string; updated_at?:
 /**
  * Tarik data master dan riwayat terbaru dari Server saat membuka aplikasi atau via polling
  */
-export async function initClientDataFromServer(): Promise<boolean> {
+export async function initClientDataFromServer(options?: {
+  tables?: string[];
+  refresh?: boolean;
+}): Promise<boolean> {
   if (isSyncing) return false;
   isSyncing = true;
 
   try {
-    const res = await fetch(`/api/db/init?_t=${Date.now()}`, {
+    const params = new URLSearchParams();
+    params.set('_t', String(Date.now()));
+    if (options?.refresh) params.set('refresh', '1');
+    if (options?.tables && options.tables.length > 0) {
+      params.set('tables', options.tables.join(','));
+    }
+
+    const res = await fetch(`/api/db/init?${params.toString()}`, {
       cache: 'no-store',
       headers: { 'Cache-Control': 'no-cache' },
     });
     if (!res.ok) {
       isSyncing = false;
-      // Fallback langsung ke Supabase jika endpoint /api tidak tersedia
-      await pullAllFromSupabase().catch(() => {});
+      if (!options?.tables) {
+        await pullAllFromSupabase().catch(() => {});
+      }
       return false;
     }
 
     const json = await res.json();
+    if (typeof json.revision === 'number') {
+      lastKnownRevision = json.revision;
+    }
+    if (json.tableRevisions && typeof json.tableRevisions === 'object') {
+      lastKnownTableRevisions = { ...lastKnownTableRevisions, ...json.tableRevisions };
+    }
     if (json.success && json.data) {
       const data = json.data;
       let anyTableChanged = false;
@@ -382,41 +402,76 @@ export async function saveCentralSupabaseConfig(url: string, anonKey: string): P
   }
 }
 
-/**
- * Jalankan polling otomatis (setiap 2.5 detik dan saat aplikasi dibuka/fokus)
- * Menjamin perubahan yang diinput di HP 1 langsung muncul di HP 2 secara otomatis.
- */
-export function startAutoSyncPolling(intervalMs: number = 2500): () => void {
-  const runCycle = () => {
-    if (typeof document !== 'undefined' && document.hidden) return;
-    initClientDataFromServer().catch(() => {
-      pullAllFromSupabase().catch(() => {});
+export async function disconnectCentralSupabaseConfig(): Promise<boolean> {
+  try {
+    const res = await fetch('/api/db/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ disconnect: true }),
     });
-  };
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
-  // 1. Sinkronkan langsung saat pertama kali dipanggil
-  runCycle();
-
-  // 2. Jalankan polling berkala
-  const timer = setInterval(runCycle, intervalMs);
-
-  // 3. Sinkronkan seketika saat window/tab kembali aktif (fokus / online)
-  const onFocus = () => {
-    initClientDataFromServer().catch(() => {});
-    pullAllFromSupabase().catch(() => {});
-  };
-
-  const onVisibilityChange = () => {
-    if (!document.hidden) {
-      initClientDataFromServer().catch(() => {});
-      pullAllFromSupabase().catch(() => {});
+/**
+ * Cek perubahan data secara sangat ringan (~150 byte, 0 query Supabase) melalui /api/db/version.
+ * Hanya menarik tabel yang berubah jika server revision bertambah.
+ */
+export async function checkServerDeltaSync(): Promise<boolean> {
+  if (isSyncing) return false;
+  try {
+    const res = await fetch(`/api/db/version?_t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) return false;
+    const info = await res.json();
+    const nextRev = Number(info?.revision || 0);
+    if (lastKnownRevision > 0 && nextRev <= lastKnownRevision) {
+      return false;
     }
+    const serverTableRevs: Record<string, number> = info?.tableRevisions || {};
+    const changedTables = Object.entries(serverTableRevs)
+      .filter(([tbl, rev]) => Number(rev) > (lastKnownTableRevisions[tbl] || 0))
+      .map(([tbl]) => tbl);
+
+    if (lastKnownRevision === 0 || changedTables.length === 0) {
+      return initClientDataFromServer();
+    }
+    return initClientDataFromServer({ tables: changedTables });
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Jalankan sinkronisasi hemat egress: initial load sekali, lalu cek delta setiap 60 detik
+ * serta cooldown minimal 30 detik saat window kembali fokus/online.
+ */
+export function startAutoSyncPolling(intervalMs: number = 60000): () => void {
+  const safeInterval = Math.max(intervalMs, 30000);
+
+  // 1. Sinkronkan awal sekali saat aplikasi dibuka
+  initClientDataFromServer().catch(() => {});
+
+  // 2. Cek delta ringan berkala (0 query Supabase bila tidak ada perubahan)
+  const timer = setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    checkServerDeltaSync().catch(() => {});
+  }, safeInterval);
+
+  // 3. Sinkronkan saat kembali aktif dengan cooldown 30 detik agar tidak boros egress
+  const triggerGuardedSync = () => {
+    const now = Date.now();
+    if (now - lastVisibilitySyncAt < 30000) return;
+    lastVisibilitySyncAt = now;
+    checkServerDeltaSync().catch(() => {});
   };
 
-  const onOnline = () => {
-    initClientDataFromServer().catch(() => {});
-    pullAllFromSupabase().catch(() => {});
+  const onFocus = () => triggerGuardedSync();
+  const onVisibilityChange = () => {
+    if (!document.hidden) triggerGuardedSync();
   };
+  const onOnline = () => triggerGuardedSync();
 
   window.addEventListener('focus', onFocus);
   window.addEventListener('online', onOnline);
@@ -440,7 +495,7 @@ export async function forceSyncAllNow(): Promise<{ connected: boolean; totalReco
   let totalRecords = 0;
 
   try {
-    await initClientDataFromServer();
+    await initClientDataFromServer({ refresh: true });
     const serverStatus = await checkServerStatus();
     if (serverStatus.online && serverStatus.supabaseConfigured) {
       connected = true;

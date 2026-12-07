@@ -17,9 +17,9 @@ export const OFFICIAL_HARA_AUDIT_BANTUL: OfficialAuditReport = {
   nama_outlet: 'Hara Chicken Bantul',
   alamat_outlet: 'Jl. Jenderal Sudirman No. 12, Bantul, D.I. Yogyakarta',
   kepala_outlet: 'Dewi Lestari',
-  area_supervisor: 'Bambang Kusuma',
+  area_supervisor: 'Area Supervisor DIY',
   auditor_lead: 'Haikal Abi (Lead Operational Trainer)',
-  auditor_pendamping: 'Bambang Kusuma (Area Supervisor)',
+  auditor_pendamping: 'Ari (Trainer Operasional)',
   periode_audit: 'Agustus 2026',
   tanggal_audit: '2026-08-25',
 
@@ -526,7 +526,7 @@ export const OFFICIAL_HARA_AUDIT_BANTUL: OfficialAuditReport = {
     auditor: 'Haikal Abi',
     auditor_jabatan: 'Lead Operational & People Development Trainer',
     store_manager: 'Dewi Lestari',
-    area_manager: 'Bambang Kusuma',
+    area_manager: 'Area Supervisor DIY',
   },
 };
 

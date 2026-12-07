@@ -243,7 +243,7 @@ export const PenugasanTrainerView: React.FC<PenugasanTrainerViewProps> = ({
   const trainerOptions = useMemo(() => {
     const trainerUsers = users.filter((u) => u.role === 'Trainer' || u.role === 'Admin');
     if (trainerUsers.length > 0) return trainerUsers.map((u) => u.nama);
-    return ['Haikal Abi', 'Siti Sarah', 'Bambang Kusuma'];
+    return ['Haikal Abi', 'Ari', 'Jihan', 'Feri'];
   }, [users]);
 
   // Filtered Trainees

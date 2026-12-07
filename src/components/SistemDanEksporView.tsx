@@ -17,6 +17,7 @@ import {
   testSupabaseConnection,
   autoSeedSupabaseIfEmpty,
   pullAllFromSupabase,
+  pushAllLocalDataToSupabase,
   saveSupabaseCredentials,
   removeSupabaseCredentials,
   subscribeSupabaseStatus,
@@ -200,12 +201,21 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
     setSbLoading(true);
     setSbMessage(null);
     try {
-      const res = await autoSeedSupabaseIfEmpty();
-      setSbMessage({ success: res.seeded || res.count > 0, text: res.message });
-      showToast(res.message);
-      if (res.seeded) confetti({ particleCount: 50, spread: 70 });
+      const pushRes = await pushAllLocalDataToSupabase();
+      const provRes = await runAutoProvisionBackend(collectLocalManagedTables()).catch(() => null);
+      if (provRes?.tableResults) {
+        setProvisionTableResults(provRes.tableResults);
+      }
+      const ok = pushRes.success || Boolean(provRes?.success);
+      const tableCount = Object.keys(pushRes.details || {}).length;
+      const summaryMsg = ok
+        ? `Migrasi penuh selesai! ${pushRes.totalPushed} baris pada ${tableCount} tabel berhasil diunggah ke proyek Supabase aktif.`
+        : pushRes.message || 'Gagal mengunggah data lokal ke Supabase.';
+      setSbMessage({ success: ok, text: summaryMsg });
+      showToast(summaryMsg);
+      if (ok) confetti({ particleCount: 50, spread: 70 });
     } catch (err: any) {
-      setSbMessage({ success: false, text: err.message || 'Gagal migrasi' });
+      setSbMessage({ success: false, text: err.message || 'Gagal migrasi data ke Supabase.' });
     } finally {
       setSbLoading(false);
     }
@@ -1531,16 +1541,48 @@ _Generated via HARA TRAINING & OPERATIONS System_
             )}
           </div>
 
+          {/* Panduan Pindah ke Proyek Supabase Gratis Baru (Mode Hemat Egress) */}
+          <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
+                  <Zap size={16} className="text-[#96171B]" />
+                  <span>Pindah ke Proyek Supabase Gratis Baru (Mode Hemat Egress)</span>
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Sinkronisasi kini memakai cek versi delta ringan (~150 byte) sehingga pemakaian kuota egress turun drastis dan aman di paket Free Supabase.
+                </p>
+              </div>
+              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg self-start sm:self-center">
+                Egress-Safe Active
+              </span>
+            </div>
+            <ol className="grid sm:grid-cols-3 gap-2.5 text-xs text-slate-600">
+              <li className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <span className="font-bold text-slate-900 block mb-0.5">1. Buat Proyek & Jalankan SQL</span>
+                Salin Skrip SQL lengkap di bawah, lalu tempel & jalankan di SQL Editor proyek Supabase baru Anda.
+              </li>
+              <li className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <span className="font-bold text-slate-900 block mb-0.5">2. Masukkan URL & Anon Key</span>
+                Isi Project URL dan Anon Public Key baru pada form di bawah, lalu klik Simpan & Aktifkan.
+              </li>
+              <li className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <span className="font-bold text-slate-900 block mb-0.5">3. Unggah Data Lokal</span>
+                Klik tombol Unggah Seluruh Data Lokal untuk menyalin seluruh batch, kru, outlet, dan rapor ke database baru.
+              </li>
+            </ol>
+          </div>
+
           {/* Configuration Form Card */}
           <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
               <div>
-                <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
-                  <Key size={16} className="text-[#8C161B]" />
+                <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
+                  <Key size={16} className="text-[#96171B]" />
                   <span>Kredensial API Supabase Project</span>
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Kredensial ini disimpan aman di browser untuk berkomunikasi langsung dengan REST & Realtime API Supabase.
+                  Kredensial langsung disinkronkan ke browser dan server backend tanpa perlu deploy ulang.
                 </p>
               </div>
 
@@ -1548,7 +1590,7 @@ _Generated via HARA TRAINING & OPERATIONS System_
                 href="https://supabase.com/dashboard"
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs font-bold text-[#8C161B] hover:underline flex items-center gap-1"
+                className="text-xs font-bold text-[#96171B] hover:underline flex items-center gap-1"
               >
                 <span>Buka Dashboard Supabase</span>
                 <ExternalLink size={12} />
@@ -1568,9 +1610,9 @@ _Generated via HARA TRAINING & OPERATIONS System_
                   onChange={(e) => setSbUrl(e.target.value)}
                   placeholder="https://xyzabcdefg.supabase.co"
                   required
-                  className="w-full px-3.5 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8C161B] font-mono"
+                  className="input-enterprise font-mono text-xs"
                 />
-                <span className="text-[11px] text-slate-400 mt-1 block">
+                <span className="text-[11px] text-slate-500 mt-1 block">
                   Lokasi di Supabase: Project Settings → API → Project URL
                 </span>
               </div>
@@ -1578,7 +1620,7 @@ _Generated via HARA TRAINING & OPERATIONS System_
               <div>
                 <label className="block text-xs font-bold text-slate-800 mb-1 flex items-center gap-1.5">
                   <Key size={13} className="text-slate-500" />
-                  <span>Supabase Anon / Public Key</span>
+                  <span>Supabase Anon / Publishable Key</span>
                   <span className="text-rose-600">*</span>
                 </label>
                 <textarea
@@ -1587,10 +1629,10 @@ _Generated via HARA TRAINING & OPERATIONS System_
                   placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
                   rows={2}
                   required
-                  className="w-full px-3.5 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8C161B] font-mono resize-none"
+                  className="input-enterprise font-mono text-xs resize-none"
                 />
-                <span className="text-[11px] text-slate-400 mt-1 block">
-                  Lokasi di Supabase: Project Settings → API → Project API Keys (anon public)
+                <span className="text-[11px] text-slate-500 mt-1 block">
+                  Lokasi di Supabase: Project Settings → API → Project API Keys (anon public / publishable)
                 </span>
               </div>
 
@@ -1598,10 +1640,10 @@ _Generated via HARA TRAINING & OPERATIONS System_
                 <button
                   type="submit"
                   disabled={sbLoading || !sbUrl || !sbAnonKey}
-                  className="px-4 py-2 bg-[#8C161B] hover:bg-[#701014] disabled:opacity-50 text-white rounded-xl text-xs font-black transition-all shadow-xs flex items-center gap-2 cursor-pointer"
+                  className="btn-primary-enterprise text-xs"
                 >
                   {sbLoading && <RefreshCw size={13} className="animate-spin" />}
-                  <span>Simpan & Aktifkan Koneksi</span>
+                  <span>Simpan & Aktifkan di Browser & Server</span>
                   <ArrowRight size={14} />
                 </button>
               </div>
@@ -1612,12 +1654,12 @@ _Generated via HARA TRAINING & OPERATIONS System_
           <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
-                <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
-                  <Terminal size={16} className="text-indigo-600" />
-                  <span>Skema Tabel & SQL Editor Script</span>
+                <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
+                  <Terminal size={16} className="text-slate-700" />
+                  <span>Skema Tabel Lengkap & SQL Editor Script</span>
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Jalankan skrip ini sekali di Supabase SQL Editor untuk membuat seluruh tabel, indeks, dan aturan keamanan RLS.
+                  Jalankan skrip resmi lengkap ini sekali di Supabase SQL Editor untuk membuat seluruh tabel, indeks, dan kebijakan akses.
                 </p>
               </div>
 
@@ -1625,15 +1667,15 @@ _Generated via HARA TRAINING & OPERATIONS System_
                 <button
                   type="button"
                   onClick={handleCopySql}
-                  className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold rounded-lg flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
+                  className="btn-secondary-enterprise !bg-slate-900 !text-white !border-slate-900 hover:!bg-slate-800 text-xs"
                 >
                   {sbCopiedSql ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
-                  <span>{sbCopiedSql ? 'Skrip Tersalin!' : 'Salin Skrip SQL'}</span>
+                  <span>{sbCopiedSql ? 'Skrip Tersalin!' : 'Salin Skrip SQL Lengkap'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setSbShowSql(!sbShowSql)}
-                  className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                  className="btn-secondary-enterprise text-xs"
                 >
                   {sbShowSql ? 'Tutup Kode' : 'Lihat Skrip SQL'}
                 </button>
@@ -1641,21 +1683,8 @@ _Generated via HARA TRAINING & OPERATIONS System_
             </div>
 
             {sbShowSql && (
-              <div className="bg-slate-900 text-emerald-400 p-4 rounded-xl font-mono text-[11px] max-h-60 overflow-y-auto leading-relaxed border border-slate-800">
-                <pre>{`-- Salin dan jalankan skrip ini di menu Supabase -> SQL Editor:
-CREATE TABLE IF NOT EXISTS outlets (id TEXT PRIMARY KEY, nama_outlet TEXT NOT NULL, kode_outlet TEXT NOT NULL UNIQUE, alamat TEXT, kepala_outlet TEXT, area_supervisor TEXT, status_aktif TEXT DEFAULT 'Aktif', created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW());
-CREATE TABLE IF NOT EXISTS kru (id TEXT PRIMARY KEY, nama_kru TEXT NOT NULL, jabatan TEXT, divisi TEXT NOT NULL, kode_outlet TEXT, tanggal_masuk DATE, status_aktif TEXT DEFAULT 'Aktif', catatan TEXT, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW());
-CREATE TABLE IF NOT EXISTS bank_sop (id TEXT PRIMARY KEY, kode_sop TEXT NOT NULL, judul TEXT NOT NULL, kategori TEXT, sub_kategori TEXT, versi TEXT DEFAULT '1.0', tanggal_berlaku DATE, tujuan TEXT, cakupan TEXT, langkah_langkah JSONB DEFAULT '[]'::jsonb, parameter_kritis JSONB DEFAULT '[]'::jsonb, status TEXT DEFAULT 'Aktif', created_at TIMESTAMPTZ DEFAULT NOW());
-CREATE TABLE IF NOT EXISTS hasil_ujian_mingguan (id TEXT PRIMARY KEY, kru_id TEXT, nama_kru TEXT NOT NULL, kode_outlet TEXT, divisi TEXT, minggu_ke INT, tanggal_ujian TIMESTAMPTZ DEFAULT NOW(), skor NUMERIC DEFAULT 0, detail_jawaban JSONB, status_kelulusan TEXT, catatan TEXT, created_at TIMESTAMPTZ DEFAULT NOW());
-CREATE TABLE IF NOT EXISTS kartu_keluhan (id TEXT PRIMARY KEY, tanggal_shift TEXT, kode_outlet TEXT, tipe TEXT, deskripsi_keluhan TEXT, nama_kru_terkait TEXT, tindakan_diambil TEXT, status TEXT DEFAULT 'Dalam kajian', tindak_lanjut_training TEXT, created_at TIMESTAMPTZ DEFAULT NOW());
-CREATE TABLE IF NOT EXISTS tna (id TEXT PRIMARY KEY, tanggal DATE DEFAULT CURRENT_DATE, kode_outlet TEXT, divisi TEXT, sumber_temuan TEXT, deskripsi_gap TEXT, jenis_gap TEXT, prioritas TEXT DEFAULT 'Sedang', rencana_tindak_lanjut TEXT, status TEXT DEFAULT 'Belum', created_at TIMESTAMPTZ DEFAULT NOW());
-CREATE TABLE IF NOT EXISTS app_store (key TEXT PRIMARY KEY, value JSONB NOT NULL, updated_at TIMESTAMPTZ DEFAULT NOW());
--- RLS Policy Public
-ALTER TABLE outlets ENABLE ROW LEVEL SECURITY; ALTER TABLE kru ENABLE ROW LEVEL SECURITY; ALTER TABLE bank_sop ENABLE ROW LEVEL SECURITY; ALTER TABLE hasil_ujian_mingguan ENABLE ROW LEVEL SECURITY; ALTER TABLE kartu_keluhan ENABLE ROW LEVEL SECURITY; ALTER TABLE tna ENABLE ROW LEVEL SECURITY; ALTER TABLE app_store ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public full access outlets" ON outlets FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Public full access kru" ON kru FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Public full access bank_sop" ON bank_sop FOR ALL USING (true) WITH CHECK (true);
-CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) WITH CHECK (true);`}</pre>
+              <div className="bg-slate-950 text-emerald-300 p-4 rounded-xl font-mono text-[11px] max-h-80 overflow-y-auto leading-relaxed border border-slate-800">
+                <pre className="whitespace-pre-wrap">{SUPABASE_SQL_SCHEMA_SCRIPT}</pre>
               </div>
             )}
           </div>
@@ -1663,34 +1692,34 @@ CREATE POLICY "Public full access app_store" ON app_store FOR ALL USING (true) W
           {/* Data Migration & Two-Way Sync Actions */}
           <div className="card-enterprise !p-5 bg-white border border-slate-200 space-y-4">
             <div>
-              <h3 className="font-black text-sm text-slate-900 flex items-center gap-2">
+              <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
                 <Layers size={16} className="text-emerald-700" />
-                <span>Migrasi Data Awal & Sinkronisasi Dua Arah</span>
+                <span>Migrasi Penuh & Sinkronisasi Dua Arah</span>
               </h3>
               <p className="text-xs text-slate-500">
-                Pindahkan seluruh data peserta 12 kru (7 karyawan baru + 5 retraining), 11 cabang outlet, dan SOP ke Supabase.
+                Unggah seluruh data lokal (Outlet, Kru, Batch Onboarding, Penilaian Praktik, Bank SOP, Bank Soal, dan Akun) ke proyek Supabase baru dalam 1 klik.
               </p>
             </div>
 
             <div className="grid sm:grid-cols-2 gap-3.5">
               <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center gap-2 text-xs font-black text-slate-900">
-                    <UploadCloud size={16} className="text-[#8C161B]" />
-                    <span>Migrasikan Data Master ke Supabase</span>
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+                    <UploadCloud size={16} className="text-[#96171B]" />
+                    <span>Unggah Seluruh Data Lokal ke Supabase</span>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-1">
-                    Mengunggah seluruh daftar 11 outlet, 12 peserta kru lengkap, Bank SOP resmi, dan soal evaluasi ke database Supabase.
+                    Menyalin semua tabel lokal (termasuk Batch 8–9 Des, data kru, penilaian praktik, SOP, dan pengaturan) ke proyek Supabase aktif.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleMigrateToSupabase}
                   disabled={sbLoading || sbStatus !== 'connected'}
-                  className="w-full py-2 bg-[#8C161B] hover:bg-[#721115] disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="btn-primary-enterprise w-full text-xs"
                 >
                   <UploadCloud size={14} />
-                  <span>Migrasikan Data Sekarang</span>
+                  <span>Unggah Seluruh Data Sekarang</span>
                 </button>
               </div>
 

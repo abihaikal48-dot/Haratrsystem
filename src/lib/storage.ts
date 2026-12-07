@@ -568,6 +568,26 @@ const INITIAL_OUTLETS: Outlet[] = [
     created_at: '2026-11-23T08:00:00.000Z',
   },
   {
+    id: 'out-ngl01',
+    nama_outlet: 'Hara Chicken Nanggulan',
+    kode_outlet: 'HC-NGL01',
+    alamat: 'Nanggulan, Kulon Progo, D.I. Yogyakarta',
+    kepala_outlet: '',
+    area_supervisor: '',
+    status_aktif: 'Aktif',
+    created_at: '2026-12-07T08:00:00.000Z',
+  },
+  {
+    id: 'out-wns07',
+    nama_outlet: 'Hara Chicken Jl Wonosari KM 7',
+    kode_outlet: 'HC-WNS07',
+    alamat: 'Jl. Wonosari Km 7, Banguntapan, Bantul, Yogyakarta',
+    kepala_outlet: '',
+    area_supervisor: '',
+    status_aktif: 'Aktif',
+    created_at: '2026-12-07T08:00:00.000Z',
+  },
+  {
     id: 'out-tc-lmp',
     nama_outlet: 'Kantor Lempongsari (Training Center HQ)',
     kode_outlet: 'TC-LMP01',
@@ -580,6 +600,136 @@ const INITIAL_OUTLETS: Outlet[] = [
 ];
 
 const INITIAL_KRU: Kru[] = [
+  {
+    id: 'kru-ob-1208-01',
+    nama_kru: 'Wahyu Andrea Vany',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-PTP01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Patangpuluhan',
+    tanggal_masuk: '2026-12-08',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 8-9 Des 2026 - Penempatan: Patangpuluhan',
+    created_at: '2026-12-07T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1208-02',
+    nama_kru: 'Akhmad Rusdi Prasetya',
+    jabatan: 'Kepala Outlet',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-GDM01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Godean Munggur',
+    tanggal_masuk: '2026-12-08',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 8-9 Des 2026 - Kepala Outlet - Penempatan: Godean Munggur',
+    created_at: '2026-12-07T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1208-03',
+    nama_kru: 'Muhammad Zaki Nurrohman',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-IMB01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Imogiri Barat',
+    tanggal_masuk: '2026-12-08',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 8-9 Des 2026 - Penempatan: Imogiri Barat',
+    created_at: '2026-12-07T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1208-04',
+    nama_kru: 'Nova Listiana',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-WTK01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Wates Kemiri',
+    tanggal_masuk: '2026-12-08',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 8-9 Des 2026 - Penempatan: Wates Kemiri',
+    created_at: '2026-12-07T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1208-05',
+    nama_kru: 'Muhammad Nizar Al Lutfi',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-JKL13',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Jakal 13',
+    tanggal_masuk: '2026-12-08',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 8-9 Des 2026 - Penempatan: Jakal 13',
+    created_at: '2026-12-07T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1208-06',
+    nama_kru: 'Davit Yuli Santosa',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-NGL01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Nanggulan',
+    tanggal_masuk: '2026-12-08',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 8-9 Des 2026 - Penempatan: Nanggulan',
+    created_at: '2026-12-07T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1208-07',
+    nama_kru: 'Wisnu Hasan Aji',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-PDW01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Pandowoharjo',
+    tanggal_masuk: '2026-12-08',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 8-9 Des 2026 - Penempatan: Pandowoharjo',
+    created_at: '2026-12-07T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1208-08',
+    nama_kru: 'Noni Ardita Berlianti',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-KRP01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Krapyak',
+    tanggal_masuk: '2026-12-08',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 8-9 Des 2026 - Penempatan: Krapyak',
+    created_at: '2026-12-07T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1208-09',
+    nama_kru: 'Budiman Maray Wijaya',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-JMB01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Jambon',
+    tanggal_masuk: '2026-12-08',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 8-9 Des 2026 - Penempatan: Jambon',
+    created_at: '2026-12-07T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1208-10',
+    nama_kru: 'Agil Jastin Putra Pramuda',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-WNS07',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Jl Wonosari KM 7',
+    tanggal_masuk: '2026-12-08',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 8-9 Des 2026 - Penempatan: Jl Wonosari KM 7',
+    created_at: '2026-12-07T08:00:00.000Z',
+  },
   {
     id: 'kru-ob-2301',
     nama_kru: 'Iqbal Muzzaki',
@@ -2650,7 +2800,7 @@ const INITIAL_PENUGASAN_TRAINER: PenugasanTrainer[] = [
   {
     id: 'tugas-3',
     nomor_surat_tugas: 'ST/HARA-TRN/2026/07/045',
-    trainer_nama: 'Bambang Kusuma',
+    trainer_nama: 'Ari',
     trainer_kontak: '0811-3344-9988',
     kode_outlet: 'HC-MLG01',
     tipe_penugasan: 'Standarisasi & Audit SOP',
@@ -2767,7 +2917,7 @@ const INITIAL_TRAINEE_OUTLET: TraineeRecord[] = [
     id: 'trainee-5',
     penugasan_id: 'tugas-3',
     kode_outlet: 'HC-MLG01',
-    trainer_nama: 'Bambang Kusuma',
+    trainer_nama: 'Ari',
     nama_kru: 'Dimas Setiawan',
     jabatan: 'Junior Cook (OJT)',
     divisi: 'Kitchen',
@@ -3450,7 +3600,7 @@ class StorageDatabase {
       }
       // Jalankan migrasi seed bawaan HANYA SEKALI per browser agar penambahan/pengeditan/penghapusan
       // data (akun baru, outlet, kru, batch, penilaian sikap) TIDAK pernah ditimpa ulang saat reload!
-      const seedSyncFlag = 'hara_seed_sync_v2026_12_01_done';
+      const seedSyncFlag = 'hara_seed_sync_v2026_12_08_done';
       if (!localStorage.getItem(seedSyncFlag)) {
         const storedAppUsers = localStorage.getItem(STORAGE_KEYS.APP_USERS);
         if (storedAppUsers) {
@@ -3578,19 +3728,20 @@ class StorageDatabase {
         localStorage.setItem(seedSyncFlag, 'done');
       }
 
-      // Migrate default active batch to Batch 1-2 Des 2026 once
-      const batchDec01Flag = 'hara_default_batch_2026_12_01_v1';
-      if (!localStorage.getItem(batchDec01Flag)) {
+      // Migrate default active batch to Batch 8-9 Des 2026 once
+      const batchDec08Flag = 'hara_default_batch_2026_12_08_v1';
+      if (!localStorage.getItem(batchDec08Flag)) {
         const curSel = localStorage.getItem('hara_onboarding_selected_batch_id');
         if (
           !curSel ||
+          curSel === 'batch-ob-2026-12-01' ||
           curSel === 'batch-ob-2026-11-24' ||
           curSel === 'batch-ob-2026-11-17' ||
           curSel === 'batch-ob-2026-10-30'
         ) {
-          localStorage.setItem('hara_onboarding_selected_batch_id', 'batch-ob-2026-12-01');
+          localStorage.setItem('hara_onboarding_selected_batch_id', 'batch-ob-2026-12-08');
         }
-        localStorage.setItem(batchDec01Flag, 'done');
+        localStorage.setItem(batchDec08Flag, 'done');
       }
 
       // Sanitize active assessment sessions draft in localStorage if it contains "Ridha"
@@ -4699,7 +4850,7 @@ class StorageDatabase {
       '9900': { nama: 'Administrator HQ', role: 'Admin' },
       '8899': { nama: 'Haikal Abi (Lead Trainer)', role: 'Trainer' },
       '7788': { nama: 'Rian Hidayat (Store Manager)', role: 'Kepala Outlet' },
-      '6677': { nama: 'Bambang Kusuma (Supervisor)', role: 'Area Supervisor' },
+      '6677': { nama: 'Area Supervisor HARA', role: 'Area Supervisor' },
       '1234': { nama: 'Super Dev Master Access', role: 'Admin' },
     };
 

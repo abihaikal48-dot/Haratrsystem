@@ -7,6 +7,7 @@ import {
   seedSupabaseMasterDataIfEmpty,
   handleHealth,
   handleDbStatus,
+  handleDbVersion,
   handleDbInit,
   handleDbConfig,
   handleDbSync,
@@ -40,6 +41,7 @@ seedSupabaseMasterDataIfEmpty().catch(() => {});
 // Unified API routes shared with Vercel Serverless Functions (/api/*)
 app.get(['/healthz', '/_health', '/api/health'], (req, res) => handleHealth(req, res));
 app.get('/api/db/status', (req, res) => handleDbStatus(req, res));
+app.get('/api/db/version', (req, res) => handleDbVersion(req, res));
 app.get('/api/db/init', (req, res) => handleDbInit(req, res));
 app.post('/api/db/config', (req, res) => handleDbConfig(req, res));
 app.post('/api/db/sync', (req, res) => handleDbSync(req, res));

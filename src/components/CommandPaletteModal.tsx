@@ -9,13 +9,15 @@ import {
 } from 'lucide-react';
 import { NavTab } from './Sidebar';
 import { db } from '../lib/storage';
-import { Outlet, Kru, BankSOP } from '../types';
+import { canAccessTab } from '../lib/rbac';
+import { Outlet, Kru, BankSOP, AppUser } from '../types';
 
 interface CommandPaletteModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectTab: (tab: NavTab) => void;
   onOpenAICoach: () => void;
+  currentUser?: AppUser;
 }
 
 interface CommandItem {
@@ -34,7 +36,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   onClose,
   onSelectTab,
   onOpenAICoach,
+  currentUser,
 }) => {
+  const userRole = currentUser?.role;
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -45,105 +49,79 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   const sops = useMemo(() => (isOpen ? db.getTable<BankSOP>('bank_sop') : []), [isOpen]);
 
   const baseCommands: CommandItem[] = useMemo(() => {
-    return [
-      { id: 'tab-1', tab: 'dashboard', title: 'Dashboard Executive', subtitle: 'Ringkasan performa & KPI 3-pilar', category: 'Navigasi', icon: LayoutDashboard },
-      { id: 'tab-kurikulum', tab: 'kurikulum-onboarding', title: 'Kurikulum & Roadmap (3 Hari Onboarding)', subtitle: 'Batch onboarding, silabus 3 hari, absensi & radar kelulusan', category: 'Pelatihan', icon: Award, badge: '3 Hari' },
-      { id: 'tab-ojt', tab: 'monitoring-training', title: 'Monitoring Training OJT (H1 - H30)', subtitle: 'Evaluasi 4 Gate, checklist harian & simulasi RnD Batch 1-2', category: 'Pelatihan', icon: Calendar, badge: 'H1-30' },
-      { id: 'tab-jobdesk', tab: 'jobdesk-trainer', title: 'Pusat Panduan & Jobdesk Trainer Lapangan', subtitle: '15 tugas spesifik, wewenang pembinaan & checklist lapangan', category: 'Navigasi', icon: Award, badge: 'Jobdesk' },
-      { id: 'tab-budaya', tab: 'budaya-hara', title: 'Budaya & 12 Perilaku Utama H.A.R.A', subtitle: 'Nilai Halal, Amanah, Responsif, Adaptif & ikrar komitmen', category: 'Operasional', icon: Award, badge: 'Budaya' },
-      { id: 'tab-stasiun', tab: 'stasiun-kerja', title: '4 Stasiun Kerja & Tools Dapur Operasional', subtitle: 'Kitchen, Helper, Geprek, Kasir, timer holding & suhu 160°C', category: 'Operasional', icon: Wrench, badge: 'Dapur' },
-      { id: 'tab-trainer', tab: 'penugasan-trainer', title: 'Penugasan & Dampingan Trainer Cabang', subtitle: 'Input trainee outlet & buat laporan perbantuan lapangan', category: 'Operasional', icon: Award },
-      { id: 'tab-jadwal', tab: 'jadwal-kunjungan', title: 'Kalender Jadwal Kunjungan Outlet', subtitle: 'Agenda rute trainer, logbook kunjungan & audit shift', category: 'Operasional', icon: Calendar },
-      { id: 'tab-radar', tab: 'analitik-radar', title: 'Radar Kompetensi & Diagnostik Mutu Cabang', subtitle: 'Analisis komparatif outlet & benchmark kurva Gauss', category: 'Evaluasi', icon: BarChart2, badge: 'Radar' },
+    const rawBase: CommandItem[] = [
+      { id: 'tab-1', tab: 'dashboard', title: 'Dashboard Utama', subtitle: 'Ringkasan performa sesuai hak akses peran', category: 'Navigasi', icon: LayoutDashboard },
+      { id: 'tab-kurikulum', tab: 'kurikulum-onboarding', title: 'Praktik & Batch Onboarding', subtitle: 'Batch onboarding, jadwal praktik & penilaian TC', category: 'Pelatihan', icon: Award, badge: 'Onboarding' },
+      { id: 'tab-ojt', tab: 'monitoring-training', title: 'Monitoring Training OJT (H1 - H30)', subtitle: 'Evaluasi 4 Gate & checklist harian', category: 'Pelatihan', icon: Calendar, badge: 'H1-30' },
+      { id: 'tab-budaya', tab: 'budaya-hara', title: 'Budaya & 12 Perilaku Utama H.A.R.A', subtitle: 'Nilai Halal, Amanah, Responsif, Adaptif', category: 'Operasional', icon: Award, badge: 'Budaya' },
+      { id: 'tab-stasiun', tab: 'stasiun-kerja', title: '4 Stasiun Kerja & Tools Dapur', subtitle: 'Kitchen, Helper, Geprek, Kasir & suhu 160°C', category: 'Operasional', icon: Wrench, badge: 'Dapur' },
+      { id: 'tab-jadwal', tab: 'jadwal-kunjungan', title: 'Kalender Jadwal Kunjungan Outlet', subtitle: 'Agenda rute trainer & logbook kunjungan', category: 'Operasional', icon: Calendar },
+      { id: 'tab-radar', tab: 'analitik-radar', title: 'Radar Kompetensi 4 Divisi', subtitle: 'Analisis komparatif outlet & benchmark', category: 'Evaluasi', icon: BarChart2, badge: 'Radar' },
       { id: 'tab-2', tab: 'master', title: 'Master Outlet & Personil Kru', subtitle: 'Database outlet dan anggota tim', category: 'Operasional', icon: Store },
-      { id: 'tab-3', tab: 'tna', title: 'TNA (Training Need Analysis)', subtitle: 'Pencatatan gap operasional', category: 'Operasional', icon: Search },
-      { id: 'tab-4', tab: 'rencana', title: 'Jadwal & Rencana Pelatihan Shift', subtitle: 'Agenda pelatihan berkala outlet', category: 'Operasional', icon: Calendar },
-      { id: 'tab-5', tab: 'observasi', title: 'Audit Observasi Lapangan (5S)', subtitle: 'Inspeksi suhu fryer 160°C & holding time', category: 'Operasional', icon: Eye },
-      { id: 'tab-6', tab: 'coaching', title: 'Coaching Log (GROW Model)', subtitle: 'Bimbingan 1-on-1 personil kru', category: 'Operasional', icon: MessageSquare },
-      { id: 'tab-7', tab: 'gap', title: 'Gap Analysis Matrix', subtitle: 'Matriks kesenjangan kompetensi', category: 'Operasional', icon: BarChart2 },
-      { id: 'tab-8', tab: 'keluhan', title: 'Kartu Keluhan Pelanggan', subtitle: 'Penanganan komplain rasa & servis RCA', category: 'Operasional', icon: AlertCircle },
-      { id: 'tab-9', tab: 'talent', title: 'Talent Tracker & Promosi', subtitle: 'Jalur karir & suksesi kru unggulan', category: 'Operasional', icon: Award },
-      { id: 'tab-10', tab: 'bank-sop', title: 'Bank SOP Resmi Hara Chicken', subtitle: 'Koleksi instruksi kerja baku 4 divisi', category: 'Pelatihan', icon: BookOpen },
-      { id: 'tab-11', tab: 'bank-soal', title: 'Bank Soal Uji Kompetensi', subtitle: 'Pilihan ganda kognitif & HOTS', category: 'Pelatihan', icon: FileCheck },
-      { id: 'tab-12', tab: 'penilaian-teori', title: 'Pilar 1: Uji Teori SOP & HOTS (20%)', subtitle: 'Kuis kognitif standar kerja baku', category: 'Evaluasi', icon: Brain },
-      { id: 'tab-13', tab: 'penilaian-praktik', title: 'Pilar 2: Uji Praktik & SOS (40%)', subtitle: 'Rubrik stopwatch, suhu 160°C & gramasi', category: 'Evaluasi', icon: Wrench },
-      { id: 'tab-14', tab: 'penilaian-lisan', title: 'Pilar 3: Uji Lisan & HACCP (15%)', subtitle: 'Nalar food safety & why behind SOP', category: 'Evaluasi', icon: Mic },
-      { id: 'tab-14b', tab: 'evaluasi-kompetensi', title: 'Pilar 4: Sikap Budaya H.A.R.A (25%)', subtitle: '12 Perilaku Utama Halal, Amanah, Responsif, Adaptif', category: 'Evaluasi', icon: Award },
-      { id: 'tab-15', tab: 'kompetensi', title: 'Matriks 360° & Kurva Gauss', subtitle: 'Triangulasi 4 pilar, psikometri & sertifikat', category: 'Evaluasi', icon: Shield },
-      { id: 'tab-16', tab: 'laporan-resmi', title: 'Pusat Rapor Resmi & PDF Generator', subtitle: 'Dossier eksekutif & sertifikat kru resmi', category: 'Navigasi', icon: FileText, badge: 'PDF' },
-      { id: 'tab-17', tab: 'settings', title: 'Pusat Sistem, Ekspor & Backup', subtitle: 'Pengaturan bobot, CSV & JSON', category: 'Navigasi', icon: Settings },
-      {
-        id: 'action-ai',
-        action: () => {
-          onClose();
-          onOpenAICoach();
-        },
-        title: 'Tanya AI Trainer Advisor',
-        subtitle: 'Konsultasikan panduan lapangan, audit stasiun, atau materi SOP',
-        category: 'AI Assistant',
-        icon: Sparkles,
-        badge: 'Gemini AI',
-      },
-      {
-        id: 'action-backup',
-        action: () => {
-          onClose();
-          onSelectTab('settings');
-        },
-        title: 'Ekspor Cadangan Database Penuh (.JSON)',
-        subtitle: 'Download seluruh data lokal 14 tabel',
-        category: 'Aksi Cepat',
-        icon: Database,
-        badge: 'Backup',
-      },
+      { id: 'tab-3', tab: 'tna-rencana', title: 'TNA & Rencana Pelatihan', subtitle: 'Gap operasional & jadwal pelatihan shift', category: 'Operasional', icon: Search },
+      { id: 'tab-10', tab: 'bank-sop-soal', title: 'Bank SOP & Bank Soal Resmi', subtitle: 'Koleksi instruksi kerja baku & butir evaluasi', category: 'Pelatihan', icon: BookOpen },
+      { id: 'tab-12', tab: 'evaluasi-kompetensi', title: 'Evaluasi & Sertifikasi Kru (4 Pilar)', subtitle: 'Teori (20%), Praktik (40%), Lisan (15%), Sikap (25%)', category: 'Evaluasi', icon: Brain },
+      { id: 'tab-16', tab: 'laporan-resmi', title: 'Pusat Rapor Resmi & Cetak PDF', subtitle: 'Rapor kru & dossier cabang resmi', category: 'Navigasi', icon: FileText, badge: 'PDF' },
+      { id: 'tab-users', tab: 'users', title: 'Manajemen Akun Pengguna', subtitle: 'Kelola akun & peran akses staf', category: 'Navigasi', icon: Shield },
+      { id: 'tab-17', tab: 'settings', title: 'Pengaturan Sistem, Supabase & Backup', subtitle: 'Konfigurasi cloud, ekspor CSV & JSON', category: 'Navigasi', icon: Settings },
     ];
-  }, [onClose, onOpenAICoach, onSelectTab]);
+    return rawBase.filter((item) => !item.tab || canAccessTab(userRole, item.tab));
+  }, [userRole]);
 
-  // Combine static commands with dynamic entities
+  // Combine static commands with dynamic entities (strictly role-filtered)
   const allCommands = useMemo(() => {
     const dynamicCommands: CommandItem[] = [];
 
-    // Outlets
-    for (const o of outlets) {
-      dynamicCommands.push({
-        id: `outlet-${o.id}`,
-        tab: 'master',
-        title: `${o.nama_outlet} (${o.kode_outlet})`,
-        subtitle: `Kepala Outlet: ${o.kepala_outlet} · ${o.kota}`,
-        category: 'Outlet',
-        icon: Building2,
-        badge: 'Outlet',
-      });
+    if (canAccessTab(userRole, 'master')) {
+      for (const o of outlets) {
+        dynamicCommands.push({
+          id: `outlet-${o.id}`,
+          tab: 'master',
+          title: `${o.nama_outlet} (${o.kode_outlet})`,
+          subtitle: o.kepala_outlet ? `Kepala Outlet: ${o.kepala_outlet}` : o.alamat || o.kode_outlet,
+          category: 'Outlet',
+          icon: Building2,
+          badge: 'Outlet',
+        });
+      }
     }
 
-    // Kru
-    for (const k of krus) {
-      dynamicCommands.push({
-        id: `kru-${k.id}`,
-        tab: 'kompetensi',
-        title: `${k.nama_kru} (${k.nik})`,
-        subtitle: `Divisi: ${k.divisi} · Outlet: ${k.kode_outlet} · Status: ${k.status_aktif}`,
-        category: 'Kru',
-        icon: User,
-        badge: k.divisi,
-      });
+    const kruTargetTab: NavTab | null = canAccessTab(userRole, 'evaluasi-kompetensi')
+      ? 'evaluasi-kompetensi'
+      : canAccessTab(userRole, 'monitoring-training')
+      ? 'monitoring-training'
+      : null;
+
+    if (kruTargetTab) {
+      for (const k of krus) {
+        dynamicCommands.push({
+          id: `kru-${k.id}`,
+          tab: kruTargetTab,
+          title: k.nama_kru,
+          subtitle: `Divisi: ${k.divisi} · Outlet: ${k.outlet_penempatan || k.kode_outlet}`,
+          category: 'Kru',
+          icon: User,
+          badge: k.divisi,
+        });
+      }
     }
 
-    // SOPs
-    for (const s of sops) {
-      dynamicCommands.push({
-        id: `sop-${s.id}`,
-        tab: 'bank-sop',
-        title: `${s.kode_sop}: ${s.judul_sop}`,
-        subtitle: `Divisi: ${s.divisi || s.kategori} · Durasi: ${s.standar_waktu || '5-10 menit'}`,
-        category: 'SOP',
-        icon: BookOpen,
-        badge: 'SOP',
-      });
+    if (canAccessTab(userRole, 'bank-sop-soal')) {
+      for (const s of sops) {
+        dynamicCommands.push({
+          id: `sop-${s.id}`,
+          tab: 'bank-sop-soal',
+          title: `${s.kode_sop}: ${s.judul_sop}`,
+          subtitle: `Divisi: ${s.divisi || s.kategori} · Durasi: ${s.standar_waktu || '5-10 menit'}`,
+          category: 'SOP',
+          icon: BookOpen,
+          badge: 'SOP',
+        });
+      }
     }
 
     return [...baseCommands, ...dynamicCommands];
-  }, [baseCommands, outlets, krus, sops]);
+  }, [baseCommands, outlets, krus, sops, userRole]);
 
   // Filter commands by search query
   const filtered = useMemo(() => {

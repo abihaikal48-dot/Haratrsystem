@@ -1,6 +1,7 @@
 import {
   handleHealth,
   handleDbStatus,
+  handleDbVersion,
   handleDbInit,
   handleDbConfig,
   handleDbSync,
@@ -69,6 +70,9 @@ export default async function handler(req: any, res: any) {
       break;
     case 'db/status':
       if (method === 'GET') return handleDbStatus(req, res);
+      break;
+    case 'db/version':
+      if (method === 'GET') return handleDbVersion(req, res);
       break;
     case 'db/init':
       if (method === 'GET') return handleDbInit(req, res);

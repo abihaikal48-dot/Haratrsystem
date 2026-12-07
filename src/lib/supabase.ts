@@ -4,8 +4,10 @@ import { Outlet, Kru, BankSOP } from '../types';
 
 export type SupabaseStatus = 'connected' | 'connecting' | 'disconnected' | 'error';
 
-export const DEFAULT_SUPABASE_URL = 'https://bjkbvlpaaeekdqqlxavq.supabase.co';
-export const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_0WCq2C1TbRnvmQAPtfKBOA_AlDQlkYf';
+export const DEFAULT_SUPABASE_URL = '';
+export const DEFAULT_SUPABASE_ANON_KEY = '';
+
+const LEGACY_EXPIRED_SUPABASE_HOST = 'bjkbvlpaaeekdqqlxavq.supabase.co';
 
 const STORAGE_KEYS = {
   URL: 'hara_supabase_url',
@@ -32,6 +34,12 @@ function getStoredUrl(): string {
   try {
     const local = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEYS.URL)?.trim() : '';
     const envUrl = getEnvUrl();
+    // Auto-migrate browsers still pointing to the expired/over-egress legacy Supabase project
+    if (local && local.includes(LEGACY_EXPIRED_SUPABASE_HOST) && envUrl) {
+      localStorage.removeItem(STORAGE_KEYS.URL);
+      localStorage.removeItem(STORAGE_KEYS.ANON_KEY);
+      return envUrl;
+    }
     if (local && local.startsWith('http')) return local;
     return envUrl || DEFAULT_SUPABASE_URL;
   } catch {
@@ -41,16 +49,20 @@ function getStoredUrl(): string {
 
 function getStoredAnonKey(): string {
   try {
+    const localUrl = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEYS.URL)?.trim() : '';
+    if (localUrl && localUrl.includes(LEGACY_EXPIRED_SUPABASE_HOST)) {
+      localStorage.removeItem(STORAGE_KEYS.URL);
+      localStorage.removeItem(STORAGE_KEYS.ANON_KEY);
+      return getEnvAnonKey() || DEFAULT_SUPABASE_ANON_KEY;
+    }
     const local = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEYS.ANON_KEY)?.trim() : '';
     const envKey = getEnvAnonKey();
     const defaultUrl = getEnvUrl() || DEFAULT_SUPABASE_URL;
     const currentUrl = getStoredUrl();
-    // Auto-heal stale/legacy anon key if pointing to official project
-    if (local && currentUrl === defaultUrl && local !== (envKey || DEFAULT_SUPABASE_ANON_KEY)) {
+    if (local && currentUrl === defaultUrl && envKey && local !== envKey) {
       if (local.startsWith('eyJ') || local.length < 24) {
-        const freshKey = envKey || DEFAULT_SUPABASE_ANON_KEY;
-        localStorage.setItem(STORAGE_KEYS.ANON_KEY, freshKey);
-        return freshKey;
+        localStorage.setItem(STORAGE_KEYS.ANON_KEY, envKey);
+        return envKey;
       }
     }
     return local || envKey || DEFAULT_SUPABASE_ANON_KEY;
@@ -303,27 +315,6 @@ export async function testSupabaseConnection(
           message: 'Koneksi terhubung namun DITOLAK oleh Row Level Security (RLS error 42501). Jalankan skrip SQL Schema untuk menonaktifkan RLS atau memberi izin role anon.',
         };
       }
-      // Auto-heal: jika test menggunakan kredensial localStorage yang usang dan berbeda dengan default/env, coba kredensial resmi
-      const officialUrl = getEnvUrl() || DEFAULT_SUPABASE_URL;
-      const officialKey = getEnvAnonKey() || DEFAULT_SUPABASE_ANON_KEY;
-      if (!testUrl && !testKey && (targetUrl !== officialUrl || targetKey !== officialKey)) {
-        try {
-          const fallbackClient = createClient(officialUrl, officialKey);
-          const { error: fbErr } = await fallbackClient.from('app_store').select('key').limit(1);
-          if (!fbErr) {
-            if (typeof window !== 'undefined') {
-              localStorage.setItem(STORAGE_KEYS.URL, officialUrl);
-              localStorage.setItem(STORAGE_KEYS.ANON_KEY, officialKey);
-            }
-            activeClient = fallbackClient;
-            setStatus('connected');
-            return {
-              success: true,
-              message: 'Koneksi Supabase dipulihkan otomatis menggunakan kredensial resmi.',
-            };
-          }
-        } catch {}
-      }
       setStatus('error');
       return {
         success: false,
@@ -398,24 +389,32 @@ export async function saveSupabaseCredentials(
   localStorage.setItem(STORAGE_KEYS.URL, cleanUrl);
   localStorage.setItem(STORAGE_KEYS.ANON_KEY, cleanKey);
 
+  // Sinkronkan kredensial ke server backend agar API server ikut pindah ke proyek Supabase baru
+  try {
+    await fetch('/api/db/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: cleanUrl, anonKey: cleanKey }),
+    });
+  } catch {}
+
   // Buat client baru
   activeClient = createClient(cleanUrl, cleanKey);
   setStatus('connected');
 
-  // Trigger auto seed & realtime
+  // Trigger realtime sync
   setTimeout(() => {
-    autoSeedSupabaseIfEmpty();
     initSupabaseRealtimeSync();
-  }, 100);
+  }, 150);
 
   return {
     success: true,
-    message: 'Kredensial Supabase berhasil disimpan dan tersambung.',
+    message: 'Kredensial Supabase berhasil disimpan dan aktif di browser & server.',
   };
 }
 
 /**
- * Hapus konfigurasi kredensial dari localStorage.
+ * Hapus konfigurasi kredensial dari localStorage dan putus koneksi server.
  */
 export function removeSupabaseCredentials(): void {
   try {
@@ -424,6 +423,13 @@ export function removeSupabaseCredentials(): void {
   } catch {}
   activeClient = null;
   setStatus('disconnected');
+  try {
+    fetch('/api/db/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ disconnect: true }),
+    }).catch(() => {});
+  } catch {}
 }
 
 /**
@@ -811,10 +817,7 @@ export async function syncRowToSupabase(tableName: string, row: any): Promise<vo
         : rawTableData;
     const nowIso = new Date().toISOString();
     const { error: storeErr } = await supabase.from('app_store').upsert(
-      [
-        { key: tableName, value: fullTableData, updated_at: nowIso },
-        { key: `sync_${tableName}`, value: fullTableData, updated_at: nowIso },
-      ],
+      { key: tableName, value: fullTableData, updated_at: nowIso },
       { onConflict: 'key' }
     );
     if (!storeErr) {
@@ -892,10 +895,7 @@ export async function deleteRowFromSupabase(tableName: string, id: string): Prom
         : rawTableData;
     const nowIso = new Date().toISOString();
     await supabase.from('app_store').upsert(
-      [
-        { key: tableName, value: fullTableData, updated_at: nowIso },
-        { key: `sync_${tableName}`, value: fullTableData, updated_at: nowIso },
-      ],
+      { key: tableName, value: fullTableData, updated_at: nowIso },
       { onConflict: 'key' }
     );
     broadcastTableChange(tableName, fullTableData);
@@ -1520,7 +1520,7 @@ export async function getSupabaseTableStats(): Promise<SupabaseDiagnosticResult>
     return {
       connected: false,
       pingMs: -1,
-      url: DEFAULT_SUPABASE_URL,
+      url: getStoredUrl() || 'Belum dikonfigurasi',
       appStoreStats: {},
       structuredStats: {},
       totalAppStoreRecords: 0,
@@ -1603,7 +1603,7 @@ export async function getSupabaseTableStats(): Promise<SupabaseDiagnosticResult>
     return {
       connected: isConnected,
       pingMs,
-      url: DEFAULT_SUPABASE_URL,
+      url: getStoredUrl() || 'Belum dikonfigurasi',
       appStoreStats,
       structuredStats,
       totalAppStoreRecords: totalAppStore,
@@ -2133,6 +2133,63 @@ CREATE TABLE IF NOT EXISTS public.log_aktivitas (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS public.penilaian_tim_stasiun (
+  id TEXT PRIMARY KEY,
+  tanggal TEXT,
+  batch_id TEXT,
+  batch_name TEXT,
+  kode_outlet TEXT,
+  nama_outlet TEXT,
+  stasiun TEXT,
+  shift TEXT,
+  kru_names JSONB,
+  penilai_nama TEXT,
+  skor_akhir NUMERIC,
+  detail JSONB,
+  catatan TEXT,
+  raw_data JSONB,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.penilaian_teori (
+  id TEXT PRIMARY KEY,
+  tanggal TEXT,
+  kru_id TEXT,
+  nama_kru TEXT,
+  kode_outlet TEXT,
+  divisi TEXT,
+  skor NUMERIC,
+  catatan TEXT,
+  raw_data JSONB,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.penilaian_praktik (
+  id TEXT PRIMARY KEY,
+  tanggal TEXT,
+  kru_id TEXT,
+  nama_kru TEXT,
+  kode_outlet TEXT,
+  divisi TEXT,
+  skor NUMERIC,
+  catatan TEXT,
+  raw_data JSONB,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.penilaian_lisan (
+  id TEXT PRIMARY KEY,
+  tanggal TEXT,
+  kru_id TEXT,
+  nama_kru TEXT,
+  kode_outlet TEXT,
+  divisi TEXT,
+  skor NUMERIC,
+  catatan TEXT,
+  raw_data JSONB,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS public.app_users (
   id TEXT PRIMARY KEY,
   email TEXT UNIQUE NOT NULL,
@@ -2162,8 +2219,9 @@ DECLARE
     'app_store', 'outlets', 'kru', 'bank_sop', 'bank_soal',
     'onboarding_batches', 'penilaian_praktik_onboarding_produk',
     'attitude_hara', 'penilaian_sikap_kebersihan_kru',
-    'penilaian_jobdesk_stasiun', 'penugasan_trainer',
-    'hasil_ujian_mingguan', 'kartu_keluhan', 'tna',
+    'penilaian_jobdesk_stasiun', 'penilaian_tim_stasiun',
+    'penilaian_teori', 'penilaian_praktik', 'penilaian_lisan',
+    'penugasan_trainer', 'hasil_ujian_mingguan', 'kartu_keluhan', 'tna',
     'rencana_training', 'observasi_lapangan', 'coaching_log',
     'gap_analysis', 'talent_tracker', 'ojt_monitoring',
     'log_aktivitas', 'app_users'
@@ -2797,10 +2855,7 @@ export async function saveAccountToCloud(payload: CloudAccountPayload): Promise<
     }
 
     const { error: storeErr } = await supabase.from('app_store').upsert(
-      [
-        { key: 'app_users', value: nextUsers, updated_at: nowIso },
-        { key: 'sync_app_users', value: nextUsers, updated_at: nowIso },
-      ],
+      { key: 'app_users', value: nextUsers, updated_at: nowIso },
       { onConflict: 'key' }
     );
 
@@ -2889,10 +2944,7 @@ export async function deleteAccountFromCloud(userId: string): Promise<{ success:
     const nextDeletedArr = Array.from(merged.deletedMap.entries()).map(([id, deleted_at]) => ({ id, deleted_at }));
     const [storeRes] = await Promise.all([
       supabase.from('app_store').upsert(
-        [
-          { key: 'app_users', value: nextUsers, updated_at: nowIso },
-          { key: 'sync_app_users', value: nextUsers, updated_at: nowIso },
-        ],
+        { key: 'app_users', value: nextUsers, updated_at: nowIso },
         { onConflict: 'key' }
       ),
       writeAppStoreKeyBrowser(supabase, 'app_users_credentials', Array.from(merged.credMap.values())),
@@ -2996,14 +3048,7 @@ export function initSupabasePresenceChannel(
       }
     });
 
-  const heartbeat = setInterval(() => {
-    try {
-      channel.track(buildPayload());
-    } catch {}
-  }, 25000);
-
   return () => {
-    clearInterval(heartbeat);
     try {
       channel.untrack();
       supabase.removeChannel(channel);

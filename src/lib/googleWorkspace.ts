@@ -1,12 +1,27 @@
+import { initializeApp, getApps, getApp } from 'firebase/app';
 import {
+  getAuth,
   GoogleAuthProvider,
   signInWithPopup,
   onAuthStateChanged,
   User as FirebaseUser,
-  signOut
+  signOut,
+  Auth
 } from 'firebase/auth';
-import { auth } from './firebase';
+import firebaseConfig from '../../firebase-applet-config.json';
 import { db } from './storage';
+
+let _authInstance: Auth | null = null;
+function getWorkspaceAuth(): Auth | null {
+  if (_authInstance) return _authInstance;
+  try {
+    const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig as Record<string, string>);
+    _authInstance = getAuth(app);
+    return _authInstance;
+  } catch {
+    return null;
+  }
+}
 
 // In-memory access token cache (Strict security constraint: never localStorage)
 let cachedAccessToken: string | null = null;
@@ -32,6 +47,11 @@ export const initGoogleAuth = (
   onSuccess?: (user: FirebaseUser, token: string) => void,
   onFailure?: () => void
 ) => {
+  const auth = getWorkspaceAuth();
+  if (!auth) {
+    if (onFailure) onFailure();
+    return () => {};
+  }
   return onAuthStateChanged(auth, async (user: FirebaseUser | null) => {
     if (user && cachedAccessToken) {
       if (onSuccess) onSuccess(user, cachedAccessToken);
@@ -47,6 +67,10 @@ export const initGoogleAuth = (
  * Sign in with Google Popup
  */
 export const googleSignIn = async (): Promise<{ user: FirebaseUser; accessToken: string }> => {
+  const auth = getWorkspaceAuth();
+  if (!auth) {
+    throw new Error('Layanan autentikasi Google belum tersedia.');
+  }
   try {
     isSigningIn = true;
     const result = await signInWithPopup(auth, provider);
@@ -75,7 +99,10 @@ export const getAccessToken = async (): Promise<string | null> => {
  * Sign out Google
  */
 export const googleSignOut = async (): Promise<void> => {
-  await signOut(auth);
+  const auth = getWorkspaceAuth();
+  if (auth) {
+    await signOut(auth);
+  }
   cachedAccessToken = null;
 };
 

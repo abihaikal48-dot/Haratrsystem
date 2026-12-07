@@ -878,7 +878,7 @@ export function generateCrewCertificatePDF(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
   doc.setTextColor(...TEXT_CHARCOAL);
-  doc.text('Bambang Kusuma', signRightX, signY + 20, { align: 'center' });
+  doc.text('Manajemen Operasional HQ', signRightX, signY + 20, { align: 'center' });
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);

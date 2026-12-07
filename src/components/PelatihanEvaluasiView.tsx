@@ -24,6 +24,7 @@ import { PenilaianSikapHaraView } from './PenilaianSikapHaraView';
 import { KompetensiView } from './KompetensiView';
 import { ModernOptionSelector } from './ModernOptionSelector';
 import { PageHeaderBanner } from './PageHeaderBanner';
+import { ConfirmModal } from './ui/ConfirmModal';
 import { CrewExamResultsViewer } from './trainer/CrewExamResultsViewer';
 import { OFFICIAL_HARA_SOP_DATABASE } from '../lib/sopData';
 import { OFFICIAL_HARA_BANK_SOAL } from '../lib/soalData';
@@ -133,6 +134,9 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
     tingkat_kesulitan: 'Sedang',
     status_aktif: 'Aktif',
   });
+
+  // Delete Confirmation Modal
+  const [deleteTarget, setDeleteTarget] = useState<{ type: 'sop' | 'soal'; id: string; detail?: string } | null>(null);
 
   // Toast Notification
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -250,11 +254,12 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
   };
 
   const handleDeleteSop = (id: string) => {
-    if (window.confirm('Hapus dokumen SOP ini dari sistem?')) {
-      db.deleteRow('bank_sop', id);
-      showToast('Dokumen SOP berhasil dihapus.');
-      loadData();
-    }
+    const target = sopList.find((s) => s.id === id);
+    setDeleteTarget({
+      type: 'sop',
+      id,
+      detail: target ? `${target.kode_sop} · ${target.judul_sop}` : undefined,
+    });
   };
 
   // Soal Modal Handlers
@@ -331,11 +336,25 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
   };
 
   const handleDeleteSoal = (id: string) => {
-    if (window.confirm('Hapus butir soal ujian ini dari sistem?')) {
-      db.deleteRow('bank_soal', id);
+    const target = soalList.find((s) => s.id === id);
+    setDeleteTarget({
+      type: 'soal',
+      id,
+      detail: target ? `${target.divisi} · ${target.topik}` : undefined,
+    });
+  };
+
+  const handleConfirmDelete = () => {
+    if (!deleteTarget) return;
+    if (deleteTarget.type === 'sop') {
+      db.deleteRow('bank_sop', deleteTarget.id);
+      showToast('Dokumen SOP berhasil dihapus.');
+    } else {
+      db.deleteRow('bank_soal', deleteTarget.id);
       showToast('Butir soal berhasil dihapus.');
-      loadData();
     }
+    setDeleteTarget(null);
+    loadData();
   };
 
   // Sub Tab Navigation Config: 4 Pilar Evaluasi Sejajar + Matriks & Radar
@@ -417,7 +436,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
       <PageHeaderBanner
         category={customCategory || "PELATIHAN & EVALUASI OBJEKTIF"}
         title={customTitle || "Pusat Standardisasi, Evaluasi 360° & Data Science"}
-        description={customDescription || "Standardisasi mutu baku QSR dengan pengujian objektif 4 pilar: Teori Otomatis (25%), Praktik SOS Stopwatch (35%), Lisan HACCP (20%), dan Audit Lapangan (20%) berbasis Kurva Distribusi Normal Gauss."}
+        description={customDescription || "Standardisasi mutu baku QSR dengan pengujian objektif 4 pilar: 20% Teori · 40% Praktik SOS Stopwatch · 15% Lisan HACCP · 25% Sikap Budaya H.A.R.A."}
         icon={<Award size={22} />}
         tabs={visibleTabs.map((t) => ({
           id: t.id,
@@ -456,60 +475,60 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
         }
       />
 
-      {/* 2. SUMMARY KPI STATS PILLS */}
+      {/* 2. SUMMARY KPI STATS */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] space-y-1.5 hover:border-slate-300 transition-colors">
-          <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 space-y-1.5 hover:border-slate-300 transition-colors">
+          <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
             <span>Bank SOP</span>
             <BookOpen size={14} className="text-[#96171B]" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">{stats.totalSop}</div>
+          <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-slate-900 tracking-tight">{stats.totalSop}</div>
           <div className="text-[11px] text-slate-500 font-medium truncate">Standar Resmi</div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] space-y-1.5 hover:border-slate-300 transition-colors">
-          <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 space-y-1.5 hover:border-slate-300 transition-colors">
+          <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
             <span>Bank Soal</span>
             <FileCheck size={14} className="text-purple-600" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">{stats.totalSoal}</div>
+          <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-slate-900 tracking-tight">{stats.totalSoal}</div>
           <div className="text-[11px] text-slate-500 font-medium truncate">Butir Pilihan Ganda</div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] space-y-1.5 hover:border-slate-300 transition-colors">
-          <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 space-y-1.5 hover:border-slate-300 transition-colors">
+          <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
             <span>Kru Terdaftar</span>
             <UserCheck size={14} className="text-blue-600" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">{stats.totalKru}</div>
+          <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-slate-900 tracking-tight">{stats.totalKru}</div>
           <div className="text-[11px] text-slate-500 font-medium truncate">Personil Aktif</div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] space-y-1.5 hover:border-slate-300 transition-colors">
-          <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 space-y-1.5 hover:border-slate-300 transition-colors">
+          <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
             <span>Kru Bersertifikat</span>
             <Shield size={14} className="text-emerald-600" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">{stats.totalCertified}</div>
-          <div className="text-[11px] text-emerald-700 font-semibold truncate">{stats.passRate}% Kelulusan</div>
+          <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-slate-900 tracking-tight">{stats.totalCertified}</div>
+          <div className="text-[11px] text-emerald-700 font-semibold font-mono tabular-nums truncate">{stats.passRate}% Kelulusan</div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] space-y-1.5 hover:border-slate-300 transition-colors">
-          <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 space-y-1.5 hover:border-slate-300 transition-colors">
+          <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
             <span>Rata-Rata Nilai</span>
             <Star size={14} className="text-amber-500" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">{stats.avgScore} <span className="text-xs text-slate-400 font-normal">/ 100</span></div>
+          <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-slate-900 tracking-tight">{stats.avgScore} <span className="text-xs text-slate-400 font-normal">/ 100</span></div>
           <div className="text-[11px] text-slate-500 font-medium truncate">Skor Komposit</div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] space-y-1.5 hover:border-slate-300 transition-colors">
-          <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-slate-200 space-y-1.5 hover:border-slate-300 transition-colors">
+          <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-between">
             <span>Formula 4-Pilar</span>
             <Layers size={14} className="text-[#96171B]" />
           </div>
-          <div className="text-xs font-bold text-slate-900 pt-1 font-mono">20% • 40% • 15% • 25%</div>
-          <div className="text-[10px] text-slate-500 font-medium truncate">Teori • Praktik • Lisan • Sikap HARA</div>
+          <div className="text-xs font-bold text-slate-900 pt-1 font-mono tabular-nums">20% · 40% · 15% · 25%</div>
+          <div className="text-[10px] text-slate-500 font-medium truncate">Teori · Praktik · Lisan · Sikap HARA</div>
         </div>
       </div>
 
@@ -581,16 +600,8 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
                   className="btn-secondary-enterprise !py-1.5 !px-3 text-xs flex items-center gap-1.5 font-bold cursor-pointer text-slate-700 hover:text-[#8C161B]"
                   title="Sinkronkan seluruh Bank SOP & Bank Soal ke edisi dokumen resmi CV. Ultima Rasa Indonesia"
                 >
-                  <RefreshCw size={13} className="text-[#8C161B]" />
+                  <RefreshCw size={13} className="text-[#96171B]" />
                   <span>Sinkronkan 82 SOP Resmi (4 Jobdesk)</span>
-                </button>
-
-                <button
-                  onClick={handleOpenAddSop}
-                  className="btn-primary-enterprise !py-1.5 !px-3 text-xs flex items-center gap-1.5 shadow-xs font-bold cursor-pointer"
-                >
-                  <Plus size={14} />
-                  <span>Tambah SOP</span>
                 </button>
               </div>
             </div>
@@ -822,16 +833,6 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
                     clearable={false}
                   />
                 </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleOpenAddSoal}
-                  className="btn-primary-enterprise !py-1.5 !px-3 text-xs flex items-center gap-1.5 shadow-xs font-bold cursor-pointer"
-                >
-                  <Plus size={14} />
-                  <span>Tambah Soal</span>
-                </button>
               </div>
             </div>
           </div>
@@ -1405,6 +1406,22 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title={deleteTarget?.type === 'sop' ? 'Hapus Dokumen SOP?' : 'Hapus Butir Soal Ujian?'}
+        message={
+          deleteTarget?.type === 'sop'
+            ? 'Dokumen SOP yang dihapus akan hilang dari Bank SOP dan tidak lagi muncul di daftar acuan operasional.'
+            : 'Butir soal yang dihapus akan dikeluarkan dari Bank Soal dan tidak lagi masuk dalam paket ujian kru.'
+        }
+        detailText={deleteTarget?.detail}
+        confirmLabel="Ya, Hapus"
+        cancelLabel="Batal"
+        isDestructive
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 };

@@ -413,7 +413,7 @@ export const INITIAL_HASIL_UJIAN_MINGGUAN: HasilUjianKruMingguan[] = [
     nama_kru: 'Agus Pratama',
     kode_outlet: 'HC-BTL01',
     nama_outlet: 'Hara Chicken Bantul',
-    trainer_penilai: 'Bambang Kusuma (Area SPV)',
+    trainer_penilai: 'Ari (Trainer Operasional)',
     divisi: 'Geprek',
     minggu: 'MINGGU_3',
     mingguNomor: 3,

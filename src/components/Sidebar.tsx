@@ -8,6 +8,9 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { AppUser } from '../types';
 import { HaraLogo } from './HaraLogo';
+import { ROLE_PERMISSIONS, getRolePermission } from '../lib/rbac';
+
+export { ROLE_PERMISSIONS };
 
 export type WorkspaceMode = 'onboarding' | 'operasional' | 'komparasi';
 
@@ -50,95 +53,6 @@ export type NavTab =
   | 'bank-soal'
   | 'laporan'
   | 'laporan-diagnostik';
-
-export const ROLE_PERMISSIONS: Record<string, {
-  label: string;
-  allowedTabs: NavTab[];
-  defaultTab: NavTab;
-  badgeColor: string;
-}> = {
-  'Admin': {
-    label: 'Administrator HQ & Owner',
-    allowedTabs: [
-      'dashboard', 'analitik-radar', 'kurikulum-onboarding', 'monitoring-training',
-      'jobdesk-trainer', 'penugasan-trainer', 'jadwal-kunjungan', 'budaya-hara',
-      'stasiun-kerja', 'bank-sop-soal', 'evaluasi-kompetensi', 'supervisi-lapangan',
-      'tna-rencana', 'laporan-resmi', 'master', 'users', 'settings', 'bantuan',
-      'operasional-sop', 'ojt-30hari', 'evaluasi-kru', 'laporan-eksekutif',
-      'laporan-diagnostik', 'observasi', 'coaching', 'keluhan', 'talent',
-      'penilaian-teori', 'penilaian-praktik', 'penilaian-lisan', 'kompetensi',
-      'bank-sop', 'bank-soal', 'tna', 'gap', 'rencana', 'laporan', 'perbandingan-training-operasional'
-    ],
-    defaultTab: 'dashboard',
-    badgeColor: 'bg-neutral-100 text-neutral-800 border-neutral-200',
-  },
-  'Trainer': {
-    label: 'Lead Trainer & People Dev',
-    allowedTabs: [
-      'dashboard', 'analitik-radar', 'kurikulum-onboarding', 'monitoring-training',
-      'jobdesk-trainer', 'penugasan-trainer', 'jadwal-kunjungan', 'budaya-hara',
-      'stasiun-kerja', 'bank-sop-soal', 'evaluasi-kompetensi', 'supervisi-lapangan',
-      'tna-rencana', 'laporan-resmi', 'master', 'settings', 'bantuan',
-      'operasional-sop', 'ojt-30hari', 'evaluasi-kru', 'laporan-eksekutif',
-      'laporan-diagnostik', 'penilaian-teori', 'penilaian-praktik',
-      'penilaian-lisan', 'kompetensi', 'bank-sop', 'bank-soal', 'observasi', 'coaching',
-      'tna', 'gap', 'rencana', 'laporan', 'perbandingan-training-operasional'
-    ],
-    defaultTab: 'dashboard',
-    badgeColor: 'bg-neutral-100 text-neutral-800 border-neutral-200',
-  },
-  'RnD': {
-    label: 'Research & Development (RnD)',
-    allowedTabs: [
-      'dashboard', 'analitik-radar', 'stasiun-kerja', 'kurikulum-onboarding',
-      'monitoring-training', 'budaya-hara', 'bank-sop-soal', 'evaluasi-kompetensi',
-      'supervisi-lapangan', 'tna-rencana', 'laporan-resmi', 'master', 'bantuan',
-      'operasional-sop', 'ojt-30hari', 'evaluasi-kru', 'laporan-eksekutif',
-      'laporan-diagnostik', 'penilaian-teori', 'penilaian-praktik',
-      'penilaian-lisan', 'kompetensi', 'bank-sop', 'bank-soal', 'observasi', 'coaching',
-      'tna', 'gap', 'rencana', 'laporan', 'perbandingan-training-operasional'
-    ],
-    defaultTab: 'dashboard',
-    badgeColor: 'bg-amber-100 text-amber-900 border-amber-200',
-  },
-  'Kepala Outlet': {
-    label: 'Kepala Outlet (Store Manager)',
-    allowedTabs: [
-      'dashboard', 'monitoring-training', 'budaya-hara', 'stasiun-kerja',
-      'bank-sop-soal', 'evaluasi-kompetensi', 'supervisi-lapangan', 'jadwal-kunjungan',
-      'laporan-resmi', 'master', 'bantuan',
-      'kurikulum-onboarding', 'ojt-30hari', 'laporan-eksekutif',
-      'observasi', 'keluhan', 'bank-sop', 'laporan', 'perbandingan-training-operasional'
-    ],
-    defaultTab: 'dashboard',
-    badgeColor: 'bg-neutral-100 text-neutral-800 border-neutral-200',
-  },
-  'Area Supervisor': {
-    label: 'Area Supervisor (Pengawas Wilayah)',
-    allowedTabs: [
-      'dashboard', 'analitik-radar', 'kurikulum-onboarding', 'monitoring-training',
-      'penugasan-trainer', 'jadwal-kunjungan', 'budaya-hara', 'stasiun-kerja',
-      'bank-sop-soal', 'evaluasi-kompetensi', 'supervisi-lapangan', 'tna-rencana',
-      'laporan-resmi', 'master', 'bantuan',
-      'ojt-30hari', 'evaluasi-kru', 'laporan-eksekutif',
-      'laporan-diagnostik', 'observasi', 'tna', 'gap', 'keluhan',
-      'kompetensi', 'laporan', 'bank-sop', 'perbandingan-training-operasional'
-    ],
-    defaultTab: 'dashboard',
-    badgeColor: 'bg-neutral-100 text-neutral-800 border-neutral-200',
-  },
-  'SPV Rekrutmen': {
-    label: 'SPV Rekrutmen & Talent Acquisition',
-    allowedTabs: [
-      'dashboard', 'kurikulum-onboarding', 'monitoring-training', 'budaya-hara',
-      'stasiun-kerja', 'bank-sop-soal', 'evaluasi-kompetensi', 'supervisi-lapangan',
-      'laporan-resmi', 'master', 'bantuan',
-      'ojt-30hari', 'laporan-eksekutif', 'talent', 'bank-sop', 'laporan', 'perbandingan-training-operasional'
-    ],
-    defaultTab: 'dashboard',
-    badgeColor: 'bg-neutral-100 text-neutral-800 border-neutral-200',
-  },
-};
 
 export const TAB_DISPLAY_TITLES: Partial<Record<NavTab, { title: string; group: string }>> = {
   dashboard: { title: 'Dashboard Utama', group: 'Analitik & Ringkasan' },
@@ -251,8 +165,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenPublicExam,
   onOpenCommandPalette,
 }) => {
-  const userRole = currentUser?.role || 'Trainer';
-  const roleConfig = ROLE_PERMISSIONS[userRole] || ROLE_PERMISSIONS['Trainer'];
+  const roleConfig = getRolePermission(currentUser?.role);
   const allowedTabs = roleConfig.allowedTabs;
 
   const authorizedGroups = GROUPS.filter((group) => group.category !== 'operasional')
@@ -348,37 +261,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
 
-        {/* Quick Search Trigger */}
-        <AnimatePresence initial={false}>
-          {!isCompact && onOpenCommandPalette && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.18 }}
-              className="px-3 pt-2.5 pb-1 shrink-0 overflow-hidden"
-            >
-              <motion.button
-                whileTap={{ scale: 0.985 }}
-                type="button"
-                onClick={() => {
-                  onOpenCommandPalette();
-                  if (isMobileDrawer) onCloseMobile();
-                }}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-500 hover:border-slate-300 hover:bg-white hover:text-slate-900 transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-2 text-xs">
-                  <Search size={13} className="text-slate-400" />
-                  <span>Cari menu cepat...</span>
-                </div>
-                <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-semibold bg-white text-slate-400 rounded-md border border-slate-200">
-                  ⌘K
-                </kbd>
-              </motion.button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
         {/* Navigation Groups */}
         <nav className="flex-1 overflow-y-auto px-2.5 py-2.5 space-y-4">
           {authorizedGroups.map((group) => (
@@ -444,8 +326,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           ))}
 
-          {/* Quick Portal Ujian Kru Access */}
-          {onOpenPublicExam && (
+          {/* Quick Portal Ujian Kru Access (role-gated) */}
+          {onOpenPublicExam && roleConfig.canAccessPublicExam && (
             <div className="pt-2 border-t border-slate-100">
               <motion.button
                 whileHover={{ x: isCompact ? 0 : 2 }}
