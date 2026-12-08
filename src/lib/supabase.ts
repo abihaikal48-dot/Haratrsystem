@@ -60,10 +60,8 @@ function getStoredAnonKey(): string {
     const defaultUrl = getEnvUrl() || DEFAULT_SUPABASE_URL;
     const currentUrl = getStoredUrl();
     if (local && currentUrl === defaultUrl && envKey && local !== envKey) {
-      if (local.startsWith('eyJ') || local.length < 24) {
-        localStorage.setItem(STORAGE_KEYS.ANON_KEY, envKey);
-        return envKey;
-      }
+      localStorage.setItem(STORAGE_KEYS.ANON_KEY, envKey);
+      return envKey;
     }
     return local || envKey || DEFAULT_SUPABASE_ANON_KEY;
   } catch {
@@ -174,9 +172,27 @@ function stripUserSecretsBrowser(user: any): any {
 function matchUserIdentifierBrowser(u: any, cleanId: string): boolean {
   if (!u || !cleanId) return false;
   const em = String(u.email || '').trim().toLowerCase();
+  const emPrefix = em.includes('@') ? em.split('@')[0] : em;
   const un = String(u.username || '').trim().toLowerCase();
+  const nm = String(u.nama || '').trim().toLowerCase();
   const id = String(u.id || '').trim().toLowerCase();
-  return em === cleanId || un === cleanId || id === `usr-${cleanId}` || id === cleanId;
+  const cleanIdPrefix = cleanId.endsWith('@harachicken.com') ? cleanId.split('@')[0] : '';
+  return (
+    em === cleanId ||
+    emPrefix === cleanId ||
+    un === cleanId ||
+    nm === cleanId ||
+    id === `usr-${cleanId}` ||
+    id === cleanId ||
+    Boolean(
+      cleanIdPrefix &&
+        (em === cleanIdPrefix ||
+          emPrefix === cleanIdPrefix ||
+          un === cleanIdPrefix ||
+          id === cleanIdPrefix ||
+          id === `usr-${cleanIdPrefix}`)
+    )
+  );
 }
 
 /**
@@ -369,7 +385,8 @@ export async function testSupabaseConnection(
  */
 export async function saveSupabaseCredentials(
   url: string,
-  anonKey: string
+  anonKey: string,
+  options?: { skipServerSync?: boolean }
 ): Promise<{ success: boolean; message: string }> {
   const cleanUrl = url.trim();
   const cleanKey = anonKey.trim();
@@ -389,14 +406,16 @@ export async function saveSupabaseCredentials(
   localStorage.setItem(STORAGE_KEYS.URL, cleanUrl);
   localStorage.setItem(STORAGE_KEYS.ANON_KEY, cleanKey);
 
-  // Sinkronkan kredensial ke server backend agar API server ikut pindah ke proyek Supabase baru
-  try {
-    await fetch('/api/db/config', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: cleanUrl, anonKey: cleanKey }),
-    });
-  } catch {}
+  // Sinkronkan kredensial ke server backend hanya jika diubah secara manual oleh user
+  if (!options?.skipServerSync) {
+    try {
+      await fetch('/api/db/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: cleanUrl, anonKey: cleanKey }),
+      });
+    } catch {}
+  }
 
   // Buat client baru
   activeClient = createClient(cleanUrl, cleanKey);
@@ -2460,8 +2479,8 @@ export async function signInWithSupabaseAuth(
     });
 
     if (authRes.ok) {
-      const authData = await authRes.json();
-      if (authData.success && authData.user) {
+      const authData = await authRes.json().catch(() => null);
+      if (authData && authData.success && authData.user) {
         const u = authData.user;
         return {
           success: true,
@@ -2477,12 +2496,20 @@ export async function signInWithSupabaseAuth(
           authProvider: 'api_backend',
         };
       }
-    } else if (authRes.status === 400 || authRes.status === 401 || authRes.status === 403) {
-      const errData = await authRes.json().catch(() => ({}));
-      return {
-        success: false,
-        message: errData.message || 'Kata sandi atau email yang Anda masukkan tidak sesuai dengan Supabase.',
-      };
+    } else if ([400, 401, 403, 500, 503].includes(authRes.status)) {
+      const errData = await authRes.json().catch(() => null);
+      if (errData && typeof errData.message === 'string' && errData.message) {
+        return {
+          success: false,
+          message: errData.message,
+        };
+      }
+      if (authRes.status === 400 || authRes.status === 401 || authRes.status === 403) {
+        return {
+          success: false,
+          message: 'Kata sandi atau email yang Anda masukkan tidak sesuai dengan Supabase.',
+        };
+      }
     }
   } catch {
     // Lanjut fallback langsung ke Supabase jika route /api tidak tersedia

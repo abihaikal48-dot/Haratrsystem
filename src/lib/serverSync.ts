@@ -171,7 +171,7 @@ export async function initClientDataFromServer(options?: {
           localCfg.url !== json.supabaseConfig.url ||
           localCfg.anonKey !== json.supabaseConfig.anonKey
         ) {
-          saveSupabaseCredentials(json.supabaseConfig.url, json.supabaseConfig.anonKey).catch(() => {});
+          saveSupabaseCredentials(json.supabaseConfig.url, json.supabaseConfig.anonKey, { skipServerSync: true }).catch(() => {});
         }
       }
 

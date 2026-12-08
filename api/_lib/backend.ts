@@ -90,6 +90,14 @@ export function resetServerSupabaseClients() {
 }
 
 export function getServerSupabaseConfig() {
+  const envUrl = (
+    process.env.SUPABASE_URL ||
+    process.env.VITE_SUPABASE_URL ||
+    DEFAULT_SUPABASE_URL
+  ).trim();
+  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || '').trim();
+  const anonKey = (process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY).trim();
+
   try {
     const store = readServerStore();
     const runtimeCfg = store?._supabase_config;
@@ -99,21 +107,24 @@ export function getServerSupabaseConfig() {
       }
       const rtUrl = String(runtimeCfg.url || '').trim();
       const rtKey = String(runtimeCfg.anonKey || '').trim();
+      // Never downgrade the configured Supabase project from service_role to anon key
+      if (rtUrl && envUrl && rtUrl === envUrl && serviceKey) {
+        return {
+          url: envUrl,
+          key: serviceKey,
+          publicAnonKey: anonKey || rtKey,
+          hasServiceRole: true,
+          isCustomRuntime: false,
+        };
+      }
       if (rtUrl.startsWith('http') && rtKey.length >= 20) {
         return { url: rtUrl, key: rtKey, publicAnonKey: rtKey, hasServiceRole: false, isCustomRuntime: true };
       }
     }
   } catch {}
 
-  const url = (
-    process.env.SUPABASE_URL ||
-    process.env.VITE_SUPABASE_URL ||
-    DEFAULT_SUPABASE_URL
-  ).trim();
-  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || '').trim();
-  const anonKey = (process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY).trim();
   const key = serviceKey || anonKey;
-  return { url, key, publicAnonKey: anonKey, hasServiceRole: Boolean(serviceKey), isCustomRuntime: false };
+  return { url: envUrl, key, publicAnonKey: anonKey, hasServiceRole: Boolean(serviceKey), isCustomRuntime: false };
 }
 
 export function getServerSupabase(): SupabaseClient | null {
@@ -1240,13 +1251,22 @@ function matchUserIdentifier(u: any, cleanId: string): boolean {
   const un = String(u.username || '').trim().toLowerCase();
   const nm = String(u.nama || '').trim().toLowerCase();
   const id = String(u.id || '').trim().toLowerCase();
+  const cleanIdPrefix = cleanId.endsWith('@harachicken.com') ? cleanId.split('@')[0] : '';
   return (
     em === cleanId ||
     emPrefix === cleanId ||
     un === cleanId ||
     nm === cleanId ||
     id === `usr-${cleanId}` ||
-    id === cleanId
+    id === cleanId ||
+    Boolean(
+      cleanIdPrefix &&
+        (em === cleanIdPrefix ||
+          emPrefix === cleanIdPrefix ||
+          un === cleanIdPrefix ||
+          id === cleanIdPrefix ||
+          id === `usr-${cleanIdPrefix}`)
+    )
   );
 }
 
@@ -1535,8 +1555,8 @@ export async function handleAuthLogin(req: any, res: any) {
           });
         }
 
-        // Silently sync Supabase Auth if Service Role Key is configured
-        if (adminSupabase && userFound.email && inputPass.length >= 6) {
+        // Silently sync Supabase Auth if Service Role Key is configured and user has a valid email address
+        if (adminSupabase && userFound.email && String(userFound.email).includes('@') && inputPass.length >= 6) {
           try {
             const { data: listData } = await adminSupabase.auth.admin.listUsers({ perPage: 200 });
             const authUser =
@@ -1675,12 +1695,18 @@ export async function handleAuthChangePassword(req: any, res: any) {
       return sendJson(res, 404, { success: false, message: 'Akun pengguna tidak ditemukan di Supabase.' });
     }
 
-    const resolved = resolveActivePasswordForUser(userFound.id, merged.tableMap, merged.credMap);
+    const resolved = resolveActivePasswordForUser(
+      userFound.id,
+      merged.tableMap,
+      merged.credMap,
+      userFound.email,
+      merged.tableByEmail
+    );
     let oldVerified = false;
     if (resolved.mode === 'cred_hash' || resolved.mode === 'table_pass') {
       oldVerified = verifyPasswordAgainstStored(cleanOld, resolved.secret);
     }
-    if (!oldVerified && userFound.email) {
+    if (!oldVerified && userFound.email && String(userFound.email).includes('@')) {
       const check = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), cleanOld);
       oldVerified = check.ok;
     }

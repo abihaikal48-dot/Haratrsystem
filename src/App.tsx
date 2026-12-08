@@ -154,8 +154,8 @@ export function App() {
       ) {
         return prev;
       }
-      if (syncedProfile && resolvedUser) {
-        db.set('hara_pd_current_user', resolvedUser);
+      if (syncedProfile && resolvedUser && db.isLoggedIn()) {
+        db.setCurrentUser(resolvedUser);
       }
       return resolvedUser;
     });
