@@ -147,7 +147,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               u.email.toLowerCase() === loggedInUser.email.toLowerCase()
           )
         ) {
-          db.insertRow('app_users', loggedInUser);
+          db.setDirectLocalOnly('app_users', [...existingUsers, loggedInUser]);
         }
 
         db.setCurrentUser(loggedInUser);

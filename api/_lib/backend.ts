@@ -1236,26 +1236,37 @@ function normalizeUserStatus(val: any): 'Aktif' | 'Nonaktif' {
 function matchUserIdentifier(u: any, cleanId: string): boolean {
   if (!u || !cleanId) return false;
   const em = String(u.email || '').trim().toLowerCase();
+  const emPrefix = em.includes('@') ? em.split('@')[0] : em;
   const un = String(u.username || '').trim().toLowerCase();
+  const nm = String(u.nama || '').trim().toLowerCase();
   const id = String(u.id || '').trim().toLowerCase();
-  return em === cleanId || un === cleanId || id === `usr-${cleanId}` || id === cleanId;
+  return (
+    em === cleanId ||
+    emPrefix === cleanId ||
+    un === cleanId ||
+    nm === cleanId ||
+    id === `usr-${cleanId}` ||
+    id === cleanId
+  );
 }
 
 /**
  * Loads the authoritative merged user directory combining:
- * 1) Live public.app_users rows (if readable)
- * 2) app_store['app_users'] profiles (handles accounts created/edited when public.app_users RLS blocks anon writes)
- * 3) app_store['app_users_credentials'] (salted scrypt/pbkdf2 hashes for web password changes under RLS)
- * 4) app_store['app_users_deleted_ids'] (tombstones for accounts deleted under RLS)
+ * 1) Live public.app_users rows (authoritative source of truth for direct Supabase Table Editor edits)
+ * 2) app_store['app_users'] profiles (only for accounts not already present in live public.app_users)
+ * 3) app_store['app_users_credentials'] (salted scrypt/pbkdf2 hashes for web password changes)
+ * 4) app_store['app_users_deleted_ids'] (tombstones for deleted accounts)
  */
 async function loadMergedCloudAccounts(supabase: SupabaseClient): Promise<{
   users: any[];
   tableMap: Map<string, any>;
+  tableByEmail: Map<string, any>;
   credMap: Map<string, CloudCredentialRecord>;
   deletedMap: Map<string, string>;
   tableReadable: boolean;
 }> {
   const tableMap = new Map<string, any>();
+  const tableByEmail = new Map<string, any>();
   let tableReadable = false;
 
   try {
@@ -1263,7 +1274,12 @@ async function loadMergedCloudAccounts(supabase: SupabaseClient): Promise<{
     if (!error && Array.isArray(data)) {
       tableReadable = true;
       data.forEach((row: any) => {
-        if (row?.id) tableMap.set(String(row.id), row);
+        if (row?.id) {
+          const cleanId = String(row.id);
+          tableMap.set(cleanId, row);
+          const cleanEmail = String(row.email || '').trim().toLowerCase();
+          if (cleanEmail) tableByEmail.set(cleanEmail, row);
+        }
       });
     }
   } catch {}
@@ -1289,14 +1305,18 @@ async function loadMergedCloudAccounts(supabase: SupabaseClient): Promise<{
     });
   }
 
-  // Merge profiles by ID (preferring newer updated_at between table & app_store)
+  // Merge profiles cleanly: live public.app_users ALWAYS takes priority over app_store snapshots
   const mergedById = new Map<string, any>();
+  const seenEmails = new Set<string>();
 
   tableMap.forEach((row, id) => {
+    const cleanEmail = String(row.email || '').trim().toLowerCase();
+    if (cleanEmail) seenEmails.add(cleanEmail);
     mergedById.set(id, {
       ...stripUserSecrets(row),
       id,
-      username: row.username || (row.email ? String(row.email).split('@')[0] : id),
+      email: cleanEmail || id,
+      username: row.username || (cleanEmail ? cleanEmail.split('@')[0] : id),
       kode_outlet: row.kode_outlet || 'Kantor Lempongsari',
       status_aktif: normalizeUserStatus(row.status_aktif),
       created_at: row.created_at || new Date().toISOString(),
@@ -1312,17 +1332,23 @@ async function loadMergedCloudAccounts(supabase: SupabaseClient): Promise<{
   for (const sRow of storeCandidates) {
     if (!sRow || !sRow.id || !sRow.email) continue;
     const id = String(sRow.id);
+    const cleanEmail = String(sRow.email).trim().toLowerCase();
+    // Skip stale app_store duplicate if live public.app_users already owns this email under another ID
+    if (tableReadable && cleanEmail && seenEmails.has(cleanEmail) && !tableMap.has(id)) {
+      continue;
+    }
     const prev = mergedById.get(id);
     const sTs = new Date(sRow.updated_at || sRow.created_at || 0).getTime();
     const pTs = prev ? new Date(prev.updated_at || prev.created_at || 0).getTime() : -1;
 
-    if (!prev || sTs > pTs) {
+    if (!prev || (!tableMap.has(id) && sTs > pTs)) {
+      if (cleanEmail) seenEmails.add(cleanEmail);
       mergedById.set(id, {
         ...(prev || {}),
         ...stripUserSecrets(sRow),
         id,
-        email: String(sRow.email).trim().toLowerCase(),
-        username: sRow.username || prev?.username || String(sRow.email).split('@')[0],
+        email: cleanEmail,
+        username: sRow.username || prev?.username || cleanEmail.split('@')[0],
         kode_outlet: sRow.kode_outlet || prev?.kode_outlet || 'Kantor Lempongsari',
         status_aktif: normalizeUserStatus(sRow.status_aktif),
         created_at: sRow.created_at || prev?.created_at || new Date().toISOString(),
@@ -1335,7 +1361,7 @@ async function loadMergedCloudAccounts(supabase: SupabaseClient): Promise<{
   const finalUsers: any[] = [];
   mergedById.forEach((userObj, id) => {
     const delAt = deletedMap.get(id);
-    if (delAt) {
+    if (delAt && !tableMap.has(id)) {
       const delTs = new Date(delAt).getTime();
       const updTs = new Date(userObj.updated_at || userObj.created_at || 0).getTime();
       if (delTs >= updTs) return;
@@ -1346,23 +1372,23 @@ async function loadMergedCloudAccounts(supabase: SupabaseClient): Promise<{
   // Sort deterministically by created_at ascending
   finalUsers.sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
 
-  return { users: finalUsers, tableMap, credMap, deletedMap, tableReadable };
+  return { users: finalUsers, tableMap, tableByEmail, credMap, deletedMap, tableReadable };
 }
 
 /**
  * Resolves the active password verification source for a user:
- * - If the user edited password_hash directly in Supabase Table Editor AFTER any web change,
- *   the live public.app_users.password_hash wins immediately!
- * - Otherwise, if a salted web credential exists in app_store['app_users_credentials'],
- *   it wins (enabling password changes & resets even when public.app_users RLS blocks anon writes)!
- * - Otherwise falls back to live public.app_users.password_hash.
+ * - Always checks live public.app_users.password_hash (by ID or email) so direct edits in Supabase Table Editor work immediately.
+ * - Also supports salted web credentials in app_store['app_users_credentials'].
  */
 function resolveActivePasswordForUser(
   userId: string,
   tableMap: Map<string, any>,
-  credMap: Map<string, CloudCredentialRecord>
+  credMap: Map<string, CloudCredentialRecord>,
+  userEmail?: string,
+  tableByEmail?: Map<string, any>
 ): { mode: 'cred_hash' | 'table_pass' | 'none'; secret: string; liveTablePass: string } {
-  const tableRow = tableMap.get(userId);
+  const cleanEmail = String(userEmail || '').trim().toLowerCase();
+  const tableRow = tableMap.get(userId) || (cleanEmail && tableByEmail ? tableByEmail.get(cleanEmail) : undefined);
   const liveTablePass = String(tableRow?.password_hash ?? tableRow?.password ?? '').trim();
   const cred = credMap.get(userId);
 
@@ -1482,12 +1508,22 @@ export async function handleAuthLogin(req: any, res: any) {
           });
         }
 
-        const resolved = resolveActivePasswordForUser(userFound.id, merged.tableMap, merged.credMap);
+        const resolved = resolveActivePasswordForUser(
+          userFound.id,
+          merged.tableMap,
+          merged.credMap,
+          userFound.email,
+          merged.tableByEmail
+        );
         let authenticated = false;
 
         if (resolved.mode === 'cred_hash' || resolved.mode === 'table_pass') {
           authenticated = verifyPasswordAgainstStored(inputPass, resolved.secret);
-        } else if (userFound.email) {
+        }
+        if (!authenticated && resolved.liveTablePass && resolved.liveTablePass !== resolved.secret) {
+          authenticated = verifyPasswordAgainstStored(inputPass, resolved.liveTablePass);
+        }
+        if (!authenticated && userFound.email && String(userFound.email).includes('@')) {
           const check = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), inputPass);
           authenticated = check.ok;
         }
@@ -2530,23 +2566,8 @@ export async function handleDbSync(req: any, res: any) {
         } catch {}
 
         if (table === 'app_users') {
-          for (const rec of incomingRecords) {
-            if (!rec?.id) continue;
-            try {
-              const { data: existingRow } = await supabase
-                .from('app_users')
-                .select('id, password_hash')
-                .eq('id', rec.id)
-                .maybeSingle();
-              const sanitized = sanitizeRecordServerSide('app_users', rec);
-              if (existingRow && !rec.password_hash && !rec.password) {
-                delete sanitized.password_hash;
-              } else if (!existingRow && !sanitized.password_hash) {
-                sanitized.password_hash = 'hara123';
-              }
-              await supabase.from('app_users').upsert(sanitized, { onConflict: 'id' });
-            } catch {}
-          }
+          // Account credentials are managed strictly via /api/auth/users & /api/auth/change-password
+          // to guarantee generic client sync never overwrites password_hash in public.app_users.
         } else if (STRUCTURED_SQL_TABLES.has(table)) {
           await upsertStructuredRows(supabase, table, incomingRecords).catch(() => {});
         }

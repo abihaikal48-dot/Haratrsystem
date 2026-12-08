@@ -2215,8 +2215,8 @@ ALTER TABLE public.app_users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEF
 DO $$
 DECLARE
   tbl TEXT;
-  all_tables TEXT[] := ARRAY[
-    'app_store', 'outlets', 'kru', 'bank_sop', 'bank_soal',
+  op_tables TEXT[] := ARRAY[
+    'outlets', 'kru', 'bank_sop', 'bank_soal',
     'onboarding_batches', 'penilaian_praktik_onboarding_produk',
     'attitude_hara', 'penilaian_sikap_kebersihan_kru',
     'penilaian_jobdesk_stasiun', 'penilaian_tim_stasiun',
@@ -2224,11 +2224,31 @@ DECLARE
     'penugasan_trainer', 'hasil_ujian_mingguan', 'kartu_keluhan', 'tna',
     'rencana_training', 'observasi_lapangan', 'coaching_log',
     'gap_analysis', 'talent_tracker', 'ojt_monitoring',
-    'log_aktivitas', 'app_users'
+    'log_aktivitas'
   ];
 BEGIN
-  FOREACH tbl IN ARRAY all_tables LOOP
-    EXECUTE format('ALTER TABLE IF EXISTS public.%I DISABLE ROW LEVEL SECURITY', tbl);
+  -- 1. Kunci ketat public.app_users: RLS AKTIF, hanya server (service_role) yang boleh akses
+  ALTER TABLE IF EXISTS public.app_users ENABLE ROW LEVEL SECURITY;
+  REVOKE ALL ON TABLE public.app_users FROM anon, authenticated;
+  GRANT ALL ON TABLE public.app_users TO service_role;
+
+  -- 2. RLS AKTIF di public.app_store: blokir kunci kredensial akun dari akses publik (anon)
+  ALTER TABLE IF EXISTS public.app_store ENABLE ROW LEVEL SECURITY;
+  DROP POLICY IF EXISTS "hara_app_store_public_ops" ON public.app_store;
+  CREATE POLICY "hara_app_store_public_ops" ON public.app_store
+    FOR ALL TO anon, authenticated
+    USING (key NOT IN ('app_users_credentials', 'app_users_deleted_ids', 'app_users', 'sync_app_users'))
+    WITH CHECK (key NOT IN ('app_users_credentials', 'app_users_deleted_ids', 'app_users', 'sync_app_users'));
+  GRANT ALL ON TABLE public.app_store TO service_role;
+
+  -- 3. RLS AKTIF di seluruh tabel operasional + realtime
+  FOREACH tbl IN ARRAY op_tables LOOP
+    EXECUTE format('ALTER TABLE IF EXISTS public.%I ENABLE ROW LEVEL SECURITY', tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "hara_ops_access" ON public.%I', tbl);
+    EXECUTE format(
+      'CREATE POLICY "hara_ops_access" ON public.%I FOR ALL TO anon, authenticated USING (true) WITH CHECK (true)',
+      tbl
+    );
     BEGIN
       EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I', tbl);
     EXCEPTION WHEN duplicate_object THEN
@@ -2238,7 +2258,8 @@ BEGIN
 END $$;
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
-GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.app_store TO anon, authenticated;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
 `;
 
