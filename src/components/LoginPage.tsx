@@ -56,7 +56,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [isCapsLockOn, setIsCapsLockOn] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
-  const [offlineMode, setOfflineMode] = useState(false);
+  const [offlineMode, setOfflineMode] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [leftMascotFailed, setLeftMascotFailed] = useState(false);
@@ -372,7 +372,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onChange={(e) => setOfflineMode(e.target.checked)}
                       className="rounded border-slate-300 text-[#96171B] focus:ring-[#96171B]"
                     />
-                    <span>Mode Offline (verifikasi lokal tanpa koneksi server)</span>
+                    <span>Mode Offline (verifikasi lokal di perangkat)</span>
                   </label>
                 </div>
 
@@ -677,7 +677,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   const res = await changePasswordWithSupabaseAuth(
                     targetIdClean,
                     oldPass,
-                    newPass
+                    newPass,
+                    { forceOffline: offlineMode }
                   );
                   if (res.success) {
                     db.addLog(

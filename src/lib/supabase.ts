@@ -2692,10 +2692,27 @@ export async function signInWithSupabaseAuth(
 /**
  * Mengubah kata sandi dengan dukungan otomatis tanpa terblokir RLS pada tabel app_users.
  */
-export async function changePasswordWithSupabaseAuth(
+async function changePasswordOfflineLocal(
   identifier: string,
   oldPass: string,
   newPass: string
+): Promise<{ success: boolean; message: string }> {
+  const check = await signInOfflineLocal(identifier, oldPass);
+  if (!check.success || !check.user) {
+    return { success: false, message: 'Kata sandi saat ini salah atau akun tidak ditemukan.' };
+  }
+  await saveOfflineCredHash(check.user.id, newPass);
+  return {
+    success: true,
+    message: 'Kata sandi berhasil diperbarui untuk login offline di perangkat ini!',
+  };
+}
+
+export async function changePasswordWithSupabaseAuth(
+  identifier: string,
+  oldPass: string,
+  newPass: string,
+  options?: { forceOffline?: boolean }
 ): Promise<{ success: boolean; message: string }> {
   const targetIdClean = identifier.trim().toLowerCase();
   const cleanOld = oldPass.trim();
@@ -2703,6 +2720,10 @@ export async function changePasswordWithSupabaseAuth(
 
   if (cleanNew.length < 6) {
     return { success: false, message: 'Kata sandi baru minimal 6 karakter.' };
+  }
+
+  if (options?.forceOffline || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    return changePasswordOfflineLocal(targetIdClean, cleanOld, cleanNew);
   }
 
   // 1. PRIORITAS UTAMA: Ubah via backend /api/auth/change-password
@@ -2715,6 +2736,10 @@ export async function changePasswordWithSupabaseAuth(
     });
     const resData = await apiRes.json().catch(() => ({}));
     if (apiRes.ok && resData.success) {
+      const check = await signInOfflineLocal(targetIdClean, cleanOld);
+      if (check.success && check.user) {
+        await saveOfflineCredHash(check.user.id, cleanNew);
+      }
       return { success: true, message: resData.message || 'Kata sandi berhasil diperbarui dan tersinkron ke semua perangkat!' };
     }
     if (apiRes.status === 400 || apiRes.status === 401 || apiRes.status === 404) {
@@ -2730,72 +2755,62 @@ export async function changePasswordWithSupabaseAuth(
     try {
       const merged = await loadMergedCloudAccountsBrowser(supabase);
       const matchedUser = merged.users.find((u: any) => matchUserIdentifierBrowser(u, targetIdClean));
-      if (!matchedUser) {
-        return { success: false, message: 'Akun pengguna tidak ditemukan di database.' };
-      }
+      if (matchedUser) {
+        const resolved = await resolveActivePasswordBrowser(matchedUser.id, merged.tableMap, merged.credMap);
+        let verified = false;
+        if (resolved.mode === 'cred_hash' || resolved.mode === 'table_pass') {
+          verified = await verifyPasswordBrowser(cleanOld, resolved.secret);
+        }
+        if (!verified && matchedUser.email) {
+          const { error: checkAuthErr } = await supabase.auth.signInWithPassword({
+            email: matchedUser.email,
+            password: cleanOld,
+          });
+          verified = !checkAuthErr;
+        }
+        if (!verified) {
+          return { success: false, message: 'Kata sandi saat ini salah atau tidak cocok.' };
+        }
 
-      const resolved = await resolveActivePasswordBrowser(matchedUser.id, merged.tableMap, merged.credMap);
-      let verified = false;
-      if (resolved.mode === 'cred_hash' || resolved.mode === 'table_pass') {
-        verified = await verifyPasswordBrowser(cleanOld, resolved.secret);
-      }
-      if (!verified && matchedUser.email) {
-        const { error: checkAuthErr } = await supabase.auth.signInWithPassword({
-          email: matchedUser.email,
-          password: cleanOld,
+        const { error: updateErr } = await supabase
+          .from('app_users')
+          .update({ password_hash: cleanNew, updated_at: nowIso })
+          .eq('id', matchedUser.id);
+
+        const tableUpdated = !updateErr;
+        const baseSig = tableUpdated
+          ? await sha256HexBrowser(cleanNew)
+          : resolved.liveTablePass
+          ? await sha256HexBrowser(resolved.liveTablePass)
+          : '';
+
+        const newHash = await hashPasswordBrowser(cleanNew);
+        merged.credMap.set(matchedUser.id, {
+          id: matchedUser.id,
+          email: String(matchedUser.email || '').toLowerCase(),
+          hash: newHash,
+          updated_at: nowIso,
+          base_table_pass_sig: baseSig,
         });
-        verified = !checkAuthErr;
+
+        const storeSaved = await writeAppStoreKeyBrowser(
+          supabase,
+          'app_users_credentials',
+          Array.from(merged.credMap.values())
+        );
+
+        if (tableUpdated || storeSaved) {
+          await saveOfflineCredHash(matchedUser.id, cleanNew);
+          return {
+            success: true,
+            message: 'Kata sandi berhasil diperbarui dan langsung berlaku di semua perangkat!',
+          };
+        }
       }
-      if (!verified) {
-        return { success: false, message: 'Kata sandi saat ini salah atau tidak cocok.' };
-      }
-
-      const { error: updateErr } = await supabase
-        .from('app_users')
-        .update({ password_hash: cleanNew, updated_at: nowIso })
-        .eq('id', matchedUser.id);
-
-      const tableUpdated = !updateErr;
-      const baseSig = tableUpdated
-        ? await sha256HexBrowser(cleanNew)
-        : resolved.liveTablePass
-        ? await sha256HexBrowser(resolved.liveTablePass)
-        : '';
-
-      const newHash = await hashPasswordBrowser(cleanNew);
-      merged.credMap.set(matchedUser.id, {
-        id: matchedUser.id,
-        email: String(matchedUser.email || '').toLowerCase(),
-        hash: newHash,
-        updated_at: nowIso,
-        base_table_pass_sig: baseSig,
-      });
-
-      const storeSaved = await writeAppStoreKeyBrowser(
-        supabase,
-        'app_users_credentials',
-        Array.from(merged.credMap.values())
-      );
-
-      if (!tableUpdated && !storeSaved) {
-        return {
-          success: false,
-          message: isRlsErrorBrowser(updateErr)
-            ? 'Gagal menyimpan kata sandi karena izin penyimpanan cloud dibatasi.'
-            : `Gagal memperbarui kata sandi: ${updateErr?.message || 'Error'}`,
-        };
-      }
-
-      return {
-        success: true,
-        message: 'Kata sandi berhasil diperbarui dan langsung berlaku di semua perangkat!',
-      };
-    } catch (err: any) {
-      return { success: false, message: err?.message || 'Gagal memperbarui kata sandi.' };
-    }
+    } catch {}
   }
 
-  return { success: false, message: 'Server tidak terjangkau saat mengubah kata sandi.' };
+  return changePasswordOfflineLocal(targetIdClean, cleanOld, cleanNew);
 }
 
 export interface CloudAccountPayload {
