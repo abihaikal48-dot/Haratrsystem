@@ -56,7 +56,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [isCapsLockOn, setIsCapsLockOn] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
-  const [offlineMode, setOfflineMode] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [leftMascotFailed, setLeftMascotFailed] = useState(false);
@@ -127,9 +126,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     }
 
     try {
-      const result = await signInWithSupabaseAuth(inputEmail, inputPass, {
-        forceOffline: offlineMode,
-      });
+      const result = await signInWithSupabaseAuth(inputEmail, inputPass);
       if (result.success && result.user) {
         const loggedInUser: AppUser = {
           id: result.user.id,
@@ -342,38 +339,26 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   )}
                 </div>
 
-                {/* Remember Me, Offline Mode & Help */}
-                <div className="space-y-2 pt-0.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <label className="flex items-center gap-2 cursor-pointer text-slate-600 select-none">
-                      <input
-                        type="checkbox"
-                        checked={rememberMe}
-                        onChange={(e) => setRememberMe(e.target.checked)}
-                        className="rounded border-slate-300 text-[#96171B] focus:ring-[#96171B]"
-                      />
-                      <span>Ingat akun ini</span>
-                    </label>
-
-                    <button
-                      type="button"
-                      onClick={() => setShowHelpModal(true)}
-                      className="text-slate-500 hover:text-[#96171B] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
-                    >
-                      <HelpCircle size={13} className="text-[#96171B]" />
-                      <span>Bantuan</span>
-                    </button>
-                  </div>
-
-                  <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-600 select-none">
+                {/* Remember Me & Help */}
+                <div className="flex items-center justify-between text-xs pt-0.5">
+                  <label className="flex items-center gap-2 cursor-pointer text-slate-600 select-none">
                     <input
                       type="checkbox"
-                      checked={offlineMode}
-                      onChange={(e) => setOfflineMode(e.target.checked)}
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
                       className="rounded border-slate-300 text-[#96171B] focus:ring-[#96171B]"
                     />
-                    <span>Mode Offline (verifikasi lokal di perangkat)</span>
+                    <span>Ingat akun ini</span>
                   </label>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowHelpModal(true)}
+                    className="text-slate-500 hover:text-[#96171B] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                  >
+                    <HelpCircle size={13} className="text-[#96171B]" />
+                    <span>Bantuan</span>
+                  </button>
                 </div>
 
                 {errorMsg && (
@@ -677,8 +662,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   const res = await changePasswordWithSupabaseAuth(
                     targetIdClean,
                     oldPass,
-                    newPass,
-                    { forceOffline: offlineMode }
+                    newPass
                   );
                   if (res.success) {
                     db.addLog(
