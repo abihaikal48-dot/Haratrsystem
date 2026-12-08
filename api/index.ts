@@ -18,7 +18,7 @@ import {
   handleGeminiAdvisor,
   handleGeminiTrainingPlan,
   sendJson,
-} from './_lib/backend';
+} from './_lib/backend.js';
 
 function extractApiRoute(req: any): string {
   // 1. Prefer explicit query param injected by vercel.json rewrite (/api/index?__route=...)
@@ -64,60 +64,68 @@ export default async function handler(req: any, res: any) {
   const route = extractApiRoute(req);
   const method = String(req?.method || 'GET').toUpperCase();
 
-  switch (route) {
-    case 'health':
-      if (method === 'GET') return handleHealth(req, res);
-      break;
-    case 'db/status':
-      if (method === 'GET') return handleDbStatus(req, res);
-      break;
-    case 'db/version':
-      if (method === 'GET') return handleDbVersion(req, res);
-      break;
-    case 'db/init':
-      if (method === 'GET') return handleDbInit(req, res);
-      break;
-    case 'db/config':
-      if (method === 'POST') return handleDbConfig(req, res);
-      break;
-    case 'db/sync':
-      if (method === 'POST') return handleDbSync(req, res);
-      break;
-    case 'db/bootstrap':
-      if (method === 'POST') return handleDbBootstrap(req, res);
-      break;
-    case 'db/auto-provision':
-      if (method === 'POST') return handleDbAutoProvision(req, res);
-      break;
-    case 'auth/login':
-      if (method === 'POST') return handleAuthLogin(req, res);
-      break;
-    case 'auth/change-password':
-      if (method === 'POST') return handleAuthChangePassword(req, res);
-      break;
-    case 'auth/users':
-      if (method === 'GET') return handleAuthUsersGet(req, res);
-      if (method === 'POST') return handleAuthUsersUpsert(req, res);
-      if (method === 'DELETE') return handleAuthUsersDelete(req, res);
-      break;
-    case 'sync/spreadsheet':
-      if (method === 'POST') return handleSyncSpreadsheet(req, res);
-      break;
-    case 'webhook/auto-sync':
-      if (method === 'POST') return handleWebhookAutoSync(req, res);
-      break;
-    case 'webhook/script':
-      if (method === 'GET') return handleWebhookScript(req, res);
-      break;
-    case 'gemini/advisor':
-      if (method === 'POST') return handleGeminiAdvisor(req, res);
-      break;
-    case 'gemini/training-plan':
-      if (method === 'POST') return handleGeminiTrainingPlan(req, res);
-      break;
-    default:
-      break;
-  }
+  try {
+    switch (route) {
+      case 'health':
+        if (method === 'GET') return await handleHealth(req, res);
+        break;
+      case 'db/status':
+        if (method === 'GET') return await handleDbStatus(req, res);
+        break;
+      case 'db/version':
+        if (method === 'GET') return await handleDbVersion(req, res);
+        break;
+      case 'db/init':
+        if (method === 'GET') return await handleDbInit(req, res);
+        break;
+      case 'db/config':
+        if (method === 'POST') return await handleDbConfig(req, res);
+        break;
+      case 'db/sync':
+        if (method === 'POST') return await handleDbSync(req, res);
+        break;
+      case 'db/bootstrap':
+        if (method === 'POST') return await handleDbBootstrap(req, res);
+        break;
+      case 'db/auto-provision':
+        if (method === 'POST') return await handleDbAutoProvision(req, res);
+        break;
+      case 'auth/login':
+        if (method === 'POST') return await handleAuthLogin(req, res);
+        break;
+      case 'auth/change-password':
+        if (method === 'POST') return await handleAuthChangePassword(req, res);
+        break;
+      case 'auth/users':
+        if (method === 'GET') return await handleAuthUsersGet(req, res);
+        if (method === 'POST') return await handleAuthUsersUpsert(req, res);
+        if (method === 'DELETE') return await handleAuthUsersDelete(req, res);
+        break;
+      case 'sync/spreadsheet':
+        if (method === 'POST') return await handleSyncSpreadsheet(req, res);
+        break;
+      case 'webhook/auto-sync':
+        if (method === 'POST') return await handleWebhookAutoSync(req, res);
+        break;
+      case 'webhook/script':
+        if (method === 'GET') return await handleWebhookScript(req, res);
+        break;
+      case 'gemini/advisor':
+        if (method === 'POST') return await handleGeminiAdvisor(req, res);
+        break;
+      case 'gemini/training-plan':
+        if (method === 'POST') return await handleGeminiTrainingPlan(req, res);
+        break;
+      default:
+        break;
+    }
 
-  return sendJson(res, 404, { error: 'Endpoint not found', route });
+    return sendJson(res, 404, { error: 'Endpoint not found', route });
+  } catch (err: any) {
+    return sendJson(res, 500, {
+      error: 'Internal Server Error',
+      route,
+      message: err?.message || String(err),
+    });
+  }
 }

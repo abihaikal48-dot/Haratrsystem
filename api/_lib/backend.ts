@@ -4,10 +4,12 @@ import crypto from 'crypto';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { GoogleGenAI } from '@google/genai';
 
-export const DEFAULT_SUPABASE_URL = '';
-export const DEFAULT_SUPABASE_KEY = '';
+export const DEFAULT_SUPABASE_URL = 'https://hunafmbuefjnizcffwgp.supabase.co';
+export const DEFAULT_SUPABASE_KEY = 'sb_publishable_INztCJFhf6ul2aB2piKgdg_0uppPBaR';
 export const DEFAULT_GOOGLE_SHEETS_WEBHOOK =
   process.env.GOOGLE_SHEETS_WEBHOOK_URL || '';
+
+const LEGACY_EXPIRED_SUPABASE_HOST = 'bjkbvlpaaeekdqqlxavq.supabase.co';
 
 export const MASTER_STAFF_REGISTRY = [
   {
@@ -60,6 +62,16 @@ export const MASTER_STAFF_REGISTRY = [
     kode_outlet: 'Kantor Lempongsari',
     status_aktif: 'Aktif',
   },
+  {
+    id: 'onboard',
+    nama: 'onboard',
+    email: 'onboard',
+    username: 'onboard',
+    password_hash: 'hara123',
+    role: 'Trainer',
+    kode_outlet: 'ALL',
+    status_aktif: 'Aktif',
+  },
 ];
 
 let cachedSupabase: SupabaseClient | null = null;
@@ -90,13 +102,19 @@ export function resetServerSupabaseClients() {
 }
 
 export function getServerSupabaseConfig() {
-  const envUrl = (
+  const rawEnvUrl = (
     process.env.SUPABASE_URL ||
     process.env.VITE_SUPABASE_URL ||
     DEFAULT_SUPABASE_URL
   ).trim();
-  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || '').trim();
-  const anonKey = (process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY).trim();
+  const isLegacyEnv = rawEnvUrl.includes(LEGACY_EXPIRED_SUPABASE_HOST);
+  const envUrl = isLegacyEnv ? DEFAULT_SUPABASE_URL : (rawEnvUrl || DEFAULT_SUPABASE_URL);
+
+  const rawServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || '').trim();
+  const serviceKey = isLegacyEnv ? '' : rawServiceKey;
+
+  const rawAnonKey = (process.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY).trim();
+  const anonKey = isLegacyEnv ? DEFAULT_SUPABASE_KEY : (rawAnonKey || DEFAULT_SUPABASE_KEY);
 
   try {
     const store = readServerStore();
@@ -107,18 +125,20 @@ export function getServerSupabaseConfig() {
       }
       const rtUrl = String(runtimeCfg.url || '').trim();
       const rtKey = String(runtimeCfg.anonKey || '').trim();
-      // Never downgrade the configured Supabase project from service_role to anon key
-      if (rtUrl && envUrl && rtUrl === envUrl && serviceKey) {
-        return {
-          url: envUrl,
-          key: serviceKey,
-          publicAnonKey: anonKey || rtKey,
-          hasServiceRole: true,
-          isCustomRuntime: false,
-        };
-      }
-      if (rtUrl.startsWith('http') && rtKey.length >= 20) {
-        return { url: rtUrl, key: rtKey, publicAnonKey: rtKey, hasServiceRole: false, isCustomRuntime: true };
+      if (rtUrl && !rtUrl.includes(LEGACY_EXPIRED_SUPABASE_HOST)) {
+        // Never downgrade the configured Supabase project from service_role to anon key
+        if (envUrl && rtUrl === envUrl && serviceKey) {
+          return {
+            url: envUrl,
+            key: serviceKey,
+            publicAnonKey: anonKey || rtKey,
+            hasServiceRole: true,
+            isCustomRuntime: false,
+          };
+        }
+        if (rtUrl.startsWith('http') && rtKey.length >= 20) {
+          return { url: rtUrl, key: rtKey, publicAnonKey: rtKey, hasServiceRole: false, isCustomRuntime: true };
+        }
       }
     }
   } catch {}

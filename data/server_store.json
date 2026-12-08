@@ -24080,6 +24080,20 @@
   ],
   "app_users": [
     {
+      "id": "onboard",
+      "email": "onboard",
+      "username": "onboard",
+      "nama": "onboard",
+      "role": "Trainer",
+      "kode_outlet": "Kantor Lempongsari",
+      "outlet_akses": null,
+      "divisi_akses": null,
+      "status_aktif": "Aktif",
+      "auth_uid": null,
+      "created_at": "2026-12-08T00:03:43.306898+00:00",
+      "updated_at": "2026-12-08T00:03:43.306898+00:00"
+    },
+    {
       "id": "usr-haikal",
       "email": "haikal@harachicken.com",
       "username": "haikal",
@@ -24088,7 +24102,7 @@
       "kode_outlet": "Kantor Lempongsari",
       "outlet_akses": null,
       "divisi_akses": null,
-      "status_aktif": true,
+      "status_aktif": "Aktif",
       "auth_uid": null,
       "created_at": "2026-12-08T00:12:14.322+00:00",
       "updated_at": "2026-12-08T00:12:14.323+00:00"
@@ -24102,7 +24116,7 @@
       "kode_outlet": "Kantor Lempongsari",
       "outlet_akses": null,
       "divisi_akses": null,
-      "status_aktif": true,
+      "status_aktif": "Aktif",
       "auth_uid": null,
       "created_at": "2026-12-08T00:12:14.323+00:00",
       "updated_at": "2026-12-08T00:12:14.323+00:00"
@@ -24116,7 +24130,7 @@
       "kode_outlet": "Kantor Lempongsari",
       "outlet_akses": null,
       "divisi_akses": null,
-      "status_aktif": true,
+      "status_aktif": "Aktif",
       "auth_uid": null,
       "created_at": "2026-12-08T00:12:14.323+00:00",
       "updated_at": "2026-12-08T00:12:14.323+00:00"
@@ -24130,7 +24144,7 @@
       "kode_outlet": "Kantor Lempongsari",
       "outlet_akses": null,
       "divisi_akses": null,
-      "status_aktif": true,
+      "status_aktif": "Aktif",
       "auth_uid": null,
       "created_at": "2026-12-08T00:12:14.323+00:00",
       "updated_at": "2026-12-08T00:12:14.323+00:00"
@@ -24144,24 +24158,10 @@
       "kode_outlet": "Kantor Lempongsari",
       "outlet_akses": null,
       "divisi_akses": null,
-      "status_aktif": true,
+      "status_aktif": "Aktif",
       "auth_uid": null,
       "created_at": "2026-12-08T00:12:14.323+00:00",
       "updated_at": "2026-12-08T00:12:14.323+00:00"
-    },
-    {
-      "id": "onboard",
-      "email": "onboard",
-      "username": "onboard",
-      "nama": "onboard",
-      "role": "Trainer",
-      "kode_outlet": "Kantor Lempongsari",
-      "outlet_akses": null,
-      "divisi_akses": null,
-      "status_aktif": true,
-      "auth_uid": null,
-      "created_at": "2026-12-08T00:03:43.306898+00:00",
-      "updated_at": "2026-12-08T00:03:43.306898+00:00"
     }
   ],
   "settings": [
@@ -26244,27 +26244,28 @@
       "id": "sop-kitch-13",
       "divisi": "Kitchen",
       "sumber": "Dokumen SOP Hara Chicken - SOP Bayam Goreng Spinach",
-      "tujuan": "Menggoreng Bayam Krispi (Spinach) hijau renyah gurih tanpa gosong.",
+      "tujuan": "Menggoreng Bayam Krispi (Spinach) hijau renyah gurih tanpa gosong (target waktu diukur dari petik sampai selesai goreng).",
       "langkah": [
-        "Cuci bersih 100 gr daun bayam petik.",
+        "Petik daun bayam segar dari batang hingga terkumpul 100 gr (target waktu mulai diukur dari proses petik).",
+        "Cuci bersih 100 gr daun bayam petik lalu tiriskan.",
         "Rajang atau iris tipis-tipis daun bayam petik.",
         "Panaskan 500 ml minyak di wajan dengan api sedang.",
         "Setelah panas, masukkan irisan daun bayam petik.",
-        "Goreng selama 90 detik (1,5 menit) sampai kering krispi.",
+        "Goreng selama 90 detik (1,5 menit) sampai selesai goreng kering krispi.",
         "Angkat lalu tiriskan minyak sampai tuntas.",
         "Campur dengan bumbu kentang 1/2 sdt (2,5 gr).",
-        "1 porsi = 2 sdm takar; simpan di toples display warmer ayam bagian bawah (maksimal 1 jam di suhu ruang)."
+        "1 porsi = 2 sdm takar; simpan di toples display warmer ayam bagian bawah (maksimal 1x24 jam di suhu ruang)."
       ],
-      "station": "",
+      "station": "Station 2",
       "kategori": "Kitchen & Frying",
       "kode_sop": "HC-SOP-KIT-13",
       "judul_sop": "Spinach",
-      "alat_bahan": "Wajan, Saringan Minyak, Daun Bayam Petik, Bumbu Kentang",
-      "created_at": "2026-01-01T08:00:00+00:00",
-      "poin_kritis": "Waktu goreng tepat 90 detik (1,5 menit), minyak 500 ml, taburan bumbu kentang 2,5 gr. 1 porsi = 2 sdm takar.",
+      "alat_bahan": "Wajan, Saringan Minyak, Timbangan, Daun Bayam Petik 100 gr, Bumbu Kentang 2,5 gr",
+      "created_at": "2026-01-01T08:00:00.000Z",
+      "poin_kritis": "Target waktu 30 menit diukur dari mulai petik 100 gr daun bayam sampai selesai goreng. Waktu goreng di minyak 500 ml tepat 90 detik (1,5 menit), taburan bumbu kentang 2,5 gr. 1 porsi = 2 sdm takar (max 1x24 jam suhu ruang).",
       "status_aktif": "Aktif",
-      "standar_waktu": "90 detik",
-      "durasi_standar_detik": 300
+      "standar_waktu": "30 menit (diukur dari petik s/d selesai goreng 90 detik)",
+      "durasi_standar_detik": 1800
     },
     {
       "id": "sop-kitch-14",

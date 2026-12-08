@@ -622,6 +622,9 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     return HARA_ONBOARDING_PRODUCTS_MASTER.map(mp => {
       const custom = customMap[mp.id];
       if (custom) {
+        if (mp.id === 'd1-s2-spinach' && custom.stdDetik === 360) {
+          return mp;
+        }
         return { ...mp, ...custom };
       }
       return mp;

@@ -535,38 +535,38 @@ export const HARA_ONBOARDING_PRODUCTS_MASTER: OnboardingProductItem[] = [
     station: 'Station 2',
     stationLabel: 'Station 2',
     divisi: 'Kitchen',
-    stdDetik: 360,
-    targetWaktuMenit: 6.0,
+    stdDetik: 1800,
+    targetWaktuMenit: 30.0,
     requiresOilTemp: false,
     requiresGramatur: true,
     targetGramatur: 100,
     gramaturLabel: '100g bayam petik / 2,5g bumbu kentang',
-    deskripsi: 'Membuat Bayam Goreng (Spinach) resmi HARA: 100 gr daun bayam petik dicuci & diiris tipis, goreng langsung di wajan 500 ml minyak api sedang selama 90 detik (1,5 menit), tabur bumbu kentang 1/2 sdt (2,5 gr), platting piring kecil sesuai HC-SOP-11-PKP.',
-    alatBahan: 'Alat: Pisau & Talenan, Wajan, Saringan Minyak, Sendok Takar 1/2 sdt (2,5 gr) & 1 sdm, Toples Warmer Bawah, Piring Kecil. Bahan: Daun bayam petik 100 gr, Minyak goreng 500 ml, Bumbu kentang 1/2 sdt (2,5 gr).',
+    deskripsi: 'Membuat Bayam Goreng (Spinach) resmi HARA (target waktu 30 menit diukur dari mulai petik sampai selesai goreng): petik daun bayam dari batang hingga terkumpul 100 gr, cuci bersih & iris tipis, goreng langsung di wajan 500 ml minyak api sedang selama 90 detik (1,5 menit), tabur bumbu kentang 1/2 sdt (2,5 gr), platting piring kecil sesuai HC-SOP-11-PKP.',
+    alatBahan: 'Alat: Pisau & Talenan, Wajan, Saringan Minyak, Timbangan Digital, Sendok Takar 1/2 sdt (2,5 gr) & 1 sdm, Toples Warmer Bawah, Piring Kecil. Bahan: Bayam segar (dipetik daunnya 100 gr), Minyak goreng 500 ml, Bumbu kentang 1/2 sdt (2,5 gr).',
     titikKritis: [
-      'Petik 100 gr daun bayam, cuci bersih lalu iris tipis-tipis (tanpa adonan tepung)',
-      'Goreng di wajan berisi 500 ml minyak dengan api sedang tepat 90 detik (1,5 menit) sampai kering',
-      'Tiriskan minyak lalu taburi 1/2 sdt (2,5 gr) bumbu kentang',
-      '1 porsi = 2 sdm takar; display di toples warmer bawah (max 1x24 jam suhu ruang) atau platting di piring kecil'
+      'Target waktu diukur penuh dari mulai petik daun bayam hingga selesai digoreng (total target 30 menit / 1800 detik)',
+      'Petik daun bayam segar dari batang hingga terkumpul 100 gr, cuci bersih lalu iris tipis-tipis (tanpa adonan tepung)',
+      'Goreng di wajan berisi 500 ml minyak dengan api sedang tepat 90 detik (1,5 menit) sampai kering krispi',
+      'Tiriskan minyak lalu taburi 1/2 sdt (2,5 gr) bumbu kentang; 1 porsi = 2 sdm takar (display di toples warmer bawah max 1x24 jam suhu ruang atau platting di piring kecil)'
     ],
     tahapanWaktu: {
-      persiapanMenit: 3.0,
+      persiapanMenit: 27.0,
       prosesMasakMenit: 1.5,
       finishingPlatingMenit: 1.5,
-      persiapanDetik: 180,
+      persiapanDetik: 1620,
       prosesMasakDetik: 90,
       finishingPlatingDetik: 90,
-      keterangan: 'Prep: 3 mnt (Cuci & iris tipis 100g bayam petik) | Goreng: 90 dtk (500 ml minyak api sedang) | Finishing: 1.5 mnt (Tiriskan, tabur 2,5g bumbu kentang & platting piring kecil)'
+      keterangan: 'Petik & Prep: 27 mnt (Petik 100g daun bayam dari batang, cuci bersih, tiriskan & iris tipis) | Goreng: 90 dtk (500 ml minyak api sedang sampai selesai goreng) | Finishing: 1.5 mnt (Tiriskan, tabur 2,5g bumbu kentang & platting piring kecil)'
     },
     langkahSOP: [
-      { nomor: 1, teks: 'Siapkan 100 gr daun bayam petik, cuci bersih, tiriskan lalu iris tipis-tipis.' },
+      { nomor: 1, teks: 'Petik daun bayam segar dari batang hingga terkumpul 100 gr (timer diukur mulai dari proses petik), cuci bersih, tiriskan lalu iris tipis-tipis.', isKritis: true },
       { nomor: 2, teks: 'Panaskan 500 ml minyak goreng di wajan menggunakan api sedang.' },
-      { nomor: 3, teks: 'Masukkan irisan daun bayam dan goreng selama 90 detik (1,5 menit) sampai kering krispi.', isKritis: true },
+      { nomor: 3, teks: 'Masukkan irisan daun bayam dan goreng selama 90 detik (1,5 menit) sampai selesai goreng kering krispi.', isKritis: true },
       { nomor: 4, teks: 'Angkat dan tiriskan minyak hingga tuntas, lalu taburkan 1/2 sdt (2,5 gr) bumbu kentang dan aduk rata.', isKritis: true },
       { nomor: 5, teks: 'Display dalam toples di warmer bawah (max 1x24 jam suhu ruang) atau platting 1 porsi = 2 sdm takar di piring kecil.' }
     ],
     autoQuestions: [
-      { tanya: 'Berapa volume minyak, lama goreng, dan takaran bumbu untuk Bayam Goreng (Spinach)?', kunci: '500 ml minyak di wajan api sedang, digoreng selama 90 detik (1,5 menit), lalu ditaburi 1/2 sdt (2,5 gr) bumbu kentang.' },
+      { tanya: 'Berapa volume minyak, lama goreng, dan takaran bumbu untuk Bayam Goreng (Spinach)?', kunci: '500 ml minyak di wajan api sedang, digoreng selama 90 detik (1,5 menit), lalu ditaburi 1/2 sdt (2,5 gr) bumbu kentang (target waktu praktik 30 menit diukur dari mulai petik 100 gr daun bayam sampai selesai goreng).' },
       { tanya: 'Berapa takaran penyajian 1 porsi Bayam Goreng (Spinach) di piring?', kunci: '1 porsi = 2 sdm takar disajikan di piring kecil.' }
     ]
   },

@@ -4,8 +4,8 @@ import { Outlet, Kru, BankSOP } from '../types';
 
 export type SupabaseStatus = 'connected' | 'connecting' | 'disconnected' | 'error';
 
-export const DEFAULT_SUPABASE_URL = '';
-export const DEFAULT_SUPABASE_ANON_KEY = '';
+export const DEFAULT_SUPABASE_URL = 'https://hunafmbuefjnizcffwgp.supabase.co';
+export const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_INztCJFhf6ul2aB2piKgdg_0uppPBaR';
 
 const LEGACY_EXPIRED_SUPABASE_HOST = 'bjkbvlpaaeekdqqlxavq.supabase.co';
 
@@ -16,17 +16,26 @@ const STORAGE_KEYS = {
 
 function getEnvUrl(): string {
   try {
-    return String((import.meta as any)?.env?.VITE_SUPABASE_URL || '').trim();
+    const raw = String((import.meta as any)?.env?.VITE_SUPABASE_URL || '').trim();
+    if (!raw || raw.includes(LEGACY_EXPIRED_SUPABASE_HOST)) {
+      return DEFAULT_SUPABASE_URL;
+    }
+    return raw;
   } catch {
-    return '';
+    return DEFAULT_SUPABASE_URL;
   }
 }
 
 function getEnvAnonKey(): string {
   try {
-    return String((import.meta as any)?.env?.VITE_SUPABASE_ANON_KEY || '').trim();
+    const rawUrl = String((import.meta as any)?.env?.VITE_SUPABASE_URL || '').trim();
+    if (rawUrl && rawUrl.includes(LEGACY_EXPIRED_SUPABASE_HOST)) {
+      return DEFAULT_SUPABASE_ANON_KEY;
+    }
+    const rawKey = String((import.meta as any)?.env?.VITE_SUPABASE_ANON_KEY || '').trim();
+    return rawKey || DEFAULT_SUPABASE_ANON_KEY;
   } catch {
-    return '';
+    return DEFAULT_SUPABASE_ANON_KEY;
   }
 }
 
@@ -35,10 +44,10 @@ function getStoredUrl(): string {
     const local = typeof window !== 'undefined' ? localStorage.getItem(STORAGE_KEYS.URL)?.trim() : '';
     const envUrl = getEnvUrl();
     // Auto-migrate browsers still pointing to the expired/over-egress legacy Supabase project
-    if (local && local.includes(LEGACY_EXPIRED_SUPABASE_HOST) && envUrl) {
+    if (local && local.includes(LEGACY_EXPIRED_SUPABASE_HOST)) {
       localStorage.removeItem(STORAGE_KEYS.URL);
       localStorage.removeItem(STORAGE_KEYS.ANON_KEY);
-      return envUrl;
+      return envUrl || DEFAULT_SUPABASE_URL;
     }
     if (local && local.startsWith('http')) return local;
     return envUrl || DEFAULT_SUPABASE_URL;
@@ -2652,10 +2661,8 @@ export async function signInWithSupabaseAuth(
   const masterMatch = MASTER_STAFF_REGISTRY.find((s) => matchUserIdentifierBrowser(s, inputId));
   const localUsers = db.getTable<any>('app_users');
   const localMatch = localUsers.find((u) => matchUserIdentifierBrowser(u, inputId));
-  const resolvedEmail =
-    localMatch?.email ||
-    masterMatch?.email ||
-    (inputId.includes('@') ? inputId : `${inputId}@harachicken.com`);
+  const rawEmail = localMatch?.email || masterMatch?.email || inputId;
+  const resolvedEmail = rawEmail.includes('@') ? rawEmail : `${rawEmail}@harachicken.com`;
 
   if (supabase && resolvedEmail && resolvedEmail.includes('@')) {
     try {
