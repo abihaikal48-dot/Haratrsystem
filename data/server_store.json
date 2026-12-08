@@ -24080,20 +24080,6 @@
   ],
   "app_users": [
     {
-      "id": "onboard",
-      "email": "onboard",
-      "username": "onboard",
-      "nama": "onboard",
-      "role": "Trainer",
-      "kode_outlet": "Kantor Lempongsari",
-      "outlet_akses": null,
-      "divisi_akses": null,
-      "status_aktif": "Aktif",
-      "auth_uid": null,
-      "created_at": "2026-12-08T00:03:43.306898+00:00",
-      "updated_at": "2026-12-08T00:03:43.306898+00:00"
-    },
-    {
       "id": "usr-haikal",
       "email": "haikal@harachicken.com",
       "username": "haikal",
@@ -24102,7 +24088,7 @@
       "kode_outlet": "Kantor Lempongsari",
       "outlet_akses": null,
       "divisi_akses": null,
-      "status_aktif": "Aktif",
+      "status_aktif": true,
       "auth_uid": null,
       "created_at": "2026-12-08T00:12:14.322+00:00",
       "updated_at": "2026-12-08T00:12:14.323+00:00"
@@ -24116,7 +24102,7 @@
       "kode_outlet": "Kantor Lempongsari",
       "outlet_akses": null,
       "divisi_akses": null,
-      "status_aktif": "Aktif",
+      "status_aktif": true,
       "auth_uid": null,
       "created_at": "2026-12-08T00:12:14.323+00:00",
       "updated_at": "2026-12-08T00:12:14.323+00:00"
@@ -24130,7 +24116,7 @@
       "kode_outlet": "Kantor Lempongsari",
       "outlet_akses": null,
       "divisi_akses": null,
-      "status_aktif": "Aktif",
+      "status_aktif": true,
       "auth_uid": null,
       "created_at": "2026-12-08T00:12:14.323+00:00",
       "updated_at": "2026-12-08T00:12:14.323+00:00"
@@ -24144,7 +24130,7 @@
       "kode_outlet": "Kantor Lempongsari",
       "outlet_akses": null,
       "divisi_akses": null,
-      "status_aktif": "Aktif",
+      "status_aktif": true,
       "auth_uid": null,
       "created_at": "2026-12-08T00:12:14.323+00:00",
       "updated_at": "2026-12-08T00:12:14.323+00:00"
@@ -24158,10 +24144,24 @@
       "kode_outlet": "Kantor Lempongsari",
       "outlet_akses": null,
       "divisi_akses": null,
-      "status_aktif": "Aktif",
+      "status_aktif": true,
       "auth_uid": null,
       "created_at": "2026-12-08T00:12:14.323+00:00",
       "updated_at": "2026-12-08T00:12:14.323+00:00"
+    },
+    {
+      "id": "onboard",
+      "email": "onboard",
+      "username": "onboard",
+      "nama": "onboard",
+      "role": "Trainer",
+      "kode_outlet": "Kantor Lempongsari",
+      "outlet_akses": null,
+      "divisi_akses": null,
+      "status_aktif": true,
+      "auth_uid": null,
+      "created_at": "2026-12-08T00:03:43.306898+00:00",
+      "updated_at": "2026-12-08T00:03:43.306898+00:00"
     }
   ],
   "settings": [

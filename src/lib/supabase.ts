@@ -2292,6 +2292,7 @@ export const MASTER_STAFF_REGISTRY = [
   { id: 'usr-jihan', nama: 'Jihan', email: 'jihan@harachicken.com', username: 'jihan', defaultPass: 'hara123', role: 'RnD', kode_outlet: 'Kantor Lempongsari' },
   { id: 'usr-feri', nama: 'Feri', email: 'feri@harachicken.com', username: 'feri', defaultPass: 'hara123', role: 'RnD', kode_outlet: 'Kantor Lempongsari' },
   { id: 'usr-ari', nama: 'Ari', email: 'ari@harachicken.com', username: 'ari', defaultPass: 'hara123', role: 'Trainer', kode_outlet: 'Kantor Lempongsari' },
+  { id: 'onboard', nama: 'onboard', email: 'onboard', username: 'onboard', defaultPass: 'hara123', role: 'Trainer', kode_outlet: 'Kantor Lempongsari' },
 ];
 
 export interface SupabaseAuthResult {
@@ -2458,16 +2459,104 @@ async function resolveActivePasswordBrowser(
   return { mode: 'none', secret: '', liveTablePass: '' };
 }
 
+const OFFLINE_CREDS_STORAGE_KEY = 'hara_offline_creds_v1';
+
+function readOfflineCredsMap(): Record<string, string> {
+  try {
+    const raw = typeof window !== 'undefined' ? localStorage.getItem(OFFLINE_CREDS_STORAGE_KEY) : null;
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+async function saveOfflineCredHash(userId: string, plainPass: string): Promise<void> {
+  if (!userId || !plainPass || typeof window === 'undefined') return;
+  try {
+    const hashed = await hashPasswordBrowser(plainPass);
+    const map = readOfflineCredsMap();
+    map[userId] = hashed;
+    localStorage.setItem(OFFLINE_CREDS_STORAGE_KEY, JSON.stringify(map));
+  } catch {}
+}
+
+async function signInOfflineLocal(identifier: string, password: string): Promise<SupabaseAuthResult> {
+  const inputId = identifier.trim().toLowerCase();
+  const inputPass = password.trim();
+  const nowIso = new Date().toISOString();
+
+  const localUsers = db.getTable<any>('app_users');
+  const combinedMap = new Map<string, any>();
+
+  for (const m of MASTER_STAFF_REGISTRY) {
+    combinedMap.set(m.id, { ...m, status_aktif: 'Aktif' });
+  }
+  for (const lu of localUsers) {
+    if (!lu || !lu.id) continue;
+    const prev = combinedMap.get(lu.id) || {};
+    combinedMap.set(lu.id, { ...prev, ...lu });
+  }
+
+  const candidates = Array.from(combinedMap.values());
+  const matched = candidates.find((u) => matchUserIdentifierBrowser(u, inputId));
+  if (!matched) {
+    return {
+      success: false,
+      message: 'Akun dengan email/username tersebut tidak ditemukan di daftar pengguna.',
+    };
+  }
+
+  if (matched.status_aktif === false || String(matched.status_aktif || '').toLowerCase() === 'nonaktif') {
+    return {
+      success: false,
+      message: 'Akun ini berstatus Nonaktif. Hubungi Administrator HQ.',
+    };
+  }
+
+  const offlineCreds = readOfflineCredsMap();
+  const cachedHash = offlineCreds[matched.id];
+  const masterEntry = MASTER_STAFF_REGISTRY.find((m) => m.id === matched.id);
+  const storedSecret = cachedHash || matched.password_hash || matched.password || masterEntry?.defaultPass || 'hara123';
+
+  const ok = await verifyPasswordBrowser(inputPass, storedSecret);
+  if (!ok) {
+    return {
+      success: false,
+      message: 'Kata sandi tidak sesuai. Periksa kembali kata sandi Anda.',
+    };
+  }
+
+  return {
+    success: true,
+    user: {
+      id: matched.id,
+      nama: matched.nama || matched.username || matched.email,
+      email: matched.email,
+      role: matched.role || 'Trainer',
+      kode_outlet: matched.kode_outlet || 'Kantor Lempongsari',
+      status_aktif: 'Aktif',
+      created_at: matched.created_at || nowIso,
+    },
+    authProvider: 'local_registry',
+  };
+}
+
 /**
- * Autentikasi terpadu dengan backend (/api/auth/login) dan fallback langsung Supabase (tahan RLS + membaca edit Table Editor).
+ * Autentikasi terpadu dengan backend (/api/auth/login), fallback Supabase, dan mode offline lokal.
  */
 export async function signInWithSupabaseAuth(
   identifier: string,
-  password: string
+  password: string,
+  options?: { forceOffline?: boolean }
 ): Promise<SupabaseAuthResult> {
   const inputId = identifier.trim().toLowerCase();
   const inputPass = password.trim();
   const nowIso = new Date().toISOString();
+
+  if (options?.forceOffline || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    return signInOfflineLocal(inputId, inputPass);
+  }
 
   // 1. PRIORITAS UTAMA: Autentikasi langsung melalui backend (/api/auth/login)
   try {
@@ -2482,6 +2571,7 @@ export async function signInWithSupabaseAuth(
       const authData = await authRes.json().catch(() => null);
       if (authData && authData.success && authData.user) {
         const u = authData.user;
+        await saveOfflineCredHash(u.id, inputPass);
         return {
           success: true,
           user: {
@@ -2496,23 +2586,18 @@ export async function signInWithSupabaseAuth(
           authProvider: 'api_backend',
         };
       }
-    } else if ([400, 401, 403, 500, 503].includes(authRes.status)) {
+    } else if (authRes.status === 400 || authRes.status === 401 || authRes.status === 403) {
       const errData = await authRes.json().catch(() => null);
-      if (errData && typeof errData.message === 'string' && errData.message) {
-        return {
-          success: false,
-          message: errData.message,
-        };
-      }
-      if (authRes.status === 400 || authRes.status === 401 || authRes.status === 403) {
-        return {
-          success: false,
-          message: 'Kata sandi atau email yang Anda masukkan tidak sesuai dengan Supabase.',
-        };
-      }
+      return {
+        success: false,
+        message:
+          (errData && typeof errData.message === 'string' && errData.message) ||
+          'Kata sandi atau email yang Anda masukkan tidak sesuai dengan Supabase.',
+      };
     }
+    // Status 404/500/503 (mis. server belum punya env di preview statis): lanjut ke fallback
   } catch {
-    // Lanjut fallback langsung ke Supabase jika route /api tidak tersedia
+    // Lanjut fallback langsung ke Supabase / mode offline jika route /api tidak tersedia
   }
 
   // 2. Fallback langsung ke Supabase gabungan (public.app_users + app_store credentials)
@@ -2544,6 +2629,7 @@ export async function signInWithSupabaseAuth(
               message: 'Kata sandi tidak sesuai. Periksa kembali kata sandi Anda.',
             };
           }
+          await saveOfflineCredHash(matched.id, inputPass);
           return {
             success: true,
             user: {
@@ -2562,10 +2648,8 @@ export async function signInWithSupabaseAuth(
     } catch {}
   }
 
-  // 3. Fallback terakhir: Supabase Auth
-  const masterMatch = MASTER_STAFF_REGISTRY.find(
-    (s) => s.email.toLowerCase() === inputId || s.username.toLowerCase() === inputId
-  );
+  // 3. Fallback Supabase Auth
+  const masterMatch = MASTER_STAFF_REGISTRY.find((s) => matchUserIdentifierBrowser(s, inputId));
   const localUsers = db.getTable<any>('app_users');
   const localMatch = localUsers.find((u) => matchUserIdentifierBrowser(u, inputId));
   const resolvedEmail =
@@ -2573,7 +2657,7 @@ export async function signInWithSupabaseAuth(
     masterMatch?.email ||
     (inputId.includes('@') ? inputId : `${inputId}@harachicken.com`);
 
-  if (supabase && resolvedEmail) {
+  if (supabase && resolvedEmail && resolvedEmail.includes('@')) {
     try {
       const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
         email: resolvedEmail.toLowerCase(),
@@ -2582,10 +2666,12 @@ export async function signInWithSupabaseAuth(
       if (!authErr && authData?.user) {
         const meta = authData.user.user_metadata || {};
         const profile = localMatch || masterMatch;
+        const resolvedId = profile?.id || `usr-${authData.user.id.slice(0, 8)}`;
+        await saveOfflineCredHash(resolvedId, inputPass);
         return {
           success: true,
           user: {
-            id: profile?.id || `usr-${authData.user.id.slice(0, 8)}`,
+            id: resolvedId,
             nama: profile?.nama || meta.nama || resolvedEmail.split('@')[0],
             email: resolvedEmail.toLowerCase(),
             role: profile?.role || meta.role || 'Trainer',
@@ -2599,10 +2685,8 @@ export async function signInWithSupabaseAuth(
     } catch {}
   }
 
-  return {
-    success: false,
-    message: 'Kata sandi tidak sesuai. Periksa kembali email dan kata sandi Anda.',
-  };
+  // 4. Fallback Offline / Local Registry saat server atau Supabase tidak terjangkau
+  return signInOfflineLocal(inputId, inputPass);
 }
 
 /**

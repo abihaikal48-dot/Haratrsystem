@@ -56,6 +56,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [isCapsLockOn, setIsCapsLockOn] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
+  const [offlineMode, setOfflineMode] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [leftMascotFailed, setLeftMascotFailed] = useState(false);
@@ -126,7 +127,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     }
 
     try {
-      const result = await signInWithSupabaseAuth(inputEmail, inputPass);
+      const result = await signInWithSupabaseAuth(inputEmail, inputPass, {
+        forceOffline: offlineMode,
+      });
       if (result.success && result.user) {
         const loggedInUser: AppUser = {
           id: result.user.id,
@@ -275,10 +278,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     onKeyDown={handleKeyDown}
-                    placeholder="nama@harachicken.com"
+                    placeholder="Email / username (mis. haikal / onboard)"
                     disabled={isSubmitting}
                     className="w-full bg-slate-50/90 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:bg-white transition-all font-medium disabled:opacity-50"
                     autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     required
                   />
                 </div>
@@ -311,6 +317,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       disabled={isSubmitting}
                       className="w-full bg-slate-50/90 border border-slate-200 rounded-xl px-3.5 py-2.5 pr-11 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:bg-white transition-all font-medium disabled:opacity-50"
                       autoComplete="current-password"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
                       required
                     />
                     <button
@@ -333,26 +342,38 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   )}
                 </div>
 
-                {/* Remember Me & Help */}
-                <div className="flex items-center justify-between text-xs pt-0.5">
-                  <label className="flex items-center gap-2 cursor-pointer text-slate-600 select-none">
+                {/* Remember Me, Offline Mode & Help */}
+                <div className="space-y-2 pt-0.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <label className="flex items-center gap-2 cursor-pointer text-slate-600 select-none">
+                      <input
+                        type="checkbox"
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                        className="rounded border-slate-300 text-[#96171B] focus:ring-[#96171B]"
+                      />
+                      <span>Ingat akun ini</span>
+                    </label>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowHelpModal(true)}
+                      className="text-slate-500 hover:text-[#96171B] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <HelpCircle size={13} className="text-[#96171B]" />
+                      <span>Bantuan</span>
+                    </button>
+                  </div>
+
+                  <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-600 select-none">
                     <input
                       type="checkbox"
-                      checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
+                      checked={offlineMode}
+                      onChange={(e) => setOfflineMode(e.target.checked)}
                       className="rounded border-slate-300 text-[#96171B] focus:ring-[#96171B]"
                     />
-                    <span>Ingat akun ini</span>
+                    <span>Mode Offline (verifikasi lokal tanpa koneksi server)</span>
                   </label>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowHelpModal(true)}
-                    className="text-slate-500 hover:text-[#96171B] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
-                  >
-                    <HelpCircle size={13} className="text-[#96171B]" />
-                    <span>Bantuan</span>
-                  </button>
                 </div>
 
                 {errorMsg && (
