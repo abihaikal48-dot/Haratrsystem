@@ -781,10 +781,14 @@ export async function upsertStructuredRows(
   if (sanitizedList.length === 0) return { ok: true, count: 0 };
 
   let working = sanitizedList;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 10; attempt++) {
     const { error } = await supabase.from(table).upsert(working, { onConflict: 'id' });
     if (!error) {
       return { ok: true, count: working.length };
+    }
+    // Graceful skip if structured table has not been provisioned in Supabase yet (data remains safe in app_store)
+    if (error.code === 'PGRST205' || error.code === '42P01') {
+      return { ok: false, count: 0, error: error.message };
     }
     // Auto-strip unknown column on PostgREST PGRST204 and retry cleanly
     const colMatch = error.message?.match(/Could not find the '([^']+)' column/);
@@ -797,7 +801,7 @@ export async function upsertStructuredRows(
       });
       continue;
     }
-    console.warn(`[Backend SQL Upsert Error] table=${table}:`, error.code, error.message);
+    console.warn(`[Backend SQL Upsert Notice] table=${table}:`, error.code, error.message);
     return { ok: false, count: 0, error: error.message };
   }
   return { ok: false, count: 0, error: 'Retry limit reached' };
