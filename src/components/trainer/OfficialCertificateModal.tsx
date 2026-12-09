@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { TraineeRecord, StatusOJT, Division } from '../../types';
 import { OfficialDocumentHeader } from '../OfficialDocumentHeader';
+import { HaraSelect } from '../ui/HaraSelect';
 
 interface OfficialCertificateModalProps {
   isOpen: boolean;
@@ -594,17 +595,18 @@ Trainer Operasional: ${formData.trainer_nama || 'Haikal Abi'}`;
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Divisi Jobdesk</label>
-                  <select
+                  <HaraSelect
                     value={formData.divisi}
-                    onChange={(e) => setFormData({ ...formData, divisi: e.target.value as Division })}
-                    className="w-full text-xs font-bold bg-white border border-slate-300 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#96171B]"
-                  >
-                    <option value="Kitchen">Kitchen</option>
-                    <option value="Service">Service</option>
-                    <option value="Bar">Bar</option>
-                    <option value="Kasir">Kasir</option>
-                    <option value="Cook">Cook</option>
-                  </select>
+                    onChange={(val) => setFormData({ ...formData, divisi: val as Division })}
+                    options={[
+                      { value: 'Kitchen', label: 'Kitchen' },
+                      { value: 'Service', label: 'Service' },
+                      { value: 'Bar', label: 'Bar' },
+                      { value: 'Kasir', label: 'Kasir' },
+                      { value: 'Cook', label: 'Cook' },
+                    ]}
+                    size="sm"
+                  />
                 </div>
               </div>
 
@@ -720,15 +722,16 @@ Trainer Operasional: ${formData.trainer_nama || 'Haikal Abi'}`;
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Status Kelulusan OJT</label>
-                  <select
+                  <HaraSelect
                     value={formData.status_ojt}
-                    onChange={(e) => setFormData({ ...formData, status_ojt: e.target.value as StatusOJT })}
-                    className="w-full text-xs font-bold bg-white border border-slate-300 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#96171B]"
-                  >
-                    <option value="Lulus / Mandiri">Lulus / Mandiri (Skor &ge; 80)</option>
-                    <option value="Sedang Berjalan">Sedang Berjalan (Skor 68 - 79)</option>
-                    <option value="Perlu Pendampingan Lanjut">Perlu Pendampingan Lanjut (Skor &lt; 68)</option>
-                  </select>
+                    onChange={(val) => setFormData({ ...formData, status_ojt: val as StatusOJT })}
+                    options={[
+                      { value: 'Lulus / Mandiri', label: 'Lulus / Mandiri (Skor ≥ 80)' },
+                      { value: 'Sedang Berjalan', label: 'Sedang Berjalan (Skor 68 - 79)' },
+                      { value: 'Perlu Pendampingan Lanjut', label: 'Perlu Pendampingan Lanjut (Skor < 68)' },
+                    ]}
+                    size="sm"
+                  />
                 </div>
               </div>
 
@@ -796,16 +799,19 @@ Trainer Operasional: ${formData.trainer_nama || 'Haikal Abi'}`;
                         onChange={(e) => handleUpdateTopic(idx, 'judul', e.target.value)}
                         className="flex-1 text-xs font-bold border border-slate-300 rounded-lg p-1.5"
                       />
-                      <select
-                        value={topic.skor}
-                        onChange={(e) => handleUpdateTopic(idx, 'skor', Number(e.target.value))}
-                        className="text-xs font-bold border border-slate-300 rounded-lg p-1.5 w-36"
-                      >
-                        <option value={3}>Sangat Mahir (3)</option>
-                        <option value={2}>Sesuai SOP (2)</option>
-                        <option value={1}>Koreksi (1)</option>
-                        <option value={0}>Belum Mampu (0)</option>
-                      </select>
+                      <div className="w-40 shrink-0">
+                        <HaraSelect
+                          value={String(topic.skor)}
+                          onChange={(val) => handleUpdateTopic(idx, 'skor', Number(val))}
+                          options={[
+                            { value: '3', label: 'Sangat Mahir (3)' },
+                            { value: '2', label: 'Sesuai SOP (2)' },
+                            { value: '1', label: 'Koreksi (1)' },
+                            { value: '0', label: 'Belum Mampu (0)' },
+                          ]}
+                          size="sm"
+                        />
+                      </div>
                       <button
                         type="button"
                         onClick={() => handleDeleteTopic(idx)}

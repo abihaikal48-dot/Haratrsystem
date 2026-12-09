@@ -82,6 +82,19 @@ export async function runDataIntegrityRepair(options?: {
   );
   const referencedBatchIds = new Set<string>();
 
+  const persistRepairedTable = (tableName: string, rows: any[]) => {
+    if (pushToCloud) {
+      db.setTable(tableName, rows);
+    } else {
+      db.setDirectLocalOnly(tableName, rows);
+      if (tableName === 'penilaian_praktik_onboarding_produk') {
+        db.setDirectLocalOnly('penilaian_onboarding_rnd', rows);
+        db.setDirectLocalOnly('penilaian_onboarding_tc', rows);
+      }
+    }
+    changedTables.add(tableName);
+  };
+
   if (Array.isArray(rawPractices) && rawPractices.length > 0) {
     const repairedPractices = rawPractices.map((item) => {
       if (item.batch_id) referencedBatchIds.add(item.batch_id);
@@ -93,8 +106,7 @@ export async function runDataIntegrityRepair(options?: {
     });
 
     if (recalculatedPracticeCount > 0) {
-      db.setTable('penilaian_praktik_onboarding_produk', repairedPractices);
-      changedTables.add('penilaian_praktik_onboarding_produk');
+      persistRepairedTable('penilaian_praktik_onboarding_produk', repairedPractices);
     }
   }
 
@@ -156,8 +168,7 @@ export async function runDataIntegrityRepair(options?: {
       mergedDuplicateBatchCount > 0 ||
       batchOutletModified
     ) {
-      db.setTable('onboarding_batches', finalBatches);
-      changedTables.add('onboarding_batches');
+      persistRepairedTable('onboarding_batches', finalBatches);
     }
   }
 
@@ -190,8 +201,7 @@ export async function runDataIntegrityRepair(options?: {
     }
 
     if (outletChanged) {
-      db.setTable('outlets', cleanedOutlets);
-      changedTables.add('outlets');
+      persistRepairedTable('outlets', cleanedOutlets);
     }
   }
 
@@ -207,8 +217,7 @@ export async function runDataIntegrityRepair(options?: {
       return k;
     });
     if (kruChanged) {
-      db.setTable('kru', cleanedKru);
-      changedTables.add('kru');
+      persistRepairedTable('kru', cleanedKru);
     }
   }
 
@@ -224,8 +233,7 @@ export async function runDataIntegrityRepair(options?: {
       return ex;
     });
     if (examChanged) {
-      db.setTable('hasil_ujian_mingguan', cleanedExams);
-      changedTables.add('hasil_ujian_mingguan');
+      persistRepairedTable('hasil_ujian_mingguan', cleanedExams);
     }
   }
 

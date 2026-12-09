@@ -1,9 +1,9 @@
 import React from 'react';
 import {
-  LayoutDashboard, Store, Search, Award, BookOpen, FileCheck, Brain,
+  LayoutDashboard, BookOpen, FileCheck, Brain,
   Shield, Settings, Users, HelpCircle, ChevronLeft, ChevronRight,
-  GraduationCap, Target, UtensilsCrossed, BarChart3, CalendarCheck,
-  Flame, Building2, GitCompare, X
+  GraduationCap, Target, UtensilsCrossed, BarChart3,
+  Flame, Building2, Award, X
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AppUser } from '../types';
@@ -12,28 +12,21 @@ import { ROLE_PERMISSIONS, getRolePermission } from '../lib/rbac';
 
 export { ROLE_PERMISSIONS };
 
-export type WorkspaceMode = 'onboarding' | 'operasional' | 'komparasi';
-
 export type NavTab =
   | 'dashboard'
   | 'monitoring-training'
+  | 'efektivitas-training'
   | 'evaluasi-kompetensi'
   | 'laporan-resmi'
   | 'operasional-sop'
   | 'budaya-hara'
   | 'stasiun-kerja'
-  | 'analitik-radar'
-  | 'supervisi-lapangan'
-  | 'perbandingan-training-operasional'
   | 'master'
   | 'users'
   | 'settings'
   | 'bantuan'
   | 'kurikulum-onboarding'
   | 'ojt-30hari'
-  | 'jobdesk-trainer'
-  | 'penugasan-trainer'
-  | 'jadwal-kunjungan'
   | 'tna-rencana'
   | 'evaluasi-kru'
   | 'bank-sop-soal'
@@ -57,7 +50,8 @@ export type NavTab =
 export const TAB_DISPLAY_TITLES: Partial<Record<NavTab, { title: string; group: string }>> = {
   dashboard: { title: 'Dashboard Utama', group: 'Analitik & Ringkasan' },
   'kurikulum-onboarding': { title: 'Praktik & Batch Onboarding', group: 'Onboarding (TC)' },
-  'monitoring-training': { title: 'Monitoring Training Kru', group: 'Training & OJT' },
+  'monitoring-training': { title: 'Monitoring OJT Cabang', group: 'Training & OJT' },
+  'efektivitas-training': { title: 'Efektivitas Training & Instrumen v2', group: 'Efektivitas & Evaluasi' },
   'ojt-30hari': { title: 'Program OJT 30 Hari', group: 'Training & OJT' },
   'budaya-hara': { title: 'Nilai & Budaya Hara', group: 'Budaya Kerja' },
   'stasiun-kerja': { title: 'Stasiun Kerja Kitchen & Service', group: 'Operasional' },
@@ -65,7 +59,6 @@ export const TAB_DISPLAY_TITLES: Partial<Record<NavTab, { title: string; group: 
   'evaluasi-kompetensi': { title: 'Evaluasi & Ujian Kompetensi', group: 'Evaluasi' },
   'tna-rencana': { title: 'TNA & Rencana Training', group: 'Pengembangan' },
   'laporan-resmi': { title: 'Rapor Kru & Cetak Laporan', group: 'Laporan' },
-  'analitik-radar': { title: 'Radar Kompetensi 4 Divisi', group: 'Analitik' },
   master: { title: 'Master Outlet & Kru Cabang', group: 'Master Data' },
   users: { title: 'Manajemen Akun Pengguna', group: 'Administrasi' },
   settings: { title: 'Pengaturan Sistem', group: 'Administrasi' },
@@ -80,9 +73,6 @@ interface SidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   currentUser: AppUser;
-  workspaceMode?: WorkspaceMode;
-  onSelectWorkspaceMode?: (mode: WorkspaceMode) => void;
-  onOpenAICoach?: () => void;
   onOpenPublicExam?: () => void;
   onOpenCommandPalette?: () => void;
   onLogout?: () => void;
@@ -90,7 +80,6 @@ interface SidebarProps {
 
 interface NavGroup {
   label: string;
-  category?: 'all' | 'onboarding' | 'operasional';
   items: {
     id: NavTab;
     label: string;
@@ -101,32 +90,22 @@ interface NavGroup {
 const GROUPS: NavGroup[] = [
   {
     label: 'Operasional Utama',
-    category: 'all',
     items: [
       { id: 'dashboard', label: 'Dashboard Utama', icon: LayoutDashboard },
     ],
   },
   {
-    label: 'Program Onboarding (TC)',
-    category: 'onboarding',
+    label: 'Program Onboarding & OJT',
     items: [
       { id: 'kurikulum-onboarding', label: 'Praktik & Batch Onboarding', icon: GraduationCap },
-      { id: 'monitoring-training', label: 'Monitoring Training Kru', icon: Users },
+      { id: 'monitoring-training', label: 'Monitoring OJT Cabang', icon: Users },
+      { id: 'efektivitas-training', label: 'Efektivitas Training v2', icon: BarChart3 },
       { id: 'budaya-hara', label: 'Nilai & Budaya Hara', icon: Flame },
       { id: 'stasiun-kerja', label: 'Stasiun Kerja Kitchen & Service', icon: UtensilsCrossed },
     ],
   },
   {
-    label: 'Mode Outlet Pendampingan',
-    category: 'operasional',
-    items: [
-      { id: 'supervisi-lapangan', label: 'Supervisi & Audit Shift', icon: Store },
-      { id: 'jadwal-kunjungan', label: 'Jadwal Kunjungan Outlet', icon: CalendarCheck },
-    ],
-  },
-  {
     label: 'Standar SOP & Evaluasi',
-    category: 'all',
     items: [
       { id: 'bank-sop-soal', label: 'Standar SOP & Bank Soal', icon: BookOpen },
       { id: 'evaluasi-kompetensi', label: 'Evaluasi & Ujian Kompetensi', icon: Target },
@@ -134,17 +113,13 @@ const GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: 'Laporan & Analitik',
-    category: 'all',
+    label: 'Laporan & Dokumen',
     items: [
-      { id: 'perbandingan-training-operasional', label: 'Komparasi Training vs Ops', icon: GitCompare },
       { id: 'laporan-resmi', label: 'Rapor Kru & Cetak Laporan', icon: FileCheck },
-      { id: 'analitik-radar', label: 'Radar Kompetensi 4 Divisi', icon: BarChart3 },
     ],
   },
   {
     label: 'Master & Pengaturan',
-    category: 'all',
     items: [
       { id: 'master', label: 'Master Outlet & Kru Cabang', icon: Building2 },
       { id: 'users', label: 'Manajemen Akun Pengguna', icon: Shield },
@@ -163,20 +138,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseMobile,
   currentUser,
   onOpenPublicExam,
-  onOpenCommandPalette,
 }) => {
   const roleConfig = getRolePermission(currentUser?.role);
   const allowedTabs = roleConfig.allowedTabs;
 
-  const authorizedGroups = GROUPS.filter((group) => group.category !== 'operasional')
-    .map((group) => ({
-      ...group,
-      items: group.items.filter((item) => {
-        if (item.id === 'perbandingan-training-operasional') return false;
-        return allowedTabs.includes(item.id);
-      }),
-    }))
-    .filter((group) => group.items.length > 0);
+  const authorizedGroups = GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => allowedTabs.includes(item.id)),
+  })).filter((group) => group.items.length > 0);
 
   const isNavItemActive = (itemId: NavTab): boolean => {
     if (currentTab === itemId) return true;

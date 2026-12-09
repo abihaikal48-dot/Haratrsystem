@@ -837,39 +837,74 @@ export async function syncRowToSupabase(tableName: string, row: any): Promise<vo
   const targetTable = validTableMap[tableName];
 
   try {
-    // 1. Simpan ke app_store (canonical + sync_ key) agar selalu selaras antar device
-    const rawTableData = db.getTable<any>(tableName);
-    const fullTableData =
-      tableName === 'app_users' || tableName === 'users'
-        ? rawTableData.map(({ password_hash: _ph, password: _pw, ...rest }) => rest)
-        : rawTableData;
-    const nowIso = new Date().toISOString();
-    const { error: storeErr } = await supabase.from('app_store').upsert(
-      { key: tableName, value: fullTableData, updated_at: nowIso },
-      { onConflict: 'key' }
-    );
-    if (!storeErr) {
-      setStatus('connected');
-    }
-    broadcastTableChange(tableName, fullTableData);
-
-    // 2. Simpan juga ke structured table jika didukung dengan sanitasi kolom
+    // 1. Segera simpan baris ke structured table terlebih dahulu (aman terhadap klik cepat & paralel)
     if (targetTable && targetTable !== 'app_users' && row) {
-      const sanitized = sanitizeRecordForTable(targetTable, row);
-      const { error } = await supabase.from(targetTable).upsert(sanitized, { onConflict: 'id' });
-      if (error) {
+      let sanitized = sanitizeRecordForTable(targetTable, row);
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const { error } = await supabase.from(targetTable).upsert(sanitized, { onConflict: 'id' });
+        if (!error) {
+          setStatus('connected');
+          break;
+        }
+        const colMatch = error.message?.match(/Could not find the '([^']+)' column/);
+        if (error.code === 'PGRST204' && colMatch?.[1]) {
+          const nextCopy = { ...sanitized };
+          delete nextCopy[colMatch[1]];
+          sanitized = nextCopy;
+          continue;
+        }
         if (error.code === '42501' || (error.message && error.message.toLowerCase().includes('policy'))) {
           console.warn(`[Supabase RLS Notice] Tabel ${targetTable}: Operasi dibatasi kebijakan RLS. Data aman tersimpan di app_store.`);
-        } else if (error.code === 'PGRST204') {
-          console.warn(`[Supabase Schema Notice] Tabel ${targetTable}: ${error.message}. Cadangan data aman tersimpan di app_store.`);
         } else {
           console.warn(`[Supabase Notice] Tabel ${targetTable}:`, error.message);
         }
+        break;
       }
     }
+
+    // 2. Jadwalkan upsert snapshot app_store secara coalesced per tabel agar klik cepat
+    //    selalu mengirim array terbaru yang utuh (tidak saling timpa dengan snapshot lama)
+    scheduleCoalescedAppStoreSync(tableName);
   } catch (err) {
     console.warn(`[Supabase Sync] Gagal sinkron baris ke ${tableName}:`, err);
   }
+}
+
+const pendingAppStoreTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+function scheduleCoalescedAppStoreSync(tableName: string, delayMs: number = 450): void {
+  const cleanName = String(tableName || '').replace(/^sync_/, '');
+  const existing = pendingAppStoreTimers.get(cleanName);
+  if (existing) clearTimeout(existing);
+
+  const timer = setTimeout(async () => {
+    pendingAppStoreTimers.delete(cleanName);
+    const supabase = getSupabase();
+    if (!supabase) return;
+    try {
+      const rawTableData = db.getTable<any>(cleanName);
+      const fullTableData =
+        cleanName === 'app_users' || cleanName === 'users'
+          ? rawTableData.map(({ password_hash: _ph, password: _pw, ...rest }) => rest)
+          : rawTableData;
+      const nowIso = new Date().toISOString();
+      const { error: storeErr } = await supabase.from('app_store').upsert(
+        [
+          { key: cleanName, value: fullTableData, updated_at: nowIso },
+          { key: `sync_${cleanName}`, value: fullTableData, updated_at: nowIso },
+        ],
+        { onConflict: 'key' }
+      );
+      if (!storeErr) {
+        setStatus('connected');
+      }
+      broadcastTableChange(cleanName, fullTableData);
+    } catch (err) {
+      console.warn(`[Supabase Sync] Gagal coalesced app_store sync (${cleanName}):`, err);
+    }
+  }, delayMs);
+
+  pendingAppStoreTimers.set(cleanName, timer);
 }
 
 /**
@@ -1055,7 +1090,7 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
 
     const applyIfChanged = (tableKey: string, nextValue: any[]) => {
       if (db.isTableRecentlyMutated(tableKey)) return;
-      const sanitizedNext =
+      const sanitizedBase =
         tableKey === 'app_users'
           ? nextValue.map(({ password_hash: _ph, password: _pw, ...rest }) => ({
               ...rest,
@@ -1065,6 +1100,7 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
                   : 'Aktif',
             }))
           : nextValue;
+      const sanitizedNext = db.mergeWithRecentLocalProtection(tableKey, sanitizedBase);
       const prev = db.getTable<any>(tableKey);
       if (JSON.stringify(prev) !== JSON.stringify(sanitizedNext)) {
         db.setDirectLocalOnly(tableKey, sanitizedNext);
@@ -1171,23 +1207,34 @@ export async function pullAllFromSupabase(): Promise<{ success: boolean; totalRe
               applyIfChanged(tbl, hydratedRows);
             }
           } else if (hydratedRows.length > 0) {
+            // Gabungkan seluruh baris yang ada di tabel SQL terstruktur dengan snapshot app_store berdasarkan ID
+            // sehingga baris di tabel SQL tidak pernah hilang meskipun ada snapshot app_store lama dari tab lain.
             const baseList = Array.isArray(snapshot.value) ? [...snapshot.value] : [];
-            const newerRows = hydratedRows.filter((r: any) => {
-              const rTs = new Date(r.updated_at || r.created_at || 0).getTime();
-              return rTs > snapshot.updatedAt + 1500;
+            const mergedMap = new Map<string, any>();
+            baseList.forEach((item: any) => {
+              if (item?.id) mergedMap.set(String(item.id), item);
             });
-            if (newerRows.length > 0) {
-              const mergedMap = new Map<string, any>();
-              baseList.forEach((item: any) => {
-                if (item?.id) mergedMap.set(String(item.id), item);
-              });
-              newerRows.forEach((item: any) => {
-                if (item?.id) {
-                  const prev = mergedMap.get(String(item.id));
-                  mergedMap.set(String(item.id), prev ? { ...prev, ...item } : item);
+            let addedOrUpdated = false;
+            hydratedRows.forEach((item: any) => {
+              if (!item?.id) return;
+              const idKey = String(item.id);
+              const prev = mergedMap.get(idKey);
+              if (!prev) {
+                mergedMap.set(idKey, item);
+                addedOrUpdated = true;
+              } else {
+                const rTs = new Date(item.updated_at || item.created_at || 0).getTime();
+                if (rTs > snapshot.updatedAt + 1500) {
+                  mergedMap.set(idKey, { ...prev, ...item });
+                  addedOrUpdated = true;
                 }
-              });
-              applyIfChanged(tbl, Array.from(mergedMap.values()));
+              }
+            });
+            if (addedOrUpdated) {
+              const mergedList = Array.from(mergedMap.values()).sort((a, b) =>
+                String(b.created_at || b.tanggal || '').localeCompare(String(a.created_at || a.tanggal || ''))
+              );
+              applyIfChanged(tbl, mergedList);
             }
           }
         }
@@ -1256,10 +1303,11 @@ export function initSupabaseRealtimeSync(): () => void {
     }
 
     if (Array.isArray(incomingVal)) {
-      const nextList =
+      const baseList =
         cleanKey === 'app_users'
           ? incomingVal.map((u: any) => stripUserSecretsBrowser(u))
           : incomingVal;
+      const nextList = db.mergeWithRecentLocalProtection(cleanKey, baseList);
       db.setDirectLocalOnly(cleanKey, nextList);
       if (cleanKey === 'penilaian_praktik_onboarding_produk') {
         db.setDirectLocalOnly('penilaian_onboarding_rnd', nextList);
@@ -1454,23 +1502,7 @@ export async function syncRecordToSupabase(table: string, record: any): Promise<
   if (!supabase || !record) return false;
 
   try {
-    // 1. Selalu perbarui snapshot tabel di app_store (canonical + sync_ key) terlebih dahulu
-    const currentList = db.getTable<any>(table);
-    const safeStoreList =
-      table === 'app_users' || table === 'users'
-        ? currentList.map(({ password_hash: _ph, password: _pw, ...rest }) => rest)
-        : currentList;
-    const nowIso = new Date().toISOString();
-    await supabase.from('app_store').upsert(
-      [
-        { key: table, value: safeStoreList, updated_at: nowIso },
-        { key: `sync_${table}`, value: safeStoreList, updated_at: nowIso },
-      ],
-      { onConflict: 'key' }
-    );
-    broadcastTableChange(table, safeStoreList);
-
-    // 2. Simpan juga ke structured table jika didukung dengan sanitasi kolom
+    // 1. Segera simpan baris ke structured table terlebih dahulu (atomik per baris)
     const validTableMap: Record<string, string> = {
       outlets: 'outlets',
       kru: 'kru',
@@ -1505,18 +1537,31 @@ export async function syncRecordToSupabase(table: string, record: any): Promise<
 
     const targetTable = validTableMap[table] || table;
     if (targetTable !== 'app_users') {
-      const sanitized = sanitizeRecordForTable(targetTable, record);
-      const { error } = await supabase.from(targetTable).upsert(sanitized, { onConflict: 'id' });
-      if (error) {
+      let sanitized = sanitizeRecordForTable(targetTable, record);
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const { error } = await supabase.from(targetTable).upsert(sanitized, { onConflict: 'id' });
+        if (!error) {
+          setStatus('connected');
+          break;
+        }
+        const colMatch = error.message?.match(/Could not find the '([^']+)' column/);
+        if (error.code === 'PGRST204' && colMatch?.[1]) {
+          const nextCopy = { ...sanitized };
+          delete nextCopy[colMatch[1]];
+          sanitized = nextCopy;
+          continue;
+        }
         if (error.code === '42501' || (error.message && error.message.toLowerCase().includes('policy'))) {
           console.warn(`[Supabase RLS Notice] Tabel ${targetTable}: Operasi dibatasi kebijakan RLS. Data aman tersimpan di app_store.`);
-        } else if (error.code === 'PGRST204') {
-          console.warn(`[Supabase Schema Notice] Tabel ${targetTable}: ${error.message}. Cadangan data aman tersimpan di app_store.`);
         } else {
           console.warn(`[Supabase Notice] Tabel ${targetTable}:`, error.message);
         }
+        break;
       }
     }
+
+    // 2. Jadwalkan update snapshot tabel di app_store (canonical + sync_ key) secara coalesced
+    scheduleCoalescedAppStoreSync(table);
     return true;
   } catch (e) {
     console.warn(`[Supabase Auto-Sync] Warning menyimpan ke ${table}:`, e);
@@ -1785,7 +1830,7 @@ DECLARE
     'gap_analysis', 'penilaian_teori', 'penilaian_praktik',
     'penilaian_lisan', 'talent_tracker', 'ojt_monitoring',
     'retraining_records', 'jadwal_kunjungan', 'rapid_audits',
-    'trainee_outlet', 'laporan_trainer', 'onboarding_progress',
+    'trainee_outlet', 'uji_lisan_v2', 'praktik_ojt_v2', 'laporan_trainer', 'onboarding_progress',
     'official_audits', 'official_rapor_kru', 'trainer_financial_reports',
     'exam_config', 'log_aktivitas', 'app_users'
   ];

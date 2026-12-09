@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { db } from '../lib/storage';
 import { Kru, BankSOP, PenilaianLisan } from '../types';
+import { HaraSelect } from './ui/HaraSelect';
 
 export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ selectedOutletCode }) => {
   const [kruList, setKruList] = useState<Kru[]>([]);
@@ -207,39 +208,41 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
           <label className="text-xs font-bold text-slate-700 block">
             1. Pilih Kru yang Sedang Diuji Lisan:
           </label>
-          <select
+          <HaraSelect
             value={selectedKru}
-            onChange={(e) => setSelectedKru(e.target.value)}
-            className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#96171B]/20"
-          >
-            <option value="">-- Pilih Kru Aktif --</option>
-            {activeKruList.map((k) => (
-              <option key={k.id} value={k.nama_kru}>
-                {k.nama_kru} ({k.kode_outlet} • {k.divisi})
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setSelectedKru(val)}
+            options={[
+              { value: '', label: '-- Pilih Kru Aktif --' },
+              ...activeKruList.map((k) => ({
+                value: k.nama_kru,
+                label: `${k.nama_kru} (${k.kode_outlet} • ${k.divisi})`,
+              })),
+            ]}
+            searchable
+            searchPlaceholder="Cari kru aktif..."
+            size="sm"
+          />
         </div>
 
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-slate-700 block">
             2. Pilih SOP Materi Pertanyaan:
           </label>
-          <select
+          <HaraSelect
             value={selectedSopId}
-            onChange={(e) => {
-              setSelectedSopId(e.target.value);
+            onChange={(val) => {
+              setSelectedSopId(val);
               setStepDimensionScores({});
               setSubmitted(false);
             }}
-            className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#96171B]/20"
-          >
-            {sopList.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.kode_sop} - {s.judul_sop} ({s.divisi})
-              </option>
-            ))}
-          </select>
+            options={sopList.map((s) => ({
+              value: s.id,
+              label: `${s.kode_sop} - ${s.judul_sop} (${s.divisi})`,
+            }))}
+            searchable
+            searchPlaceholder="Cari materi SOP..."
+            size="sm"
+          />
         </div>
       </div>
 

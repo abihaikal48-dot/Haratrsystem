@@ -8,6 +8,7 @@ import {
 import { db } from '../../lib/storage';
 import { Kru, Outlet } from '../../types';
 import { HaraLogo } from '../HaraLogo';
+import { HaraSelect } from '../ui/HaraSelect';
 
 interface OJTDayMilestone {
   dayNumber: number;
@@ -523,17 +524,19 @@ export const ProgramOJT30HariView: React.FC<ProgramOJT30HariViewProps> = ({
           <div className="bg-black/30 backdrop-blur-md p-4 rounded-2xl border border-white/15 flex items-center gap-5 shrink-0">
             <div>
               <div className="text-[10px] uppercase font-bold text-red-200 mb-1">GANTI KRU OJT:</div>
-              <select
-                value={currentCrewName}
-                onChange={(e) => setCurrentCrewName(e.target.value)}
-                className="bg-white text-stone-900 px-3 py-1.5 rounded-xl text-xs font-bold focus:outline-hidden"
-              >
-                {allKru.map((k) => (
-                  <option key={k.id} value={k.nama_kru}>
-                    {k.nama_kru} ({k.divisi} - {k.kode_outlet})
-                  </option>
-                ))}
-              </select>
+              <div className="min-w-[210px]">
+                <HaraSelect
+                  value={currentCrewName}
+                  onChange={(val) => setCurrentCrewName(val)}
+                  options={allKru.map((k) => ({
+                    value: k.nama_kru,
+                    label: `${k.nama_kru} (${k.divisi} - ${k.kode_outlet})`,
+                  }))}
+                  searchable
+                  searchPlaceholder="Cari kru OJT..."
+                  size="sm"
+                />
+              </div>
             </div>
 
             <div className="text-center pl-4 border-l border-white/15">

@@ -46,6 +46,9 @@ import {
   KartuKeluhan,
   TraineeRecord,
   StatusOJT,
+  UjiLisanV2Record,
+  PraktikOJTV2Record,
+  AppUser,
 } from '../../types';
 import {
   computeNewCrewEffectiveness,
@@ -55,12 +58,17 @@ import {
   CrewEffectivenessProfile,
   EffectivenessStatus,
 } from '../../lib/trainingEffectivenessEngine';
+import { UjiLisanV2Tab } from './UjiLisanV2Tab';
+import { PraktikOJTV2Tab } from './PraktikOJTV2Tab';
+import { HaraSelect } from '../ui/HaraSelect';
 
 interface NewCrewTrainingEffectivenessViewProps {
   selectedOutletCode?: string;
   onOpenRaporKru?: (kruName: string) => void;
+  hideV2Tabs?: boolean;
 }
 
+type EffectivenessSubTab = 'ringkasan' | 'uji_lisan_v2' | 'praktik_ojt_v2';
 type CrewSegment = 'new_only' | 'all_training';
 type ChartViewTab = 'kirkpatrick' | 'divisi' | 'gates';
 type SortOption = 'priority' | 'iet_desc' | 'delta_desc' | 'tenure_asc' | 'name_asc';
@@ -138,8 +146,25 @@ function formatDateShort(dateStr?: string | null): string {
 export const NewCrewTrainingEffectivenessView: React.FC<NewCrewTrainingEffectivenessViewProps> = ({
   selectedOutletCode = 'ALL',
   onOpenRaporKru,
+  hideV2Tabs = false,
 }) => {
   const [refreshTick, setRefreshTick] = useState(0);
+  const [activeSubTab, setActiveSubTab] = useState<EffectivenessSubTab>('ringkasan');
+  const [v2TargetCrew, setV2TargetCrew] = useState<{ name: string; outlet: string } | null>(null);
+
+  const currentUser: AppUser = useMemo(() => {
+    const u = db.getCurrentUser();
+    return (
+      u || {
+        id: 'guest',
+        nama: 'Trainer HARA',
+        email: 'trainer@hara.local',
+        role: 'Trainer',
+        status_aktif: 'Aktif',
+        created_at: new Date().toISOString(),
+      }
+    );
+  }, [refreshTick]);
 
   // Filters & view state
   const [segment, setSegment] = useState<CrewSegment>('new_only');
@@ -150,6 +175,11 @@ export const NewCrewTrainingEffectivenessView: React.FC<NewCrewTrainingEffective
   const [sortBy, setSortBy] = useState<SortOption>('priority');
   const [chartTab, setChartTab] = useState<ChartViewTab>('kirkpatrick');
   const [showMethodGuide, setShowMethodGuide] = useState(false);
+
+  const openCrewInV2Tab = (tab: 'uji_lisan_v2' | 'praktik_ojt_v2', namaKru: string, kodeOutlet: string) => {
+    setV2TargetCrew({ name: namaKru, outlet: kodeOutlet });
+    setActiveSubTab(tab);
+  };
 
   // Modals
   const [detailCrew, setDetailCrew] = useState<CrewEffectivenessProfile | null>(null);
@@ -204,6 +234,8 @@ export const NewCrewTrainingEffectivenessView: React.FC<NewCrewTrainingEffective
       attitudes: db.getTable<AuditAttitudeHara>('attitude_hara'),
       keluhanList: db.getKartuKeluhan(),
       traineeRecords: db.getTable<TraineeRecord>('trainee_outlet'),
+      ujiLisanV2List: db.getTable<UjiLisanV2Record>('uji_lisan_v2'),
+      praktikOjtV2List: db.getTable<PraktikOJTV2Record>('praktik_ojt_v2'),
     };
   }, [refreshTick]);
 
@@ -546,6 +578,90 @@ export const NewCrewTrainingEffectivenessView: React.FC<NewCrewTrainingEffective
       )}
 
       {/* ===================================================================== */}
+      {/* REVISI V2 SUB-TAB NAVIGATION (hidden when embedded in EfektivitasPage) */}
+      {/* ===================================================================== */}
+      {!hideV2Tabs && (
+        <div className="bg-white border border-slate-200 rounded-2xl p-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveSubTab('ringkasan')}
+              className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-2 ${
+                activeSubTab === 'ringkasan'
+                  ? 'bg-[#96171B] text-white'
+                  : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <BarChart3 size={14} />
+              <span>Ringkasan Efektivitas</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSubTab('uji_lisan_v2')}
+              className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-2 ${
+                activeSubTab === 'uji_lisan_v2'
+                  ? 'bg-[#96171B] text-white'
+                  : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <BookOpen size={14} />
+              <span>Uji Lisan SOP v2 (15/38)</span>
+              <span
+                className={`font-mono text-[11px] tabular-nums ${
+                  activeSubTab === 'uji_lisan_v2' ? 'text-white/90' : 'text-slate-500'
+                }`}
+              >
+                · {rawData.ujiLisanV2List.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSubTab('praktik_ojt_v2')}
+              className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-2 ${
+                activeSubTab === 'praktik_ojt_v2'
+                  ? 'bg-[#96171B] text-white'
+                  : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <ClipboardCheck size={14} />
+              <span>Formulir Praktik OJT v2 (97 Item)</span>
+              <span
+                className={`font-mono text-[11px] tabular-nums ${
+                  activeSubTab === 'praktik_ojt_v2' ? 'text-white/90' : 'text-slate-500'
+                }`}
+              >
+                · {rawData.praktikOjtV2List.length}
+              </span>
+            </button>
+          </div>
+
+          <div className="px-3 text-[11px] text-slate-500 hidden lg:block">
+            Revisi v2 · Praktik OJT: Kepala Outlet / SPV · Uji Lisan &amp; Verifikasi: Trainer
+          </div>
+        </div>
+      )}
+
+      {!hideV2Tabs && activeSubTab === 'uji_lisan_v2' && (
+        <UjiLisanV2Tab
+          currentUser={currentUser}
+          preselectedCrewName={v2TargetCrew?.name}
+          preselectedOutletCode={v2TargetCrew?.outlet}
+          onDataChanged={() => setRefreshTick((t) => t + 1)}
+        />
+      )}
+
+      {!hideV2Tabs && activeSubTab === 'praktik_ojt_v2' && (
+        <PraktikOJTV2Tab
+          currentUser={currentUser}
+          preselectedCrewName={v2TargetCrew?.name}
+          preselectedOutletCode={v2TargetCrew?.outlet}
+          onDataChanged={() => setRefreshTick((t) => t + 1)}
+        />
+      )}
+
+      {activeSubTab === 'ringkasan' && (
+      <>
+      {/* ===================================================================== */}
       {/* 1. CLEAN WORKSPACE TOOLBAR (Segment Toggle + Filters + Primary Action) */}
       {/* ===================================================================== */}
       <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
@@ -612,46 +728,54 @@ export const NewCrewTrainingEffectivenessView: React.FC<NewCrewTrainingEffective
 
           {/* Filters & Live Search */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <select
+            <HaraSelect
               value={filterOutlet}
-              onChange={(e) => setFilterOutlet(e.target.value)}
-              aria-label="Filter Outlet"
-              className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-medium focus:outline-none focus:border-slate-400"
-            >
-              <option value="ALL">Semua Outlet</option>
-              {rawData.outlets.map((o, i) => (
-                <option key={`${o.kode_outlet}-${i}`} value={o.kode_outlet}>
-                  {o.nama_outlet}
-                </option>
-              ))}
-            </select>
+              onChange={setFilterOutlet}
+              ariaLabel="Filter Outlet"
+              searchable
+              searchPlaceholder="Cari outlet..."
+              size="sm"
+              className="w-44"
+              options={[
+                { value: 'ALL', label: 'Semua Outlet' },
+                ...rawData.outlets.map((o) => ({
+                  value: o.kode_outlet,
+                  label: o.nama_outlet,
+                  sublabel: o.kode_outlet,
+                })),
+              ]}
+            />
 
-            <select
+            <HaraSelect
               value={filterDivisi}
-              onChange={(e) => setFilterDivisi(e.target.value)}
-              aria-label="Filter Divisi"
-              className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-medium focus:outline-none focus:border-slate-400"
-            >
-              <option value="ALL">Semua Divisi</option>
-              <option value="Kitchen">Kitchen</option>
-              <option value="Geprek">Geprek</option>
-              <option value="Kasir">Kasir</option>
-              <option value="Helper">Helper</option>
-            </select>
+              onChange={setFilterDivisi}
+              ariaLabel="Filter Divisi"
+              size="sm"
+              className="w-36"
+              options={[
+                { value: 'ALL', label: 'Semua Divisi' },
+                { value: 'Kitchen', label: 'Kitchen' },
+                { value: 'Geprek', label: 'Geprek' },
+                { value: 'Kasir', label: 'Kasir' },
+                { value: 'Helper', label: 'Helper' },
+              ]}
+            />
 
-            <select
+            <HaraSelect
               value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              aria-label="Filter Status Efektivitas"
-              className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-medium focus:outline-none focus:border-slate-400"
-            >
-              <option value="ALL">Semua Status</option>
-              <option value="Sangat Efektif">Sangat Efektif</option>
-              <option value="Efektif">Efektif</option>
-              <option value="Perlu Penguatan">Perlu Penguatan</option>
-              <option value="Remedial">Remedial</option>
-              <option value="Belum Diukur">Belum Diukur</option>
-            </select>
+              onChange={setFilterStatus}
+              ariaLabel="Filter Status Efektivitas"
+              size="sm"
+              className="w-44"
+              options={[
+                { value: 'ALL', label: 'Semua Status' },
+                { value: 'Sangat Efektif', label: 'Sangat Efektif' },
+                { value: 'Efektif', label: 'Efektif' },
+                { value: 'Perlu Penguatan', label: 'Perlu Penguatan' },
+                { value: 'Remedial', label: 'Remedial' },
+                { value: 'Belum Diukur', label: 'Belum Diukur' },
+              ]}
+            />
 
             <div className="relative flex-1 sm:flex-none sm:w-52">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -1063,19 +1187,21 @@ export const NewCrewTrainingEffectivenessView: React.FC<NewCrewTrainingEffective
           </div>
 
           <div className="flex items-center gap-2 text-xs">
-            <SlidersHorizontal size={13} className="text-slate-400 shrink-0" />
-            <select
+            <HaraSelect
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              aria-label="Urutkan daftar kru"
-              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-xs font-medium focus:outline-none focus:border-slate-400"
-            >
-              <option value="priority">Urutkan: Prioritas Pendampingan</option>
-              <option value="iet_desc">Urutkan: IET Tertinggi</option>
-              <option value="delta_desc">Urutkan: Kenaikan Pre→Post Tertinggi</option>
-              <option value="tenure_asc">Urutkan: Masa Kerja Paling Baru</option>
-              <option value="name_asc">Urutkan: Nama A–Z</option>
-            </select>
+              onChange={(val) => setSortBy(val as SortOption)}
+              options={[
+                { value: 'priority', label: 'Urutkan: Prioritas Pendampingan' },
+                { value: 'iet_desc', label: 'Urutkan: IET Tertinggi' },
+                { value: 'delta_desc', label: 'Urutkan: Kenaikan Pre→Post Tertinggi' },
+                { value: 'tenure_asc', label: 'Urutkan: Masa Kerja Paling Baru' },
+                { value: 'name_asc', label: 'Urutkan: Nama A–Z' },
+              ]}
+              icon={<SlidersHorizontal size={13} />}
+              compact
+              className="w-[240px]"
+              ariaLabel="Urutkan daftar kru"
+            />
           </div>
         </div>
 
@@ -1112,6 +1238,7 @@ export const NewCrewTrainingEffectivenessView: React.FC<NewCrewTrainingEffective
                   <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold text-slate-500">
                     <th className="py-3 px-5">Nama Kru & Info Penempatan</th>
                     <th className="py-3 px-3 text-right">Pre → Post</th>
+                    <th className="py-3 px-3">Instrumen Resmi v2</th>
                     <th className="py-3 px-3 text-center">L1 · L2 · L3 · L4</th>
                     <th className="py-3 px-3 text-right">Indeks IET</th>
                     <th className="py-3 px-3">Status Efektivitas</th>
@@ -1165,6 +1292,52 @@ export const NewCrewTrainingEffectivenessView: React.FC<NewCrewTrainingEffective
                           ) : (
                             <span className="text-slate-400">—</span>
                           )}
+                        </td>
+
+                        {/* Instrumen Resmi v2: Uji Lisan & Praktik OJT */}
+                        <td className="py-3.5 px-3 font-mono tabular-nums text-[11px]">
+                          <div className="space-y-1">
+                            <button
+                              type="button"
+                              onClick={() => openCrewInV2Tab('uji_lisan_v2', crew.namaKru, crew.kodeOutlet)}
+                              className="block text-left hover:underline cursor-pointer"
+                            >
+                              <span className="font-sans text-slate-500">Lisan: </span>
+                              {crew.ujiLisanV2 ? (
+                                <span
+                                  className={`font-bold ${
+                                    crew.ujiLisanV2.keputusan === 'LULUS'
+                                      ? 'text-emerald-700'
+                                      : 'text-rose-700'
+                                  }`}
+                                >
+                                  {crew.ujiLisanV2.skor}/75 ({crew.ujiLisanV2.keputusan})
+                                </span>
+                              ) : (
+                                <span className="text-slate-400">Belum uji</span>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openCrewInV2Tab('praktik_ojt_v2', crew.namaKru, crew.kodeOutlet)}
+                              className="block text-left hover:underline cursor-pointer"
+                            >
+                              <span className="font-sans text-slate-500">Praktik: </span>
+                              {crew.praktikOjtV2 ? (
+                                <span
+                                  className={`font-bold ${
+                                    crew.praktikOjtV2.keputusan === 'TUNTAS'
+                                      ? 'text-emerald-700'
+                                      : 'text-amber-700'
+                                  }`}
+                                >
+                                  {crew.praktikOjtV2.capaianPersen.toFixed(0)}% ({crew.praktikOjtV2.keputusan})
+                                </span>
+                              ) : (
+                                <span className="text-slate-400">0/97</span>
+                              )}
+                            </button>
+                          </div>
                         </td>
 
                         {/* 4-Level Compact Numeric Strip */}
@@ -1528,13 +1701,28 @@ export const NewCrewTrainingEffectivenessView: React.FC<NewCrewTrainingEffective
                 <div />
               )}
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setDetailCrew(null)}
-                  className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+                  onClick={() => {
+                    const target = detailCrew;
+                    setDetailCrew(null);
+                    openCrewInV2Tab('uji_lisan_v2', target.namaKru, target.kodeOutlet);
+                  }}
+                  className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer whitespace-nowrap"
                 >
-                  Tutup
+                  Uji Lisan v2
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = detailCrew;
+                    setDetailCrew(null);
+                    openCrewInV2Tab('praktik_ojt_v2', target.namaKru, target.kodeOutlet);
+                  }}
+                  className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer whitespace-nowrap"
+                >
+                  Praktik 97 Item
                 </button>
                 <button
                   type="button"
@@ -1543,7 +1731,7 @@ export const NewCrewTrainingEffectivenessView: React.FC<NewCrewTrainingEffective
                     setDetailCrew(null);
                     openMeasurementModal(target);
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#96171B] hover:bg-[#7D1216] text-xs font-bold text-white cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#96171B] hover:bg-[#7D1216] text-xs font-bold text-white cursor-pointer whitespace-nowrap"
                 >
                   Perbarui Pengukuran
                 </button>
@@ -1591,18 +1779,21 @@ export const NewCrewTrainingEffectivenessView: React.FC<NewCrewTrainingEffective
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">Pilih Kru</label>
-                    <select
+                    <HaraSelect
                       value={formState.kruKey}
-                      onChange={(e) => handleSelectCrewInModal(e.target.value)}
-                      className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 font-medium focus:outline-none focus:border-slate-400"
-                    >
-                      <option value="">-- Pilih dari daftar kru --</option>
-                      {allProfiles.map((p) => (
-                        <option key={p.kruId} value={p.kruId}>
-                          {p.namaKru} ({p.divisi} · {p.hariKerja} Hari{p.isNewCrew ? ' · Kru Baru' : ''})
-                        </option>
-                      ))}
-                    </select>
+                      onChange={handleSelectCrewInModal}
+                      options={[
+                        { value: '', label: '-- Pilih dari daftar kru --' },
+                        ...allProfiles.map((p) => ({
+                          value: p.kruId,
+                          label: p.namaKru,
+                          sublabel: `${p.divisi} · ${p.hariKerja} Hari${p.isNewCrew ? ' · Kru Baru' : ''}`,
+                        })),
+                      ]}
+                      placeholder="-- Pilih dari daftar kru --"
+                      searchable
+                      searchPlaceholder="Cari nama kru..."
+                    />
                   </div>
 
                   <div>
@@ -1807,6 +1998,9 @@ export const NewCrewTrainingEffectivenessView: React.FC<NewCrewTrainingEffective
           </div>
         </div>
       )}
+      </>
+      )}
     </div>
   );
 };
+

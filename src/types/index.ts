@@ -70,6 +70,7 @@ export interface Kru {
   jabatan?: string;
   divisi: Division;
   kode_outlet: string;
+  batch_id?: string;
   lokasi_tc?: string; // e.g. 'Kantor Lempongsari'
   outlet_penempatan?: string; // e.g. 'Gito Gati', 'Glagahsari'
   tanggal_masuk: string;
@@ -1315,3 +1316,82 @@ export interface ActiveUserPresence {
   status: 'online' | 'offline';
 }
 
+// ==========================================
+// EFEKTIVITAS TRAINING REVISI V2
+// (UJI LISAN 15/38 TOPIK & PRAKTIK OJT 97 ITEM)
+// ==========================================
+
+export type TipeOutletV2 = 'Regular' | 'Extra';
+export type StatusKruV2 = 'Kru Baru (Pra-Outlet)' | 'Sudah Kontrak (Eksisting)';
+export type UjiLisanStatusKelulusanV2 = 'LULUS' | 'REMEDIAL';
+export type PraktikItemStatusV2 = 'belum' | 'terlaksana' | 'na';
+export type PraktikStatusKelulusanV2 = 'TUNTAS' | 'BELUM TUNTAS';
+
+export interface UjiLisanV2ItemEntry {
+  no: number;
+  skor: number; // 1 - 5 (0 jika belum diisi)
+  catatan?: string;
+}
+
+export interface UjiLisanV2Record {
+  id: string;
+  kru_id?: string;
+  nama_kru: string;
+  kode_outlet: string;
+  nama_outlet?: string;
+  tipe_outlet: TipeOutletV2;
+  status_kru: StatusKruV2;
+  penguji: string;
+  spv_mengetahui: string;
+  tanggal_uji: string; // YYYY-MM-DD
+  paket_soal: 'A' | 'B' | 'C';
+  selected_topic_nos: number[]; // Tepat 15 nomor topik (5 Wajib [K] + 10 Paket)
+  items: Record<number, UjiLisanV2ItemEntry>;
+  total_skor: number; // 0 - 75
+  nilai_persen: number; // 0 - 100
+  kritis_lulus_semua: boolean; // Semua 5 item [K] (12, 14, 16, 33, 35) >= 3
+  kritis_gagal_nos: number[];
+  keputusan: UjiLisanStatusKelulusanV2;
+  catatan_penguji?: string;
+  jadwal_uji_ulang?: string; // Maks H+14
+  created_by?: string;
+  updated_at?: string;
+  created_at: string;
+}
+
+export interface PraktikOJTV2ItemEntry {
+  no: number;
+  status: PraktikItemStatusV2;
+  tanggal?: string; // YYYY-MM-DD
+  paraf?: string; // Inisial penilai
+  keterangan?: string; // Ket. / Alasan N/A
+}
+
+export interface PraktikOJTV2Record {
+  id: string;
+  kru_id?: string;
+  nama_kru: string;
+  kode_outlet: string;
+  nama_outlet?: string;
+  tipe_outlet: TipeOutletV2;
+  status_kru: StatusKruV2;
+  mulai_ojt: string; // YYYY-MM-DD
+  batas_evaluasi: 'H+30' | 'H+14';
+  penilai_nama: string;
+  penilai_role?: string;
+  verifikator_nama: string; // Default: Haikal Abi Satrio
+  verifikasi_tanggal?: string;
+  verifikasi_status?: 'Belum Diverifikasi' | 'Terverifikasi';
+  verifikasi_catatan?: string;
+  items: Record<number, PraktikOJTV2ItemEntry>;
+  total_terlaksana: number;
+  total_na: number;
+  total_belum: number;
+  total_berlaku: number; // 97 - total_na
+  capaian_persen: number; // [terlaksana / (97 - na)] * 100
+  keputusan: PraktikStatusKelulusanV2;
+  catatan_evaluasi?: string;
+  created_by?: string;
+  updated_at?: string;
+  created_at: string;
+}

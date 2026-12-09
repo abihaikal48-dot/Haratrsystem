@@ -14,7 +14,6 @@ import {
   KartuKeluhan, TalentTracker, GapAnalysis, Outlet, Kru,
   Division, Prioritas, StatusTNA, StatusTraining, StatusKeluhan
 } from '../types';
-import { AIActionType } from './AIActionModal';
 import { ModernOptionSelector } from './ModernOptionSelector';
 import { PageHeaderBanner } from './PageHeaderBanner';
 import { RCAFishboneModal } from './RCAFishboneModal';
@@ -32,7 +31,6 @@ export type OperasionalSubTab =
 interface OperasionalLapanganViewProps {
   initialSubTab?: OperasionalSubTab;
   selectedOutletCode: string;
-  onOpenAIAction: (type: AIActionType, row: any, title: string) => void;
   onSelectOutletCode?: (code: string) => void;
   allowedSubTabs?: OperasionalSubTab[];
   customTitle?: string;
@@ -43,7 +41,6 @@ interface OperasionalLapanganViewProps {
 export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = ({
   initialSubTab = 'observasi',
   selectedOutletCode,
-  onOpenAIAction,
   allowedSubTabs,
   customTitle,
   customCategory,
@@ -327,7 +324,6 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
 
     showToast(`Observasi kru ${obs.nama_kru} berhasil dieskalasi ke TNA & Coaching!`);
     loadData();
-    onOpenAIAction('tna_to_training', tnaCreated, `Rencana Pelatihan AI: ${obs.nama_kru} (${obs.standar_sop_diamati})`);
   };
 
   // Eskalasi Kartu Keluhan ke TNA & Coaching
@@ -364,7 +360,6 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
 
     showToast(`Keluhan kategori ${kel.tipe} berhasil dieskalasi ke TNA & Coaching!`);
     loadData();
-    onOpenAIAction('keluhan_action', kel, `Solusi Training AI Keluhan: ${kel.tipe}`);
   };
 
   // Sub Tab Navigation Items
@@ -680,15 +675,6 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                       </div>
                       <div className="flex items-center gap-1">
                         <button
-                          onClick={() =>
-                            onOpenAIAction('observasi_followup', obs, `Rencana Follow-Up AI: ${obs.nama_kru}`)
-                          }
-                          className="p-1 text-purple-700 hover:bg-purple-100 rounded-md"
-                          title="Generate Rekomendasi Follow-Up AI"
-                        >
-                          <Sparkles size={13} />
-                        </button>
-                        <button
                           onClick={() => handleOpenEdit(obs)}
                           className="p-1 text-slate-600 hover:bg-slate-200 rounded-md"
                           title="Edit"
@@ -762,16 +748,6 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                     </div>
 
                     <div className="flex items-center gap-1">
-                      <button
-                        onClick={() =>
-                          onOpenAIAction('coaching_grow', log, `Skenario Coaching GROW AI: ${log.nama_kru}`)
-                        }
-                        className="px-2 py-0.5 bg-purple-50 text-purple-800 border border-purple-200 rounded-md text-[10.5px] font-bold flex items-center gap-1"
-                        title="AI Coaching Advisor"
-                      >
-                        <Sparkles size={11} className="text-purple-600" />
-                        <span>AI GROW</span>
-                      </button>
                       <button
                         onClick={() => handleOpenEdit(log)}
                         className="p-1 text-slate-500 hover:bg-slate-100 rounded-md"
@@ -912,16 +888,6 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                       >
                         <Calendar size={12} />
                         <span>Konversi ke Jadwal Training</span>
-                      </button>
-
-                      <button
-                        onClick={() =>
-                          onOpenAIAction('tna_to_training', tna, `Rancang Kurikulum AI: ${tna.divisi}`)
-                        }
-                        className="p-1.5 text-purple-700 hover:bg-purple-50 rounded-lg"
-                        title="Rancang Kurikulum AI"
-                      >
-                        <Sparkles size={14} />
                       </button>
 
                       <button
@@ -1434,19 +1400,6 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                           </td>
                           <td className="p-3 text-right">
                             <div className="flex items-center justify-end gap-1">
-                              <button
-                                onClick={() =>
-                                  onOpenAIAction(
-                                    'gap_solution',
-                                    item,
-                                    `Solusi Gap AI: ${item.nama_kru}`
-                                  )
-                                }
-                                className="p-1 text-purple-600 hover:bg-purple-50 rounded"
-                                title="AI Solusi Gap"
-                              >
-                                <Sparkles size={13} />
-                              </button>
                               <button
                                 onClick={() => handleOpenEdit(item)}
                                 className="p-1 text-slate-600 hover:bg-slate-100 rounded"

@@ -13,6 +13,7 @@ import {
   calculateObjectiveHaraScores,
   HaraPillarDefinition
 } from '../data/haraObjectiveRubrics';
+import { HaraSelect } from './ui/HaraSelect';
 
 interface PenilaianSikapHaraViewProps {
   selectedOutletCode: string;
@@ -219,17 +220,17 @@ export const PenilaianSikapHaraView: React.FC<PenilaianSikapHaraViewProps> = ({
                 </span>
               </div>
 
-              <select
+              <HaraSelect
                 value={selectedKruId}
-                onChange={(e) => setSelectedKruId(e.target.value)}
-                className="w-full text-xs font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl p-2.5 focus:bg-white focus:border-[#96171B] outline-hidden cursor-pointer"
-              >
-                {kruList.map((kru) => (
-                  <option key={kru.id} value={kru.id}>
-                    {kru.nama_kru} — Divisi {kru.divisi} ({kru.kode_outlet})
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setSelectedKruId(val)}
+                options={kruList.map((kru) => ({
+                  value: kru.id,
+                  label: `${kru.nama_kru} — Divisi ${kru.divisi} (${kru.kode_outlet})`,
+                }))}
+                searchable
+                searchPlaceholder="Cari kru yang diaudit..."
+                size="sm"
+              />
 
               {currentKru && (
                 <div className="flex items-center gap-3 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200">

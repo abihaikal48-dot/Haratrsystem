@@ -9,6 +9,7 @@ import {
 import {
   Outlet, HasilUjianKruMingguan, PenilaianPraktikOnboardingProduk, PenilaianPraktik
 } from '../../types';
+import { HaraSelect } from '../ui/HaraSelect';
 
 export type DashboardDomain = 'semua' | 'onboarding' | 'training' | 'outlet';
 
@@ -344,34 +345,34 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
               </div>
 
               {/* Filter Status */}
-              <div className="relative flex items-center">
-                <Filter size={12} className="absolute left-2.5 text-slate-400 pointer-events-none" />
-                <select
-                  value={outletDataFilter}
-                  onChange={(e) => setOutletDataFilter(e.target.value as any)}
-                  className="pl-7 pr-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 outline-none focus:border-[#96171B]"
-                >
-                  <option value="ALL">Semua Outlet ({outletUnifiedStats.length})</option>
-                  <option value="EVALUATED">Sudah Ada Data</option>
-                  <option value="UNASSESSED">Belum Ada Data</option>
-                  <option value="REMEDIAL">Di Bawah KKM (&lt;70)</option>
-                </select>
-              </div>
+              <HaraSelect
+                value={outletDataFilter}
+                onChange={(val) => setOutletDataFilter(val as any)}
+                options={[
+                  { value: 'ALL', label: `Semua Outlet (${outletUnifiedStats.length})` },
+                  { value: 'EVALUATED', label: 'Sudah Ada Data' },
+                  { value: 'UNASSESSED', label: 'Belum Ada Data' },
+                  { value: 'REMEDIAL', label: 'Di Bawah KKM (<70)' },
+                ]}
+                icon={<Filter size={12} />}
+                compact
+                className="w-[180px]"
+              />
 
               {/* Sort */}
-              <div className="relative flex items-center">
-                <ArrowUpDown size={12} className="absolute left-2.5 text-slate-400 pointer-events-none" />
-                <select
-                  value={outletSort}
-                  onChange={(e) => setOutletSort(e.target.value as any)}
-                  className="pl-7 pr-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 outline-none focus:border-[#96171B]"
-                >
-                  <option value="score_desc">Skor Tertinggi</option>
-                  <option value="score_asc">Skor Terendah</option>
-                  <option value="sessions_desc">Sesi Terbanyak</option>
-                  <option value="name_asc">Nama A–Z</option>
-                </select>
-              </div>
+              <HaraSelect
+                value={outletSort}
+                onChange={(val) => setOutletSort(val as any)}
+                options={[
+                  { value: 'score_desc', label: 'Skor Tertinggi' },
+                  { value: 'score_asc', label: 'Skor Terendah' },
+                  { value: 'sessions_desc', label: 'Sesi Terbanyak' },
+                  { value: 'name_asc', label: 'Nama A–Z' },
+                ]}
+                icon={<ArrowUpDown size={12} />}
+                compact
+                className="w-[155px]"
+              />
 
               {/* Search Outlet */}
               <div className="relative">

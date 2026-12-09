@@ -12,6 +12,7 @@ import {
   Outlet, PenilaianPraktikOnboardingProduk
 } from '../types';
 import { BatchSearchDropdown } from './ui/BatchSearchDropdown';
+import { HaraSelect } from './ui/HaraSelect';
 import { getReadableOutletName, stripHaraPrefix } from '../lib/outletAutoCode';
 
 interface OnboardingAnalyticsDashboardProps {
@@ -495,6 +496,61 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
     });
   }, [filteredRecords, rawData.outlets, crewTableSearch, crewTableSort]);
 
+  // 6. Batch-to-Batch Comparison (across all registered batches)
+  const batchComparison = useMemo(() => {
+    return rawData.batches
+      .map((b) => {
+        const recs = rawData.history.filter((h) => {
+          const bf = (h.nama_batch || h.batch_name || '').toLowerCase();
+          return (
+            h.batch_id === b.id ||
+            bf.includes((b.nomor_batch || '').toLowerCase()) ||
+            bf.includes((b.nama_batch || '').toLowerCase()) ||
+            (b.peserta || []).some(
+              (p) => p.kru_id === h.kru_id || p.nama_kru.toLowerCase().trim() === (h.nama_kru || '').toLowerCase().trim()
+            )
+          );
+        });
+        const sesi = recs.length;
+        const avg = sesi > 0 ? Math.round((recs.reduce((a, r) => a + Number(r.skor_akhir || 0), 0) / sesi) * 10) / 10 : 0;
+        const pass = recs.filter((r) => Number(r.skor_akhir || 0) >= 70 && !r.gagal_titik_kritis).length;
+        const onTime = recs.filter(
+          (r) => Number(r.waktu_detik ?? r.durasi_detik ?? 0) <= Number(r.target_detik ?? r.standar_durasi_detik ?? 99999)
+        ).length;
+        return {
+          id: b.id,
+          nomor: b.nomor_batch,
+          nama: b.nama_batch,
+          status: b.status,
+          pesertaCount: b.peserta?.length || 0,
+          sesi,
+          avg,
+          passPct: sesi > 0 ? Math.round((pass / sesi) * 100) : 0,
+          sosPct: sesi > 0 ? Math.round((onTime / sesi) * 100) : 0,
+        };
+      })
+      .sort((a, b) => b.sesi - a.sesi);
+  }, [rawData.batches, rawData.history]);
+
+  // 7. Bottleneck Products (lowest score / slowest vs SOP target)
+  const bottleneckProducts = useMemo(() => {
+    return [...productAnalytics]
+      .map((p) => ({
+        ...p,
+        deltaDetik: p.avgTarget > 0 ? p.avgDurasi - p.avgTarget : 0,
+      }))
+      .sort((a, b) => a.avg - b.avg || b.deltaDetik - a.deltaDetik)
+      .slice(0, 6);
+  }, [productAnalytics]);
+
+  // 8. Priority Remedial Crew
+  const remedialPriorityCrew = useMemo(() => {
+    return crewDiagnostics
+      .filter((c) => c.avgScore < 75 || c.criticalFails > 0)
+      .sort((a, b) => a.avgScore - b.avgScore)
+      .slice(0, 8);
+  }, [crewDiagnostics]);
+
   const handleExportCSV = () => {
     const headers = [
       'Nama Kru', 'Outlet', 'Batch', 'Jumlah Sesi', 'Prosedur (50%)', 'Waktu (30%)',
@@ -597,18 +653,17 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
             <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               Outlet ({allOutletEntries.length})
             </label>
-            <select
+            <HaraSelect
               value={selectedOutlet}
-              onChange={(e) => setSelectedOutlet(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#96171B] font-semibold text-slate-800 outline-none"
-            >
-              <option value="ALL">Semua Outlet ({allOutletEntries.length})</option>
-              {allOutletEntries.map((o) => (
-                <option key={o.kode} value={o.kode}>
-                  {o.nama}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedOutlet}
+              options={[
+                { value: 'ALL', label: `Semua Outlet (${allOutletEntries.length})` },
+                ...allOutletEntries.map((o) => ({ value: o.kode, label: o.nama, sublabel: o.kode })),
+              ]}
+              searchable
+              searchPlaceholder="Cari nama outlet..."
+              compact
+            />
           </div>
 
           {/* 3. Kru */}
@@ -616,18 +671,17 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
             <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               Kru ({allCrewNames.length})
             </label>
-            <select
+            <HaraSelect
               value={selectedKru}
-              onChange={(e) => setSelectedKru(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#96171B] font-semibold text-slate-800 outline-none"
-            >
-              <option value="ALL">Semua Kru ({allCrewNames.length})</option>
-              {allCrewNames.map((nama) => (
-                <option key={nama} value={nama}>
-                  {nama}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedKru}
+              options={[
+                { value: 'ALL', label: `Semua Kru (${allCrewNames.length})` },
+                ...allCrewNames.map((nama) => ({ value: nama, label: nama })),
+              ]}
+              searchable
+              searchPlaceholder="Cari nama kru..."
+              compact
+            />
           </div>
 
           {/* 4. Produk SOP */}
@@ -635,46 +689,47 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
             <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               Produk SOP ({allProductNames.length})
             </label>
-            <select
+            <HaraSelect
               value={selectedProduct}
-              onChange={(e) => setSelectedProduct(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#96171B] font-semibold text-slate-800 outline-none"
-            >
-              <option value="ALL">Semua Produk SOP ({allProductNames.length})</option>
-              {allProductNames.map((prod) => (
-                <option key={prod} value={prod}>
-                  {prod}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedProduct}
+              options={[
+                { value: 'ALL', label: `Semua Produk SOP (${allProductNames.length})` },
+                ...allProductNames.map((prod) => ({ value: prod, label: prod })),
+              ]}
+              searchable
+              searchPlaceholder="Cari produk SOP..."
+              compact
+            />
           </div>
 
           {/* 5. Hari */}
           <div className="space-y-1">
             <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Hari Praktik</label>
-            <select
+            <HaraSelect
               value={selectedDay}
-              onChange={(e) => setSelectedDay(e.target.value as any)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#96171B] font-semibold text-slate-800 outline-none"
-            >
-              <option value="ALL">Semua Hari</option>
-              <option value="Day 1">Day 1</option>
-              <option value="Day 2">Day 2</option>
-            </select>
+              onChange={(val) => setSelectedDay(val as any)}
+              options={[
+                { value: 'ALL', label: 'Semua Hari' },
+                { value: 'Day 1', label: 'Day 1' },
+                { value: 'Day 2', label: 'Day 2' },
+              ]}
+              compact
+            />
           </div>
 
           {/* 6. Stasiun */}
           <div className="space-y-1">
             <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Stasiun</label>
-            <select
+            <HaraSelect
               value={selectedStation}
-              onChange={(e) => setSelectedStation(e.target.value as any)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#96171B] font-semibold text-slate-800 outline-none"
-            >
-              <option value="ALL">Semua Stasiun</option>
-              <option value="Station 1">Station 1</option>
-              <option value="Station 2">Station 2</option>
-            </select>
+              onChange={(val) => setSelectedStation(val as any)}
+              options={[
+                { value: 'ALL', label: 'Semua Stasiun' },
+                { value: 'Station 1', label: 'Station 1' },
+                { value: 'Station 2', label: 'Station 2' },
+              ]}
+              compact
+            />
           </div>
 
           {/* 7. Dari Tanggal */}
@@ -747,6 +802,141 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
       </div>
 
       {/* =====================================================================
+          DIAGNOSTIK CEPAT: BOTTLENECK PRODUK, KOMPARASI BATCH & PRIORITAS REMEDIAL
+          ===================================================================== */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* 1. Produk Bottleneck & Waktu */}
+        <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div className="flex items-center gap-2">
+              <Clock size={15} className="text-[#96171B]" />
+              <h4 className="font-['Outfit'] font-bold text-xs sm:text-sm text-slate-900">
+                Produk Bottleneck &amp; Waktu
+              </h4>
+            </div>
+            <span className="text-[10.5px] font-mono text-slate-400">Terendah</span>
+          </div>
+          {bottleneckProducts.length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-400">Belum ada sesi praktik.</div>
+          ) : (
+            <div className="space-y-2">
+              {bottleneckProducts.map((p) => (
+                <button
+                  key={p.name}
+                  type="button"
+                  onClick={() => setSelectedProduct((prev) => (prev === p.name ? 'ALL' : p.name))}
+                  className="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-red-50/50 border border-slate-100 transition-colors cursor-pointer flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-slate-900 truncate">{p.name}</div>
+                    <div className="text-[10.5px] text-slate-500 font-mono tabular-nums">
+                      {p.avgDurasi}s / target {p.avgTarget}s · {p.sesi}x uji
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div
+                      className={`text-sm font-black font-mono tabular-nums ${
+                        p.avg < 70 ? 'text-rose-700' : p.avg < 85 ? 'text-amber-700' : 'text-emerald-700'
+                      }`}
+                    >
+                      {p.avg}
+                    </div>
+                    <div className="text-[10px] text-slate-400 font-mono tabular-nums">{p.passPct}% lulus</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* 2. Komparasi Performa Batch */}
+        <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div className="flex items-center gap-2">
+              <Layers size={15} className="text-[#96171B]" />
+              <h4 className="font-['Outfit'] font-bold text-xs sm:text-sm text-slate-900">
+                Komparasi Antar Batch
+              </h4>
+            </div>
+            <span className="text-[10.5px] font-mono text-slate-400">{batchComparison.length} batch</span>
+          </div>
+          <div className="space-y-2 max-h-[265px] overflow-y-auto pr-1">
+            {batchComparison.slice(0, 6).map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => setSelectedBatchId((prev) => (prev === b.id ? 'ALL' : b.id))}
+                className={`w-full text-left p-2.5 rounded-xl border transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                  selectedBatchId === b.id
+                    ? 'bg-red-50/70 border-[#96171B]/40'
+                    : 'bg-slate-50 hover:bg-slate-100/70 border-slate-100'
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-900 truncate">{b.nama}</div>
+                  <div className="text-[10.5px] text-slate-500 font-mono tabular-nums">
+                    {b.pesertaCount} kru · {b.sesi} sesi · SOS {b.sosPct}%
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-sm font-black font-mono text-[#96171B] tabular-nums">
+                    {b.sesi > 0 ? b.avg : '—'}
+                  </div>
+                  <div className="text-[10px] text-slate-500 font-mono tabular-nums">
+                    {b.sesi > 0 ? `${b.passPct}% lulus` : 'Belum uji'}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* 3. Prioritas Remedial TC */}
+        <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div className="flex items-center gap-2">
+              <AlertTriangle size={15} className="text-rose-600" />
+              <h4 className="font-['Outfit'] font-bold text-xs sm:text-sm text-slate-900">
+                Prioritas Pendampingan TC
+              </h4>
+            </div>
+            <span className="text-[10.5px] font-mono text-rose-600 font-bold tabular-nums">
+              {remedialPriorityCrew.length} kru
+            </span>
+          </div>
+          {remedialPriorityCrew.length === 0 ? (
+            <div className="py-8 text-center text-xs text-emerald-700 font-semibold bg-emerald-50/60 rounded-xl border border-emerald-100">
+              Seluruh kru pada filter ini mencapai skor ≥ 75 tanpa gagal titik kritis.
+            </div>
+          ) : (
+            <div className="space-y-2 max-h-[265px] overflow-y-auto pr-1">
+              {remedialPriorityCrew.map((c) => (
+                <button
+                  key={c.nama}
+                  type="button"
+                  onClick={() => setSelectedKru((prev) => (prev === c.nama ? 'ALL' : c.nama))}
+                  className="w-full text-left p-2.5 rounded-xl bg-rose-50/50 hover:bg-rose-50 border border-rose-100 transition-colors cursor-pointer flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-slate-900 truncate">{c.nama}</div>
+                    <div className="text-[10.5px] text-slate-500 truncate">
+                      {c.outlet} · {c.sesi}x uji{c.criticalFails > 0 ? ` · ${c.criticalFails} kritis` : ''}
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-sm font-black font-mono text-rose-700 tabular-nums">{c.avgScore}</div>
+                    <div className="text-[10px] text-rose-600 font-semibold">
+                      {c.avgScore < 70 || c.criticalFails > 0 ? 'Remedial' : 'Pantau'}
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* =====================================================================
           GRAFIK SELURUH OUTLET (ZERO TRUNCATION — 100+ OUTLET SIAP!)
           ===================================================================== */}
       <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
@@ -774,19 +964,19 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
               <span>Tampilkan outlet 0 sesi</span>
             </label>
 
-            <div className="relative flex items-center">
-              <ArrowUpDown size={12} className="absolute left-2.5 text-slate-400 pointer-events-none" />
-              <select
-                value={outletSort}
-                onChange={(e) => setOutletSort(e.target.value as any)}
-                className="pl-7 pr-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-700 outline-none focus:border-[#96171B]"
-              >
-                <option value="score_desc">Skor Tertinggi</option>
-                <option value="score_asc">Skor Terendah</option>
-                <option value="sessions_desc">Sesi Terbanyak</option>
-                <option value="name_asc">Nama A–Z</option>
-              </select>
-            </div>
+            <HaraSelect
+              value={outletSort}
+              onChange={(val) => setOutletSort(val as any)}
+              options={[
+                { value: 'score_desc', label: 'Skor Tertinggi' },
+                { value: 'score_asc', label: 'Skor Terendah' },
+                { value: 'sessions_desc', label: 'Sesi Terbanyak' },
+                { value: 'name_asc', label: 'Nama A–Z' },
+              ]}
+              icon={<ArrowUpDown size={12} />}
+              compact
+              className="w-[155px]"
+            />
 
             <div className="relative">
               <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -1046,16 +1236,18 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
               />
             </div>
 
-            <select
+            <HaraSelect
               value={crewTableSort}
-              onChange={(e) => setCrewTableSort(e.target.value as any)}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-700 outline-none focus:border-[#96171B]"
-            >
-              <option value="score_desc">Skor Tertinggi</option>
-              <option value="score_asc">Skor Terendah</option>
-              <option value="sessions_desc">Uji Terbanyak</option>
-              <option value="name_asc">Nama A–Z</option>
-            </select>
+              onChange={(val) => setCrewTableSort(val as any)}
+              options={[
+                { value: 'score_desc', label: 'Skor Tertinggi' },
+                { value: 'score_asc', label: 'Skor Terendah' },
+                { value: 'sessions_desc', label: 'Uji Terbanyak' },
+                { value: 'name_asc', label: 'Nama A–Z' },
+              ]}
+              compact
+              className="w-[155px]"
+            />
           </div>
         </div>
 

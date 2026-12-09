@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   UtensilsCrossed, Clock, CheckCircle2, AlertTriangle, Play,
   Pause, Square, RotateCcw, Award, FileText, Search,
@@ -50,7 +50,9 @@ import { TrainerNotesTab } from './TrainerNotesTab';
 import { PracticeAnalyticsCharts } from './PracticeAnalyticsCharts';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { BatchSearchDropdown } from '../ui/BatchSearchDropdown';
+import { HaraSelect } from '../ui/HaraSelect';
 import { OutletNameCombobox } from '../ui/OutletNameCombobox';
+import { LiveMultiTimerDock } from './LiveMultiTimerDock';
 import { resolveOrCreateOutletByName, stripHaraPrefix } from '../../lib/outletAutoCode';
 import {
   syncPenilaianToGoogleSheets,
@@ -283,11 +285,18 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
   const [outlets, setOutlets] = useState<Outlet[]>([]);
   const [batches, setBatches] = useState<OnboardingBatch[]>([]);
   const [selectedBatchId, setSelectedBatchId] = useState<string>(() => {
+    const allBatches = db.getOnboardingBatches();
+    const sortedNewest = [...allBatches].sort((a, b) =>
+      String(b.tanggal_mulai || '').localeCompare(String(a.tanggal_mulai || ''))
+    );
+    const defaultNewestId = sortedNewest[0]?.id || 'ALL';
     try {
       const saved = localStorage.getItem('hara_onboarding_selected_batch_id');
-      if (saved) return saved;
+      if (saved && (saved === 'ALL' || allBatches.some((b) => b.id === saved))) {
+        return saved;
+      }
     } catch {}
-    return 'batch-ob-2026-11-24';
+    return defaultNewestId;
   });
 
   useEffect(() => {
@@ -301,8 +310,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     const listMap = new Map<string, Kru>();
 
     if (selectedBatchId === 'ALL') {
-      // 1. Gather from all batches
-      batches.forEach(b => {
+      // 1. Gather from all batches (urutan terbaru dulu agar batch_id selalu merujuk batch terbaru kru)
+      const sortedBatches = [...batches].sort((a, b) =>
+        String(b.tanggal_mulai || '').localeCompare(String(a.tanggal_mulai || ''))
+      );
+      sortedBatches.forEach(b => {
         if (Array.isArray(b.peserta)) {
           b.peserta.forEach(p => {
             if (p && p.nama_kru && !p.nama_kru.toLowerCase().includes('ridha')) {
@@ -313,8 +325,9 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   nama_kru: p.nama_kru,
                   divisi: p.divisi || 'Kitchen',
                   kode_outlet: p.kode_outlet || 'Kantor Lempongsari',
+                  batch_id: b.id,
                   jabatan: p.jabatan || 'Kru (Onboarding TC)',
-                  tanggal_masuk: p.tanggal_masuk || '2026-10-30',
+                  tanggal_masuk: p.tanggal_masuk || b.tanggal_mulai || '2026-10-30',
                   status_aktif: 'Aktif',
                   created_at: new Date().toISOString(),
                 });
@@ -343,8 +356,9 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           nama_kru: p.nama_kru,
           divisi: p.divisi || 'Kitchen',
           kode_outlet: p.kode_outlet || 'Kantor Lempongsari',
+          batch_id: currentBatch.id,
           jabatan: p.jabatan || 'Kru (Onboarding TC)',
-          tanggal_masuk: p.tanggal_masuk || '2026-10-30',
+          tanggal_masuk: p.tanggal_masuk || currentBatch.tanggal_mulai || '2026-10-30',
           status_aktif: 'Aktif' as const,
           created_at: new Date().toISOString(),
         }));
@@ -1429,6 +1443,190 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     showToast(`Peserta aktif diganti ke ${k.nama_kru}.`);
   };
 
+  // Real-time independent stopwatch toggle for ANY crew card in LiveMultiTimerDock
+  const applySpecificSessionTimerAction = (sessionId: string, action: 'start' | 'pause' | 'reset') => {
+    const nowMs = Date.now();
+    setSessions((prev) =>
+      prev.map((s) => {
+        if (s.id !== sessionId) return s;
+        const currProdKey = s.productNama;
+        if (action === 'start') {
+          const started = buildStartTimerFields(resolveLiveElapsedSeconds(s, nowMs), nowMs);
+          return {
+            ...s,
+            ...started,
+            productStates: {
+              ...(s.productStates || {}),
+              [currProdKey]: {
+                ...(s.productStates?.[currProdKey] || {
+                  stepChecklist: s.stepChecklist,
+                  knowledgeAnswers: s.knowledgeAnswers,
+                  skorKnowledge: s.skorKnowledge,
+                  suhuMinyakProbe: s.suhuMinyakProbe,
+                  gramaturAktual: s.gramaturAktual,
+                  catatanTrainer: s.catatanTrainer,
+                }),
+                ...started,
+              },
+            },
+          };
+        }
+        if (action === 'pause') {
+          const stopped = buildStopTimerFields(s, nowMs);
+          return {
+            ...s,
+            ...stopped,
+            productStates: {
+              ...(s.productStates || {}),
+              [currProdKey]: {
+                ...(s.productStates?.[currProdKey] || {
+                  stepChecklist: s.stepChecklist,
+                  knowledgeAnswers: s.knowledgeAnswers,
+                  skorKnowledge: s.skorKnowledge,
+                  suhuMinyakProbe: s.suhuMinyakProbe,
+                  gramaturAktual: s.gramaturAktual,
+                  catatanTrainer: s.catatanTrainer,
+                }),
+                ...stopped,
+              },
+            },
+          };
+        }
+        return {
+          ...s,
+          timerSeconds: 0,
+          timerBaseSeconds: 0,
+          timerStartedAt: null,
+          isTimerRunning: false,
+          productStates: {
+            ...(s.productStates || {}),
+            [currProdKey]: {
+              ...(s.productStates?.[currProdKey] || {
+                stepChecklist: s.stepChecklist,
+                knowledgeAnswers: s.knowledgeAnswers,
+                skorKnowledge: s.skorKnowledge,
+                suhuMinyakProbe: s.suhuMinyakProbe,
+                gramaturAktual: s.gramaturAktual,
+                catatanTrainer: s.catatanTrainer,
+              }),
+              timerSeconds: 0,
+              timerBaseSeconds: 0,
+              timerStartedAt: null,
+              isTimerRunning: false,
+            },
+          },
+        };
+      })
+    );
+  };
+
+  // Start or Pause ALL timers simultaneously
+  const applyAllTimersAction = (action: 'start_all' | 'pause_all') => {
+    const nowMs = Date.now();
+    setSessions((prev) =>
+      prev.map((s) => {
+        const currProdKey = s.productNama;
+        if (action === 'start_all') {
+          if (s.isTimerRunning) return s;
+          const started = buildStartTimerFields(resolveLiveElapsedSeconds(s, nowMs), nowMs);
+          return {
+            ...s,
+            ...started,
+            productStates: {
+              ...(s.productStates || {}),
+              [currProdKey]: {
+                ...(s.productStates?.[currProdKey] || {
+                  stepChecklist: s.stepChecklist,
+                  knowledgeAnswers: s.knowledgeAnswers,
+                  skorKnowledge: s.skorKnowledge,
+                  suhuMinyakProbe: s.suhuMinyakProbe,
+                  gramaturAktual: s.gramaturAktual,
+                  catatanTrainer: s.catatanTrainer,
+                }),
+                ...started,
+              },
+            },
+          };
+        }
+        if (!s.isTimerRunning) return s;
+        const stopped = buildStopTimerFields(s, nowMs);
+        return {
+          ...s,
+          ...stopped,
+          productStates: {
+            ...(s.productStates || {}),
+            [currProdKey]: {
+              ...(s.productStates?.[currProdKey] || {
+                stepChecklist: s.stepChecklist,
+                knowledgeAnswers: s.knowledgeAnswers,
+                skorKnowledge: s.skorKnowledge,
+                suhuMinyakProbe: s.suhuMinyakProbe,
+                gramaturAktual: s.gramaturAktual,
+                catatanTrainer: s.catatanTrainer,
+              }),
+              ...stopped,
+            },
+          },
+        };
+      })
+    );
+    showToast(action === 'start_all' ? 'Semua stopwatch kru dijalankan serentak.' : 'Semua stopwatch kru dijeda.');
+  };
+
+  // 1-Tap Finish & Focus Detailed Grading Form
+  const handleFinishAndGradeSession = (sessionId: string) => {
+    applySpecificSessionTimerAction(sessionId, 'pause');
+    setLastSavedBanner(null);
+    setActiveTabId(sessionId);
+    requestAnimationFrame(() => {
+      const el = document.getElementById('hara-active-grading-cockpit');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
+  // Non-interruptive Quick Add Crew into LiveMultiTimerDock
+  const handleQuickAddNewCrewInKitchen = (payload: {
+    kru?: Kru;
+    manualName?: string;
+    productName: string;
+    autoStart: boolean;
+  }) => {
+    const nowMs = Date.now();
+    if (payload.manualName) {
+      const created = createNewSession(undefined, payload.productName);
+      const started = payload.autoStart ? buildStartTimerFields(0, nowMs) : {};
+      const nextSession: AssessmentSessionTab = {
+        ...created,
+        ...started,
+        isManualName: true,
+        manualNameInput: payload.manualName,
+        namaKru: payload.manualName,
+      };
+      setSessions((prev) => [...prev, nextSession]);
+      setActiveTabId(nextSession.id);
+      showToast(`${payload.manualName} ditambahkan ke papan timer (${payload.productName}).`);
+      return;
+    }
+
+    if (payload.kru) {
+      const existing = sessions.find((s) => !s.isManualName && s.kruId === payload.kru!.id && s.productNama === payload.productName);
+      if (existing) {
+        setActiveTabId(existing.id);
+        if (payload.autoStart && !existing.isTimerRunning) {
+          applySpecificSessionTimerAction(existing.id, 'start');
+        }
+        showToast(`Beralih ke kartu aktif ${payload.kru.nama_kru}.`);
+        return;
+      }
+      const created = createNewSession(payload.kru, payload.productName);
+      const started = payload.autoStart ? buildStartTimerFields(0, nowMs) : {};
+      const nextSession: AssessmentSessionTab = { ...created, ...started };
+      setSessions((prev) => [...prev, nextSession]);
+      setActiveTabId(nextSession.id);
+      showToast(`${payload.kru.nama_kru} ditambahkan (${payload.productName}).`);
+    }
+  };
+
   // =========================================================================
   // BATCH MANAGEMENT CRUD HANDLERS
   // =========================================================================
@@ -1720,71 +1918,151 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     });
   }, [activeSession, currentProductDef, activeChecklist]);
 
-  // Handle Save / Submit Individual Assessment (Otomatis menyelesaikan/menghentikan timer produk yang dinilai)
-  const handleSaveAssessment = () => {
-    if (!activeSession) return;
-    const nowMs = Date.now();
-    const actualTimerSeconds = resolveLiveElapsedSeconds(activeSession, nowMs);
-    const stoppedFields = buildStopTimerFields(activeSession, nowMs);
+  const lastSaveGuardRef = useRef<{ key: string; ts: number }>({ key: '', ts: 0 });
+
+  // Resolusi batch akurat untuk setiap kru agar data tersimpan di batch yang benar
+  const resolveBatchInfoForCrew = (kruId: string, namaKru: string): { batch_id: string; nama_batch: string } => {
+    const cleanName = (namaKru || '').trim().toLowerCase();
+    const sortedNewest = [...batches].sort((a, b) =>
+      String(b.tanggal_mulai || '').localeCompare(String(a.tanggal_mulai || ''))
+    );
+
+    const isCrewInBatch = (b: OnboardingBatch | undefined): boolean => {
+      if (!b || !Array.isArray(b.peserta)) return false;
+      return b.peserta.some(
+        (p) =>
+          (kruId && p.kru_id === kruId) ||
+          (cleanName && (p.nama_kru || '').trim().toLowerCase() === cleanName)
+      );
+    };
+
+    const crewRegisteredBatch = sortedNewest.find((b) => isCrewInBatch(b));
+
+    if (selectedBatchId !== 'ALL') {
+      const selectedObj = batches.find((b) => b.id === selectedBatchId);
+      if (selectedObj && (isCrewInBatch(selectedObj) || !crewRegisteredBatch)) {
+        return { batch_id: selectedObj.id, nama_batch: selectedObj.nama_batch };
+      }
+      if (crewRegisteredBatch) {
+        return { batch_id: crewRegisteredBatch.id, nama_batch: crewRegisteredBatch.nama_batch };
+      }
+      if (selectedObj) {
+        return { batch_id: selectedObj.id, nama_batch: selectedObj.nama_batch };
+      }
+    }
+
+    if (crewRegisteredBatch) {
+      return { batch_id: crewRegisteredBatch.id, nama_batch: crewRegisteredBatch.nama_batch };
+    }
+
+    const fallbackBatch = sortedNewest[0];
+    return {
+      batch_id: fallbackBatch?.id || '',
+      nama_batch: fallbackBatch?.nama_batch || 'Batch Onboarding TC',
+    };
+  };
+
+  // Builder terpadu untuk mengubah sesi praktik kru menjadi rekaman PenilaianPraktikOnboardingProduk
+  const buildPracticeRecordForSession = (
+    session: AssessmentSessionTab,
+    nowMs: number,
+    indexSuffix: number = 0
+  ) => {
+    const prodDef = findProductDefinition(session.productNama);
+    const expectedSteps = prodDef.langkahSOP;
+    const isMatched =
+      Array.isArray(session.stepChecklist) &&
+      session.stepChecklist.length === expectedSteps.length &&
+      expectedSteps.every((s, idx) => session.stepChecklist[idx]?.langkah === s.teks);
+    const resolvedChecklist = isMatched
+      ? session.stepChecklist
+      : resolveStepsForProduct(prodDef, session.productStates?.[prodDef.nama]?.stepChecklist);
+
+    const actualTimerSeconds = resolveLiveElapsedSeconds(session, nowMs);
+    const stoppedFields = buildStopTimerFields(session, nowMs);
+
+    const scores = calculateOnboardingPracticeScore({
+      checklist: resolvedChecklist,
+      actualSeconds: actualTimerSeconds,
+      targetSeconds: prodDef.stdDetik,
+      knowledgeAnswers: session.knowledgeAnswers || {},
+      rawKnowledgeFallback: session.skorKnowledge,
+      product: prodDef,
+      suhuMinyakProbe: session.suhuMinyakProbe,
+      skorKebersihan: session.skorKebersihan ?? 90,
+      skorKerjasama: session.skorKerjasama ?? 90,
+    });
 
     const finalPenilai = isCustomPenilai ? (customPenilai.trim() || 'Haikal') : namaPenilai;
-    const effectiveKruNama = activeSession.isManualName
-      ? (activeSession.manualNameInput.trim() || 'Peserta Mandiri')
-      : activeSession.namaKru;
+    const effectiveKruNama = session.isManualName
+      ? (session.manualNameInput.trim() || 'Peserta Mandiri')
+      : session.namaKru;
 
-    const matchedKru = candidateKrus.find(k => k.id === activeSession.kruId) || kruList.find(k => k.id === activeSession.kruId);
-    const targetOutletPenempatan = resolveRealOutletName(getCandidatePlacement(effectiveKruNama, matchedKru?.outlet_penempatan || matchedKru?.kode_outlet || 'Gito Gati'));
+    const matchedKru =
+      candidateKrus.find((k) => k.id === session.kruId) ||
+      kruList.find((k) => k.id === session.kruId);
+    const targetOutletPenempatan = resolveRealOutletName(
+      getCandidatePlacement(
+        effectiveKruNama,
+        matchedKru?.outlet_penempatan || matchedKru?.kode_outlet || 'Gito Gati'
+      )
+    );
+    const resolvedBatch = resolveBatchInfoForCrew(session.kruId, effectiveKruNama);
 
-    const cleanKebersihanNote = (activeSession.catatanKebersihan || '').trim();
-    const cleanKerjasamaNote = (activeSession.catatanKerjasama || '').trim();
-    const baseCatatan = (activeSession.catatanTrainer || '').trim();
+    const cleanKebersihanNote = (session.catatanKebersihan || '').trim();
+    const cleanKerjasamaNote = (session.catatanKerjasama || '').trim();
+    const baseCatatan = (session.catatanTrainer || '').trim();
     const mergedCatatanParts: string[] = [];
     if (baseCatatan) mergedCatatanParts.push(baseCatatan);
     if (cleanKebersihanNote) mergedCatatanParts.push(`Kebersihan: ${cleanKebersihanNote}`);
     if (cleanKerjasamaNote) mergedCatatanParts.push(`Kerjasama: ${cleanKerjasamaNote}`);
-    const finalCatatan = mergedCatatanParts.length > 0
-      ? mergedCatatanParts.join(' | ')
-      : (calculatedScores.isKompetenMandiri ? 'Praktik rapi dan sesuai SOP.' : 'Dibutuhkan pendampingan lanjutan.');
+    const finalCatatan =
+      mergedCatatanParts.length > 0
+        ? mergedCatatanParts.join(' | ')
+        : scores.isKompetenMandiri
+        ? 'Praktik rapi dan sesuai SOP.'
+        : 'Dibutuhkan pendampingan lanjutan.';
 
-    const newRecord: PenilaianPraktikOnboardingProduk = {
-      id: `prak-${Date.now()}`,
+    const uniqueSuffix = `${indexSuffix}${Math.random().toString(36).slice(2, 6)}`;
+    const record: PenilaianPraktikOnboardingProduk = {
+      id: `prak-${nowMs}-${uniqueSuffix}`,
       tanggal: tanggalUji,
-      batch_id: selectedBatchId !== 'ALL' ? selectedBatchId : (matchedKru?.batch_id || 'batch-ob-2026-11-24'),
-      nama_batch: selectedBatchId !== 'ALL' ? (batches.find(b => b.id === selectedBatchId)?.nama_batch || 'Batch Onboarding TC') : 'Batch Onboarding TC',
-      kode_outlet: activeSession.outletCode,
+      batch_id: resolvedBatch.batch_id,
+      nama_batch: resolvedBatch.nama_batch,
+      kode_outlet: session.outletCode,
       nama_outlet: targetOutletPenempatan,
       lokasi_tc: 'Kantor Lempongsari',
       outlet_penempatan: targetOutletPenempatan,
-      kru_id: activeSession.isManualName ? `manual-${Date.now()}` : activeSession.kruId,
+      kru_id: session.isManualName ? `manual-${nowMs}-${uniqueSuffix}` : session.kruId,
       nama_kru: effectiveKruNama,
-      divisi: currentProductDef.divisi,
-      day: activeSession.day,
-      batch_name: activeSession.batch,
-      station: currentProductDef.station,
-      station_label: currentProductDef.station,
-      produk_nama: activeSession.productNama,
-      tipe_produk: currentProductDef.tipeProduk || 'satuan',
-      produk_gabungan_items: currentProductDef.komponenProduk,
+      divisi: prodDef.divisi,
+      day: session.day,
+      batch_name: session.batch,
+      station: prodDef.station,
+      station_label: prodDef.station,
+      produk_nama: session.productNama,
+      tipe_produk: prodDef.tipeProduk || 'satuan',
+      produk_gabungan_items: prodDef.komponenProduk,
       waktu_detik: actualTimerSeconds,
-      target_detik: currentProductDef.stdDetik,
+      target_detik: prodDef.stdDetik,
       suhu_minyak_aktual: 0,
-      gramatur_aktual: currentProductDef.requiresGramatur ? activeSession.gramaturAktual : 0,
+      gramatur_aktual: prodDef.requiresGramatur ? session.gramaturAktual : 0,
       bobot_versi: SCORING_WEIGHT_VERSION,
-      skor_prosedur: calculatedScores.skorProsedur,
-      skor_waktu: calculatedScores.skorWaktu,
-      skor_knowledge_awal: calculatedScores.skorKnowledgeAwal,
-      skor_knowledge: calculatedScores.skorKnowledge,
-      penalti_knowledge_kritis: calculatedScores.knowledgeCappedByCritical,
-      subskor_teknis: calculatedScores.subskorTeknis,
-      skor_akhir: calculatedScores.skorAkhir,
-      status: calculatedScores.statusKelulusan,
-      status_kelulusan: calculatedScores.statusKelulusan,
-      gagal_titik_kritis: calculatedScores.hasTitikKritisViolation,
-      titik_kritis_gagal_detail: calculatedScores.failedCriticalPoints,
-      knowledge_questions: calculatedScores.linkedQuestions.map((lq) => ({
+      skor_prosedur: scores.skorProsedur,
+      skor_waktu: scores.skorWaktu,
+      skor_knowledge_awal: scores.skorKnowledgeAwal,
+      skor_knowledge: scores.skorKnowledge,
+      penalti_knowledge_kritis: scores.knowledgeCappedByCritical,
+      subskor_teknis: scores.subskorTeknis,
+      skor_akhir: scores.skorAkhir,
+      status: scores.statusKelulusan,
+      status_kelulusan: scores.statusKelulusan,
+      gagal_titik_kritis: scores.hasTitikKritisViolation,
+      titik_kritis_gagal_detail: scores.failedCriticalPoints,
+      knowledge_questions: scores.linkedQuestions.map((lq) => ({
         question: lq.tanya,
         answerKey: lq.kunci,
-        passed: activeSession.knowledgeAnswers?.[lq.index] ?? true,
+        passed: session.knowledgeAnswers?.[lq.index] ?? true,
         linkedStepNomor: lq.linkedStepNomor ?? undefined,
         linkedStepTeks: lq.linkedStepTeks ?? undefined,
         isLinkedKritis: lq.isLinkedKritis,
@@ -1793,107 +2071,134 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       catatan: finalCatatan,
       catatan_kebersihan: cleanKebersihanNote || undefined,
       catatan_kerjasama: cleanKerjasamaNote || undefined,
-      checklist_langkah: (activeChecklist || []).map(s => ({
+      checklist_langkah: (resolvedChecklist || []).map((s) => ({
         nomor: s.nomor,
         langkah: s.langkah,
         tercapai: !!s.tercapai,
         isKritis: !!s.isKritis,
       })),
-      created_at: new Date().toISOString(),
+      created_at: new Date(nowMs + indexSuffix).toISOString(),
     };
 
-    const currProd = activeSession.productNama;
-    const currState = activeSession.productStates?.[currProd];
     const stoppedProdSnapshot: ProductPracticeState = {
-      ...(currState || {
-        stepChecklist: activeChecklist,
-        knowledgeAnswers: activeSession.knowledgeAnswers,
-        skorKnowledge: activeSession.skorKnowledge,
+      ...(session.productStates?.[session.productNama] || {
+        stepChecklist: resolvedChecklist,
+        knowledgeAnswers: session.knowledgeAnswers,
+        skorKnowledge: session.skorKnowledge,
         suhuMinyakProbe: 0,
-        gramaturAktual: activeSession.gramaturAktual,
-        catatanTrainer: activeSession.catatanTrainer,
-        catatanKebersihan: activeSession.catatanKebersihan || '',
-        catatanKerjasama: activeSession.catatanKerjasama || '',
+        gramaturAktual: session.gramaturAktual,
+        catatanTrainer: session.catatanTrainer,
+        catatanKebersihan: session.catatanKebersihan || '',
+        catatanKerjasama: session.catatanKerjasama || '',
       }),
       ...stoppedFields,
     };
 
-    // 1. Simpan ke Local Storage & Supabase Database
-    db.savePenilaianPraktikProduk(newRecord);
+    return {
+      record,
+      scores,
+      effectiveKruNama,
+      actualTimerSeconds,
+      stoppedFields,
+      stoppedProdSnapshot,
+      resolvedChecklist,
+    };
+  };
+
+  // Handle Save / Submit Individual Assessment (Otomatis menyelesaikan/menghentikan timer produk yang dinilai)
+  const handleSaveAssessment = () => {
+    if (!activeSession) return;
+    const nowMs = Date.now();
+    const guardKey = `${activeSession.id}::${activeSession.productNama}`;
+    if (lastSaveGuardRef.current.key === guardKey && nowMs - lastSaveGuardRef.current.ts < 650) {
+      return;
+    }
+    lastSaveGuardRef.current = { key: guardKey, ts: nowMs };
+
+    const built = buildPracticeRecordForSession(activeSession, nowMs, 0);
+    const currProd = activeSession.productNama;
+
+    // 1. Simpan ke Local Storage, Server Proxy & Supabase Database
+    db.savePenilaianPraktikProduk(built.record);
     setHistoryList(db.getPenilaianPraktikProduk());
     setLastSavedBanner({
-      namaKru: effectiveKruNama,
+      namaKru: built.effectiveKruNama,
       produkNama: currProd,
-      skor: calculatedScores.skorAkhir,
-      status: calculatedScores.statusKelulusan,
+      skor: built.scores.skorAkhir,
+      status: built.scores.statusKelulusan,
     });
     updateActiveSession({
-      ...stoppedFields,
+      ...built.stoppedFields,
       isSaved: true,
       productStates: {
         ...(activeSession.productStates || {}),
-        [currProd]: stoppedProdSnapshot,
+        [currProd]: built.stoppedProdSnapshot,
       },
     });
 
     // 2. Kirim otomatis ke Google Spreadsheet Webhook
-    syncPenilaianToGoogleSheets(newRecord).then((sheetRes) => {
+    syncPenilaianToGoogleSheets(built.record).then((sheetRes) => {
       if (sheetRes.success) {
-        showToast(`Tersimpan ke Supabase & Google Spreadsheet! (${effectiveKruNama} - ${calculatedScores.statusKelulusan})`);
+        showToast(`Tersimpan! (${built.effectiveKruNama} - ${currProd} · Skor ${built.scores.skorAkhir})`);
       } else {
-        showToast(`Tersimpan ke Supabase! Info: ${sheetRes.message}`);
+        showToast(`Tersimpan ke Database! (${built.effectiveKruNama} - ${currProd} · Skor ${built.scores.skorAkhir})`);
       }
     });
 
-    if (calculatedScores.isKompetenMandiri) {
+    if (built.scores.isKompetenMandiri) {
       confetti({
         particleCount: 80,
         spread: 60,
-        origin: { y: 0.6 }
+        origin: { y: 0.6 },
       });
     }
   };
 
-  // Handle Save and Advance to next product in queue
+  // Handle Save and Advance to next product in queue (1x updateActiveSession agar bebas overwrite)
   const handleSaveAndAdvanceProduct = () => {
     if (!activeSession) return;
     const nowMs = Date.now();
-    const actualSeconds = resolveLiveElapsedSeconds(activeSession, nowMs);
-    handleSaveAssessment();
+    const guardKey = `${activeSession.id}::${activeSession.productNama}`;
+    if (lastSaveGuardRef.current.key === guardKey && nowMs - lastSaveGuardRef.current.ts < 650) {
+      return;
+    }
+    lastSaveGuardRef.current = { key: guardKey, ts: nowMs };
 
-    const queue = activeSession.productQueue && activeSession.productQueue.length > 0
-      ? activeSession.productQueue
-      : [activeSession.productNama];
+    const built = buildPracticeRecordForSession(activeSession, nowMs, 0);
+    const currProd = activeSession.productNama;
+
+    // Simpan ke Local Storage, Server Proxy & Supabase
+    db.savePenilaianPraktikProduk(built.record);
+    setHistoryList(db.getPenilaianPraktikProduk());
+    setLastSavedBanner({
+      namaKru: built.effectiveKruNama,
+      produkNama: currProd,
+      skor: built.scores.skorAkhir,
+      status: built.scores.statusKelulusan,
+    });
+    syncPenilaianToGoogleSheets(built.record).catch(() => {});
+
+    const queue =
+      activeSession.productQueue && activeSession.productQueue.length > 0
+        ? activeSession.productQueue
+        : [currProd];
     const currentIndex = activeSession.currentProductIndex || 0;
     const nextIndex = currentIndex + 1;
 
     const newCompleted: CompletedProductRecord[] = [
-      ...(activeSession.completedProducts || []).filter(cp => cp.productNama !== activeSession.productNama),
+      ...(activeSession.completedProducts || []).filter((cp) => cp.productNama !== currProd),
       {
-        productNama: activeSession.productNama,
-        skorAkhir: calculatedScores.skorAkhir,
-        durasiDetik: actualSeconds,
-        timestamp: new Date().toISOString(),
-        lulus: calculatedScores.isKompetenMandiri,
-      }
+        productNama: currProd,
+        skorAkhir: built.scores.skorAkhir,
+        durasiDetik: built.actualTimerSeconds,
+        timestamp: new Date(nowMs).toISOString(),
+        lulus: built.scores.isKompetenMandiri,
+      },
     ];
-
-    const stoppedCurrent = buildStopTimerFields(activeSession, nowMs);
-    const currentCompletedState: ProductPracticeState = {
-      ...stoppedCurrent,
-      stepChecklist: activeChecklist,
-      knowledgeAnswers: activeSession.knowledgeAnswers,
-      skorKnowledge: activeSession.skorKnowledge,
-      suhuMinyakProbe: 0,
-      gramaturAktual: activeSession.gramaturAktual,
-      catatanTrainer: activeSession.catatanTrainer,
-      catatanKebersihan: activeSession.catatanKebersihan || '',
-      catatanKerjasama: activeSession.catatanKerjasama || '',
-    };
 
     const updatedProductStates = {
       ...(activeSession.productStates || {}),
-      [activeSession.productNama]: currentCompletedState,
+      [currProd]: built.stoppedProdSnapshot,
     };
 
     if (nextIndex < queue.length) {
@@ -1904,9 +2209,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       const nextTimerSeconds = nextSavedState ? resolveLiveElapsedSeconds(nextSavedState, nowMs) : 0;
       const nextIsTimerRunning = nextSavedState ? !!nextSavedState.isTimerRunning : false;
       const nextTimerBaseSeconds = nextSavedState
-        ? (typeof nextSavedState.timerBaseSeconds === 'number' ? nextSavedState.timerBaseSeconds : nextTimerSeconds)
+        ? typeof nextSavedState.timerBaseSeconds === 'number'
+          ? nextSavedState.timerBaseSeconds
+          : nextTimerSeconds
         : 0;
-      const nextTimerStartedAt = nextIsTimerRunning ? (nextSavedState?.timerStartedAt || nowMs) : null;
+      const nextTimerStartedAt = nextIsTimerRunning ? nextSavedState?.timerStartedAt || nowMs : null;
 
       updateActiveSession({
         currentProductIndex: nextIndex,
@@ -1915,32 +2222,91 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
         batch: nextProdDef.batch,
         station: nextProdDef.station === 'Station 2' ? 'Station 2' : 'Station 1',
         suhuMinyakProbe: 0,
-        gramaturAktual: nextSavedState ? nextSavedState.gramaturAktual : (nextProdDef.targetGramatur || 0),
+        gramaturAktual: nextSavedState ? nextSavedState.gramaturAktual : nextProdDef.targetGramatur || 0,
         stepChecklist: resolveStepsForProduct(nextProdDef, nextSavedState?.stepChecklist),
-        knowledgeAnswers: nextSavedState ? nextSavedState.knowledgeAnswers : { 0: true, 1: true, 2: true, 3: true, 4: true },
+        knowledgeAnswers: nextSavedState
+          ? nextSavedState.knowledgeAnswers
+          : { 0: true, 1: true, 2: true, 3: true, 4: true },
         skorKnowledge: nextSavedState ? nextSavedState.skorKnowledge : 100,
         timerSeconds: nextTimerSeconds,
         timerBaseSeconds: nextTimerBaseSeconds,
         timerStartedAt: nextTimerStartedAt,
         isTimerRunning: nextIsTimerRunning,
-        catatanTrainer: nextSavedState ? (nextSavedState.catatanTrainer || '') : (activeSession.productNotes?.[nextProdDef.nama] || ''),
-        catatanKebersihan: nextSavedState ? (nextSavedState.catatanKebersihan || '') : '',
-        catatanKerjasama: nextSavedState ? (nextSavedState.catatanKerjasama || '') : '',
+        catatanTrainer: nextSavedState
+          ? nextSavedState.catatanTrainer || ''
+          : activeSession.productNotes?.[nextProdDef.nama] || '',
+        catatanKebersihan: nextSavedState ? nextSavedState.catatanKebersihan || '' : '',
+        catatanKerjasama: nextSavedState ? nextSavedState.catatanKerjasama || '' : '',
         isSaved: false,
         completedProducts: newCompleted,
         productStates: updatedProductStates,
       });
 
-      showToast(`Nilai ${activeSession.productNama} tersimpan! Beralih ke menu #${nextIndex + 1}: ${nextProdDef.nama}`);
+      showToast(`Nilai ${currProd} tersimpan! Beralih ke menu #${nextIndex + 1}: ${nextProdDef.nama}`);
     } else {
       updateActiveSession({
-        ...stoppedCurrent,
+        ...built.stoppedFields,
         completedProducts: newCompleted,
         productStates: updatedProductStates,
         isSaved: true,
       });
-      showToast(`Seluruh antrean (${queue.length} menu) untuk ${activeSession.namaKru} telah selesai dinilai dan tersimpan!`);
+      showToast(`Seluruh antrean (${queue.length} menu) untuk ${built.effectiveKruNama} telah selesai dinilai dan tersimpan!`);
     }
+  };
+
+  // Simpan serentak seluruh sesi kru yang belum tersimpan secara atomik (1 payload, 0 data hilang)
+  const unsavedSessionsCount = useMemo(
+    () => sessions.filter((s) => !s.isSaved).length,
+    [sessions]
+  );
+
+  const handleSaveAllUnsavedSessions = () => {
+    const targets = sessions.filter((s) => !s.isSaved);
+    if (targets.length === 0) {
+      showToast('Semua sesi kru di papan sudah tersimpan.');
+      return;
+    }
+    const nowMs = Date.now();
+    const recordsToSave: PenilaianPraktikOnboardingProduk[] = [];
+    const builtMap = new Map<string, ReturnType<typeof buildPracticeRecordForSession>>();
+
+    targets.forEach((sess, idx) => {
+      const built = buildPracticeRecordForSession(sess, nowMs, idx + 1);
+      recordsToSave.push(built.record);
+      builtMap.set(sess.id, built);
+    });
+
+    db.savePenilaianPraktikProdukBatch(recordsToSave);
+    setHistoryList(db.getPenilaianPraktikProduk());
+
+    setSessions((prev) => {
+      const next = prev.map((s) => {
+        const built = builtMap.get(s.id);
+        if (!built) return s;
+        return {
+          ...s,
+          ...built.stoppedFields,
+          isSaved: true,
+          productStates: {
+            ...(s.productStates || {}),
+            [s.productNama]: built.stoppedProdSnapshot,
+          },
+        };
+      });
+      persistSessionsNow(next);
+      return next;
+    });
+
+    const firstSaved = recordsToSave[0];
+    if (firstSaved) {
+      setLastSavedBanner({
+        namaKru: `${recordsToSave.length} Kru Sekaligus`,
+        produkNama: recordsToSave.map((r) => r.produk_nama).slice(0, 2).join(', ') + (recordsToSave.length > 2 ? ', dll.' : ''),
+        skor: Math.round(recordsToSave.reduce((acc, r) => acc + r.skor_akhir, 0) / recordsToSave.length),
+        status: `${recordsToSave.length} Tersimpan`,
+      });
+    }
+    showToast(`${recordsToSave.length} penilaian kru berhasil disimpan serentak ke database & Rekapitulasi!`);
   };
 
   // Helper filter riwayat penilaian praktik (cocokkan ID/nama batch, rentang tanggal, & daftar peserta batch)
@@ -2410,22 +2776,22 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               <div className="flex items-center gap-1.5">
                 <span className="font-semibold text-slate-500 text-[11px]">Trainer</span>
                 {!isCustomPenilai ? (
-                  <select
+                  <HaraSelect
                     value={namaPenilai}
-                    onChange={(e) => {
-                      if (e.target.value === 'custom') {
+                    onChange={(val) => {
+                      if (val === 'custom') {
                         setIsCustomPenilai(true);
                       } else {
-                        setNamaPenilai(e.target.value);
+                        setNamaPenilai(val);
                       }
                     }}
-                    className="min-h-[36px] py-1 px-2.5 rounded-lg border border-slate-200 bg-white font-semibold text-slate-800 text-xs focus:border-[#96171B] outline-none"
-                  >
-                    {DAFTAR_PENILAI_DEFAULT.map(p => (
-                      <option key={p} value={p}>{p}</option>
-                    ))}
-                    <option value="custom">+ Nama Lain...</option>
-                  </select>
+                    options={[
+                      ...DAFTAR_PENILAI_DEFAULT.map((p) => ({ value: p, label: p })),
+                      { value: 'custom', label: '+ Nama Lain...' },
+                    ]}
+                    compact
+                    className="min-w-[165px]"
+                  />
                 ) : (
                   <div className="flex items-center gap-1">
                     <input
@@ -2624,8 +2990,28 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
             )}
 
+            {/* REAL-TIME MULTI-TIMER KITCHEN DOCK (Parallel Crew & Product Control) */}
+            <LiveMultiTimerDock
+              sessions={sessions}
+              activeTabId={activeTabId}
+              allProducts={allAvailableProducts}
+              candidateKrus={candidateKrus}
+              getProductTargetSeconds={(prodName) => findProductDefinition(prodName)?.stdDetik || 300}
+              getPlacementLabel={(crewName) => getCandidatePlacement(crewName)}
+              onSelectSession={(sid) => {
+                setLastSavedBanner(null);
+                setActiveTabId(sid);
+              }}
+              onToggleSessionTimer={applySpecificSessionTimerAction}
+              onFinishAndGradeSession={handleFinishAndGradeSession}
+              onToggleAllTimers={applyAllTimersAction}
+              onQuickAddCrewSession={handleQuickAddNewCrewInKitchen}
+              onOpenBatchMultiPicker={() => setBatchCrewModalOpen(true)}
+              onCloseSession={(sid) => handleCloseSession(sid)}
+            />
+
             {/* CLEAN 1-ROW PARTICIPANT + MENU SELECTOR BAR */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div id="hara-active-grading-cockpit" className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
               {/* Multi-Crew Tab Strip — ONLY rendered when observing 2+ crew simultaneously */}
               {sessions.length > 1 && (
                 <div className="px-4 py-2 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between gap-2">
@@ -3361,7 +3747,19 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 </span>
               </div>
 
-              <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+              <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 flex-wrap">
+                {unsavedSessionsCount > 1 && (
+                  <button
+                    type="button"
+                    onClick={handleSaveAllUnsavedSessions}
+                    className="min-h-[42px] sm:min-h-[40px] flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    title="Simpan semua kru aktif yang belum tersimpan sekaligus"
+                  >
+                    <Save size={14} />
+                    <span>Simpan Semua ({unsavedSessionsCount})</span>
+                  </button>
+                )}
+
                 {hasNext && (
                   <button
                     type="button"
@@ -3556,12 +3954,20 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               <div className="flex items-center gap-2 flex-wrap">
                 <FileText size={18} className="text-[#96171B]" />
                 <h4 className="font-bold text-sm text-[#181411]">
-                  Data Observasi ({filteredHistoryList.length} Catatan)
+                  Data Observasi ({filteredHistoryList.length} Catatan
+                  {historyList.length > filteredHistoryList.length ? ` dari ${historyList.length} Total` : ''})
                 </h4>
                 {historyBatchFilter !== 'ALL' && (
-                  <span className="text-[11px] font-semibold text-[#96171B]">
-                    • {batches.find(b => b.id === historyBatchFilter)?.nama_batch || historyBatchFilter}
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHistoryBatchFilter('ALL');
+                      setSelectedBatchId('ALL');
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#96171B] border border-red-200 text-[11px] font-bold transition-colors cursor-pointer"
+                  >
+                    Tampilkan Semua Batch ({historyList.length})
+                  </button>
                 )}
               </div>
 
@@ -3573,22 +3979,47 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={historySearchQuery}
                     onChange={(e) => setHistorySearchQuery(e.target.value)}
                     placeholder="Cari kru / produk..."
-                    className="p-2 pl-7 rounded-lg border border-[#E6E1DA] text-xs font-semibold bg-[#FAF8F5] focus:bg-white focus:border-[#96171B] w-44 sm:w-56"
+                    className="p-2 pl-7 rounded-lg border border-[#E6E1DA] text-base sm:text-xs font-semibold bg-[#FAF8F5] focus:bg-white focus:border-[#96171B] w-44 sm:w-56"
                   />
                   <Search size={13} className="absolute left-2.5 top-3 text-neutral-400" />
                 </div>
 
-                {/* Filter Status (Batch sudah dikontrol oleh pemilih Batch tunggal di toolbar atas) */}
-                <select
+                {/* Filter Batch langsung di Rekapitulasi */}
+                <HaraSelect
+                  value={historyBatchFilter}
+                  onChange={(val) => {
+                    setHistoryBatchFilter(val);
+                    setSelectedBatchId(val);
+                  }}
+                  options={[
+                    { value: 'ALL', label: `Semua Batch (${historyList.length})` },
+                    ...[...batches]
+                      .sort((a, b) => String(b.tanggal_mulai || '').localeCompare(String(a.tanggal_mulai || '')))
+                      .map((b) => ({
+                        value: b.id,
+                        label: b.nama_batch,
+                        sublabel: `${b.tanggal_mulai} s/d ${b.tanggal_selesai}`,
+                      })),
+                  ]}
+                  compact
+                  searchable
+                  searchPlaceholder="Cari batch..."
+                  className="min-w-[205px]"
+                />
+
+                {/* Filter Status */}
+                <HaraSelect
                   value={historyStatusFilter}
-                  onChange={(e) => setHistoryStatusFilter(e.target.value)}
-                  className="p-2 rounded-lg border border-[#E6E1DA] text-xs font-semibold bg-white focus:border-[#96171B]"
-                >
-                  <option value="ALL">Semua Status</option>
-                  <option value="GRADE_A">Grade A (Mahir ≥85)</option>
-                  <option value="GRADE_B">Grade B (Kompeten 70-84.9)</option>
-                  <option value="REMEDIAL">Remedial (&lt;70 / Kritis)</option>
-                </select>
+                  onChange={setHistoryStatusFilter}
+                  options={[
+                    { value: 'ALL', label: 'Semua Status' },
+                    { value: 'GRADE_A', label: 'Grade A (Mahir ≥85)' },
+                    { value: 'GRADE_B', label: 'Grade B (Kompeten 70–84.9)' },
+                    { value: 'REMEDIAL', label: 'Remedial (<70 / Kritis)' },
+                  ]}
+                  compact
+                  className="min-w-[185px]"
+                />
               </div>
             </div>
 
@@ -4513,15 +4944,17 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     ))}
                   </div>
 
-                  <select
+                  <HaraSelect
                     value={pickerDayFilter}
-                    onChange={(e) => setPickerDayFilter(e.target.value as any)}
-                    className="min-h-[34px] px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none shrink-0"
-                  >
-                    <option value="ALL">Semua Hari</option>
-                    <option value="Day 1">Day 1</option>
-                    <option value="Day 2">Day 2</option>
-                  </select>
+                    onChange={(val) => setPickerDayFilter(val as any)}
+                    options={[
+                      { value: 'ALL', label: 'Semua Hari' },
+                      { value: 'Day 1', label: 'Day 1' },
+                      { value: 'Day 2', label: 'Day 2' },
+                    ]}
+                    compact
+                    className="w-[130px] shrink-0"
+                  />
                 </div>
               </div>
 
@@ -5072,15 +5505,15 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   <label className="block font-bold text-[#645D55] uppercase text-[10px] mb-1">
                     Status Kelas:
                   </label>
-                  <select
+                  <HaraSelect
                     value={editingBatch.status || 'Berjalan'}
-                    onChange={(e) => setEditingBatch(prev => prev ? { ...prev, status: e.target.value as any } : null)}
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-bold text-[#181411] bg-white"
-                  >
-                    <option value="Direncanakan">Direncanakan</option>
-                    <option value="Berjalan">Berjalan (Aktif)</option>
-                    <option value="Selesai">Selesai</option>
-                  </select>
+                    onChange={(val) => setEditingBatch(prev => prev ? { ...prev, status: val as any } : null)}
+                    options={[
+                      { value: 'Direncanakan', label: 'Direncanakan' },
+                      { value: 'Berjalan', label: 'Berjalan (Aktif)' },
+                      { value: 'Selesai', label: 'Selesai' },
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -5205,27 +5638,29 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="block text-[10px] font-bold text-[#645D55] mb-0.5">Divisi / Posisi:</label>
-                        <select
+                        <HaraSelect
                           value={manualDivisiInput}
-                          onChange={(e) => setManualDivisiInput(e.target.value as Division)}
-                          className="w-full p-2 rounded-lg border border-[#E6E1DA] text-xs font-semibold bg-white"
-                        >
-                          <option value="Kitchen">Kitchen</option>
-                          <option value="Kasir">Kasir</option>
-                          <option value="Geprek">Geprek</option>
-                          <option value="Helper">Helper</option>
-                        </select>
+                          onChange={(val) => setManualDivisiInput(val as Division)}
+                          options={[
+                            { value: 'Kitchen', label: 'Kitchen' },
+                            { value: 'Kasir', label: 'Kasir' },
+                            { value: 'Geprek', label: 'Geprek' },
+                            { value: 'Helper', label: 'Helper' },
+                          ]}
+                          compact
+                        />
                       </div>
                       <div>
                         <label className="block text-[10px] font-bold text-[#645D55] mb-0.5">Tipe Status:</label>
-                        <select
+                        <HaraSelect
                           value={manualTipeInput}
-                          onChange={(e) => setManualTipeInput(e.target.value as any)}
-                          className="w-full p-2 rounded-lg border border-[#E6E1DA] text-xs font-semibold bg-white"
-                        >
-                          <option value="Karyawan Baru (1-45 Hari)">Karyawan Baru</option>
-                          <option value="Retraining Karyawan Lama">Retraining Lama</option>
-                        </select>
+                          onChange={(val) => setManualTipeInput(val as any)}
+                          options={[
+                            { value: 'Karyawan Baru (1-45 Hari)', label: 'Karyawan Baru' },
+                            { value: 'Retraining Karyawan Lama', label: 'Retraining Lama' },
+                          ]}
+                          compact
+                        />
                       </div>
                     </div>
 

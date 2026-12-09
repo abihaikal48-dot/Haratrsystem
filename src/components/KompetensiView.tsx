@@ -14,6 +14,7 @@ import { CrewCompetencySummary, Outlet, SystemSettings, Kru } from '../types';
 import { CrewRadarChart } from './CrewRadarChart';
 import { CrewCertificateModal } from './CrewCertificateModal';
 import { OfficialRaporKruView } from './reports/OfficialRaporKru';
+import { HaraSelect } from './ui/HaraSelect';
 
 interface KompetensiViewProps {
   selectedOutletCode: string;
@@ -412,17 +413,19 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
               {/* Crew Selector */}
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-slate-600 shrink-0">Pilih Kru:</span>
-                <select
-                  value={activeRadarCrew?.namaKru || ''}
-                  onChange={(e) => setRadarSelectedCrewName(e.target.value)}
-                  className="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-[#96171B]/20"
-                >
-                  {filtered.map(c => (
-                    <option key={c.namaKru} value={c.namaKru}>
-                      {c.namaKru} ({c.divisi} - {c.kode_outlet}) — Skor: {c.skorAkhir || '-'}
-                    </option>
-                  ))}
-                </select>
+                <div className="min-w-[230px]">
+                  <HaraSelect
+                    value={activeRadarCrew?.namaKru || ''}
+                    onChange={(val) => setRadarSelectedCrewName(val)}
+                    options={filtered.map((c) => ({
+                      value: c.namaKru,
+                      label: `${c.namaKru} (${c.divisi} - ${c.kode_outlet}) — Skor: ${c.skorAkhir || '-'}`,
+                    }))}
+                    searchable
+                    searchPlaceholder="Cari kru..."
+                    size="sm"
+                  />
+                </div>
               </div>
             </div>
 
@@ -710,28 +713,34 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
               />
             </div>
 
-            <select
-              value={divFilter}
-              onChange={(e) => setDivFilter(e.target.value)}
-              className="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-800"
-            >
-              <option value="ALL">Semua Divisi</option>
-              <option value="Kitchen">Kitchen</option>
-              <option value="Kasir">Kasir</option>
-              <option value="Geprek">Geprek</option>
-              <option value="Helper">Helper</option>
-            </select>
+            <div className="min-w-[145px]">
+              <HaraSelect
+                value={divFilter}
+                onChange={(val) => setDivFilter(val || 'ALL')}
+                options={[
+                  { value: 'ALL', label: 'Semua Divisi' },
+                  { value: 'Kitchen', label: 'Kitchen' },
+                  { value: 'Kasir', label: 'Kasir' },
+                  { value: 'Geprek', label: 'Geprek' },
+                  { value: 'Helper', label: 'Helper' },
+                ]}
+                size="sm"
+              />
+            </div>
 
-            <select
-              value={badgeFilter}
-              onChange={(e) => setBadgeFilter(e.target.value)}
-              className="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-medium text-slate-800"
-            >
-              <option value="ALL">Semua Kualifikasi</option>
-              <option value="Mahir">Mahir (≥85)</option>
-              <option value="Terampil">Terampil (65-84)</option>
-              <option value="Pemula">Pemula (&lt;65)</option>
-            </select>
+            <div className="min-w-[165px]">
+              <HaraSelect
+                value={badgeFilter}
+                onChange={(val) => setBadgeFilter(val || 'ALL')}
+                options={[
+                  { value: 'ALL', label: 'Semua Kualifikasi' },
+                  { value: 'Mahir', label: 'Mahir (≥85)' },
+                  { value: 'Terampil', label: 'Terampil (65-84)' },
+                  { value: 'Pemula', label: 'Pemula (<65)' },
+                ]}
+                size="sm"
+              />
+            </div>
           </div>
 
           <div className="text-xs text-slate-500 font-semibold self-end md:self-center">

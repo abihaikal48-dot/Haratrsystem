@@ -8,6 +8,7 @@ import {
   PenilaianTimStasiun,
   PenilaianPraktikOnboardingProduk,
 } from '../../types';
+import { HaraSelect } from '../ui/HaraSelect';
 
 interface TrainerNotesTabProps {
   candidateKrus: Kru[];
@@ -115,17 +116,17 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Nama Peserta
               </label>
-              <select
+              <HaraSelect
                 value={selectedSikapKruId || (availableKrus[0]?.id || '')}
-                onChange={(e) => setSelectedSikapKruId(e.target.value)}
-                className="w-full min-h-[42px] px-3 rounded-xl border border-slate-200 bg-white font-medium text-slate-900 focus:outline-none focus:border-[#96171B]"
-              >
-                {availableKrus.map((k) => (
-                  <option key={k.id} value={k.id}>
-                    {k.nama_kru} ({k.kode_outlet})
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setSelectedSikapKruId(val)}
+                options={availableKrus.map((k) => ({
+                  value: k.id,
+                  label: `${k.nama_kru} (${k.kode_outlet})`,
+                }))}
+                searchable
+                searchPlaceholder="Cari peserta..."
+                size="sm"
+              />
             </div>
 
             <div>

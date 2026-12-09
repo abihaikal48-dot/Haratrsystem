@@ -20,6 +20,7 @@ import {
 } from '../../lib/ojtEvaluationRubrics';
 import { OfficialHaraMonitoringMatrix } from './OfficialHaraMonitoringMatrix';
 import { OfficialHaraSyllabusTimeline } from './OfficialHaraSyllabusTimeline';
+import { HaraSelect } from '../ui/HaraSelect';
 
 interface CrewTrainingMonitoringViewProps {
   onOpenRaporKru?: (kruName: string) => void;
@@ -350,44 +351,54 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
       <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           {/* Outlet Filter */}
-          <select
-            value={filterOutlet}
-            onChange={e => setFilterOutlet(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-400 font-medium"
-          >
-            <option value="ALL">Semua Outlet ({monitoringList.length})</option>
-            {outlets.map((out, idx) => (
-              <option key={`${out.kode_outlet}-${out.id || idx}`} value={out.kode_outlet}>
-                {out.kode_outlet} — {out.nama_outlet}
-              </option>
-            ))}
-          </select>
+          <div className="min-w-[190px]">
+            <HaraSelect
+              value={filterOutlet}
+              onChange={(val) => setFilterOutlet(val || 'ALL')}
+              options={[
+                { value: 'ALL', label: `Semua Outlet (${monitoringList.length})` },
+                ...outlets.map((out) => ({
+                  value: out.kode_outlet,
+                  label: `${out.kode_outlet} — ${out.nama_outlet}`,
+                })),
+              ]}
+              searchable
+              searchPlaceholder="Cari outlet..."
+              size="sm"
+            />
+          </div>
 
           {/* Status Filter */}
-          <select
-            value={filterStatus}
-            onChange={e => setFilterStatus(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-400 font-medium"
-          >
-            <option value="ALL">Semua Status OJT</option>
-            <option value="ON_TRACK">On-Track (Lolos)</option>
-            <option value="REMEDIAL">Kritis / Remedial</option>
-            <option value="PENDAMPINGAN">Butuh Pendampingan</option>
-            <option value="LULUS">Lulus Bersertifikat</option>
-          </select>
+          <div className="min-w-[165px]">
+            <HaraSelect
+              value={filterStatus}
+              onChange={(val) => setFilterStatus(val || 'ALL')}
+              options={[
+                { value: 'ALL', label: 'Semua Status OJT' },
+                { value: 'ON_TRACK', label: 'On-Track (Lolos)' },
+                { value: 'REMEDIAL', label: 'Kritis / Remedial' },
+                { value: 'PENDAMPINGAN', label: 'Butuh Pendampingan' },
+                { value: 'LULUS', label: 'Lulus Bersertifikat' },
+              ]}
+              size="sm"
+            />
+          </div>
 
           {/* Week Filter */}
-          <select
-            value={filterWeek}
-            onChange={e => setFilterWeek(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:ring-1 focus:ring-slate-400 font-medium"
-          >
-            <option value="ALL">Semua Minggu (1 - 4)</option>
-            <option value="1">Minggu 1 (Hari 1 - 7)</option>
-            <option value="2">Minggu 2 (Hari 8 - 14)</option>
-            <option value="3">Minggu 3 (Hari 15 - 21)</option>
-            <option value="4">Minggu 4 (Hari 22 - 30)</option>
-          </select>
+          <div className="min-w-[175px]">
+            <HaraSelect
+              value={filterWeek}
+              onChange={(val) => setFilterWeek(val || 'ALL')}
+              options={[
+                { value: 'ALL', label: 'Semua Minggu (1 - 4)' },
+                { value: '1', label: 'Minggu 1 (Hari 1 - 7)' },
+                { value: '2', label: 'Minggu 2 (Hari 8 - 14)' },
+                { value: '3', label: 'Minggu 3 (Hari 15 - 21)' },
+                { value: '4', label: 'Minggu 4 (Hari 22 - 30)' },
+              ]}
+              size="sm"
+            />
+          </div>
         </div>
 
         {/* Search */}
@@ -972,20 +983,22 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                 <span className="font-bold text-slate-800 text-xs">
                   Pilih Kru Untuk Simulasi Audit:
                 </span>
-                <select
-                  value={auditSelectedKru?.kru_id || ''}
-                  onChange={e => {
-                    const match = monitoringList.find(k => k.kru_id === e.target.value);
-                    if (match) setAuditSelectedKru(match);
-                  }}
-                  className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900"
-                >
-                  {monitoringList.map((k, kIdx) => (
-                    <option key={`${k.kru_id}-${kIdx}`} value={k.kru_id}>
-                      {k.nama_kru} ({k.divisi} — {k.kode_outlet})
-                    </option>
-                  ))}
-                </select>
+                <div className="min-w-[230px]">
+                  <HaraSelect
+                    value={auditSelectedKru?.kru_id || ''}
+                    onChange={(val) => {
+                      const match = monitoringList.find((k) => k.kru_id === val);
+                      if (match) setAuditSelectedKru(match);
+                    }}
+                    options={monitoringList.map((k) => ({
+                      value: k.kru_id,
+                      label: `${k.nama_kru} (${k.divisi} — ${k.kode_outlet})`,
+                    }))}
+                    searchable
+                    searchPlaceholder="Cari kru..."
+                    size="sm"
+                  />
+                </div>
               </div>
 
               {/* 4 Pillars Formula Diagram */}

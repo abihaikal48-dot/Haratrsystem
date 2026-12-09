@@ -11,6 +11,8 @@ import {
   AuditAttitudeHara,
   KartuKeluhan,
   TraineeRecord,
+  UjiLisanV2Record,
+  PraktikOJTV2Record,
 } from '../types';
 import { hitungHariKerja } from '../data/onboardingCurriculumData';
 import { getReadableOutletName } from './outletAutoCode';
@@ -83,6 +85,25 @@ export interface CrewEffectivenessProfile {
   catatanActionPlan: string;
   lastEvaluatedAt: string | null;
 
+  // Revisi v2 Live Instruments
+  ujiLisanV2: {
+    skor: number;
+    persen: number;
+    keputusan: 'LULUS' | 'REMEDIAL';
+    kritisLulus: boolean;
+    paket: 'A' | 'B' | 'C';
+    tanggal: string;
+  } | null;
+  praktikOjtV2: {
+    terlaksana: number;
+    berlaku: number;
+    na: number;
+    capaianPersen: number;
+    keputusan: 'TUNTAS' | 'BELUM TUNTAS';
+    verifikasiStatus: string;
+    tanggal: string;
+  } | null;
+
   // Automated Plain-Language Diagnostic
   ringkasanDiagnostik: string;
   rekomendasiTindakan: string;
@@ -138,6 +159,8 @@ export interface EffectivenessEngineInput {
   attitudes: AuditAttitudeHara[];
   keluhanList: KartuKeluhan[];
   traineeRecords: TraineeRecord[];
+  ujiLisanV2List?: UjiLisanV2Record[];
+  praktikOjtV2List?: PraktikOJTV2Record[];
 }
 
 function normalizeName(name?: string | null): string {
@@ -186,6 +209,8 @@ export function computeNewCrewEffectiveness(input: EffectivenessEngineInput): Cr
     attitudes,
     keluhanList,
     traineeRecords,
+    ujiLisanV2List = [],
+    praktikOjtV2List = [],
   } = input;
 
   // Build unified crew roster keyed by normalized name so data across tables links accurately
@@ -311,8 +336,52 @@ export function computeNewCrewEffectiveness(input: EffectivenessEngineInput): Cr
     }
   });
 
+  // 5. Revisi v2 Uji Lisan & Praktik OJT records (ensure any evaluated crew appears in Ringkasan)
+  ujiLisanV2List.forEach((ul) => {
+    const key = normalizeName(ul.nama_kru);
+    if (!key) return;
+    const isNew = ul.status_kru === 'Kru Baru (Pra-Outlet)';
+    if (!rosterMap.has(key)) {
+      rosterMap.set(key, {
+        kruId: ul.kru_id || `ulv2-${ul.id}`,
+        namaKru: ul.nama_kru.trim(),
+        divisi: 'Kitchen',
+        kodeOutlet: normalizeOutletCode(ul.kode_outlet, outlets),
+        tanggalMasuk: ul.tanggal_uji || '',
+        hariKerja: Math.max(1, hitungHariKerja(ul.tanggal_uji)),
+        isNewCrew: isNew,
+        sumberKruBaru: isNew ? 'Uji Lisan SOP v2 (Kru Baru)' : 'Uji Lisan SOP v2 (Eksisting)',
+      });
+    } else if (isNew) {
+      const ex = rosterMap.get(key)!;
+      ex.isNewCrew = true;
+    }
+  });
+
+  praktikOjtV2List.forEach((pr) => {
+    const key = normalizeName(pr.nama_kru);
+    if (!key) return;
+    const isNew = pr.status_kru === 'Kru Baru (Pra-Outlet)';
+    if (!rosterMap.has(key)) {
+      rosterMap.set(key, {
+        kruId: pr.kru_id || `pojt2-${pr.id}`,
+        namaKru: pr.nama_kru.trim(),
+        divisi: 'Kitchen',
+        kodeOutlet: normalizeOutletCode(pr.kode_outlet, outlets),
+        tanggalMasuk: pr.mulai_ojt || '',
+        hariKerja: Math.max(1, hitungHariKerja(pr.mulai_ojt)),
+        isNewCrew: isNew,
+        sumberKruBaru: isNew ? 'Formulir Praktik OJT v2 (Kru Baru)' : 'Formulir Praktik OJT v2 (Eksisting)',
+      });
+    } else if (isNew) {
+      const ex = rosterMap.get(key)!;
+      ex.isNewCrew = true;
+    }
+  });
+
   // Build profiles by joining real records across all tables
   const profiles: CrewEffectivenessProfile[] = [];
+  const usedKruIds = new Set<string>();
 
   rosterMap.forEach((seed, key) => {
     const crewPractices = practices
@@ -334,6 +403,21 @@ export function computeNewCrewEffectiveness(input: EffectivenessEngineInput): Cr
     const latestTrainee = crewTraineeRecords[0] || null;
     const ojt = seed.ojt;
     const participant = seed.participant;
+
+    // Revisi v2 latest Uji Lisan & Praktik OJT records for this crew
+    const latestUjiLisanV2 =
+      ujiLisanV2List
+        .filter((u) => normalizeName(u.nama_kru) === key)
+        .sort((a, b) =>
+          (b.tanggal_uji || b.created_at || '').localeCompare(a.tanggal_uji || a.created_at || '')
+        )[0] || null;
+
+    const latestPraktikV2 =
+      praktikOjtV2List
+        .filter((p) => normalizeName(p.nama_kru) === key)
+        .sort((a, b) =>
+          (b.updated_at || b.created_at || '').localeCompare(a.updated_at || a.created_at || '')
+        )[0] || null;
 
     // Practice signals
     const practiceScores = crewPractices
@@ -374,7 +458,11 @@ export function computeNewCrewEffectiveness(input: EffectivenessEngineInput): Cr
       ojt?.evaluasi_gates?.gate_4_day_30,
     ].reduce((acc, g) => acc + (g?.deviasi_kritis_ditemukan?.length || 0), 0);
 
-    const criticalFailCount = criticalPracticeFails + gateCriticalFails;
+    const v2KritisFailCount =
+      latestUjiLisanV2 && !latestUjiLisanV2.kritis_lulus_semua
+        ? Math.max(1, latestUjiLisanV2.kritis_gagal_nos?.length || 1)
+        : 0;
+    const criticalFailCount = criticalPracticeFails + gateCriticalFails + v2KritisFailCount;
 
     // Field observations
     const obsScores = crewObs.map((o) =>
@@ -484,6 +572,7 @@ export function computeNewCrewEffectiveness(input: EffectivenessEngineInput): Cr
       l2Kompetensi = clampScore(latestTrainee.level_kirkpatrick.l2_kognitif);
     } else {
       const l2Parts: number[] = [];
+      if (latestUjiLisanV2) l2Parts.push(latestUjiLisanV2.nilai_persen);
       if (avgPracticeScore !== null) l2Parts.push(avgPracticeScore);
       if (avgExamScore !== null) l2Parts.push(avgExamScore);
       if (participant && participant.nilai_praktik_rnd > 0) l2Parts.push(participant.nilai_praktik_rnd);
@@ -498,6 +587,9 @@ export function computeNewCrewEffectiveness(input: EffectivenessEngineInput): Cr
       l3Perilaku = clampScore(latestTrainee.level_kirkpatrick.l3_perilaku);
     } else {
       const l3Parts: number[] = [];
+      if (latestPraktikV2 && latestPraktikV2.total_berlaku > 0) {
+        l3Parts.push(latestPraktikV2.capaian_persen);
+      }
       const gateAvg = avg(gateNumList);
       if (gateAvg !== null) l3Parts.push(gateAvg);
       const obsAvg = avg(obsScores);
@@ -609,6 +701,8 @@ export function computeNewCrewEffectiveness(input: EffectivenessEngineInput): Cr
 
     const latestDates = [
       latestTrainee?.created_at,
+      latestUjiLisanV2?.tanggal_uji,
+      latestPraktikV2?.updated_at || latestPraktikV2?.mulai_ojt,
       crewPractices[crewPractices.length - 1]?.tanggal,
       crewExams[crewExams.length - 1]?.tanggal,
       ojt?.evaluasi_gates?.gate_4_day_30?.tanggal_evaluasi,
@@ -622,9 +716,21 @@ export function computeNewCrewEffectiveness(input: EffectivenessEngineInput): Cr
         ? latestDates.sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0]
         : null;
 
+    const baseKruId = String(seed.kruId || key).trim() || key;
+    const keySlug = key.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'kru';
+    let uniqueKruId = baseKruId;
+    if (usedKruIds.has(uniqueKruId)) {
+      uniqueKruId = `${baseKruId}-${keySlug}`;
+      let suffix = 2;
+      while (usedKruIds.has(uniqueKruId)) {
+        uniqueKruId = `${baseKruId}-${keySlug}-${suffix++}`;
+      }
+    }
+    usedKruIds.add(uniqueKruId);
+
     profiles.push({
-      id: `eff-${seed.kruId}`,
-      kruId: seed.kruId,
+      id: `eff-${uniqueKruId}`,
+      kruId: uniqueKruId,
       namaKru: seed.namaKru,
       divisi: seed.divisi,
       kodeOutlet: seed.kodeOutlet,
@@ -672,6 +778,28 @@ export function computeNewCrewEffectiveness(input: EffectivenessEngineInput): Cr
       catatanKelemahan: latestTrainee?.catatan_kelemahan || '',
       catatanActionPlan: latestTrainee?.catatan_action_plan || '',
       lastEvaluatedAt,
+
+      ujiLisanV2: latestUjiLisanV2
+        ? {
+            skor: latestUjiLisanV2.total_skor,
+            persen: latestUjiLisanV2.nilai_persen,
+            keputusan: latestUjiLisanV2.keputusan,
+            kritisLulus: latestUjiLisanV2.kritis_lulus_semua,
+            paket: latestUjiLisanV2.paket_soal,
+            tanggal: latestUjiLisanV2.tanggal_uji,
+          }
+        : null,
+      praktikOjtV2: latestPraktikV2
+        ? {
+            terlaksana: latestPraktikV2.total_terlaksana,
+            berlaku: latestPraktikV2.total_berlaku,
+            na: latestPraktikV2.total_na,
+            capaianPersen: latestPraktikV2.capaian_persen,
+            keputusan: latestPraktikV2.keputusan,
+            verifikasiStatus: latestPraktikV2.verifikasi_status || 'Belum Diverifikasi',
+            tanggal: latestPraktikV2.updated_at || latestPraktikV2.mulai_ojt,
+          }
+        : null,
 
       ringkasanDiagnostik,
       rekomendasiTindakan,

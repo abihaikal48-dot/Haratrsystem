@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ShieldCheck, Check, AlertTriangle, XCircle, Store, User, Sparkles, Send, ArrowRight } from 'lucide-react';
 import { db } from '../lib/storage';
 import { Outlet, Kru } from '../types';
+import { HaraSelect } from './ui/HaraSelect';
 
 interface TouchAuditModalProps {
   isOpen: boolean;
@@ -173,38 +174,40 @@ export const TouchAuditModal: React.FC<TouchAuditModalProps> = ({
               <label className="block text-[11px] font-bold text-stone-700 mb-1">
                 Pilih Outlet:
               </label>
-              <select
+              <HaraSelect
                 value={selectedOutlet}
-                onChange={(e) => {
-                  setSelectedOutlet(e.target.value);
+                onChange={(val) => {
+                  setSelectedOutlet(val);
                   setSelectedKru('');
                 }}
-                className="w-full bg-white border border-stone-300 rounded-xl px-3 py-2 text-xs font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#96171B]/20"
-              >
-                {outlets.map((o, idx) => (
-                  <option key={`${o.kode_outlet}-${o.id || idx}`} value={o.kode_outlet}>
-                    {o.kode_outlet} - {o.nama_outlet}
-                  </option>
-                ))}
-              </select>
+                options={outlets.map((o) => ({
+                  value: o.kode_outlet,
+                  label: `${o.kode_outlet} - ${o.nama_outlet}`,
+                }))}
+                searchable
+                searchPlaceholder="Cari outlet..."
+                size="sm"
+              />
             </div>
 
             <div>
               <label className="block text-[11px] font-bold text-stone-700 mb-1">
                 Kru Diamati (Opsional):
               </label>
-              <select
+              <HaraSelect
                 value={selectedKru}
-                onChange={(e) => setSelectedKru(e.target.value)}
-                className="w-full bg-white border border-stone-300 rounded-xl px-3 py-2 text-xs font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#96171B]/20"
-              >
-                <option value="">Semua Kru Shift Outlet</option>
-                {filteredKru.map((k) => (
-                  <option key={k.id} value={k.nama_kru}>
-                    {k.nama_kru} ({k.divisi})
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setSelectedKru(val)}
+                options={[
+                  { value: '', label: 'Semua Kru Shift Outlet' },
+                  ...filteredKru.map((k) => ({
+                    value: k.nama_kru,
+                    label: `${k.nama_kru} (${k.divisi})`,
+                  })),
+                ]}
+                searchable
+                searchPlaceholder="Cari kru..."
+                size="sm"
+              />
             </div>
           </div>
 

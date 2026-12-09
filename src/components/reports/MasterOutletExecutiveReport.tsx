@@ -17,6 +17,7 @@ import {
   ObservasiLapangan, RencanaTraining, SystemSettings
 } from '../../types';
 import { OfficialDocumentHeader } from '../OfficialDocumentHeader';
+import { HaraSelect } from '../ui/HaraSelect';
 
 interface MasterOutletExecutiveReportProps {
   selectedOutletCode: string;
@@ -371,18 +372,22 @@ _Diterbitkan Resmi via Sistem HARA CHICKEN TRAINER PRO_`;
             <span>Pilih Outlet:</span>
           </span>
 
-          <select
-            value={filterOutlet}
-            onChange={(e) => setFilterOutlet(e.target.value)}
-            className="text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-slate-900 focus:ring-2 focus:ring-[#96171B]"
-          >
-            <option value="ALL">Semua Jaringan Cabang (Konsolidasi Total)</option>
-            {outlets.map((o) => (
-              <option key={o.id} value={o.kode_outlet}>
-                {o.kode_outlet} - {o.nama_outlet}
-              </option>
-            ))}
-          </select>
+          <div className="min-w-[240px]">
+            <HaraSelect
+              value={filterOutlet}
+              onChange={(val) => setFilterOutlet(val || 'ALL')}
+              options={[
+                { value: 'ALL', label: 'Semua Jaringan Cabang (Konsolidasi Total)' },
+                ...outlets.map((o) => ({
+                  value: o.kode_outlet,
+                  label: `${o.kode_outlet} - ${o.nama_outlet}`,
+                })),
+              ]}
+              searchable
+              searchPlaceholder="Cari outlet..."
+              size="sm"
+            />
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

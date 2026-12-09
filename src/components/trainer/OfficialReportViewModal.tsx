@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { LaporanTrainerOutlet, Outlet, Division, StatusOJT } from '../../types';
 import { OfficialDocumentHeader } from '../OfficialDocumentHeader';
+import { HaraSelect } from '../ui/HaraSelect';
 
 interface OfficialReportViewModalProps {
   report: LaporanTrainerOutlet | null;
@@ -659,30 +660,31 @@ Tanggal Terbit: ${formData.periode_akhir}`;
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Pilih Outlet Cabang</label>
-                  <select
+                  <HaraSelect
                     value={formData.kode_outlet}
-                    onChange={(e) => setFormData({ ...formData, kode_outlet: e.target.value })}
-                    className="w-full text-xs font-bold bg-white border border-slate-300 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#96171B]"
-                  >
-                    {outlets.map((o) => (
-                      <option key={o.id} value={o.kode_outlet}>
-                        {o.nama_outlet} ({o.kode_outlet})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setFormData({ ...formData, kode_outlet: val })}
+                    options={outlets.map((o) => ({
+                      value: o.kode_outlet,
+                      label: `${o.nama_outlet} (${o.kode_outlet})`,
+                    }))}
+                    searchable
+                    searchPlaceholder="Cari outlet..."
+                    size="sm"
+                  />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Status Dokumen</label>
-                  <select
+                  <HaraSelect
                     value={formData.status}
-                    onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                    className="w-full text-xs font-bold bg-white border border-slate-300 rounded-xl p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#96171B]"
-                  >
-                    <option value="Draft">Draft</option>
-                    <option value="Final">Final</option>
-                    <option value="Disetujui Trainer Operasional">Disetujui Trainer Operasional</option>
-                  </select>
+                    onChange={(val) => setFormData({ ...formData, status: val as any })}
+                    options={[
+                      { value: 'Draft', label: 'Draft' },
+                      { value: 'Final', label: 'Final' },
+                      { value: 'Disetujui Trainer Operasional', label: 'Disetujui Trainer Operasional' },
+                    ]}
+                    size="sm"
+                  />
                 </div>
               </div>
 
@@ -800,29 +802,31 @@ Tanggal Terbit: ${formData.periode_akhir}`;
 
                         <div>
                           <label className="text-[10px] font-bold text-slate-500 block mb-0.5">Divisi</label>
-                          <select
+                          <HaraSelect
                             value={tr.divisi}
-                            onChange={(e) => handleUpdateTraineeField(idx, 'divisi', e.target.value)}
-                            className="w-full text-xs font-bold border border-slate-300 rounded-lg p-1.5"
-                          >
-                            <option value="Kitchen">Kitchen</option>
-                            <option value="Geprek">Geprek</option>
-                            <option value="Kasir">Kasir</option>
-                            <option value="Helper">Helper</option>
-                          </select>
+                            onChange={(val) => handleUpdateTraineeField(idx, 'divisi', val)}
+                            options={[
+                              { value: 'Kitchen', label: 'Kitchen' },
+                              { value: 'Geprek', label: 'Geprek' },
+                              { value: 'Kasir', label: 'Kasir' },
+                              { value: 'Helper', label: 'Helper' },
+                            ]}
+                            size="sm"
+                          />
                         </div>
 
                         <div>
                           <label className="text-[10px] font-bold text-slate-500 block mb-0.5">Status Kelulusan</label>
-                          <select
+                          <HaraSelect
                             value={tr.status_ojt}
-                            onChange={(e) => handleUpdateTraineeField(idx, 'status_ojt', e.target.value)}
-                            className="w-full text-xs font-bold border border-slate-300 rounded-lg p-1.5"
-                          >
-                            <option value="Lulus / Mandiri">Lulus / Mandiri</option>
-                            <option value="Sedang Berjalan">Sedang Berjalan</option>
-                            <option value="Perlu Pendampingan Lanjut">Perlu Pendampingan Lanjut</option>
-                          </select>
+                            onChange={(val) => handleUpdateTraineeField(idx, 'status_ojt', val)}
+                            options={[
+                              { value: 'Lulus / Mandiri', label: 'Lulus / Mandiri' },
+                              { value: 'Sedang Berjalan', label: 'Sedang Berjalan' },
+                              { value: 'Perlu Pendampingan Lanjut', label: 'Perlu Pendampingan Lanjut' },
+                            ]}
+                            size="sm"
+                          />
                         </div>
                       </div>
 

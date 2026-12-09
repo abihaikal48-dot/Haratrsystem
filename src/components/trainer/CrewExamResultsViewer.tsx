@@ -21,6 +21,7 @@ import {
   ProfilKarakterEvaluasi
 } from '../../data/bankSoalMingguan';
 import { ChickenIcon, CashierIcon, ChiliIcon, BroomCleanIcon } from '../ui/Icons';
+import { HaraSelect } from '../ui/HaraSelect';
 
 interface CrewExamResultsViewerProps {
   selectedOutletCode?: string;
@@ -403,55 +404,68 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
       <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {/* Filter Outlet */}
-          <select
-            value={filterOutlet}
-            onChange={(e) => setFilterOutlet(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#8B1418]"
-          >
-            <option value="ALL">Semua Outlet</option>
-            {outlets.map((o) => (
-              <option key={o.id} value={o.kode_outlet}>
-                {o.kode_outlet} — {o.nama_outlet}
-              </option>
-            ))}
-          </select>
+          <div className="min-w-[180px]">
+            <HaraSelect
+              value={filterOutlet}
+              onChange={(val) => setFilterOutlet(val || 'ALL')}
+              options={[
+                { value: 'ALL', label: 'Semua Outlet' },
+                ...outlets.map((o) => ({
+                  value: o.kode_outlet,
+                  label: `${o.kode_outlet} — ${o.nama_outlet}`,
+                })),
+              ]}
+              searchable
+              searchPlaceholder="Cari outlet..."
+              size="sm"
+            />
+          </div>
 
           {/* Filter Divisi */}
-          <select
-            value={filterDivision}
-            onChange={(e) => setFilterDivision(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#8B1418]"
-          >
-            <option value="ALL">Semua Stasiun</option>
-            <option value="Kitchen">Kitchen & Fryer</option>
-            <option value="Kasir">Kasir & POS ESB</option>
-            <option value="Geprek">Geprek & Sambal</option>
-            <option value="Helper">Helper & Bahan</option>
-          </select>
+          <div className="min-w-[165px]">
+            <HaraSelect
+              value={filterDivision}
+              onChange={(val) => setFilterDivision(val || 'ALL')}
+              options={[
+                { value: 'ALL', label: 'Semua Stasiun' },
+                { value: 'Kitchen', label: 'Kitchen & Fryer' },
+                { value: 'Kasir', label: 'Kasir & POS ESB' },
+                { value: 'Geprek', label: 'Geprek & Sambal' },
+                { value: 'Helper', label: 'Helper & Bahan' },
+              ]}
+              size="sm"
+            />
+          </div>
 
           {/* Filter Minggu */}
-          <select
-            value={filterWeek}
-            onChange={(e) => setFilterWeek(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#8B1418]"
-          >
-            <option value="ALL">Semua Minggu</option>
-            <option value="MINGGU_1">Minggu 1 (Fondasi & Psikologi)</option>
-            <option value="MINGGU_2">Minggu 2 (SOP Teknis & POS ESB)</option>
-            <option value="MINGGU_3">Minggu 3 (HOTS & Kasus)</option>
-            <option value="MINGGU_4">Minggu 4 (Gate 4 Solo Shift)</option>
-          </select>
+          <div className="min-w-[195px]">
+            <HaraSelect
+              value={filterWeek}
+              onChange={(val) => setFilterWeek(val || 'ALL')}
+              options={[
+                { value: 'ALL', label: 'Semua Minggu' },
+                { value: 'MINGGU_1', label: 'Minggu 1 (Fondasi & Psikologi)' },
+                { value: 'MINGGU_2', label: 'Minggu 2 (SOP Teknis & POS ESB)' },
+                { value: 'MINGGU_3', label: 'Minggu 3 (HOTS & Kasus)' },
+                { value: 'MINGGU_4', label: 'Minggu 4 (Gate 4 Solo Shift)' },
+              ]}
+              size="sm"
+            />
+          </div>
 
           {/* Filter Status */}
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#8B1418]"
-          >
-            <option value="ALL">Semua Status</option>
-            <option value="LULUS">Lulus Kompeten</option>
-            <option value="REMEDIAL">Remedial Terbimbing</option>
-          </select>
+          <div className="min-w-[160px]">
+            <HaraSelect
+              value={filterStatus}
+              onChange={(val) => setFilterStatus(val || 'ALL')}
+              options={[
+                { value: 'ALL', label: 'Semua Status' },
+                { value: 'LULUS', label: 'Lulus Kompeten' },
+                { value: 'REMEDIAL', label: 'Remedial Terbimbing' },
+              ]}
+              size="sm"
+            />
+          </div>
         </div>
 
         {/* Search Kru */}
@@ -698,18 +712,19 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Pilih Paket yang Dikunci:
                   </label>
-                  <select
+                  <HaraSelect
                     value={configDraft.paket_terkunci || 'MINGGU_2'}
-                    onChange={(e) =>
-                      setConfigDraft({ ...configDraft, paket_terkunci: e.target.value as ExamWeek })
+                    onChange={(val) =>
+                      setConfigDraft({ ...configDraft, paket_terkunci: val as ExamWeek })
                     }
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800"
-                  >
-                    <option value="MINGGU_1">Minggu 1: Fondasi Visi Misi & Karakteristik Psikologis</option>
-                    <option value="MINGGU_2">Minggu 2: SOP Teknis Stasiun & SOP/FAT/44 POS ESB</option>
-                    <option value="MINGGU_3">Minggu 3: HOTS & Analisis Kasus Kritis</option>
-                    <option value="MINGGU_4">Minggu 4: Sertifikasi Komprehensif Gate 4 Solo Shift</option>
-                  </select>
+                    options={[
+                      { value: 'MINGGU_1', label: 'Minggu 1: Fondasi Visi Misi & Karakteristik Psikologis' },
+                      { value: 'MINGGU_2', label: 'Minggu 2: SOP Teknis Stasiun & SOP/FAT/44 POS ESB' },
+                      { value: 'MINGGU_3', label: 'Minggu 3: HOTS & Analisis Kasus Kritis' },
+                      { value: 'MINGGU_4', label: 'Minggu 4: Sertifikasi Komprehensif Gate 4 Solo Shift' },
+                    ]}
+                    size="sm"
+                  />
                 </div>
               )}
 

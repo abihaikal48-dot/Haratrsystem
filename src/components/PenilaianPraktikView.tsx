@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { db } from '../lib/storage';
 import { Kru, PenilaianPraktik, Division } from '../types';
+import { HaraSelect } from './ui/HaraSelect';
 
 interface PenilaianPraktikViewProps {
   selectedOutletCode: string;
@@ -460,17 +461,17 @@ export const PenilaianPraktikView: React.FC<PenilaianPraktikViewProps> = ({ sele
                   Pilih Kru Operasional ({selectedDivisi})
                 </label>
                 {filteredKruList.length > 0 ? (
-                  <select
+                  <HaraSelect
                     value={selectedKruId}
-                    onChange={(e) => setSelectedKruId(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-[#96171B]"
-                  >
-                    {filteredKruList.map((kru) => (
-                      <option key={kru.id} value={kru.id}>
-                        {kru.nama_kru} ({kru.kode_outlet} • Level: {kru.level_kompetensi || 'Trainee'})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setSelectedKruId(val)}
+                    options={filteredKruList.map((kru) => ({
+                      value: kru.id,
+                      label: `${kru.nama_kru} (${kru.kode_outlet} • Level: ${kru.level_kompetensi || 'Trainee'})`,
+                    }))}
+                    searchable
+                    searchPlaceholder="Cari kru..."
+                    size="sm"
+                  />
                 ) : (
                   <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-medium">
                     Tidak ada kru aktif divisi {selectedDivisi} pada outlet ini.

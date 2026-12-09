@@ -54,6 +54,8 @@ const STORAGE_KEYS = {
   RAPID_AUDITS: 'hara_pd_rapid_audits_v1',
   PENUGASAN_TRAINER: 'hara_pd_penugasan_trainer_v2',
   TRAINEE_OUTLET: 'hara_pd_trainee_outlet_v2',
+  UJI_LISAN_V2: 'hara_pd_uji_lisan_v2',
+  PRAKTIK_OJT_V2: 'hara_pd_praktik_ojt_v2',
   LAPORAN_TRAINER: 'hara_pd_laporan_trainer_v2',
   ONBOARDING_PROGRESS: 'hara_trainer_onboarding_progress_v1',
   ONBOARDING_BATCHES: 'hara_pd_onboarding_batches_v1',
@@ -3781,6 +3783,20 @@ class StorageDatabase {
   }
 
   private recentLocalMutations: Map<string, number> = new Map();
+  private recentLocalRecords: Map<string, Map<string, { item: any; ts: number }>> = new Map();
+  private recentDeletedIds: Map<string, Map<string, number>> = new Map();
+
+  private normalizeTableKey(tableName: string): string {
+    const clean = String(tableName || '').toLowerCase().replace(/^sync_/, '');
+    if (
+      clean === 'penilaian_praktik_onboarding_produk' ||
+      clean === 'penilaian_onboarding_rnd' ||
+      clean === 'penilaian_onboarding_tc'
+    ) {
+      return 'penilaian_praktik_onboarding_produk';
+    }
+    return clean;
+  }
 
   public markTableMutated(tableName: string): void {
     const now = Date.now();
@@ -3798,7 +3814,84 @@ class StorageDatabase {
     }
   }
 
-  public isTableRecentlyMutated(tableName: string, windowMs: number = 4500): boolean {
+  public trackRecentLocalRecord(tableName: string, item: any): void {
+    if (!item || !item.id) return;
+    const key = this.normalizeTableKey(tableName);
+    const id = String(item.id);
+    const now = Date.now();
+    if (!this.recentLocalRecords.has(key)) {
+      this.recentLocalRecords.set(key, new Map());
+    }
+    this.recentLocalRecords.get(key)!.set(id, { item, ts: now });
+    this.recentDeletedIds.get(key)?.delete(id);
+  }
+
+  public trackRecentLocalDelete(tableName: string, id: string): void {
+    if (!id) return;
+    const key = this.normalizeTableKey(tableName);
+    const cleanId = String(id);
+    if (!this.recentDeletedIds.has(key)) {
+      this.recentDeletedIds.set(key, new Map());
+    }
+    this.recentDeletedIds.get(key)!.set(cleanId, Date.now());
+    this.recentLocalRecords.get(key)?.delete(cleanId);
+  }
+
+  /**
+   * Melindungi rekaman yang baru saja disimpan / dihapus secara lokal (dalam 90 detik terakhir)
+   * agar tidak terhapus oleh snapshot remote/realtime yang tertinggal saat sinkronisasi masih berjalan.
+   */
+  public mergeWithRecentLocalProtection<T extends { id?: string }>(
+    tableName: string,
+    incomingList: T[],
+    windowMs: number = 90000
+  ): T[] {
+    if (!Array.isArray(incomingList)) return [];
+    const key = this.normalizeTableKey(tableName);
+    const now = Date.now();
+
+    const deletedMap = this.recentDeletedIds.get(key);
+    const activeDeleted = new Set<string>();
+    if (deletedMap) {
+      deletedMap.forEach((ts, id) => {
+        if (now - ts < windowMs) {
+          activeDeleted.add(id);
+        } else {
+          deletedMap.delete(id);
+        }
+      });
+    }
+
+    const filteredIncoming =
+      activeDeleted.size > 0
+        ? incomingList.filter((item) => !item?.id || !activeDeleted.has(String(item.id)))
+        : [...incomingList];
+
+    const pendingMap = this.recentLocalRecords.get(key);
+    if (!pendingMap || pendingMap.size === 0) {
+      return filteredIncoming;
+    }
+
+    const incomingIds = new Set(
+      filteredIncoming.map((item) => (item?.id ? String(item.id) : '')).filter(Boolean)
+    );
+    const toPrepend: T[] = [];
+
+    pendingMap.forEach((entry, id) => {
+      if (now - entry.ts >= windowMs) {
+        pendingMap.delete(id);
+        return;
+      }
+      if (!incomingIds.has(id)) {
+        toPrepend.push(entry.item as T);
+      }
+    });
+
+    if (toPrepend.length === 0) return filteredIncoming;
+    return [...toPrepend, ...filteredIncoming];
+  }
+
+  public isTableRecentlyMutated(tableName: string, windowMs: number = 12000): boolean {
     const clean = String(tableName || '').toLowerCase();
     const ts1 = this.recentLocalMutations.get(clean) || 0;
     const ts2 = this.recentLocalMutations.get(this.mapKey(clean)) || 0;
@@ -4471,6 +4564,8 @@ class StorageDatabase {
         penilaian_lisan: this.getTable('penilaian_lisan'),
         penugasan_trainer: this.getTable('penugasan_trainer'),
         trainee_outlet: this.getTable('trainee_outlet'),
+        uji_lisan_v2: this.getTable('uji_lisan_v2'),
+        praktik_ojt_v2: this.getTable('praktik_ojt_v2'),
         laporan_trainer: this.getTable('laporan_trainer'),
         app_users: this.getTable('app_users'),
         settings: this.getTable('settings'),
@@ -4490,7 +4585,7 @@ class StorageDatabase {
         'outlets', 'kru', 'tna', 'rencana_training', 'observasi_lapangan',
         'coaching_log', 'gap_analysis', 'kartu_keluhan', 'talent_tracker',
         'bank_sop', 'bank_soal', 'penilaian_teori', 'penilaian_praktik',
-        'penilaian_lisan', 'penugasan_trainer', 'trainee_outlet', 'laporan_trainer', 'app_users', 'settings'
+        'penilaian_lisan', 'penugasan_trainer', 'trainee_outlet', 'uji_lisan_v2', 'praktik_ojt_v2', 'laporan_trainer', 'app_users', 'settings'
       ];
 
       const stats: Record<string, number> = {};
@@ -4553,7 +4648,7 @@ class StorageDatabase {
       'outlets', 'kru', 'tna', 'rencana_training', 'observasi_lapangan',
       'coaching_log', 'gap_analysis', 'kartu_keluhan', 'talent_tracker',
       'bank_sop', 'bank_soal', 'penilaian_teori', 'penilaian_praktik',
-      'penilaian_lisan', 'penugasan_trainer', 'trainee_outlet', 'laporan_trainer', 'app_users', 'settings', 'logs'
+      'penilaian_lisan', 'penugasan_trainer', 'trainee_outlet', 'uji_lisan_v2', 'praktik_ojt_v2', 'laporan_trainer', 'app_users', 'settings', 'logs'
     ];
 
     const tableCounts: Record<string, number> = {};
@@ -4665,6 +4760,10 @@ class StorageDatabase {
       case 'trainee_outlet':
       case 'trainee':
         return STORAGE_KEYS.TRAINEE_OUTLET;
+      case 'uji_lisan_v2':
+        return STORAGE_KEYS.UJI_LISAN_V2;
+      case 'praktik_ojt_v2':
+        return STORAGE_KEYS.PRAKTIK_OJT_V2;
       case 'laporan_trainer':
       case 'laporan_outlet':
         return STORAGE_KEYS.LAPORAN_TRAINER;
@@ -5010,6 +5109,7 @@ class StorageDatabase {
 
   public savePenilaianPraktikProduk(item: PenilaianPraktikOnboardingProduk): void {
     this.markTableMutated('penilaian_praktik_onboarding_produk');
+    this.trackRecentLocalRecord('penilaian_praktik_onboarding_produk', item);
     const list = this.getPenilaianPraktikProduk();
     const idx = list.findIndex(p => p.id === item.id);
     let updated: PenilaianPraktikOnboardingProduk[];
@@ -5024,12 +5124,12 @@ class StorageDatabase {
     this.set(STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK, updated);
     this.set(STORAGE_KEYS.PENILAIAN_ONBOARDING_RND, updated);
 
-    // Supabase auto-sync
+    // Supabase auto-sync (immediate structured row + coalesced app_store snapshot)
     import('./supabase').then(({ syncRecordToSupabase }) => {
       syncRecordToSupabase('penilaian_praktik_onboarding_produk', item).catch(() => {});
     }).catch(() => {});
 
-    // Server Proxy auto-sync
+    // Server Proxy auto-sync (serialized FIFO queue)
     import('./serverSync').then(({ pushToServer }) => {
       pushToServer('penilaian_praktik_onboarding_produk', item, 'UPSERT').catch(() => {});
     }).catch(() => {});
@@ -5061,8 +5161,46 @@ class StorageDatabase {
     }
   }
 
+  public savePenilaianPraktikProdukBatch(items: PenilaianPraktikOnboardingProduk[]): void {
+    if (!Array.isArray(items) || items.length === 0) return;
+    this.markTableMutated('penilaian_praktik_onboarding_produk');
+    const list = this.getPenilaianPraktikProduk();
+    const map = new Map<string, PenilaianPraktikOnboardingProduk>();
+    items.forEach((it) => {
+      if (it && it.id) {
+        this.trackRecentLocalRecord('penilaian_praktik_onboarding_produk', it);
+        map.set(it.id, it);
+      }
+    });
+    const remaining = list.filter((existing) => existing?.id && !map.has(existing.id));
+    const updated = [...items, ...remaining];
+
+    this.set(STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK, updated);
+    this.set(STORAGE_KEYS.PENILAIAN_ONBOARDING_RND, updated);
+    this.addLog(
+      'TAMBAH',
+      'Penilaian Praktik Produk SOP',
+      `Simpan serentak ${items.length} evaluasi praktik produk (${items.map((i) => i.nama_kru).slice(0, 4).join(', ')}${items.length > 4 ? ', dll.' : ''})`
+    );
+
+    import('./supabase').then(({ syncTableToSupabase }) => {
+      syncTableToSupabase('penilaian_praktik_onboarding_produk', updated).catch(() => {});
+    }).catch(() => {});
+
+    import('./serverSync').then(({ pushToServer }) => {
+      pushToServer('penilaian_praktik_onboarding_produk', items, 'UPSERT').catch(() => {});
+    }).catch(() => {});
+
+    import('./googleSheetSync').then(({ syncPenilaianToGoogleSheets }) => {
+      items.forEach((it) => {
+        syncPenilaianToGoogleSheets(it).catch(() => {});
+      });
+    }).catch(() => {});
+  }
+
   public deletePenilaianPraktikProduk(id: string): void {
     this.markTableMutated('penilaian_praktik_onboarding_produk');
+    this.trackRecentLocalDelete('penilaian_praktik_onboarding_produk', id);
     const list = this.getPenilaianPraktikProduk();
     const target = list.find(p => p.id === id);
     const updated = list.filter(p => p.id !== id);
@@ -5084,6 +5222,7 @@ class StorageDatabase {
   public deletePenilaianPraktikProdukBulk(ids: string[]): void {
     if (!ids || ids.length === 0) return;
     this.markTableMutated('penilaian_praktik_onboarding_produk');
+    ids.forEach((id) => this.trackRecentLocalDelete('penilaian_praktik_onboarding_produk', id));
     const list = this.getPenilaianPraktikProduk();
     const idSet = new Set(ids);
     const updated = list.filter(p => !idSet.has(p.id));
@@ -5451,6 +5590,8 @@ class StorageDatabase {
       penilaian_lisan: 'Penilaian Lisan',
       penugasan_trainer: 'Penugasan Trainer',
       trainee_outlet: 'Trainee Outlet Khusus',
+      uji_lisan_v2: 'Uji Lisan SOP v2 (15/38 Topik)',
+      praktik_ojt_v2: 'Formulir Praktik OJT v2 (97 Item)',
       laporan_trainer: 'Laporan Trainer Outlet',
       onboarding_progress: 'Kurikulum & Onboarding Kru',
       ojt_monitoring: 'Monitoring Kru Training OJT 30 Hari',

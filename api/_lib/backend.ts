@@ -186,32 +186,54 @@ function getStorePaths() {
   return { dataDir, storeFile };
 }
 
+let storeHydratedFromDisk = false;
+let storeMutationChain: Promise<any> = Promise.resolve();
+
+function runSerializedStoreOp<T>(fn: () => Promise<T>): Promise<T> {
+  const next = storeMutationChain.then(fn, fn);
+  storeMutationChain = next.then(() => undefined, () => undefined);
+  return next;
+}
+
 export function readServerStore(): Record<string, any> {
+  if (storeHydratedFromDisk && inMemoryFallbackStore && typeof inMemoryFallbackStore === 'object') {
+    return inMemoryFallbackStore;
+  }
   try {
     const { storeFile } = getStorePaths();
     if (fs.existsSync(storeFile)) {
       const parsed = JSON.parse(fs.readFileSync(storeFile, 'utf-8'));
       if (parsed && typeof parsed === 'object') {
         inMemoryFallbackStore = parsed;
-        return parsed;
+        storeHydratedFromDisk = true;
+        return inMemoryFallbackStore;
       }
     }
   } catch {
     // Fallback cleanly on read-only FS
   }
+  storeHydratedFromDisk = true;
   return inMemoryFallbackStore;
 }
 
 export function writeServerStore(data: Record<string, any>): void {
   inMemoryFallbackStore = data;
+  storeHydratedFromDisk = true;
   try {
     const { dataDir, storeFile } = getStorePaths();
     if (!fs.existsSync(dataDir)) {
       fs.mkdirSync(dataDir, { recursive: true });
     }
-    fs.writeFileSync(storeFile, JSON.stringify(data, null, 2), 'utf-8');
+    const tmpFile = `${storeFile}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), 'utf-8');
+    fs.renameSync(tmpFile, storeFile);
   } catch {
-    // Ignore FS write error on read-only serverless runtime
+    try {
+      const { storeFile } = getStorePaths();
+      fs.writeFileSync(storeFile, JSON.stringify(data, null, 2), 'utf-8');
+    } catch {
+      // Ignore FS write error on read-only serverless runtime
+    }
   }
 }
 
@@ -872,6 +894,8 @@ export const ALL_MANAGED_TABLES = [
   'jadwal_kunjungan',
   'rapid_audits',
   'trainee_outlet',
+  'uji_lisan_v2',
+  'praktik_ojt_v2',
   'laporan_trainer',
   'official_audits',
   'official_rapor_kru',
@@ -2260,17 +2284,38 @@ export async function handleDbInit(req: any, res: any) {
         }
       } catch {}
 
-      // Only fall back to structured SQL tables if app_store had no snapshot for that table
+      // Selalu rekonsiliasi tabel SQL terstruktur (gabungkan berdasarkan ID agar tidak ada baris SQL yang hilang akibat snapshot app_store lama)
       for (const table of ALL_MANAGED_TABLES) {
         if (table === 'settings' || table === 'app_users' || !STRUCTURED_SQL_TABLES.has(table)) continue;
-        if (freshestMap.has(table)) continue;
         try {
           const { data, error } = await supabase.from(table).select('*').limit(1000);
           if (!error && Array.isArray(data) && data.length > 0) {
             supabaseReadOk = true;
-            store[table] = data.map((r: any) =>
+            const sqlRows = data.map((r: any) =>
               r?.raw_data && typeof r.raw_data === 'object' ? { ...r.raw_data, ...r } : r
             );
+            const existingSnapshot = Array.isArray(store[table]) ? store[table] : [];
+            if (existingSnapshot.length === 0) {
+              store[table] = sqlRows;
+            } else {
+              const mergedMap = new Map<string, any>();
+              existingSnapshot.forEach((item: any) => {
+                if (item?.id) mergedMap.set(String(item.id), item);
+              });
+              sqlRows.forEach((sqlItem: any) => {
+                if (!sqlItem?.id) return;
+                const idKey = String(sqlItem.id);
+                const prev = mergedMap.get(idKey);
+                if (!prev) {
+                  mergedMap.set(idKey, sqlItem);
+                } else {
+                  mergedMap.set(idKey, { ...sqlItem, ...prev });
+                }
+              });
+              store[table] = Array.from(mergedMap.values()).sort((a, b) =>
+                String(b.created_at || b.tanggal || '').localeCompare(String(a.created_at || a.tanggal || ''))
+              );
+            }
           }
         } catch {}
       }
@@ -2516,120 +2561,134 @@ export async function handleDbSync(req: any, res: any) {
       return sendJson(res, 400, { success: false, message: 'Nama tabel wajib diisi.' });
     }
 
-    const supabase = getServerSupabase();
-    const currentStore = readServerStore();
+    const result = await runSerializedStoreOp(async () => {
+      const supabase = getServerSupabase();
+      const currentStore = readServerStore();
 
-    if (!Array.isArray(currentStore[table])) {
-      currentStore[table] = [];
-    }
+      if (!Array.isArray(currentStore[table])) {
+        currentStore[table] = [];
+      }
 
-    const incomingRecords: any[] = records || (record ? [record] : []);
-    const webhookUrl =
-      process.env.GOOGLE_SHEETS_WEBHOOK_URL ||
-      currentStore._google_sheet_webhook ||
-      currentStore.settings?.[0]?.google_sheets_webhook_url ||
-      DEFAULT_GOOGLE_SHEETS_WEBHOOK;
+      const incomingRecords: any[] = Array.isArray(records)
+        ? records
+        : record
+        ? [record]
+        : [];
+      const webhookUrl =
+        process.env.GOOGLE_SHEETS_WEBHOOK_URL ||
+        currentStore._google_sheet_webhook ||
+        currentStore.settings?.[0]?.google_sheets_webhook_url ||
+        DEFAULT_GOOGLE_SHEETS_WEBHOOK;
 
-    if (action === 'DELETE') {
-      const idsToDelete = new Set(incomingRecords.map((r: any) => r.id).filter(Boolean));
-      currentStore[table] = currentStore[table].filter((r: any) => !idsToDelete.has(r.id));
+      let idsToDelete = new Set<string>();
 
-      if (supabase) {
-        if (STRUCTURED_SQL_TABLES.has(table)) {
-          for (const id of idsToDelete) {
-            try {
-              await supabase.from(table).delete().eq('id', id);
-            } catch {}
+      if (action === 'DELETE') {
+        idsToDelete = new Set(incomingRecords.map((r: any) => r?.id).filter(Boolean));
+        currentStore[table] = currentStore[table].filter((r: any) => !idsToDelete.has(r?.id));
+      } else if (action === 'REPLACE' && table !== 'penilaian_praktik_onboarding_produk') {
+        const replacementList = Array.isArray(records) ? records : incomingRecords;
+        currentStore[table] =
+          table === 'app_users'
+            ? replacementList.map((u: any) => stripUserSecrets(u))
+            : replacementList;
+      } else {
+        for (const inc of incomingRecords) {
+          if (!inc) continue;
+          const keyId =
+            inc.id ||
+            (table === 'settings'
+              ? 'settings-1'
+              : table === 'exam_config'
+              ? 'exam-config-1'
+              : null);
+          if (!keyId) continue;
+          const idx = currentStore[table].findIndex(
+            (r: any) =>
+              (r?.id ||
+                (table === 'settings'
+                  ? 'settings-1'
+                  : table === 'exam_config'
+                  ? 'exam-config-1'
+                  : null)) === keyId
+          );
+          if (idx >= 0) {
+            currentStore[table][idx] = { ...currentStore[table][idx], ...inc, id: keyId };
+          } else {
+            currentStore[table].unshift({ ...inc, id: keyId });
           }
         }
-        try {
-          const nowIso = new Date().toISOString();
-          await supabase.from('app_store').upsert(
-            { key: table, value: currentStore[table], updated_at: nowIso },
-            { onConflict: 'key' }
-          );
-        } catch {}
       }
 
-      if (WEBHOOK_RELAY_TABLES.has(table) && incomingRecords.length > 0) {
-        relayToGoogleSheetsWebhook(table, incomingRecords, webhookUrl, 'DELETE_RECORD').catch(() => {});
+      if (table === 'settings' && currentStore.settings?.[0]?.google_sheets_webhook_url) {
+        currentStore._google_sheet_webhook = String(
+          currentStore.settings[0].google_sheets_webhook_url
+        ).trim();
       }
-    } else if (action === 'REPLACE') {
-      const replacementList = Array.isArray(records) ? records : incomingRecords;
-      currentStore[table] =
+
+      // Persist atomically to local store BEFORE async cloud network calls so concurrent reads see it immediately
+      bumpStoreRevision(table);
+      writeServerStore(currentStore);
+
+      const snapshotToPersist =
         table === 'app_users'
-          ? replacementList.map((u: any) => stripUserSecrets(u))
-          : replacementList;
-
-      if (table === 'settings' && currentStore.settings?.[0]?.google_sheets_webhook_url) {
-        currentStore._google_sheet_webhook = String(currentStore.settings[0].google_sheets_webhook_url).trim();
-      }
+          ? currentStore[table].map((u: any) => stripUserSecrets(u))
+          : [...currentStore[table]];
 
       if (supabase) {
         const nowIso = new Date().toISOString();
-        try {
-          await supabase.from('app_store').upsert(
-            { key: table, value: currentStore[table], updated_at: nowIso },
-            { onConflict: 'key' }
-          );
-        } catch {}
+        const upsertBothKeys = async () => {
+          try {
+            await supabase.from('app_store').upsert(
+              [
+                { key: table, value: snapshotToPersist, updated_at: nowIso },
+                { key: `sync_${table}`, value: snapshotToPersist, updated_at: nowIso },
+              ],
+              { onConflict: 'key' }
+            );
+          } catch {}
+        };
 
-        if (table !== 'app_users' && STRUCTURED_SQL_TABLES.has(table) && currentStore[table].length > 0) {
-          await upsertStructuredRows(supabase, table, currentStore[table]).catch(() => {});
-        }
-      }
-    } else {
-      for (const inc of incomingRecords) {
-        if (!inc) continue;
-        const keyId = inc.id || (table === 'settings' ? 'settings-1' : table === 'exam_config' ? 'exam-config-1' : null);
-        if (!keyId) continue;
-        const idx = currentStore[table].findIndex(
-          (r: any) => (r.id || (table === 'settings' ? 'settings-1' : table === 'exam_config' ? 'exam-config-1' : null)) === keyId
-        );
-        if (idx >= 0) {
-          currentStore[table][idx] = { ...currentStore[table][idx], ...inc, id: keyId };
+        if (action === 'DELETE') {
+          if (STRUCTURED_SQL_TABLES.has(table)) {
+            for (const id of idsToDelete) {
+              try {
+                await supabase.from(table).delete().eq('id', id);
+              } catch {}
+            }
+          }
+          await upsertBothKeys();
+        } else if (action === 'REPLACE' && table !== 'penilaian_praktik_onboarding_produk') {
+          await upsertBothKeys();
+          if (table !== 'app_users' && STRUCTURED_SQL_TABLES.has(table) && snapshotToPersist.length > 0) {
+            await upsertStructuredRows(supabase, table, snapshotToPersist).catch(() => {});
+          }
         } else {
-          currentStore[table].unshift({ ...inc, id: keyId });
-        }
-      }
-
-      if (table === 'settings' && currentStore.settings?.[0]?.google_sheets_webhook_url) {
-        currentStore._google_sheet_webhook = String(currentStore.settings[0].google_sheets_webhook_url).trim();
-      }
-
-      if (supabase) {
-        const nowIso = new Date().toISOString();
-        const storePayload =
-          table === 'app_users'
-            ? currentStore[table].map((u: any) => stripUserSecrets(u))
-            : currentStore[table];
-
-        try {
-          await supabase.from('app_store').upsert(
-            { key: table, value: storePayload, updated_at: nowIso },
-            { onConflict: 'key' }
-          );
-        } catch {}
-
-        if (table === 'app_users') {
-          // Account credentials are managed strictly via /api/auth/users & /api/auth/change-password
-          // to guarantee generic client sync never overwrites password_hash in public.app_users.
-        } else if (STRUCTURED_SQL_TABLES.has(table)) {
-          await upsertStructuredRows(supabase, table, incomingRecords).catch(() => {});
+          await upsertBothKeys();
+          if (table !== 'app_users' && STRUCTURED_SQL_TABLES.has(table)) {
+            await upsertStructuredRows(supabase, table, incomingRecords).catch(() => {});
+          }
         }
       }
 
       if (WEBHOOK_RELAY_TABLES.has(table) && incomingRecords.length > 0) {
-        relayToGoogleSheetsWebhook(table, incomingRecords, webhookUrl, 'UPSERT_RECORD').catch(() => {});
+        relayToGoogleSheetsWebhook(
+          table,
+          incomingRecords,
+          webhookUrl,
+          action === 'DELETE' ? 'DELETE_RECORD' : 'UPSERT_RECORD'
+        ).catch(() => {});
       }
-    }
-    bumpStoreRevision(table);
 
-    writeServerStore(currentStore);
+      return {
+        count: currentStore[table].length,
+        structuredSqlTable: STRUCTURED_SQL_TABLES.has(table),
+      };
+    });
+
     return sendJson(res, 200, {
       success: true,
-      count: currentStore[table].length,
-      structuredSqlTable: STRUCTURED_SQL_TABLES.has(table),
+      count: result.count,
+      structuredSqlTable: result.structuredSqlTable,
       timestamp: new Date().toISOString(),
     });
   } catch (err: any) {

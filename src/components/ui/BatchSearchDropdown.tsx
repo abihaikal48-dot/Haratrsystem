@@ -204,7 +204,7 @@ export const BatchSearchDropdown: React.FC<BatchSearchDropdownProps> = ({
                     if (e.key === 'Escape') setIsOpen(false);
                   }}
                   placeholder="Cari nama batch, tanggal, atau nama peserta..."
-                  className="w-full pl-8 pr-7 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B]"
+                  className="w-full pl-8 pr-7 py-2 rounded-xl border border-slate-200 bg-white text-base sm:text-xs font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B]"
                 />
                 {searchQuery && (
                   <button
@@ -358,7 +358,6 @@ export const BatchSearchDropdown: React.FC<BatchSearchDropdownProps> = ({
             if (next) {
               requestAnimationFrame(() => {
                 updateMenuPosition();
-                setTimeout(() => searchInputRef.current?.focus(), 30);
               });
             }
             return next;

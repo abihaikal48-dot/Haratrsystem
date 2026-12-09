@@ -11,6 +11,7 @@ import {
   MonitoringModuleGroup
 } from '../../lib/officialHaraTrainingCurriculum';
 import { ChickenIcon, CashierIcon, ChiliIcon, BroomCleanIcon } from '../ui/Icons';
+import { HaraSelect } from '../ui/HaraSelect';
 
 interface OfficialHaraMonitoringMatrixProps {
   monitoringList: OJTCrewMonitoringRecord[];
@@ -144,28 +145,37 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={filterOutlet}
-            onChange={e => setFilterOutlet(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold"
-          >
-            <option value="ALL">Semua Outlet</option>
-            {outlets.map((o, idx) => (
-              <option key={`${o.kode_outlet}-${o.id || idx}`} value={o.kode_outlet}>{o.kode_outlet} — {o.nama_outlet}</option>
-            ))}
-          </select>
+          <div className="min-w-[180px]">
+            <HaraSelect
+              value={filterOutlet}
+              onChange={(val) => setFilterOutlet(val || 'ALL')}
+              options={[
+                { value: 'ALL', label: 'Semua Outlet' },
+                ...outlets.map((o) => ({
+                  value: o.kode_outlet,
+                  label: `${o.kode_outlet} — ${o.nama_outlet}`,
+                })),
+              ]}
+              searchable
+              searchPlaceholder="Cari outlet..."
+              size="sm"
+            />
+          </div>
 
-          <select
-            value={filterDivisi}
-            onChange={e => setFilterDivisi(e.target.value as any)}
-            className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold"
-          >
-            <option value="ALL">Semua Divisi ({monitoringList.length})</option>
-            <option value="Kitchen">Kitchen</option>
-            <option value="Kasir">Kasir</option>
-            <option value="Geprek">Geprek</option>
-            <option value="Helper">Helper</option>
-          </select>
+          <div className="min-w-[165px]">
+            <HaraSelect
+              value={filterDivisi}
+              onChange={(val) => setFilterDivisi((val as any) || 'ALL')}
+              options={[
+                { value: 'ALL', label: `Semua Divisi (${monitoringList.length})` },
+                { value: 'Kitchen', label: 'Kitchen' },
+                { value: 'Kasir', label: 'Kasir' },
+                { value: 'Geprek', label: 'Geprek' },
+                { value: 'Helper', label: 'Helper' },
+              ]}
+              size="sm"
+            />
+          </div>
 
           <button
             onClick={() => setIsAddCrewOpen(true)}
@@ -493,29 +503,32 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="font-semibold text-slate-700 block mb-1">Divisi Stasiun:</label>
-                  <select
+                  <HaraSelect
                     value={newCrewData.divisi}
-                    onChange={e => setNewCrewData({ ...newCrewData, divisi: e.target.value as Division })}
-                    className="w-full p-2.5 border border-slate-200 rounded-xl text-xs bg-slate-50"
-                  >
-                    <option value="Kitchen">Kitchen</option>
-                    <option value="Kasir">Kasir</option>
-                    <option value="Geprek">Geprek</option>
-                    <option value="Helper">Helper</option>
-                  </select>
+                    onChange={(val) => setNewCrewData({ ...newCrewData, divisi: val as Division })}
+                    options={[
+                      { value: 'Kitchen', label: 'Kitchen' },
+                      { value: 'Kasir', label: 'Kasir' },
+                      { value: 'Geprek', label: 'Geprek' },
+                      { value: 'Helper', label: 'Helper' },
+                    ]}
+                    size="sm"
+                  />
                 </div>
 
                 <div>
                   <label className="font-semibold text-slate-700 block mb-1">Outlet Penempatan:</label>
-                  <select
+                  <HaraSelect
                     value={newCrewData.kode_outlet}
-                    onChange={e => setNewCrewData({ ...newCrewData, kode_outlet: e.target.value })}
-                    className="w-full p-2.5 border border-slate-200 rounded-xl text-xs bg-slate-50"
-                  >
-                    {outlets.map((o, idx) => (
-                      <option key={`${o.kode_outlet}-${o.id || idx}`} value={o.kode_outlet}>{o.kode_outlet}</option>
-                    ))}
-                  </select>
+                    onChange={(val) => setNewCrewData({ ...newCrewData, kode_outlet: val })}
+                    options={outlets.map((o) => ({
+                      value: o.kode_outlet,
+                      label: `${o.kode_outlet} — ${o.nama_outlet}`,
+                    }))}
+                    searchable
+                    searchPlaceholder="Cari outlet..."
+                    size="sm"
+                  />
                 </div>
               </div>
 

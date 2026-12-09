@@ -9,6 +9,7 @@ import { PenilaianPraktikOnboardingProduk, Outlet } from '../../types';
 import { db } from '../../lib/storage';
 import { exportPenilaianPraktikProdukPDF } from '../../lib/pdfGenerator';
 import { ConfirmModal } from '../ui/ConfirmModal';
+import { HaraSelect } from '../ui/HaraSelect';
 
 interface OnboardingActivityLogViewProps {
   selectedOutletCode: string;
@@ -288,76 +289,82 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
           {/* Day Filter */}
           <div>
             <label className="block text-[10px] font-bold text-[#645D55] uppercase mb-1">Hari Pelatihan</label>
-            <select
+            <HaraSelect
               value={filterDay}
-              onChange={(e) => setFilterDay(e.target.value as any)}
-              className="w-full p-2 rounded-xl border border-[#E6E1DA] text-xs bg-white text-[#181411] font-medium"
-            >
-              <option value="Semua">Semua Hari</option>
-              <option value="Day 1">Day 1</option>
-              <option value="Day 2">Day 2</option>
-            </select>
+              onChange={(val) => setFilterDay((val as any) || 'Semua')}
+              options={[
+                { value: 'Semua', label: 'Semua Hari' },
+                { value: 'Day 1', label: 'Day 1' },
+                { value: 'Day 2', label: 'Day 2' },
+              ]}
+              size="sm"
+            />
           </div>
 
           {/* Station Filter */}
           <div>
             <label className="block text-[10px] font-bold text-[#645D55] uppercase mb-1">Stasiun</label>
-            <select
+            <HaraSelect
               value={filterStation}
-              onChange={(e) => setFilterStation(e.target.value as any)}
-              className="w-full p-2 rounded-xl border border-[#E6E1DA] text-xs bg-white text-[#181411] font-medium"
-            >
-              <option value="Semua">Semua Stasiun</option>
-              <option value="Station 1">Station 1</option>
-              <option value="Station 2">Station 2</option>
-            </select>
+              onChange={(val) => setFilterStation((val as any) || 'Semua')}
+              options={[
+                { value: 'Semua', label: 'Semua Stasiun' },
+                { value: 'Station 1', label: 'Station 1' },
+                { value: 'Station 2', label: 'Station 2' },
+              ]}
+              size="sm"
+            />
           </div>
 
           {/* Outlet Filter */}
           <div>
             <label className="block text-[10px] font-bold text-[#645D55] uppercase mb-1">Cabang Outlet</label>
-            <select
+            <HaraSelect
               value={filterOutlet}
-              onChange={(e) => setFilterOutlet(e.target.value)}
-              className="w-full p-2 rounded-xl border border-[#E6E1DA] text-xs bg-white text-[#181411] font-medium"
-            >
-              <option value="ALL">Semua Outlet</option>
-              {outlets.map((o, idx) => (
-                <option key={`${o.kode_outlet}-${o.id || idx}`} value={o.kode_outlet}>
-                  {o.kode_outlet} - {o.nama_outlet}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setFilterOutlet(val || 'ALL')}
+              options={[
+                { value: 'ALL', label: 'Semua Outlet' },
+                ...outlets.map((o) => ({
+                  value: o.kode_outlet,
+                  label: `${o.kode_outlet} - ${o.nama_outlet}`,
+                })),
+              ]}
+              searchable
+              searchPlaceholder="Cari outlet..."
+              size="sm"
+            />
           </div>
 
           {/* Status Filter */}
           <div>
             <label className="block text-[10px] font-bold text-[#645D55] uppercase mb-1">Status Kelulusan</label>
-            <select
+            <HaraSelect
               value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value as any)}
-              className="w-full p-2 rounded-xl border border-[#E6E1DA] text-xs bg-white text-[#181411] font-medium"
-            >
-              <option value="Semua">Semua Status</option>
-              <option value="Lulus">Mahir (≥85)</option>
-              <option value="Remedial">Lulus KKM (70-84)</option>
-              <option value="Gagal">Remedial (&lt;70)</option>
-            </select>
+              onChange={(val) => setFilterStatus((val as any) || 'Semua')}
+              options={[
+                { value: 'Semua', label: 'Semua Status' },
+                { value: 'Lulus', label: 'Mahir (≥85)' },
+                { value: 'Remedial', label: 'Lulus KKM (70-84)' },
+                { value: 'Gagal', label: 'Remedial (<70)' },
+              ]}
+              size="sm"
+            />
           </div>
 
           {/* Sort By */}
           <div>
             <label className="block text-[10px] font-bold text-[#645D55] uppercase mb-1">Urutkan</label>
-            <select
+            <HaraSelect
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              className="w-full p-2 rounded-xl border border-[#E6E1DA] text-xs bg-white text-[#181411] font-medium"
-            >
-              <option value="newest">Terbaru</option>
-              <option value="score_high">Skor Tertinggi</option>
-              <option value="score_low">Skor Terendah</option>
-              <option value="name">Nama Kru (A-Z)</option>
-            </select>
+              onChange={(val) => setSortBy((val as any) || 'newest')}
+              options={[
+                { value: 'newest', label: 'Terbaru' },
+                { value: 'score_high', label: 'Skor Tertinggi' },
+                { value: 'score_low', label: 'Skor Terendah' },
+                { value: 'name', label: 'Nama Kru (A-Z)' },
+              ]}
+              size="sm"
+            />
           </div>
         </div>
       </div>

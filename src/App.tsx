@@ -1,17 +1,15 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
-import { Sidebar, NavTab, ROLE_PERMISSIONS, WorkspaceMode } from './components/Sidebar';
+import { Sidebar, NavTab, ROLE_PERMISSIONS } from './components/Sidebar';
 import { Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
 import type { FieldDef, ColumnDef } from './components/CrudSection';
 import type { OperasionalSubTab } from './components/OperasionalLapanganView';
 import type { PelatihanSubTab } from './components/PelatihanEvaluasiView';
-import type { AIActionModalData, AIActionType } from './components/AIActionModal';
 import { LoginPage } from './components/LoginPage';
 import { WelcomeLandingPage } from './components/WelcomeLandingPage';
 import { PageHeaderBanner } from './components/PageHeaderBanner';
 import { GeometricBackdrop } from './components/ui/GeometricBackdrop';
-import { OfflineIndicator } from './components/OfflineIndicator';
 import { db } from './lib/storage';
 import {
   getSupabaseConfig,
@@ -30,28 +28,20 @@ import { Store, Users, CheckCircle2 } from 'lucide-react';
 // Route-level & modal code splitting for fast initial mobile load
 const DashboardView = lazy(() => import('./components/DashboardView').then((m) => ({ default: m.DashboardView })));
 const CrudSection = lazy(() => import('./components/CrudSection').then((m) => ({ default: m.CrudSection })));
-const TrainingVsOperasionalView = lazy(() => import('./components/analytics/TrainingVsOperasionalView').then((m) => ({ default: m.TrainingVsOperasionalView })));
 const UserManagementView = lazy(() => import('./components/UserManagementView').then((m) => ({ default: m.UserManagementView })));
 const BantuanView = lazy(() => import('./components/BantuanView').then((m) => ({ default: m.BantuanView })));
 const OperasionalLapanganView = lazy(() => import('./components/OperasionalLapanganView').then((m) => ({ default: m.OperasionalLapanganView })));
 const PelatihanEvaluasiView = lazy(() => import('./components/PelatihanEvaluasiView').then((m) => ({ default: m.PelatihanEvaluasiView })));
 const SistemDanEksporView = lazy(() => import('./components/SistemDanEksporView').then((m) => ({ default: m.SistemDanEksporView })));
-const PenugasanTrainerView = lazy(() => import('./components/PenugasanTrainerView').then((m) => ({ default: m.PenugasanTrainerView })));
-const TrainerJobdeskView = lazy(() => import('./components/TrainerJobdeskView').then((m) => ({ default: m.TrainerJobdeskView })));
 const KurikulumRoadmapView = lazy(() => import('./components/KurikulumRoadmapView').then((m) => ({ default: m.KurikulumRoadmapView })));
-const JadwalKunjunganView = lazy(() => import('./components/JadwalKunjunganView').then((m) => ({ default: m.JadwalKunjunganView })));
-const FieldToolkitVisitView = lazy(() => import('./components/FieldToolkitVisitView').then((m) => ({ default: m.FieldToolkitVisitView })));
 const UjianKruPublicView = lazy(() => import('./components/UjianKruPublicView').then((m) => ({ default: m.UjianKruPublicView })));
 const HaraCultureView = lazy(() => import('./components/culture/HaraCultureView').then((m) => ({ default: m.HaraCultureView })));
 const StationWorkspaceView = lazy(() => import('./components/stations/StationWorkspaceView').then((m) => ({ default: m.StationWorkspaceView })));
-const AnalitikRadarView = lazy(() => import('./components/analytics/AnalitikRadarView').then((m) => ({ default: m.AnalitikRadarView })));
 const UnifiedLaporanEksekutifView = lazy(() => import('./components/reports/UnifiedLaporanEksekutifView').then((m) => ({ default: m.UnifiedLaporanEksekutifView })));
 const UnifiedTrainingOJTView = lazy(() => import('./components/trainer/UnifiedTrainingOJTView').then((m) => ({ default: m.UnifiedTrainingOJTView })));
+const EfektivitasTrainingPage = lazy(() => import('./components/trainer/EfektivitasTrainingPage').then((m) => ({ default: m.EfektivitasTrainingPage })));
 
-const AICoachModal = lazy(() => import('./components/AICoachModal').then((m) => ({ default: m.AICoachModal })));
 const CommandPaletteModal = lazy(() => import('./components/CommandPaletteModal').then((m) => ({ default: m.CommandPaletteModal })));
-const AIActionModal = lazy(() => import('./components/AIActionModal').then((m) => ({ default: m.AIActionModal })));
-const GoogleWorkspaceModal = lazy(() => import('./components/GoogleWorkspaceModal').then((m) => ({ default: m.GoogleWorkspaceModal })));
 
 const ViewLoadingFallback: React.FC = () => (
   <div className="w-full py-16 flex flex-col items-center justify-center gap-3 text-slate-500">
@@ -94,15 +84,6 @@ export function App() {
   });
 
   const [currentTab, setCurrentTab] = useState<NavTab>('dashboard');
-  const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('hara_workspace_mode');
-      if (saved === 'onboarding' || saved === 'operasional' || saved === 'komparasi') {
-        return saved;
-      }
-    }
-    return 'onboarding';
-  });
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<AppUser>(db.getCurrentUser());
@@ -111,10 +92,7 @@ export function App() {
   const [sopList, setSopList] = useState<BankSOP[]>([]);
 
   // Modals
-  const [aiCoachOpen, setAiCoachOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
-  const [googleWorkspaceOpen, setGoogleWorkspaceOpen] = useState(false);
-  const [aiActionData, setAiActionData] = useState<AIActionModalData | null>(null);
   const [globalToast, setGlobalToast] = useState<string | null>(null);
 
   // Master tab sub-view ('outlets' | 'kru')
@@ -245,14 +223,6 @@ export function App() {
 
   const outletCodeOnly: string[] = Array.from(new Set(outlets.map((o) => o.kode_outlet).filter((c): c is string => Boolean(c))));
   const outletOptions: string[] = ['ALL', ...outletCodeOnly];
-
-  const handleOpenAIAction = (type: AIActionType, row: any, title: string) => {
-    setAiActionData({
-      type,
-      row,
-      title,
-    });
-  };
 
   // Field & Column Definitions for all CRUD modules
   // 1. OUTLETS
@@ -606,7 +576,6 @@ export function App() {
             </motion.div>
           )}
         </AnimatePresence>
-        <OfflineIndicator />
       </MotionConfig>
     );
   }
@@ -637,7 +606,6 @@ export function App() {
             />
           </Suspense>
         </motion.div>
-        <OfflineIndicator />
       </MotionConfig>
     );
   }
@@ -665,12 +633,6 @@ export function App() {
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
         currentUser={currentUser}
-        workspaceMode={workspaceMode}
-        onSelectWorkspaceMode={(mode) => {
-          setWorkspaceMode(mode);
-          localStorage.setItem('hara_workspace_mode', mode);
-        }}
-        onOpenAICoach={() => setAiCoachOpen(true)}
         onOpenPublicExam={navigateToUjian}
         onOpenCommandPalette={() => setCommandPaletteOpen(true)}
         onLogout={handleLogout}
@@ -706,7 +668,6 @@ export function App() {
             <DashboardView
               onNavigate={setCurrentTab}
               selectedOutletCode={selectedOutletCode}
-              onOpenAICoach={() => setAiCoachOpen(true)}
               onSelectOutletCode={setSelectedOutletCode}
               currentUser={currentUser}
             />
@@ -730,29 +691,6 @@ export function App() {
             />
           )}
 
-          {currentTab === 'analitik-radar' && (
-            <AnalitikRadarView
-              selectedOutletCode={selectedOutletCode}
-              onNavigateToTab={setCurrentTab}
-            />
-          )}
-
-          {currentTab === 'perbandingan-training-operasional' && (
-            <TrainingVsOperasionalView
-              selectedOutletCode={selectedOutletCode}
-              onNavigateToOnboarding={() => {
-                setWorkspaceMode('onboarding');
-                localStorage.setItem('hara_workspace_mode', 'onboarding');
-                setCurrentTab('kurikulum-onboarding');
-              }}
-              onNavigateToSupervisi={() => {
-                setWorkspaceMode('operasional');
-                localStorage.setItem('hara_workspace_mode', 'operasional');
-                setCurrentTab('supervisi-lapangan');
-              }}
-            />
-          )}
-
           {currentTab === 'kurikulum-onboarding' && (
             <KurikulumRoadmapView
               selectedOutletCode={selectedOutletCode}
@@ -763,16 +701,20 @@ export function App() {
             <UnifiedTrainingOJTView
               selectedOutletCode={selectedOutletCode}
               initialSubTab={currentTab === 'ojt-30hari' ? 'panduan' : 'monitoring'}
-              onOpenRaporKru={(kruName) => {
+              onOpenRaporKru={() => {
                 setCurrentTab('laporan-resmi');
+              }}
+              onOpenEfektivitas={() => {
+                setCurrentTab('efektivitas-training');
               }}
             />
           )}
 
-          {(currentTab === 'jobdesk-trainer' || (currentTab as string) === 'jobdesk-pd') && (
-            <TrainerJobdeskView
-              onNavigate={setCurrentTab}
+          {currentTab === 'efektivitas-training' && (
+            <EfektivitasTrainingPage
               selectedOutletCode={selectedOutletCode}
+              currentUser={currentUser}
+              onOpenRaporKru={() => setCurrentTab('laporan-resmi')}
             />
           )}
 
@@ -824,29 +766,6 @@ export function App() {
             </div>
           )}
 
-          {currentTab === 'penugasan-trainer' && (
-            <PenugasanTrainerView
-              selectedOutletCode={selectedOutletCode}
-              onSelectOutletCode={setSelectedOutletCode}
-            />
-          )}
-
-          {currentTab === 'jadwal-kunjungan' && (
-            <JadwalKunjunganView
-              selectedOutletCode={selectedOutletCode}
-              onSelectOutletCode={setSelectedOutletCode}
-              currentUser={currentUser}
-            />
-          )}
-
-          {/* 1. ASISTEN KUNJUNGAN OUTLET (FIELD TOOLKIT) */}
-          {currentTab === 'supervisi-lapangan' && (
-            <FieldToolkitVisitView
-              selectedOutletCode={selectedOutletCode}
-              onSelectOutletCode={setSelectedOutletCode}
-            />
-          )}
-
           {/* Legacy sub-tabs fallback for observasi, coaching, keluhan, talent */}
           {(currentTab === 'observasi' ||
             currentTab === 'coaching' ||
@@ -859,7 +778,6 @@ export function App() {
               customTitle="Supervisi Lapangan & Coaching Kru"
               customDescription="Audit kepatuhan SOP 5S shift restoran, bimbingan GROW coaching 1-on-1, penanganan keluhan konsumen RCA, dan talent tracker promosi."
               selectedOutletCode={selectedOutletCode}
-              onOpenAIAction={handleOpenAIAction}
               onSelectOutletCode={setSelectedOutletCode}
             />
           )}
@@ -880,7 +798,6 @@ export function App() {
               customTitle="TNA & Rencana Pelatihan Cabang"
               customDescription="Identifikasi kebutuhan pelatihan (TNA Gap Matrix), matriks kesenjangan kompetensi, dan agenda jadwal pelatihan berkala."
               selectedOutletCode={selectedOutletCode}
-              onOpenAIAction={handleOpenAIAction}
               onSelectOutletCode={setSelectedOutletCode}
             />
           )}
@@ -904,7 +821,6 @@ export function App() {
               customTitle="Pusat Evaluasi & Sertifikasi Kru (4 Pilar Baku)"
               customDescription="Standarisasi mutu baku QSR dengan pengujian terpadu 4 Pilar HARA: Teori SOP (20%), Praktik Stopwatch SOS (40%), Lisan HACCP (15%), dan Sikap Budaya H.A.R.A (25%)."
               selectedOutletCode={selectedOutletCode}
-              onOpenAIAction={handleOpenAIAction}
               onSelectOutletCode={setSelectedOutletCode}
             />
           )}
@@ -925,19 +841,19 @@ export function App() {
               customTitle="Bank SOP & Bank Soal Resmi"
               customDescription="Repositori dokumen SOP resmi 4 stasiun kerja restoran dan butir bank soal evaluasi terverifikasi."
               selectedOutletCode={selectedOutletCode}
-              onOpenAIAction={handleOpenAIAction}
               onSelectOutletCode={setSelectedOutletCode}
             />
           )}
 
-          {/* 5. LAPORAN & DIAGNOSTIK EKSEKUTIF (Consolidating laporan, laporan-diagnostik) */}
+          {/* 5. LAPORAN & PUSAT UNDUH RESMI */}
           {(currentTab === 'laporan-resmi' ||
             currentTab === 'laporan-eksekutif' ||
             currentTab === 'laporan' ||
             currentTab === 'laporan-diagnostik') && (
             <UnifiedLaporanEksekutifView
               selectedOutletCode={selectedOutletCode}
-              initialMode={currentTab === 'laporan-diagnostik' ? 'dossier_cabang' : 'rapor_kru'}
+              currentUser={currentUser}
+              initialMode={currentTab === 'laporan-diagnostik' ? 'rekap_outlet' : 'rapor_kru'}
             />
           )}
 
@@ -974,45 +890,15 @@ export function App() {
 
       {/* Lazy-Loaded Modals (Only mounted when open to minimize bundle overhead) */}
       <Suspense fallback={null}>
-        {aiActionData && (
-          <AIActionModal
-            data={aiActionData}
-            onClose={() => setAiActionData(null)}
-            onSuccess={(msg) => {
-              showToast(msg);
-              refreshAppData();
-            }}
-          />
-        )}
-
-        {aiCoachOpen && (
-          <AICoachModal
-            isOpen={aiCoachOpen}
-            onClose={() => setAiCoachOpen(false)}
-            selectedOutletCode={selectedOutletCode}
-          />
-        )}
-
         {commandPaletteOpen && (
           <CommandPaletteModal
             isOpen={commandPaletteOpen}
             onClose={() => setCommandPaletteOpen(false)}
             onSelectTab={setCurrentTab}
-            onOpenAICoach={() => setAiCoachOpen(true)}
             currentUser={currentUser}
           />
         )}
-
-        {googleWorkspaceOpen && (
-          <GoogleWorkspaceModal
-            isOpen={googleWorkspaceOpen}
-            onClose={() => setGoogleWorkspaceOpen(false)}
-            onShowToast={showToast}
-          />
-        )}
       </Suspense>
-      {/* Non-intrusive Offline Status Notice */}
-      <OfflineIndicator />
     </div>
     </MotionConfig>
   );

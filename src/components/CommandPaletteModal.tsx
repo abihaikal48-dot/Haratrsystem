@@ -16,7 +16,6 @@ interface CommandPaletteModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectTab: (tab: NavTab) => void;
-  onOpenAICoach: () => void;
   currentUser?: AppUser;
 }
 
@@ -26,7 +25,7 @@ interface CommandItem {
   action?: () => void;
   title: string;
   subtitle?: string;
-  category: 'Navigasi' | 'Operasional' | 'Pelatihan' | 'Evaluasi' | 'Kru' | 'Outlet' | 'SOP' | 'Aksi Cepat' | 'AI Assistant';
+  category: 'Navigasi' | 'Operasional' | 'Pelatihan' | 'Evaluasi' | 'Kru' | 'Outlet' | 'SOP' | 'Aksi Cepat';
   icon: React.ComponentType<{ size?: number; className?: string }>;
   badge?: string;
 }
@@ -35,7 +34,6 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   isOpen,
   onClose,
   onSelectTab,
-  onOpenAICoach,
   currentUser,
 }) => {
   const userRole = currentUser?.role;
@@ -52,18 +50,17 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     const rawBase: CommandItem[] = [
       { id: 'tab-1', tab: 'dashboard', title: 'Dashboard Utama', subtitle: 'Ringkasan performa sesuai hak akses peran', category: 'Navigasi', icon: LayoutDashboard },
       { id: 'tab-kurikulum', tab: 'kurikulum-onboarding', title: 'Praktik & Batch Onboarding', subtitle: 'Batch onboarding, jadwal praktik & penilaian TC', category: 'Pelatihan', icon: Award, badge: 'Onboarding' },
-      { id: 'tab-ojt', tab: 'monitoring-training', title: 'Monitoring Training OJT (H1 - H30)', subtitle: 'Evaluasi 4 Gate & checklist harian', category: 'Pelatihan', icon: Calendar, badge: 'H1-30' },
+      { id: 'tab-ojt', tab: 'monitoring-training', title: 'Monitoring OJT Cabang (H1–H45)', subtitle: 'Matriks monitoring OJT cabang, panduan & logbook harian', category: 'Pelatihan', icon: Calendar, badge: 'OJT' },
+      { id: 'tab-efektivitas', tab: 'efektivitas-training', title: 'Efektivitas Training & Instrumen v2', subtitle: 'Komparasi TC vs OJT, Uji Lisan 38 Topik & Praktik 97 Item', category: 'Evaluasi', icon: BarChart2, badge: 'v2' },
       { id: 'tab-budaya', tab: 'budaya-hara', title: 'Budaya & 12 Perilaku Utama H.A.R.A', subtitle: 'Nilai Halal, Amanah, Responsif, Adaptif', category: 'Operasional', icon: Award, badge: 'Budaya' },
-      { id: 'tab-stasiun', tab: 'stasiun-kerja', title: '4 Stasiun Kerja & Tools Dapur', subtitle: 'Kitchen, Helper, Geprek, Kasir & suhu 160°C', category: 'Operasional', icon: Wrench, badge: 'Dapur' },
-      { id: 'tab-jadwal', tab: 'jadwal-kunjungan', title: 'Kalender Jadwal Kunjungan Outlet', subtitle: 'Agenda rute trainer & logbook kunjungan', category: 'Operasional', icon: Calendar },
-      { id: 'tab-radar', tab: 'analitik-radar', title: 'Radar Kompetensi 4 Divisi', subtitle: 'Analisis komparatif outlet & benchmark', category: 'Evaluasi', icon: BarChart2, badge: 'Radar' },
+      { id: 'tab-stasiun', tab: 'stasiun-kerja', title: 'Stasiun Kerja Kitchen & Service', subtitle: 'Referensi SOP baku 4 jobdesk: Kitchen, Helper, Geprek, Kasir', category: 'Operasional', icon: Wrench, badge: 'SOP' },
       { id: 'tab-2', tab: 'master', title: 'Master Outlet & Personil Kru', subtitle: 'Database outlet dan anggota tim', category: 'Operasional', icon: Store },
       { id: 'tab-3', tab: 'tna-rencana', title: 'TNA & Rencana Pelatihan', subtitle: 'Gap operasional & jadwal pelatihan shift', category: 'Operasional', icon: Search },
       { id: 'tab-10', tab: 'bank-sop-soal', title: 'Bank SOP & Bank Soal Resmi', subtitle: 'Koleksi instruksi kerja baku & butir evaluasi', category: 'Pelatihan', icon: BookOpen },
       { id: 'tab-12', tab: 'evaluasi-kompetensi', title: 'Evaluasi & Sertifikasi Kru (4 Pilar)', subtitle: 'Teori (20%), Praktik (40%), Lisan (15%), Sikap (25%)', category: 'Evaluasi', icon: Brain },
-      { id: 'tab-16', tab: 'laporan-resmi', title: 'Pusat Rapor Resmi & Cetak PDF', subtitle: 'Rapor kru & dossier cabang resmi', category: 'Navigasi', icon: FileText, badge: 'PDF' },
-      { id: 'tab-users', tab: 'users', title: 'Manajemen Akun Pengguna', subtitle: 'Kelola akun & peran akses staf', category: 'Navigasi', icon: Shield },
-      { id: 'tab-17', tab: 'settings', title: 'Pengaturan Sistem, Supabase & Backup', subtitle: 'Konfigurasi cloud, ekspor CSV & JSON', category: 'Navigasi', icon: Settings },
+      { id: 'tab-16', tab: 'laporan-resmi', title: 'Rapor Kru & Pusat Unduh Laporan', subtitle: 'Unduh Rapor Terpadu, Batch, Rekap Outlet & Sertifikat PDF', category: 'Navigasi', icon: FileText, badge: 'PDF' },
+      { id: 'tab-users', tab: 'users', title: 'Manajemen Akun Pengguna', subtitle: 'Kelola akun & otoritas 7 peran Hara TROS', category: 'Navigasi', icon: Shield },
+      { id: 'tab-17', tab: 'settings', title: 'Pengaturan Sistem & Standar SOP', subtitle: 'Profil peran, target waktu SOP, bobot & ekspor data', category: 'Navigasi', icon: Settings },
     ];
     return rawBase.filter((item) => !item.tab || canAccessTab(userRole, item.tab));
   }, [userRole]);

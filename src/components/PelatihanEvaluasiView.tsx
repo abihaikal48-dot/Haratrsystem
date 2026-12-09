@@ -16,7 +16,6 @@ import {
   PenilaianLisan, CrewCompetencySummary, Kru, Outlet,
   Division, SystemSettings
 } from '../types';
-import { AIActionType } from './AIActionModal';
 import { PenilaianTeoriView } from './PenilaianTeoriView';
 import { PenilaianPraktikView } from './PenilaianPraktikView';
 import { PenilaianLisanView } from './PenilaianLisanView';
@@ -42,7 +41,6 @@ export type PelatihanSubTab =
 interface PelatihanEvaluasiViewProps {
   initialSubTab?: PelatihanSubTab;
   selectedOutletCode: string;
-  onOpenAIAction: (type: AIActionType, row: any, title: string) => void;
   onSelectOutletCode?: (code: string) => void;
   allowedSubTabs?: PelatihanSubTab[];
   customTitle?: string;
@@ -53,7 +51,6 @@ interface PelatihanEvaluasiViewProps {
 export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
   initialSubTab = 'bank-sop',
   selectedOutletCode,
-  onOpenAIAction,
   allowedSubTabs,
   customTitle,
   customCategory,
@@ -767,15 +764,6 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
                     </button>
 
                     <div className="flex items-center gap-1">
-                      <button
-                        onClick={() =>
-                          onOpenAIAction('sop_quiz', sop, `Generate Kuis AI dari SOP: ${sop.judul_sop}`)
-                        }
-                        className="p-1.5 text-purple-700 hover:bg-purple-50 rounded-lg"
-                        title="Generate Soal Kuis AI dari SOP Ini"
-                      >
-                        <Sparkles size={14} />
-                      </button>
                       <button
                         onClick={() => handleOpenEditSop(sop)}
                         className="p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg"

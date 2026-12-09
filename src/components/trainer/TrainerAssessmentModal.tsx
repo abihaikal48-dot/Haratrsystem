@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { TraineeRecord, BankSOP, StatusOJT, Division } from '../../types';
 import { db } from '../../lib/storage';
+import { HaraSelect } from '../ui/HaraSelect';
 
 // =========================================================================
 // DEFINISI RUBRIK OBJEKTIF & INDIKATOR BEHAVIORAL ANCHOR
@@ -1013,16 +1014,17 @@ export const TrainerAssessmentModal: React.FC<TrainerAssessmentModalProps> = ({
 
               <div>
                 <label className="text-[10.5px] font-bold text-slate-700 block mb-0.5">Divisi</label>
-                <select
+                <HaraSelect
                   value={editDivisi}
-                  onChange={(e) => setEditDivisi(e.target.value as Division)}
-                  className="w-full text-xs font-bold bg-white border border-slate-300 rounded-xl p-2 text-slate-900"
-                >
-                  <option value="Kitchen">Kitchen</option>
-                  <option value="Geprek">Geprek</option>
-                  <option value="Kasir">Kasir</option>
-                  <option value="Helper">Helper</option>
-                </select>
+                  onChange={(val) => setEditDivisi(val as Division)}
+                  options={[
+                    { value: 'Kitchen', label: 'Kitchen' },
+                    { value: 'Geprek', label: 'Geprek' },
+                    { value: 'Kasir', label: 'Kasir' },
+                    { value: 'Helper', label: 'Helper' },
+                  ]}
+                  size="sm"
+                />
               </div>
 
               <div>

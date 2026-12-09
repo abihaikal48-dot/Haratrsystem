@@ -221,6 +221,8 @@ export async function initClientDataFromServer(options?: {
         'jadwal_kunjungan',
         'rapid_audits',
         'trainee_outlet',
+        'uji_lisan_v2',
+        'praktik_ojt_v2',
         'laporan_trainer',
         'onboarding_progress',
         'official_audits',
@@ -268,21 +270,22 @@ export async function initClientDataFromServer(options?: {
           }
 
           const localTable = db.getTable<any>(tableKey);
+          const safeRemoteTable = db.mergeWithRecentLocalProtection(tableKey, remoteTable);
           if (json.supabaseConnected) {
-            // Saat Supabase live terhubung, jadikan data cloud sebagai sumber otoritatif (termasuk array kosong saat semua baris dihapus)
+            // Saat Supabase live terhubung, jadikan data cloud sebagai sumber otoritatif namun tetap lindungi rekaman lokal baru (<90 dtk)
             const localStr = JSON.stringify(localTable);
-            const remoteStr = JSON.stringify(remoteTable);
+            const remoteStr = JSON.stringify(safeRemoteTable);
             if (localStr !== remoteStr) {
-              db.setDirectLocalOnly(tableKey, remoteTable);
+              db.setDirectLocalOnly(tableKey, safeRemoteTable);
               if (tableKey === 'penilaian_praktik_onboarding_produk') {
-                db.setDirectLocalOnly('penilaian_onboarding_rnd', remoteTable);
-                db.setDirectLocalOnly('penilaian_onboarding_tc', remoteTable);
+                db.setDirectLocalOnly('penilaian_onboarding_rnd', safeRemoteTable);
+                db.setDirectLocalOnly('penilaian_onboarding_tc', safeRemoteTable);
               }
               db.notify(tableKey);
               anyTableChanged = true;
             }
           } else {
-            const { merged, changed } = mergeRecords(localTable, remoteTable, tableKey);
+            const { merged, changed } = mergeRecords(localTable, safeRemoteTable, tableKey);
             if (changed) {
               db.setDirectLocalOnly(tableKey, merged);
               if (tableKey === 'penilaian_praktik_onboarding_produk') {
@@ -300,14 +303,15 @@ export async function initClientDataFromServer(options?: {
       for (const [key, val] of Object.entries(data)) {
         if (!key.startsWith('_') && !tablesToSync.includes(key) && Array.isArray(val) && !db.isTableRecentlyMutated(key)) {
           const localTable = db.getTable<any>(key);
+          const safeVal = db.mergeWithRecentLocalProtection(key, val);
           if (json.supabaseConnected) {
-            if (JSON.stringify(localTable) !== JSON.stringify(val)) {
-              db.setDirectLocalOnly(key, val);
+            if (JSON.stringify(localTable) !== JSON.stringify(safeVal)) {
+              db.setDirectLocalOnly(key, safeVal);
               db.notify(key);
               anyTableChanged = true;
             }
-          } else if (val.length > 0) {
-            const { merged, changed } = mergeRecords(localTable, val, key);
+          } else if (safeVal.length > 0) {
+            const { merged, changed } = mergeRecords(localTable, safeVal, key);
             if (changed) {
               db.setDirectLocalOnly(key, merged);
               db.notify(key);
@@ -355,35 +359,44 @@ export async function initClientDataFromServer(options?: {
   return false;
 }
 
+let clientPushQueue: Promise<any> = Promise.resolve();
+
 /**
- * Kirim rekaman data yang baru disimpan / diubah ke server backend
+ * Kirim rekaman data yang baru disimpan / diubah ke server backend secara berurutan (FIFO)
+ * agar klik simpan berturut-turut tidak saling balapan di jaringan maupun server.
  */
 export async function pushToServer(
   table: string,
   recordOrRecords: any | any[],
   action: 'UPSERT' | 'DELETE' | 'REPLACE' = 'UPSERT'
 ): Promise<boolean> {
-  try {
-    const payload = {
-      table,
-      records: Array.isArray(recordOrRecords) ? recordOrRecords : [recordOrRecords],
-      action,
-    };
+  const run = async (): Promise<boolean> => {
+    try {
+      const payload = {
+        table,
+        records: Array.isArray(recordOrRecords) ? recordOrRecords : [recordOrRecords],
+        action,
+      };
 
-    const res = await fetch('/api/db/sync', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+      const res = await fetch('/api/db/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
 
-    if (res.ok) {
-      lastSyncTimestamp = new Date().toISOString();
-      return true;
+      if (res.ok) {
+        lastSyncTimestamp = new Date().toISOString();
+        return true;
+      }
+    } catch (err) {
+      console.warn(`Gagal push ${table} ke server:`, err);
     }
-  } catch (err) {
-    console.warn(`Gagal push ${table} ke server:`, err);
-  }
-  return false;
+    return false;
+  };
+
+  const queued = clientPushQueue.then(run, run);
+  clientPushQueue = queued.then(() => undefined, () => undefined);
+  return queued;
 }
 
 /**

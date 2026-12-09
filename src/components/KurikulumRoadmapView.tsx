@@ -27,6 +27,7 @@ import { OnboardingProductPracticeView } from './trainer/OnboardingProductPracti
 import { OnboardingActivityLogView } from './trainer/OnboardingActivityLogView';
 import { BatchSearchDropdown } from './ui/BatchSearchDropdown';
 import { OutletNameCombobox } from './ui/OutletNameCombobox';
+import { HaraSelect } from './ui/HaraSelect';
 import { resolveOrCreateOutletByName, stripHaraPrefix } from '../lib/outletAutoCode';
 
 interface KurikulumRoadmapViewProps {
@@ -1147,17 +1148,17 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
 
                 <div>
                   <label className="block font-semibold text-[#181411] mb-1">Lokasi Outlet Pelatihan</label>
-                  <select
+                  <HaraSelect
                     value={batchForm.kode_outlet_lokasi}
-                    onChange={(e) => setBatchForm({ ...batchForm, kode_outlet_lokasi: e.target.value })}
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] text-xs text-[#181411]"
-                  >
-                    {outlets.map(o => (
-                      <option key={o.id} value={o.kode_outlet}>
-                        {o.nama_outlet} ({o.kode_outlet})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setBatchForm({ ...batchForm, kode_outlet_lokasi: val })}
+                    options={outlets.map((o) => ({
+                      value: o.kode_outlet,
+                      label: `${o.nama_outlet} (${o.kode_outlet})`,
+                    }))}
+                    searchable
+                    searchPlaceholder="Cari lokasi outlet..."
+                    size="sm"
+                  />
                 </div>
 
                 <div>
@@ -1330,28 +1331,30 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                 </div>
                 <div>
                   <label className="block font-bold text-[#645D55] mb-1">Divisi:</label>
-                  <select
+                  <HaraSelect
                     value={manualDivisi}
-                    onChange={(e) => setManualDivisi(e.target.value as Division)}
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-semibold text-[#181411] bg-white"
-                  >
-                    <option value="Kitchen">Kitchen</option>
-                    <option value="Kasir">Kasir</option>
-                    <option value="Geprek">Geprek</option>
-                    <option value="Helper">Helper</option>
-                  </select>
+                    onChange={(val) => setManualDivisi(val as Division)}
+                    options={[
+                      { value: 'Kitchen', label: 'Kitchen' },
+                      { value: 'Kasir', label: 'Kasir' },
+                      { value: 'Geprek', label: 'Geprek' },
+                      { value: 'Helper', label: 'Helper' },
+                    ]}
+                    size="sm"
+                  />
                 </div>
               </div>
               <div>
                 <label className="block font-bold text-[#645D55] mb-1">Tipe Status:</label>
-                <select
+                <HaraSelect
                   value={manualTipe}
-                  onChange={(e) => setManualTipe(e.target.value as any)}
-                  className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-semibold text-[#181411] bg-white"
-                >
-                  <option value="Karyawan Baru (1-45 Hari)">Karyawan Baru (1-45 Hari)</option>
-                  <option value="Retraining Karyawan Lama">Retraining Karyawan Lama</option>
-                </select>
+                  onChange={(val) => setManualTipe(val as any)}
+                  options={[
+                    { value: 'Karyawan Baru (1-45 Hari)', label: 'Karyawan Baru (1-45 Hari)' },
+                    { value: 'Retraining Karyawan Lama', label: 'Retraining Karyawan Lama' },
+                  ]}
+                  size="sm"
+                />
               </div>
               <div className="pt-3 border-t border-[#E6E1DA] flex justify-end gap-2">
                 <button
@@ -1402,15 +1405,16 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                 </div>
                 <div>
                   <label className="block font-bold text-[#645D55] mb-1">Status Batch:</label>
-                  <select
+                  <HaraSelect
                     value={editingBatchObj.status || 'Berjalan'}
-                    onChange={(e) => setEditingBatchObj({ ...editingBatchObj, status: e.target.value as any })}
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-bold bg-white"
-                  >
-                    <option value="Direncanakan">Direncanakan</option>
-                    <option value="Berjalan">Berjalan</option>
-                    <option value="Selesai">Selesai</option>
-                  </select>
+                    onChange={(val) => setEditingBatchObj({ ...editingBatchObj, status: val as any })}
+                    options={[
+                      { value: 'Direncanakan', label: 'Direncanakan' },
+                      { value: 'Berjalan', label: 'Berjalan' },
+                      { value: 'Selesai', label: 'Selesai' },
+                    ]}
+                    size="sm"
+                  />
                 </div>
               </div>
               <div>
@@ -2018,32 +2022,34 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
                   <label className="font-bold text-[#181411] block">
                     Survey Kepuasan Karyawan (1-5 Bintang)
                   </label>
-                  <select
-                    value={surveyVal}
-                    onChange={(e) => setSurveyVal(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] text-xs font-semibold"
-                  >
-                    <option value={5}>★★★★★ 5 Bintang (Sangat Puas & Termotivasi)</option>
-                    <option value={4}>★★★★☆ 4 Bintang (Puas & Paham Standar)</option>
-                    <option value={3}>★★★☆☆ 3 Bintang (Cukup)</option>
-                    <option value={2}>★★☆☆☆ 2 Bintang (Kurang Paham)</option>
-                    <option value={1}>★☆☆☆☆ 1 Bintang (Perlu Refreshment Ulang)</option>
-                  </select>
+                  <HaraSelect
+                    value={String(surveyVal)}
+                    onChange={(val) => setSurveyVal(Number(val))}
+                    options={[
+                      { value: '5', label: '★★★★★ 5 Bintang (Sangat Puas & Termotivasi)' },
+                      { value: '4', label: '★★★★☆ 4 Bintang (Puas & Paham Standar)' },
+                      { value: '3', label: '★★★☆☆ 3 Bintang (Cukup)' },
+                      { value: '2', label: '★★☆☆☆ 2 Bintang (Kurang Paham)' },
+                      { value: '1', label: '★☆☆☆☆ 1 Bintang (Perlu Refreshment Ulang)' },
+                    ]}
+                    size="sm"
+                  />
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-white border border-[#E6E1DA] space-y-1.5">
                   <label className="font-bold text-[#181411] block">
                     Status Kelulusan Akhir
                   </label>
-                  <select
+                  <HaraSelect
                     value={statusVal}
-                    onChange={(e) => setStatusVal(e.target.value as any)}
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] text-xs font-bold"
-                  >
-                    <option value="Lulus">Lulus (Tersertifikasi Onboarding Penuh)</option>
-                    <option value="Sedang Berjalan">Sedang Berjalan (Belum Selesai)</option>
-                    <option value="Remedial">Remedial (Perlu Praktik Ulang)</option>
-                  </select>
+                    onChange={(val) => setStatusVal(val as any)}
+                    options={[
+                      { value: 'Lulus', label: 'Lulus (Tersertifikasi Onboarding Penuh)' },
+                      { value: 'Sedang Berjalan', label: 'Sedang Berjalan (Belum Selesai)' },
+                      { value: 'Remedial', label: 'Remedial (Perlu Praktik Ulang)' },
+                    ]}
+                    size="sm"
+                  />
                 </div>
               </div>
 

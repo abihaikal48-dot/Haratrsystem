@@ -26,7 +26,7 @@ import {
   deleteAccountFromCloud,
 } from '../lib/supabase';
 import { AppUser, Outlet, UserRole } from '../types';
-import { ModernOptionSelector } from './ModernOptionSelector';
+import { HaraSelect } from './ui/HaraSelect';
 import { ConfirmModal } from './ui/ConfirmModal';
 
 interface ExtendedAppUser extends AppUser {
@@ -510,20 +510,19 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama, email, username, atau outlet..."
-              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15"
+              className="w-full pl-9 pr-3 py-2 text-base sm:text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15"
             />
           </div>
           <div className="w-full sm:w-52">
-            <ModernOptionSelector
+            <HaraSelect
               value={roleFilter}
               onChange={(val) => setRoleFilter(val || 'ALL')}
               options={[
                 { value: 'ALL', label: 'Semua Peran / Role' },
                 ...ROLE_OPTIONS.map((r) => ({ value: r.value, label: r.value })),
               ]}
-              inlineChips={false}
+              placeholder="Semua Peran / Role"
               size="sm"
-              clearable={false}
             />
           </div>
         </div>
@@ -739,32 +738,30 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
 
               <div className="space-y-1">
                 <label className="font-bold text-slate-700">Peran / Role Otoritas *</label>
-                <ModernOptionSelector
+                <HaraSelect
                   value={form.role}
                   onChange={(val) => setForm({ ...form, role: (val as UserRole) || 'Trainer' })}
                   options={ROLE_OPTIONS}
-                  inlineChips={false}
                   size="sm"
-                  clearable={false}
                 />
               </div>
 
               <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="font-bold text-slate-700">Outlet / Unit Penempatan</label>
-                  <ModernOptionSelector
+                  <HaraSelect
                     value={form.kode_outlet}
                     onChange={(val) => setForm({ ...form, kode_outlet: val || 'Kantor Lempongsari' })}
                     options={outletOptions}
-                    inlineChips={false}
+                    searchable
+                    searchPlaceholder="Cari outlet..."
                     size="sm"
-                    clearable={false}
                   />
                 </div>
 
                 <div className="space-y-1">
                   <label className="font-bold text-slate-700">Status Akun *</label>
-                  <ModernOptionSelector
+                  <HaraSelect
                     value={form.status_aktif}
                     onChange={(val) =>
                       setForm({ ...form, status_aktif: (val as 'Aktif' | 'Nonaktif') || 'Aktif' })
@@ -773,9 +770,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                       { value: 'Aktif', label: 'Aktif (Bisa Login)' },
                       { value: 'Nonaktif', label: 'Nonaktif (Ditangguhkan)' },
                     ]}
-                    inlineChips={false}
                     size="sm"
-                    clearable={false}
                   />
                 </div>
               </div>
@@ -892,11 +887,10 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                   <input
                     type={showResetPassword ? 'text' : 'password'}
                     required
-                    autoFocus
                     value={resetPassword}
                     onChange={(e) => setResetPassword(e.target.value)}
                     placeholder="Minimal 6 karakter"
-                    className="w-full px-3 py-2 pr-10 rounded-xl border border-slate-200 focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:outline-none"
+                    className="w-full px-3 py-2 pr-10 rounded-xl border border-slate-200 text-base sm:text-xs focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:outline-none"
                   />
                   <button
                     type="button"

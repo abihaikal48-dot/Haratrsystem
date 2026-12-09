@@ -15,26 +15,20 @@ import {
   ChevronRight,
   Eye,
   X,
-  FileText,
-  Wrench,
-  Scale
+  FileText
 } from 'lucide-react';
 
 import { OFFICIAL_HARA_SOP_DATABASE } from '../../lib/sopData';
-import { InteractiveFieldTrainerTools } from './InteractiveFieldTrainerTools';
 
 interface StationWorkspaceViewProps {
   onStartStationAudit?: (station: Division) => void;
   onOpenStationExam?: (station: Division) => void;
-  initialMode?: 'sop' | 'tools';
 }
 
 export const StationWorkspaceView: React.FC<StationWorkspaceViewProps> = ({
   onStartStationAudit,
   onOpenStationExam,
-  initialMode = 'sop',
 }) => {
-  const [activeWorkspaceTab, setActiveWorkspaceTab] = useState<'sop' | 'tools'>(initialMode);
   const [selectedStation, setSelectedStation] = useState<Division>('Kitchen');
   const [searchQuery, setSearchQuery] = useState('');
   const [viewingSop, setViewingSop] = useState<any | null>(null);
@@ -88,34 +82,7 @@ export const StationWorkspaceView: React.FC<StationWorkspaceViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 bg-[#F4F1EC] p-1 rounded-xl border border-[#E6E1DA]">
-              <button
-                type="button"
-                onClick={() => setActiveWorkspaceTab('sop')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                  activeWorkspaceTab === 'sop'
-                    ? 'bg-[#96171B] text-white shadow-xs'
-                    : 'text-stone-600 hover:text-stone-900 hover:bg-white/60'
-                }`}
-              >
-                <BookOpen size={13} />
-                <span>Katalog 4 Stasiun SOP</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveWorkspaceTab('tools')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                  activeWorkspaceTab === 'tools'
-                    ? 'bg-[#96171B] text-white shadow-xs'
-                    : 'text-stone-600 hover:text-stone-900 hover:bg-white/60'
-                }`}
-              >
-                <Scale size={13} />
-                <span>Field Trainer Tools (HC-SOP-11-PKP)</span>
-              </button>
-            </div>
-
-            {activeWorkspaceTab === 'sop' && onStartStationAudit && (
+            {onStartStationAudit && (
               <button
                 type="button"
                 onClick={() => onStartStationAudit(selectedStation)}
@@ -128,61 +95,52 @@ export const StationWorkspaceView: React.FC<StationWorkspaceViewProps> = ({
           </div>
         </div>
 
-        {/* 4 Jobdesk Big Interactive Tabs (Hanya saat mode SOP) */}
-        {activeWorkspaceTab === 'sop' && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {(['Kitchen', 'Kasir', 'Geprek', 'Helper'] as Division[]).map((div) => {
-              const isSelected = selectedStation === div;
-              const detail = HARA_OFFICIAL_JOBDESKS[div];
+        {/* 4 Jobdesk Big Interactive Tabs */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {(['Kitchen', 'Kasir', 'Geprek', 'Helper'] as Division[]).map((div) => {
+            const isSelected = selectedStation === div;
+            const detail = HARA_OFFICIAL_JOBDESKS[div];
 
-              return (
-                <button
-                  key={div}
-                  type="button"
-                  onClick={() => setSelectedStation(div)}
-                  className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                    isSelected
-                      ? 'border-[#96171B] bg-red-50/50 shadow-xs ring-1 ring-[#96171B]/20'
-                      : 'border-stone-200 bg-white hover:bg-stone-50/80 hover:border-stone-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-1 mb-2">
-                    <span
-                      className={`text-[10px] font-black uppercase font-mono px-2 py-0.5 rounded ${
-                        isSelected ? 'bg-[#96171B] text-white' : 'bg-stone-100 text-stone-600'
-                      }`}
-                    >
-                      {div}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      <span className="text-[10px] font-bold text-stone-500 font-mono bg-stone-100/80 px-1.5 py-0.5 rounded border border-stone-200/60">
-                        {allSops.filter((s: any) => s.divisi === div).length} SOP
-                      </span>
-                      {isSelected && <span className="w-2 h-2 rounded-full bg-[#96171B] animate-pulse" />}
-                    </div>
-                  </div>
+            return (
+              <button
+                key={div}
+                type="button"
+                onClick={() => setSelectedStation(div)}
+                className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                  isSelected
+                    ? 'border-[#96171B] bg-red-50/50 shadow-xs ring-1 ring-[#96171B]/20'
+                    : 'border-stone-200 bg-white hover:bg-stone-50/80 hover:border-stone-300'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1 mb-2">
+                  <span
+                    className={`text-[10px] font-black uppercase font-mono px-2 py-0.5 rounded ${
+                      isSelected ? 'bg-[#96171B] text-white' : 'bg-stone-100 text-stone-600'
+                    }`}
+                  >
+                    {div}
+                  </span>
+                  <span className="text-[10px] font-bold text-stone-500 font-mono bg-stone-100/80 px-1.5 py-0.5 rounded border border-stone-200/60 tabular-nums">
+                    {allSops.filter((s: any) => s.divisi === div).length} SOP
+                  </span>
+                </div>
 
-                  <div>
-                    <h3 className="text-xs sm:text-sm font-black text-stone-900 leading-tight">
-                      {detail.title.split('(')[0]}
-                    </h3>
-                    <span className="text-[10px] text-stone-500 line-clamp-1 mt-0.5">
-                      {detail.tagline}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
+                <div>
+                  <h3 className="text-xs sm:text-sm font-black text-stone-900 leading-tight">
+                    {detail.title.split('(')[0]}
+                  </h3>
+                  <span className="text-[10px] text-stone-500 line-clamp-1 mt-0.5">
+                    {detail.tagline}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* RENDER MODE TOOLS ATAU MODE SOP */}
-      {activeWorkspaceTab === 'tools' ? (
-        <InteractiveFieldTrainerTools />
-      ) : (
-        /* Main Station Info & SOP Grid */
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* Main Station Info & SOP Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
         {/* Kolom Kiri: Standar Kritis & KPI Stasiun */}
         <div className="lg:col-span-4 space-y-4">
@@ -445,7 +403,6 @@ export const StationWorkspaceView: React.FC<StationWorkspaceViewProps> = ({
         </div>
 
       </div>
-      )}
 
       {/* Modal Detail SOP Lengkap */}
       {viewingSop && (

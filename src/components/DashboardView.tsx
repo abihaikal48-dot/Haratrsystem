@@ -2,12 +2,13 @@ import React, { useMemo, useState, useEffect } from 'react';
 import {
   Users, Store, GraduationCap, Award, AlertTriangle, CheckCircle2,
   ClipboardCheck, BarChart3, Search, ArrowRight, Layers, Clock,
-  Target, BookOpen, Filter
+  Target, BookOpen, Filter, GitCompareArrows, FileCheck
 } from 'lucide-react';
 import { db } from '../lib/storage';
 import {
   Outlet, Kru, TNA, KartuKeluhan, HasilUjianKruMingguan,
-  PenilaianPraktikOnboardingProduk, PenilaianPraktik, OJTCrewMonitoringRecord, AppUser
+  PenilaianPraktikOnboardingProduk, PenilaianPraktik, OJTCrewMonitoringRecord,
+  UjiLisanV2Record, PraktikOJTV2Record, AppUser
 } from '../types';
 import { NavTab } from './Sidebar';
 import { PageHeaderBanner } from './PageHeaderBanner';
@@ -15,13 +16,13 @@ import {
   ModernDashboardCharts, DashboardDomain, OutletUnifiedStat
 } from './analytics/ModernDashboardCharts';
 import { DataAnalyticsCard } from './analytics/DataAnalyticsCard';
+import { HaraSelect } from './ui/HaraSelect';
 import { getReadableOutletName, stripHaraPrefix } from '../lib/outletAutoCode';
 import { canAccessTab, getAllowedDashboardDomains } from '../lib/rbac';
 
 interface DashboardViewProps {
   onNavigate: (tab: NavTab) => void;
   selectedOutletCode: string;
-  onOpenAICoach?: () => void;
   onSelectOutletCode?: (code: string) => void;
   currentUser?: AppUser;
 }
@@ -77,6 +78,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     const allTna = db.getTable<TNA>('tna');
     const allKeluhan = db.getTable<KartuKeluhan>('kartu_keluhan');
     const allOjt = db.getTable<OJTCrewMonitoringRecord>('ojt_monitoring');
+    const allUjiLisanV2 = db.getTable<UjiLisanV2Record>('uji_lisan_v2');
+    const allPraktikOjtV2 = db.getTable<PraktikOJTV2Record>('praktik_ojt_v2');
 
     const matchesOutlet = (code?: string, altName?: string) => {
       if (selectedOutletCode === 'ALL') return true;
@@ -96,6 +99,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     const tna = allTna.filter((t) => matchesOutlet(t.kode_outlet));
     const keluhan = allKeluhan.filter((k) => matchesOutlet(k.kode_outlet));
     const ojt = allOjt.filter((o) => matchesOutlet(o.kode_outlet));
+    const ujiLisanV2 = allUjiLisanV2.filter((u) => matchesOutlet(u.kode_outlet, u.nama_outlet));
+    const praktikOjtV2 = allPraktikOjtV2.filter((p) => matchesOutlet(p.kode_outlet, p.nama_outlet));
 
     // Build complete unified stats for EVERY outlet (master outlets + any placement outlet present in records)
     const outletMap = new Map<string, { kode: string; nama: string }>();
@@ -222,6 +227,29 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     const remedialOutletsCount = outletUnifiedStats.filter((o) => o.totalSesi > 0 && o.compositeAvg < 70).length;
     const unggulOutletsCount = outletUnifiedStats.filter((o) => o.status === 'Unggul').length;
 
+    const lisanV2Count = ujiLisanV2.length;
+    const lisanV2Avg = lisanV2Count > 0
+      ? Math.round(ujiLisanV2.reduce((a, u) => a + Number(u.nilai_persen || 0), 0) / lisanV2Count)
+      : 0;
+    const lisanV2Pass = ujiLisanV2.filter((u) => u.keputusan === 'LULUS').length;
+
+    const praktikV2Count = praktikOjtV2.length;
+    const praktikV2Avg = praktikV2Count > 0
+      ? Math.round(praktikOjtV2.reduce((a, p) => a + Number(p.capaian_persen || 0), 0) / praktikV2Count)
+      : 0;
+    const praktikV2Verified = praktikOjtV2.filter((p) => p.verifikasi_status === 'Terverifikasi').length;
+
+    const ojtV2CombinedAvg =
+      lisanV2Count > 0 && praktikV2Count > 0
+        ? Math.round(lisanV2Avg * 0.4 + praktikV2Avg * 0.6)
+        : lisanV2Count > 0
+        ? lisanV2Avg
+        : praktikV2Avg;
+    const deltaTcToOjt =
+      onboardingTotalSesi > 0 && (lisanV2Count > 0 || praktikV2Count > 0)
+        ? ojtV2CombinedAvg - onboardingAvgScore
+        : null;
+
     return {
       outlets,
       kru,
@@ -250,6 +278,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         evaluatedOutletsCount,
         remedialOutletsCount,
         unggulOutletsCount,
+        lisanV2Count,
+        lisanV2Avg,
+        lisanV2Pass,
+        praktikV2Count,
+        praktikV2Avg,
+        praktikV2Verified,
+        ojtV2CombinedAvg,
+        deltaTcToOjt,
       },
     };
   }, [tick, selectedOutletCode]);
@@ -425,6 +461,108 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       )}
 
+      {/* =====================================================================
+          RINGKASAN EFEKTIVITAS TC → OJT V2 & AKSI CEPAT DOKUMEN
+          ===================================================================== */}
+      {(domain === 'semua' || domain === 'training' || domain === 'onboarding') && (
+        <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-3.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-red-50 border border-red-200/70 text-[#96171B] flex items-center justify-center shrink-0">
+                <GitCompareArrows size={16} />
+              </div>
+              <div>
+                <h3 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+                  Retensi Efektivitas Training: Onboarding (TC) → OJT Cabang v2
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Perbandingan langsung skor kelas Training Center terhadap Uji Lisan 38 Topik &amp; Praktik 97 Item di outlet.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {canAccessTab(currentUser?.role, 'efektivitas-training') && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('efektivitas-training')}
+                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                >
+                  <span>Efektivitas v2</span>
+                  <ArrowRight size={13} />
+                </button>
+              )}
+              {canAccessTab(currentUser?.role, 'laporan-resmi') && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('laporan-resmi')}
+                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                >
+                  <FileCheck size={13} />
+                  <span>Unduh Rapor &amp; Sertifikat</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="p-3 rounded-xl bg-red-50/50 border border-red-100">
+              <div className="text-[11px] font-semibold text-slate-500">Praktik Onboarding (TC)</div>
+              <div className="text-2xl font-black font-mono text-[#96171B] tabular-nums mt-0.5">
+                {data.kpi.onboardingAvgScore}
+              </div>
+              <div className="text-[10.5px] text-slate-500">{data.kpi.onboardingTotalSesi} sesi · {data.kpi.onboardingPassRate}% lulus</div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-blue-50/50 border border-blue-100">
+              <div className="text-[11px] font-semibold text-slate-500">Uji Lisan SOP v2</div>
+              <div className="text-2xl font-black font-mono text-blue-700 tabular-nums mt-0.5">
+                {data.kpi.lisanV2Count > 0 ? `${data.kpi.lisanV2Avg}%` : '—'}
+              </div>
+              <div className="text-[10.5px] text-slate-500">
+                {data.kpi.lisanV2Count} lembar · {data.kpi.lisanV2Pass} lulus (≥75%)
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100">
+              <div className="text-[11px] font-semibold text-slate-500">Praktik OJT 97 Item</div>
+              <div className="text-2xl font-black font-mono text-emerald-700 tabular-nums mt-0.5">
+                {data.kpi.praktikV2Count > 0 ? `${data.kpi.praktikV2Avg}%` : '—'}
+              </div>
+              <div className="text-[10.5px] text-slate-500">
+                {data.kpi.praktikV2Count} formulir · {data.kpi.praktikV2Verified} terverifikasi
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div className="text-[11px] font-semibold text-slate-500">Delta Retensi (OJT − TC)</div>
+              <div
+                className={`text-2xl font-black font-mono tabular-nums mt-0.5 ${
+                  data.kpi.deltaTcToOjt === null
+                    ? 'text-slate-400'
+                    : data.kpi.deltaTcToOjt >= 0
+                    ? 'text-emerald-700'
+                    : data.kpi.deltaTcToOjt >= -8
+                    ? 'text-amber-700'
+                    : 'text-rose-700'
+                }`}
+              >
+                {data.kpi.deltaTcToOjt === null
+                  ? '—'
+                  : `${data.kpi.deltaTcToOjt > 0 ? '+' : ''}${data.kpi.deltaTcToOjt}`}
+              </div>
+              <div className="text-[10.5px] text-slate-500">
+                {data.kpi.deltaTcToOjt === null
+                  ? 'Lengkapi evaluasi OJT v2'
+                  : data.kpi.deltaTcToOjt >= 0
+                  ? 'Transfer ilmu meningkat'
+                  : 'Pantau retensi cabang'}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {domain === 'onboarding' && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
@@ -569,31 +707,33 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 />
               </div>
 
-              <div className="relative flex items-center">
-                <Filter size={12} className="absolute left-2.5 text-slate-400 pointer-events-none" />
-                <select
-                  value={tableStatusFilter}
-                  onChange={(e) => setTableStatusFilter(e.target.value as any)}
-                  className="pl-7 pr-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 outline-none focus:border-[#96171B]"
-                >
-                  <option value="ALL">Semua Status</option>
-                  <option value="Unggul">Unggul (≥85)</option>
-                  <option value="Lulus">Lulus (70–84)</option>
-                  <option value="Perlu Pembinaan">Perlu Pembinaan (&lt;70)</option>
-                  <option value="Belum Ada Data">Belum Ada Data</option>
-                </select>
-              </div>
+              <HaraSelect
+                value={tableStatusFilter}
+                onChange={(val) => setTableStatusFilter(val as any)}
+                options={[
+                  { value: 'ALL', label: 'Semua Status' },
+                  { value: 'Unggul', label: 'Unggul (≥85)' },
+                  { value: 'Lulus', label: 'Lulus (70–84)' },
+                  { value: 'Perlu Pembinaan', label: 'Perlu Pembinaan (<70)' },
+                  { value: 'Belum Ada Data', label: 'Belum Ada Data' },
+                ]}
+                icon={<Filter size={12} />}
+                compact
+                className="w-[175px]"
+              />
 
-              <select
+              <HaraSelect
                 value={tableSort}
-                onChange={(e) => setTableSort(e.target.value as any)}
-                className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 outline-none focus:border-[#96171B]"
-              >
-                <option value="score_desc">Urut: Skor Tertinggi</option>
-                <option value="score_asc">Urut: Skor Terendah</option>
-                <option value="sessions_desc">Urut: Sesi Terbanyak</option>
-                <option value="name_asc">Urut: Nama A–Z</option>
-              </select>
+                onChange={(val) => setTableSort(val as any)}
+                options={[
+                  { value: 'score_desc', label: 'Urut: Skor Tertinggi' },
+                  { value: 'score_asc', label: 'Urut: Skor Terendah' },
+                  { value: 'sessions_desc', label: 'Urut: Sesi Terbanyak' },
+                  { value: 'name_asc', label: 'Urut: Nama A–Z' },
+                ]}
+                compact
+                className="w-[175px]"
+              />
             </div>
           </div>
 

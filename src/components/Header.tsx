@@ -15,14 +15,12 @@ interface HeaderProps {
   currentTab?: NavTab;
   onOpenMobileSidebar: () => void;
   currentUser: AppUser;
-  onOpenAICoach?: () => void;
   onOpenCommandPalette: () => void;
   selectedOutletCode: string;
   onSelectOutletCode: (code: string) => void;
   outlets: Outlet[];
   onOpenPublicExam?: () => void;
   onLogout?: () => void;
-  onOpenGoogleWorkspace?: () => void;
   onlineCount?: number;
   onOpenPresenceModal?: () => void;
 }
@@ -270,8 +268,7 @@ export const Header: React.FC<HeaderProps> = ({
                     value={outletSearch}
                     onChange={(e) => setOutletSearch(e.target.value)}
                     placeholder="Cari nama atau kode outlet..."
-                    autoFocus
-                    className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#96171B] outline-none"
+                    className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#96171B] outline-none"
                   />
                   {outletSearch && (
                     <button

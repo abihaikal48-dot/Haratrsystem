@@ -25,6 +25,7 @@ import {
 } from '../data/bankSoalMingguan';
 import { GeometricBackdrop } from './ui/GeometricBackdrop';
 import { BatchSearchDropdown } from './ui/BatchSearchDropdown';
+import { HaraSelect } from './ui/HaraSelect';
 
 function matchOutletCode(rawOutlet: string | undefined, availableOutlets: Outlet[]): string {
   if (!availableOutlets.length) return rawOutlet || 'HC-PRS01';
@@ -802,33 +803,34 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Cabang Outlet <span className="text-rose-500">*</span>
                   </label>
-                  <select
+                  <HaraSelect
                     value={selectedOutlet}
-                    onChange={(e) => setSelectedOutlet(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 bg-slate-50/50 hover:bg-white focus:bg-white transition-all shadow-2xs cursor-pointer"
-                  >
-                    {outlets.map((o) => (
-                      <option key={o.id} value={o.kode_outlet}>
-                        {o.nama_outlet} ({o.kode_outlet})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setSelectedOutlet(val)}
+                    options={outlets.map((o) => ({
+                      value: o.kode_outlet,
+                      label: `${o.nama_outlet} (${o.kode_outlet})`,
+                    }))}
+                    searchable
+                    searchPlaceholder="Cari cabang outlet..."
+                    size="md"
+                  />
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Spesialisasi Stasiun Kerja <span className="text-rose-500">*</span>
                   </label>
-                  <select
+                  <HaraSelect
                     value={selectedDivisi}
-                    onChange={(e) => setSelectedDivisi(e.target.value as Division)}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 bg-slate-50/50 hover:bg-white focus:bg-white transition-all shadow-2xs cursor-pointer"
-                  >
-                    <option value="Kitchen">Kitchen & Fryer (Deep Fryer 175°C / Minyak 160°C)</option>
-                    <option value="Geprek">Geprek & Sambal Bawang (Cobek 30g + Minyak Panas)</option>
-                    <option value="Kasir">Kasir & POS ESB (Layanan Tamu 5S & Cash)</option>
-                    <option value="Helper">Helper & Sanitasi (Disiplin 4 Warna Lap & K3)</option>
-                  </select>
+                    onChange={(val) => setSelectedDivisi(val as Division)}
+                    options={[
+                      { value: 'Kitchen', label: 'Kitchen & Fryer (Deep Fryer 175°C / Minyak 160°C)' },
+                      { value: 'Geprek', label: 'Geprek & Sambal Bawang (Cobek 30g + Minyak Panas)' },
+                      { value: 'Kasir', label: 'Kasir & POS ESB (Layanan Tamu 5S & Cash)' },
+                      { value: 'Helper', label: 'Helper & Sanitasi (Disiplin 4 Warna Lap & K3)' },
+                    ]}
+                    size="md"
+                  />
                 </div>
               </div>
 

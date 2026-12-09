@@ -13,6 +13,7 @@ import { HaraLogo } from '../HaraLogo';
 import { buildDynamicOfficialCrewReport } from '../../lib/analyticsEngine';
 import { CrewRadarChart } from '../analytics/CrewRadarChart';
 import { generateCrewRaporPDF } from '../../lib/pdfGenerator';
+import { HaraSelect } from '../ui/HaraSelect';
 
 interface OfficialRaporKruProps {
   selectedCrewName?: string;
@@ -141,17 +142,19 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
         <div className="bg-stone-50/80 p-4 rounded-2xl border border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <span className="text-xs font-bold text-stone-600 shrink-0">Pilih Kru Restoran:</span>
-            <select
-              value={currentCrewName}
-              onChange={(e) => setCurrentCrewName(e.target.value)}
-              className="px-3 py-1.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-800 focus:outline-hidden focus:border-[#8B1418] shadow-2xs w-full sm:w-auto"
-            >
-              {allKru.map((k) => (
-                <option key={k.id} value={k.nama_kru}>
-                  {k.nama_kru} • {k.divisi} ({k.kode_outlet})
-                </option>
-              ))}
-            </select>
+            <div className="w-full sm:w-64">
+              <HaraSelect
+                value={currentCrewName}
+                onChange={(val) => setCurrentCrewName(val)}
+                options={allKru.map((k) => ({
+                  value: k.nama_kru,
+                  label: `${k.nama_kru} • ${k.divisi} (${k.kode_outlet})`,
+                }))}
+                searchable
+                searchPlaceholder="Cari kru restoran..."
+                size="sm"
+              />
+            </div>
           </div>
 
           <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-stone-200 shadow-2xs">

@@ -6,6 +6,7 @@ import {
   FileCheck,
   Users,
   UtensilsCrossed,
+  BarChart3,
   Menu,
 } from 'lucide-react';
 import { NavTab } from './Sidebar';
@@ -24,10 +25,11 @@ const TAB_META: Partial<
 > = {
   dashboard: { label: 'Dashboard', icon: LayoutDashboard },
   'kurikulum-onboarding': { label: 'Onboarding', icon: GraduationCap },
-  'monitoring-training': { label: 'Training', icon: Users },
+  'monitoring-training': { label: 'OJT', icon: Users },
+  'efektivitas-training': { label: 'Efektivitas', icon: BarChart3 },
   'stasiun-kerja': { label: 'Stasiun', icon: UtensilsCrossed },
   'evaluasi-kompetensi': { label: 'Evaluasi', icon: ClipboardCheck },
-  'laporan-resmi': { label: 'Rapor', icon: FileCheck },
+  'laporan-resmi': { label: 'Laporan', icon: FileCheck },
 };
 
 export const BottomNav: React.FC<BottomNavProps> = ({
@@ -67,7 +69,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             (item.id === 'evaluasi-kompetensi' &&
               ['evaluasi-kompetensi', 'evaluasi-kru', 'bank-sop-soal', 'bank-sop', 'bank-soal', 'penilaian-teori', 'penilaian-praktik', 'penilaian-lisan', 'kompetensi'].includes(currentTab)) ||
             (item.id === 'laporan-resmi' &&
-              ['laporan-resmi', 'analitik-radar', 'laporan-diagnostik', 'laporan-eksekutif', 'laporan'].includes(currentTab));
+              ['laporan-resmi', 'laporan-diagnostik', 'laporan-eksekutif', 'laporan'].includes(currentTab));
 
           return (
             <button
