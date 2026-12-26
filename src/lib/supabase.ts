@@ -1,6 +1,7 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { db } from './storage';
 import { Outlet, Kru, BankSOP } from '../types';
+import { authFetch, setAuthToken, clearAuthToken } from './authSession';
 
 export type SupabaseStatus = 'connected' | 'connecting' | 'disconnected' | 'error';
 
@@ -162,7 +163,7 @@ async function verifyPasswordBrowser(plainInput: string, storedSecret: string): 
     }
   }
 
-  // Exact match for direct Supabase Table Editor password_hash edits
+  // Legacy compatibility fallback only when migrating older records
   return cleanInput === cleanStored;
 }
 
@@ -418,7 +419,7 @@ export async function saveSupabaseCredentials(
   // Sinkronkan kredensial ke server backend hanya jika diubah secara manual oleh user
   if (!options?.skipServerSync) {
     try {
-      await fetch('/api/db/config', {
+      await authFetch('/api/db/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: cleanUrl, anonKey: cleanKey }),
@@ -452,7 +453,7 @@ export function removeSupabaseCredentials(): void {
   activeClient = null;
   setStatus('disconnected');
   try {
-    fetch('/api/db/config', {
+    authFetch('/api/db/config', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ disconnect: true }),
@@ -2536,6 +2537,9 @@ export async function signInWithSupabaseAuth(
     if (authRes.ok) {
       const authData = await authRes.json().catch(() => null);
       if (authData && authData.success && authData.user) {
+        if (typeof authData.token === 'string' && authData.token) {
+          setAuthToken(authData.token, true);
+        }
         const u = authData.user;
         return {
           success: true,
@@ -2676,7 +2680,7 @@ export async function changePasswordWithSupabaseAuth(
 
   // 1. PRIORITAS UTAMA: Ubah via backend /api/auth/change-password
   try {
-    const apiRes = await fetch('/api/auth/change-password', {
+    const apiRes = await authFetch('/api/auth/change-password', {
       method: 'POST',
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
@@ -2686,7 +2690,7 @@ export async function changePasswordWithSupabaseAuth(
     if (apiRes.ok && resData.success) {
       return { success: true, message: resData.message || 'Kata sandi berhasil diperbarui dan tersinkron ke semua perangkat!' };
     }
-    if (apiRes.status === 400 || apiRes.status === 401 || apiRes.status === 404) {
+    if (apiRes.status === 400 || apiRes.status === 401 || apiRes.status === 403 || apiRes.status === 404) {
       return { success: false, message: resData.message || 'Gagal memperbarui kata sandi.' };
     }
   } catch {
@@ -2716,19 +2720,19 @@ export async function changePasswordWithSupabaseAuth(
           return { success: false, message: 'Kata sandi saat ini salah atau tidak cocok.' };
         }
 
+        const newHash = await hashPasswordBrowser(cleanNew);
         const { error: updateErr } = await supabase
           .from('app_users')
-          .update({ password_hash: cleanNew, updated_at: nowIso })
+          .update({ password_hash: newHash, updated_at: nowIso })
           .eq('id', matchedUser.id);
 
         const tableUpdated = !updateErr;
         const baseSig = tableUpdated
-          ? await sha256HexBrowser(cleanNew)
+          ? await sha256HexBrowser(newHash)
           : resolved.liveTablePass
           ? await sha256HexBrowser(resolved.liveTablePass)
           : '';
 
-        const newHash = await hashPasswordBrowser(cleanNew);
         merged.credMap.set(matchedUser.id, {
           id: matchedUser.id,
           email: String(matchedUser.email || '').toLowerCase(),
@@ -2766,6 +2770,7 @@ export interface CloudAccountPayload {
   username?: string;
   role: string;
   kode_outlet?: string;
+  assigned_outlet_ids?: string[];
   status_aktif?: 'Aktif' | 'Nonaktif';
   password?: string;
 }
@@ -2781,7 +2786,7 @@ export async function fetchAccountsFromCloud(): Promise<{
 }> {
   // 1. Coba melalui backend /api/auth/users
   try {
-    const res = await fetch(`/api/auth/users?_t=${Date.now()}`, { cache: 'no-store' });
+    const res = await authFetch(`/api/auth/users?_t=${Date.now()}`, { cache: 'no-store' });
     if (res.ok) {
       const data = await res.json();
       if (data.success && Array.isArray(data.users)) {
@@ -2827,7 +2832,7 @@ export async function saveAccountToCloud(payload: CloudAccountPayload): Promise<
 
   // 1. Prioritas utama: lewat /api/auth/users
   try {
-    const res = await fetch('/api/auth/users', {
+    const res = await authFetch('/api/auth/users', {
       method: 'POST',
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
@@ -2845,7 +2850,7 @@ export async function saveAccountToCloud(payload: CloudAccountPayload): Promise<
       }
       return { success: true, message: data.message || 'Akun berhasil disimpan dan tersinkron ke semua perangkat.', user: data.user };
     }
-    if (res.status === 400 || res.status === 403 || res.status === 409) {
+    if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 409) {
       return { success: false, message: data.message || 'Validasi data akun gagal.' };
     }
   } catch {}
@@ -2874,6 +2879,16 @@ export async function saveAccountToCloud(payload: CloudAccountPayload): Promise<
       return { success: false, message: `Email ${cleanEmail} sudah digunakan oleh akun lain.` };
     }
 
+    const cleanRawPass = payload.password && payload.password.trim() ? payload.password.trim() : '';
+    if (!existingProfile && !cleanRawPass) {
+      return { success: false, message: 'Kata sandi awal minimal 6 karakter wajib diisi untuk akun baru.' };
+    }
+    const hashedBrowserPass = cleanRawPass ? await hashPasswordBrowser(cleanRawPass) : '';
+
+    const assignedOutlets = Array.isArray(payload.assigned_outlet_ids)
+      ? Array.from(new Set(payload.assigned_outlet_ids.map((x) => String(x || '').trim()).filter(Boolean)))
+      : [];
+
     const row: Record<string, any> = {
       id: targetId,
       nama: payload.nama.trim(),
@@ -2881,29 +2896,38 @@ export async function saveAccountToCloud(payload: CloudAccountPayload): Promise<
       username: cleanUsername,
       role: payload.role,
       kode_outlet: (payload.kode_outlet || 'Kantor Lempongsari').trim(),
+      assigned_outlet_ids: assignedOutlets,
+      outlet_akses: assignedOutlets,
       status_aktif: isActive,
       updated_at: nowIso,
     };
     if (!existingProfile) row.created_at = nowIso;
-    if (payload.password && payload.password.trim()) {
-      row.password_hash = payload.password.trim();
-    } else if (!existingProfile) {
-      row.password_hash = 'hara123';
+    if (hashedBrowserPass) {
+      row.password_hash = hashedBrowserPass;
     }
 
     let tableSaved = false;
     let upsertErr: any = null;
     {
-      const { error } = await supabase.from('app_users').upsert(row, { onConflict: 'id' });
-      if (error && (error.code === '22P02' || String(error.message || '').toLowerCase().includes('boolean'))) {
-        const retry = await supabase
-          .from('app_users')
-          .upsert({ ...row, status_aktif: isActive ? 'Aktif' : 'Nonaktif' }, { onConflict: 'id' });
-        upsertErr = retry.error;
-        tableSaved = !retry.error;
-      } else {
+      let attemptRow = { ...row };
+      for (let i = 0; i < 4; i += 1) {
+        const { error } = await supabase.from('app_users').upsert(attemptRow, { onConflict: 'id' });
+        if (!error) {
+          tableSaved = true;
+          upsertErr = null;
+          break;
+        }
+        const colMatch = error.message?.match(/Could not find the '([^']+)' column/);
+        if (error.code === 'PGRST204' && colMatch?.[1]) {
+          delete attemptRow[colMatch[1]];
+          continue;
+        }
+        if (error.code === '22P02' || String(error.message || '').toLowerCase().includes('boolean')) {
+          attemptRow = { ...attemptRow, status_aktif: isActive ? 'Aktif' : 'Nonaktif' };
+          continue;
+        }
         upsertErr = error;
-        tableSaved = !error;
+        break;
       }
     }
 
@@ -2914,6 +2938,7 @@ export async function saveAccountToCloud(payload: CloudAccountPayload): Promise<
       username: cleanUsername,
       role: payload.role,
       kode_outlet: (payload.kode_outlet || 'Kantor Lempongsari').trim(),
+      assigned_outlet_ids: assignedOutlets,
       status_aktif: isActive ? 'Aktif' : 'Nonaktif',
       created_at: existingProfile?.created_at || existingTableRow?.created_at || nowIso,
       updated_at: nowIso,
@@ -2930,17 +2955,16 @@ export async function saveAccountToCloud(payload: CloudAccountPayload): Promise<
       await writeAppStoreKeyBrowser(supabase, 'app_users_deleted_ids', nextDel);
     }
 
-    // Store salted credential hash if password provided or new account
-    const passToHash = (payload.password && payload.password.trim()) || (!existingProfile ? 'hara123' : '');
-    if (passToHash) {
+    // Store salted PBKDF2 credential hash (never plaintext)
+    if (hashedBrowserPass) {
       const liveTablePass = tableSaved
-        ? passToHash
+        ? hashedBrowserPass
         : String(existingTableRow?.password_hash ?? existingTableRow?.password ?? '').trim();
       const baseSig = liveTablePass ? await sha256HexBrowser(liveTablePass) : '';
       merged.credMap.set(targetId, {
         id: targetId,
         email: cleanEmail,
-        hash: await hashPasswordBrowser(passToHash),
+        hash: hashedBrowserPass,
         updated_at: nowIso,
         base_table_pass_sig: baseSig,
       });
@@ -2985,7 +3009,7 @@ export async function deleteAccountFromCloud(userId: string): Promise<{ success:
 
   // 1. Prioritas utama: lewat /api/auth/users
   try {
-    const res = await fetch('/api/auth/users', {
+    const res = await authFetch('/api/auth/users', {
       method: 'DELETE',
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
@@ -3003,7 +3027,7 @@ export async function deleteAccountFromCloud(userId: string): Promise<{ success:
       }
       return { success: true, message: data.message || 'Akun berhasil dihapus dan disinkronkan.' };
     }
-    if (res.status === 400 || res.status === 404) {
+    if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404) {
       return { success: false, message: data.message || 'Gagal menghapus akun.' };
     }
   } catch {}
@@ -3058,6 +3082,10 @@ export async function deleteAccountFromCloud(userId: string): Promise<{ success:
 }
 
 export async function signOutSupabaseAuth(): Promise<void> {
+  clearAuthToken();
+  try {
+    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+  } catch {}
   try {
     const supabase = getSupabase();
     if (supabase) {

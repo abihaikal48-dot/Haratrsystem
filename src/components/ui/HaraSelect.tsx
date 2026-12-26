@@ -222,11 +222,11 @@ export const HaraSelect: React.FC<HaraSelectProps> = ({
                         {grp.group}
                       </div>
                     )}
-                    {grp.items.map((opt) => {
+                    {grp.items.map((opt, optIdx) => {
                       const isSelected = opt.value === value;
                       return (
                         <button
-                          key={opt.value}
+                          key={`${grp.group || 'default'}-${opt.value}-${optIdx}`}
                           type="button"
                           role="option"
                           aria-selected={isSelected}

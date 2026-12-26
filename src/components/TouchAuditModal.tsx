@@ -138,19 +138,16 @@ export const TouchAuditModal: React.FC<TouchAuditModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-stone-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-white max-w-2xl w-full rounded-3xl shadow-2xl border border-stone-200 overflow-hidden my-auto animate-in fade-in zoom-in-95">
+    <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div className="bg-white max-w-2xl w-full rounded-2xl shadow-xl border border-slate-200 overflow-hidden my-auto">
         
         {/* Header */}
         <div className="bg-slate-900 text-white p-5 sm:p-6 flex items-start justify-between">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300">
-                Mode Tablet & Dapur Lapangan
-              </span>
+            <div className="text-xs font-semibold text-emerald-300">
+              Mode Tablet & Dapur Lapangan
             </div>
-            <h2 className="text-xl font-black tracking-tight text-white flex items-center gap-2">
+            <h2 className="text-xl font-bold font-['Outfit'] tracking-tight text-white flex items-center gap-2">
               <ShieldCheck size={20} className="text-amber-400" />
               <span>Inspeksi Mutu & Kepatuhan SOP Cepat</span>
             </h2>
@@ -160,7 +157,8 @@ export const TouchAuditModal: React.FC<TouchAuditModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer text-sm"
+            className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer text-sm"
+            aria-label="Tutup"
           >
             ✕
           </button>
@@ -169,9 +167,9 @@ export const TouchAuditModal: React.FC<TouchAuditModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmitAudit} className="p-5 sm:p-6 space-y-5 max-h-[75vh] overflow-y-auto">
           {/* Quick Select Outlet & Kru */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-stone-50 p-3.5 rounded-2xl border border-stone-200">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 mb-1">
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">
                 Pilih Outlet:
               </label>
               <HaraSelect
@@ -191,7 +189,7 @@ export const TouchAuditModal: React.FC<TouchAuditModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 mb-1">
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">
                 Kru Diamati (Opsional):
               </label>
               <HaraSelect
@@ -213,24 +211,24 @@ export const TouchAuditModal: React.FC<TouchAuditModalProps> = ({
 
           {/* Audit Touch Items */}
           <div className="space-y-3">
-            <span className="text-xs font-black text-stone-900 tracking-wide uppercase block">
+            <span className="text-xs font-black text-slate-900 tracking-wide uppercase block">
               Parameter Kepatuhan Standar HARA:
             </span>
 
             {auditItems.map((item) => (
               <div
                 key={item.id}
-                className="p-3.5 rounded-2xl border border-stone-200 bg-white hover:border-stone-300 transition-all space-y-2.5 shadow-2xs"
+                className="p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 transition-all space-y-2.5 shadow-2xs"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <div>
                     <span className="text-[10px] font-black uppercase text-[#96171B] tracking-wider block">
                       {item.category}
                     </span>
-                    <h4 className="text-xs font-black text-stone-900">
+                    <h4 className="text-xs font-black text-slate-900">
                       {item.label}
                     </h4>
-                    <p className="text-[11px] text-stone-500 leading-tight">
+                    <p className="text-[11px] text-slate-500 leading-tight">
                       Standar: {item.sopStandard}
                     </p>
                   </div>
@@ -244,7 +242,7 @@ export const TouchAuditModal: React.FC<TouchAuditModalProps> = ({
                     className={`py-2.5 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer border ${
                       item.status === 'SESUAI'
                         ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
-                        : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-emerald-50'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-emerald-50'
                     }`}
                   >
                     <Check size={14} />
@@ -257,7 +255,7 @@ export const TouchAuditModal: React.FC<TouchAuditModalProps> = ({
                     className={`py-2.5 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer border ${
                       item.status === 'PERBAIKAN'
                         ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
-                        : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-amber-50'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-amber-50'
                     }`}
                   >
                     <AlertTriangle size={14} />
@@ -270,7 +268,7 @@ export const TouchAuditModal: React.FC<TouchAuditModalProps> = ({
                     className={`py-2.5 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer border ${
                       item.status === 'KRITIS'
                         ? 'bg-[#96171B] text-white border-red-900 shadow-xs'
-                        : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-red-50'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-red-50'
                     }`}
                   >
                     <XCircle size={14} />
@@ -285,7 +283,7 @@ export const TouchAuditModal: React.FC<TouchAuditModalProps> = ({
                     placeholder="Catatan temuan (misal: suhu fryer terukur 150°C belum matang)..."
                     value={item.note}
                     onChange={(e) => handleNoteChange(item.id, e.target.value)}
-                    className="w-full bg-[#FAF8F5] border border-amber-300 rounded-xl px-3 py-1.5 text-xs text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-1 focus:ring-amber-500 animate-in fade-in"
+                    className="w-full bg-white border border-amber-300 rounded-lg px-3 py-1.5 text-base sm:text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
                   />
                 )}
               </div>
@@ -293,11 +291,11 @@ export const TouchAuditModal: React.FC<TouchAuditModalProps> = ({
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-2 border-t border-stone-200 flex items-center justify-between gap-3">
+          <div className="pt-2 border-t border-slate-200 flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="py-3 px-5 rounded-xl border border-stone-300 text-stone-600 text-xs font-bold hover:bg-stone-100 transition-colors cursor-pointer"
+              className="py-3 px-5 rounded-xl border border-slate-300 text-slate-600 text-xs font-bold hover:bg-slate-100 transition-colors cursor-pointer"
             >
               Batal
             </button>

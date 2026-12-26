@@ -22,19 +22,56 @@ export interface RolePermissionConfig {
   badgeColor: string;
 }
 
+/**
+ * Peta tunggal pemetaan alias tab lama (legacy deep-links) ke ID tab kanonik aktif.
+ * Menjaga kompatibilitas tautan lama tanpa menggandakan daftar izin di setiap role.
+ */
+export const LEGACY_TAB_ALIAS_MAP: Partial<Record<NavTab, NavTab>> = {
+  'ojt-30hari': 'monitoring-training',
+  'operasional-sop': 'bank-sop-soal',
+  'bank-sop': 'bank-sop-soal',
+  'bank-soal': 'bank-sop-soal',
+  'evaluasi-kru': 'evaluasi-kompetensi',
+  'penilaian-teori': 'evaluasi-kompetensi',
+  'penilaian-praktik': 'evaluasi-kompetensi',
+  'penilaian-lisan': 'evaluasi-kompetensi',
+  kompetensi: 'evaluasi-kompetensi',
+  tna: 'tna-rencana',
+  gap: 'tna-rencana',
+  rencana: 'tna-rencana',
+  'laporan-eksekutif': 'laporan-resmi',
+  'laporan-diagnostik': 'laporan-resmi',
+  laporan: 'laporan-resmi',
+};
+
+export function resolveCanonicalNavTab(tab: NavTab): NavTab {
+  return LEGACY_TAB_ALIAS_MAP[tab] || tab;
+}
+
 export const ROLE_PERMISSIONS: Record<string, RolePermissionConfig> = {
   Admin: {
     label: 'Administrator HQ & Owner',
     shortDesc: 'Akses penuh seluruh modul, manajemen akun, pengaturan cloud & konfigurasi sistem',
     jobdeskSummary: 'Kontrol penuh operasional Hara TROS, kelola akun seluruh peran, sinkronisasi cloud, serta audit & ekspor data nasional.',
     allowedTabs: [
-      'dashboard', 'kurikulum-onboarding', 'monitoring-training', 'efektivitas-training',
-      'budaya-hara', 'stasiun-kerja', 'bank-sop-soal', 'evaluasi-kompetensi',
-      'tna-rencana', 'laporan-resmi', 'master', 'users', 'settings', 'bantuan',
-      'operasional-sop', 'ojt-30hari', 'evaluasi-kru', 'laporan-eksekutif',
-      'laporan-diagnostik', 'observasi', 'coaching', 'keluhan', 'talent',
-      'penilaian-teori', 'penilaian-praktik', 'penilaian-lisan', 'kompetensi',
-      'bank-sop', 'bank-soal', 'tna', 'gap', 'rencana', 'laporan',
+      'dashboard',
+      'kurikulum-onboarding',
+      'monitoring-training',
+      'efektivitas-training',
+      'budaya-hara',
+      'stasiun-kerja',
+      'bank-sop-soal',
+      'evaluasi-kompetensi',
+      'tna-rencana',
+      'laporan-resmi',
+      'master',
+      'users',
+      'settings',
+      'bantuan',
+      'observasi',
+      'coaching',
+      'keluhan',
+      'talent',
     ],
     defaultTab: 'dashboard',
     allowedDashboardDomains: ['semua', 'onboarding', 'training', 'outlet'],
@@ -54,13 +91,21 @@ export const ROLE_PERMISSIONS: Record<string, RolePermissionConfig> = {
     shortDesc: 'Kurikulum onboarding, Uji Lisan v2 (38 topik), verifikasi OJT, TNA & rapor kompetensi',
     jobdeskSummary: 'Melaksanakan praktik TC & Uji Lisan SOP v2, memverifikasi Formulir Praktik 97 Item dari Kepala Outlet, serta mengelola standar bobot & TNA.',
     allowedTabs: [
-      'dashboard', 'kurikulum-onboarding', 'monitoring-training', 'efektivitas-training',
-      'budaya-hara', 'stasiun-kerja', 'bank-sop-soal', 'evaluasi-kompetensi',
-      'tna-rencana', 'laporan-resmi', 'master', 'settings', 'bantuan',
-      'operasional-sop', 'ojt-30hari', 'evaluasi-kru', 'laporan-eksekutif',
-      'laporan-diagnostik', 'penilaian-teori', 'penilaian-praktik',
-      'penilaian-lisan', 'kompetensi', 'bank-sop', 'bank-soal', 'observasi', 'coaching',
-      'tna', 'gap', 'rencana', 'laporan',
+      'dashboard',
+      'kurikulum-onboarding',
+      'monitoring-training',
+      'efektivitas-training',
+      'budaya-hara',
+      'stasiun-kerja',
+      'bank-sop-soal',
+      'evaluasi-kompetensi',
+      'tna-rencana',
+      'laporan-resmi',
+      'master',
+      'settings',
+      'bantuan',
+      'observasi',
+      'coaching',
     ],
     defaultTab: 'dashboard',
     allowedDashboardDomains: ['semua', 'onboarding', 'training', 'outlet'],
@@ -84,11 +129,9 @@ export const ROLE_PERMISSIONS: Record<string, RolePermissionConfig> = {
       'kurikulum-onboarding',
       'monitoring-training',
       'efektivitas-training',
-      'ojt-30hari',
       'budaya-hara',
       'stasiun-kerja',
       'laporan-resmi',
-      'laporan-eksekutif',
       'settings',
       'bantuan',
     ],
@@ -115,10 +158,7 @@ export const ROLE_PERMISSIONS: Record<string, RolePermissionConfig> = {
       'efektivitas-training',
       'stasiun-kerja',
       'bank-sop-soal',
-      'bank-sop',
-      'operasional-sop',
       'laporan-resmi',
-      'laporan-eksekutif',
       'settings',
       'bantuan',
     ],
@@ -143,17 +183,11 @@ export const ROLE_PERMISSIONS: Record<string, RolePermissionConfig> = {
       'dashboard',
       'monitoring-training',
       'efektivitas-training',
-      'ojt-30hari',
       'budaya-hara',
       'stasiun-kerja',
       'bank-sop-soal',
-      'bank-sop',
-      'operasional-sop',
       'evaluasi-kompetensi',
-      'evaluasi-kru',
-      'kompetensi',
       'laporan-resmi',
-      'laporan-eksekutif',
       'settings',
       'bantuan',
     ],
@@ -172,30 +206,22 @@ export const ROLE_PERMISSIONS: Record<string, RolePermissionConfig> = {
   },
   'Area Supervisor': {
     label: 'Area Supervisor (Pengawas Wilayah)',
-    shortDesc: 'Pengisi & pengawas Praktik OJT 97 Item lintas cabang, TNA, monitoring OJT & rekap outlet',
-    jobdeskSummary: 'Mengawasi serta menilai Formulir Praktik OJT 97 Item lintas cabang binaannya, mengevaluasi perbandingan TC vs OJT, TNA, dan rekap outlet.',
+    shortDesc: 'Pengisi & pengawas Praktik OJT 97 Item khusus outlet binaan area (assigned_outlet_ids)',
+    jobdeskSummary: 'Mengawasi serta menilai Formulir Praktik OJT 97 Item pada cabang binaan yang ditetapkan untuk wilayahnya, mengevaluasi TC vs OJT, TNA, dan rekap outlet.',
     allowedTabs: [
       'dashboard',
       'monitoring-training',
       'efektivitas-training',
-      'ojt-30hari',
       'evaluasi-kompetensi',
-      'evaluasi-kru',
-      'kompetensi',
       'tna-rencana',
-      'tna',
-      'gap',
-      'rencana',
       'laporan-resmi',
-      'laporan-eksekutif',
-      'laporan-diagnostik',
       'master',
       'settings',
       'bantuan',
     ],
     defaultTab: 'dashboard',
-    allowedDashboardDomains: ['semua', 'training', 'outlet'],
-    canSwitchGlobalOutlet: true,
+    allowedDashboardDomains: ['training', 'outlet'],
+    canSwitchGlobalOutlet: false,
     canAccessPublicExam: false,
     canManageUsers: false,
     canFillPracticeTC: false,
@@ -215,10 +241,8 @@ export const ROLE_PERMISSIONS: Record<string, RolePermissionConfig> = {
       'kurikulum-onboarding',
       'monitoring-training',
       'efektivitas-training',
-      'ojt-30hari',
       'budaya-hara',
       'laporan-resmi',
-      'laporan-eksekutif',
       'master',
       'settings',
       'bantuan',
@@ -247,7 +271,8 @@ export function getRolePermission(role?: string | null): RolePermissionConfig {
 
 export function canAccessTab(role: string | undefined | null, tab: NavTab): boolean {
   const cfg = getRolePermission(role);
-  return cfg.allowedTabs.includes(tab);
+  const canonical = resolveCanonicalNavTab(tab);
+  return cfg.allowedTabs.includes(tab) || cfg.allowedTabs.includes(canonical);
 }
 
 export function getAllowedDashboardDomains(role?: string | null): DashboardDomain[] {
@@ -272,3 +297,95 @@ export function getBottomNavTabsForRole(role?: string | null): NavTab[] {
   }
   return picked;
 }
+
+export interface OutletScopeSubject {
+  role?: string | null;
+  kode_outlet?: string | null;
+  assigned_outlet_ids?: string[] | null;
+  outlet_akses?: string[] | null;
+}
+
+const HQ_UNRESTRICTED_ROLES = new Set([
+  'Admin',
+  'Trainer',
+  'Onboarding',
+  'RnD',
+  'SPV Rekrutmen',
+]);
+
+export function getAssignedOutletList(user?: OutletScopeSubject | null): string[] {
+  if (!user) return [];
+  const primary = Array.isArray(user.assigned_outlet_ids) ? user.assigned_outlet_ids : [];
+  const legacy = Array.isArray(user.outlet_akses) ? user.outlet_akses : [];
+  const merged = [...primary, ...legacy]
+    .map((item) => String(item || '').trim())
+    .filter(Boolean);
+  return Array.from(new Set(merged));
+}
+
+export function canAccessOutlet(
+  user: OutletScopeSubject | null | undefined,
+  outletCodeOrName: string | null | undefined
+): boolean {
+  if (!user || !user.role) return false;
+  if (HQ_UNRESTRICTED_ROLES.has(user.role)) return true;
+
+  const target = String(outletCodeOrName || '').trim().toLowerCase();
+  if (!target) return false;
+
+  if (user.role === 'Kepala Outlet') {
+    const own = String(user.kode_outlet || '').trim().toLowerCase();
+    return Boolean(own) && own === target;
+  }
+
+  if (user.role === 'Area Supervisor') {
+    const assigned = getAssignedOutletList(user).map((x) => x.toLowerCase());
+    if (assigned.length === 0) return false;
+    return assigned.includes(target);
+  }
+
+  return false;
+}
+
+export function getScopedOutlets<T extends { id?: string; kode_outlet?: string; nama_outlet?: string }>(
+  user: OutletScopeSubject | null | undefined,
+  outlets: T[]
+): T[] {
+  if (!Array.isArray(outlets)) return [];
+  if (!user || !user.role) return [];
+  if (HQ_UNRESTRICTED_ROLES.has(user.role)) return outlets;
+
+  if (user.role === 'Kepala Outlet') {
+    const own = String(user.kode_outlet || '').trim().toLowerCase();
+    if (!own) return [];
+    return outlets.filter(
+      (o) =>
+        String(o.id || '').trim().toLowerCase() === own ||
+        String(o.kode_outlet || '').trim().toLowerCase() === own ||
+        String(o.nama_outlet || '').trim().toLowerCase() === own
+    );
+  }
+
+  if (user.role === 'Area Supervisor') {
+    const assigned = new Set(getAssignedOutletList(user).map((x) => x.toLowerCase()));
+    if (assigned.size === 0) return [];
+    return outlets.filter(
+      (o) =>
+        assigned.has(String(o.id || '').trim().toLowerCase()) ||
+        assigned.has(String(o.kode_outlet || '').trim().toLowerCase()) ||
+        assigned.has(String(o.nama_outlet || '').trim().toLowerCase())
+    );
+  }
+
+  return [];
+}
+
+export const ALL_ACTIVE_STAFF_ROLES = [
+  'Admin',
+  'Trainer',
+  'Onboarding',
+  'RnD',
+  'Kepala Outlet',
+  'Area Supervisor',
+  'SPV Rekrutmen',
+] as const;

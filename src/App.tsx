@@ -2,6 +2,7 @@ import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
 import { Sidebar, NavTab, ROLE_PERMISSIONS } from './components/Sidebar';
 import { Header } from './components/Header';
+import { OfflineStatusBanner } from './components/OfflineStatusBanner';
 import { BottomNav } from './components/BottomNav';
 import type { FieldDef, ColumnDef } from './components/CrudSection';
 import type { OperasionalSubTab } from './components/OperasionalLapanganView';
@@ -9,7 +10,6 @@ import type { PelatihanSubTab } from './components/PelatihanEvaluasiView';
 import { LoginPage } from './components/LoginPage';
 import { WelcomeLandingPage } from './components/WelcomeLandingPage';
 import { PageHeaderBanner } from './components/PageHeaderBanner';
-import { GeometricBackdrop } from './components/ui/GeometricBackdrop';
 import { db } from './lib/storage';
 import {
   getSupabaseConfig,
@@ -18,10 +18,12 @@ import {
   pullAllFromSupabase,
   signOutSupabaseAuth,
 } from './lib/supabase';
-import { startAutoSyncPolling } from './lib/serverSync';
-import { runDataIntegrityRepair } from './lib/dataIntegrityRepair';
+import { startAutoSyncPolling, initClientDataFromServer } from './lib/serverSync';
+import { getAuthToken, clearAuthToken, authFetch } from './lib/authSession';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
+import { runDataIntegrityRepair, resolveCanonicalOutletCode } from './lib/dataIntegrityRepair';
 import { getReadableOutletName } from './lib/outletAutoCode';
-import { getRolePermission } from './lib/rbac';
+import { getRolePermission, canAccessTab } from './lib/rbac';
 import { AppUser, Outlet, BankSOP, Division } from './types';
 import { Store, Users, CheckCircle2 } from 'lucide-react';
 
@@ -51,7 +53,9 @@ const ViewLoadingFallback: React.FC = () => (
 );
 
 export function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => db.isLoggedIn());
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    return db.isLoggedIn();
+  });
   const [publicMode, setPublicMode] = useState<'login' | 'public_ujian'>(() => {
     if (typeof window !== 'undefined' && window.location.hash.startsWith('#ujian')) {
       return 'public_ujian';
@@ -164,6 +168,30 @@ export function App() {
       unsubSupabase = initSupabaseRealtimeSync();
     }
 
+    // Verifikasi sesi via cookie HttpOnly (atau token in-memory) saat startup
+    if (db.isLoggedIn() || getAuthToken()) {
+      authFetch('/api/auth/me', { cache: 'no-store' })
+        .then(async (res) => {
+          if (res.status === 401) {
+            clearAuthToken();
+            db.setLoggedIn(false);
+            setIsAuthenticated(false);
+            setShowWelcomeLanding(false);
+            showToast('Sesi login telah kedaluwarsa. Silakan masuk kembali.');
+            return;
+          }
+          if (res.ok) {
+            const payload = await res.json().catch(() => null);
+            if (payload?.user) {
+              db.setCurrentUser(payload.user);
+              setCurrentUser(payload.user);
+              setIsAuthenticated(true);
+            }
+          }
+        })
+        .catch(() => {});
+    }
+
     // Auto-sync hemat egress: cek delta versi tiap 60 detik + instant Supabase Broadcast
     const stopAutoSync = startAutoSyncPolling(60000);
 
@@ -195,16 +223,14 @@ export function App() {
   useEffect(() => {
     if (!isAuthenticated) return;
     const roleConfig = getRolePermission(currentUser?.role);
-    if (!roleConfig.allowedTabs.includes(currentTab)) {
+    if (!canAccessTab(currentUser?.role, currentTab)) {
       setCurrentTab(roleConfig.defaultTab);
     }
     if (!roleConfig.canSwitchGlobalOutlet && currentUser?.kode_outlet) {
-      const matched = outlets.find(
-        (o) =>
-          o.kode_outlet.toLowerCase() === currentUser.kode_outlet.toLowerCase() ||
-          o.nama_outlet.toLowerCase().includes(currentUser.kode_outlet.toLowerCase())
-      );
-      const lockedCode = matched ? matched.kode_outlet : currentUser.kode_outlet;
+      const lockedCode =
+        outlets.length > 0
+          ? resolveCanonicalOutletCode(currentUser.kode_outlet, outlets)
+          : currentUser.kode_outlet;
       if (selectedOutletCode !== lockedCode) {
         setSelectedOutletCode(lockedCode);
       }
@@ -565,6 +591,10 @@ export function App() {
                   setCurrentUser(user);
                   window.location.hash = '';
                   showToast(`Selamat datang kembali, ${user.nama}!`);
+                  // Tarik data lengkap terautentikasi segera setelah token sesi aktif
+                  initClientDataFromServer({ refresh: true })
+                    .then(() => refreshAppData())
+                    .catch(() => {});
                 }}
                 onOpenPublicExam={navigateToUjian}
                 onStartDirectKruExam={(params) => {
@@ -612,17 +642,23 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="relative flex min-h-screen bg-[#F7F6F3] text-[#0F172A] selection:bg-[#96171B] selection:text-white">
-      {/* Subtle outer-margin geometric backdrop */}
-      <GeometricBackdrop variant="dashboard" />
-
+    <div className="relative flex min-h-screen bg-[#F8FAFC] text-[#0F172A] selection:bg-[#96171B] selection:text-white">
       {/* Toast Notification */}
-      {globalToast && (
-        <div className="fixed bottom-20 sm:bottom-6 right-5 z-50 bg-[#0F172A] text-white px-5 py-3 rounded-full shadow-xl flex items-center gap-2.5 text-xs font-semibold border border-slate-700 animate-in fade-in slide-in-from-bottom-2">
-          <CheckCircle2 size={16} className="text-[#96171B] shrink-0" />
-          <span>{globalToast}</span>
-        </div>
-      )}
+      <AnimatePresence>
+        {globalToast && (
+          <motion.div
+            key="global-toast"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed bottom-20 sm:bottom-6 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2.5 text-xs font-medium border border-slate-700"
+          >
+            <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+            <span>{globalToast}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Sidebar Navigation */}
       <Sidebar
@@ -640,7 +676,7 @@ export function App() {
 
       {/* Main Content Viewport */}
       <div className="relative z-10 flex-1 flex flex-col min-w-0 overflow-x-hidden">
-        {/* Command & Status Header */}
+        {/* Flush Sticky Top Header */}
         <Header
           currentTab={currentTab}
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
@@ -651,19 +687,21 @@ export function App() {
           outlets={outlets}
           onLogout={handleLogout}
         />
+        <OfflineStatusBanner />
 
-        {/* Viewport Router with Global Page Motion */}
-        <main className="flex-1 p-3.5 sm:p-6 md:p-8 max-w-7xl w-full mx-auto space-y-6 pb-24 md:pb-12">
+        {/* Workspace Viewport */}
+        <main className="flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 max-w-[1360px] w-full mx-auto pb-24 md:pb-12">
           <AnimatePresence mode="wait">
             <motion.div
               key={currentTab}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
               className="space-y-6"
             >
-              <Suspense fallback={<ViewLoadingFallback />}>
+              <ErrorBoundary resetKey={currentTab} fallbackTitle="Modul gagal dimuat">
+                <Suspense fallback={<ViewLoadingFallback />}>
           {currentTab === 'dashboard' && (
             <DashboardView
               onNavigate={setCurrentTab}
@@ -722,20 +760,20 @@ export function App() {
             <div className="space-y-6">
               {/* Unified Page Header Banner */}
               <PageHeaderBanner
-                category="MASTER DATA"
-                title="Master Data Outlet & Kru Restoran"
-                description="Kelola seluruh cabang restoran Hara Chicken dalam jaringan serta master database personil kru, penempatan, dan spesialisasi divisi."
-                icon={<Store size={22} />}
+                category="Data Master"
+                title="Data Outlet & Kru Restoran"
+                description="Kelola daftar cabang restoran serta data kru aktif, penempatan outlet, dan divisi kerja."
+                icon={<Store size={20} />}
                 tabs={[
                   {
                     id: 'outlets',
-                    label: 'Master Outlet',
+                    label: 'Daftar Outlet',
                     icon: Store,
                     count: outlets.length,
                   },
                   {
                     id: 'kru',
-                    label: 'Master Kru & Personil',
+                    label: 'Daftar Kru',
                     icon: Users,
                   },
                 ]}
@@ -746,18 +784,18 @@ export function App() {
               {masterSubTab === 'outlets' ? (
                 <CrudSection
                   table="outlets"
-                  title="Master Data Outlet"
+                  title="Daftar Outlet"
                   icon={<Store size={18} className="text-[#96171B]" />}
-                  description="Kelola seluruh cabang restoran Hara Chicken dalam jaringan nasional."
+                  description="Daftar cabang restoran Hara Chicken yang terdaftar di sistem."
                   columns={outletCols}
                   fields={outletFields}
                 />
               ) : (
                 <CrudSection
                   table="kru"
-                  title="Master Data Kru Restoran"
+                  title="Daftar Kru Restoran"
                   icon={<Users size={18} className="text-[#96171B]" />}
-                  description="Data kru operasional, divisi (Kitchen, Helper, Geprek, Kasir), dan penempatan cabang."
+                  description="Data kru operasional, divisi kerja (Kitchen, Helper, Geprek, Kasir), dan penempatan cabang."
                   columns={kruCols}
                   fields={kruFields}
                   filterOutletCode={selectedOutletCode}
@@ -774,9 +812,9 @@ export function App() {
             <OperasionalLapanganView
               allowedSubTabs={['observasi', 'coaching', 'keluhan', 'talent']}
               initialSubTab={currentTab as OperasionalSubTab}
-              customCategory="SUPERVISI OPERASIONAL"
-              customTitle="Supervisi Lapangan & Coaching Kru"
-              customDescription="Audit kepatuhan SOP 5S shift restoran, bimbingan GROW coaching 1-on-1, penanganan keluhan konsumen RCA, dan talent tracker promosi."
+              customCategory="SUPERVISI LAPANGAN"
+              customTitle="Supervisi & Pendampingan Kru"
+              customDescription="Catatan observasi lapangan, sesi pendampingan kru, tindak lanjut keluhan, dan kandidat promosi."
               selectedOutletCode={selectedOutletCode}
               onSelectOutletCode={setSelectedOutletCode}
             />
@@ -795,8 +833,8 @@ export function App() {
                   : (currentTab as OperasionalSubTab)
               }
               customCategory="PENGEMBANGAN KRU"
-              customTitle="TNA & Rencana Pelatihan Cabang"
-              customDescription="Identifikasi kebutuhan pelatihan (TNA Gap Matrix), matriks kesenjangan kompetensi, dan agenda jadwal pelatihan berkala."
+              customTitle="Kebutuhan & Jadwal Training Cabang"
+              customDescription="Pemetaan kebutuhan materi training per kru, evaluasi kesenjangan kemampuan, dan jadwal pelatihan berkala."
               selectedOutletCode={selectedOutletCode}
               onSelectOutletCode={setSelectedOutletCode}
             />
@@ -817,9 +855,9 @@ export function App() {
                   ? 'hasil-ujian'
                   : (currentTab as PelatihanSubTab)
               }
-              customCategory="EVALUASI KOMPETENSI"
-              customTitle="Pusat Evaluasi & Sertifikasi Kru (4 Pilar Baku)"
-              customDescription="Standarisasi mutu baku QSR dengan pengujian terpadu 4 Pilar HARA: Teori SOP (20%), Praktik Stopwatch SOS (40%), Lisan HACCP (15%), dan Sikap Budaya H.A.R.A (25%)."
+              customCategory="EVALUASI KRU"
+              customTitle="Evaluasi & Ujian Kompetensi Kru"
+              customDescription="Rekap nilai ujian teori, praktik stasiun, uji lisan SOP, penilaian sikap kerja, dan status kelulusan kru."
               selectedOutletCode={selectedOutletCode}
               onSelectOutletCode={setSelectedOutletCode}
             />
@@ -838,8 +876,8 @@ export function App() {
                   : (currentTab as PelatihanSubTab)
               }
               customCategory="STANDAR OPERASIONAL"
-              customTitle="Bank SOP & Bank Soal Resmi"
-              customDescription="Repositori dokumen SOP resmi 4 stasiun kerja restoran dan butir bank soal evaluasi terverifikasi."
+              customTitle="Standar SOP & Bank Soal"
+              customDescription="Kumpulan panduan langkah kerja SOP untuk setiap stasiun serta daftar soal ujian teori kru."
               selectedOutletCode={selectedOutletCode}
               onSelectOutletCode={setSelectedOutletCode}
             />
@@ -874,7 +912,8 @@ export function App() {
           )}
 
           {currentTab === 'bantuan' && <BantuanView />}
-              </Suspense>
+                </Suspense>
+              </ErrorBoundary>
             </motion.div>
           </AnimatePresence>
         </main>

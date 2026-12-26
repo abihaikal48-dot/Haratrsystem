@@ -96,13 +96,13 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
       status_keseluruhan: 'On-Track',
       progres_persen: 3,
       mentor_nama: newCrewData.mentor_nama,
-      skor_komposit_ojt: 85,
+      skor_komposit_ojt: 89.3,
       breakdown_skor: {
         skor_harian: 100,
         skor_gates: 85,
         skor_teori: 85,
         skor_sikap: 90,
-        rumus_kalkulasi: '(100 × 0.25) + (85 × 0.40) + (85 × 0.20) + (90 × 0.15) = 87.0'
+        rumus_kalkulasi: '(100 × 0.20) + (85 × 0.35) + (85 × 0.20) + (90 × 0.25) = 89.3'
       },
       checked_days: { 1: true },
       evaluasi_gates: {},

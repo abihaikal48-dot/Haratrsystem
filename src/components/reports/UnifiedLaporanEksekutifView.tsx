@@ -493,10 +493,10 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
       )}
 
       <PageHeaderBanner
-        category="PUSAT UNDUH LAPORAN RESMI"
-        title="Rapor Kru & Cetak Dokumen Resmi"
-        description="Pilih dokumen yang dibutuhkan, tinjau ringkasan data aktual, lalu unduh langsung sebagai PDF resmi atau spreadsheet CSV."
-        icon={<FileCheck size={22} />}
+        category="Dokumen & Rapor"
+        title="Rapor Kru & Unduh Laporan"
+        description="Pilih dokumen yang dibutuhkan, tinjau ringkasan data aktual, lalu unduh langsung dalam format PDF atau CSV."
+        icon={<FileCheck size={20} />}
         tabs={[
           { id: 'rapor_kru', label: 'Rapor Kru Terpadu', icon: User },
           { id: 'laporan_batch', label: 'Laporan Batch', icon: Layers },
@@ -511,10 +511,10 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
           TAB 1: RAPOR KRU TERPADU
           ===================================================================== */}
       {activeTab === 'rapor_kru' && (
-        <section className="rounded-2xl bg-white border border-slate-200 shadow-2xs p-4 sm:p-6 space-y-5">
+        <section className="rounded-xl bg-white border border-slate-200 p-5 space-y-5">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-100">
             <div className="w-full md:max-w-md space-y-1.5">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <label className="block text-xs font-semibold text-slate-600">
                 Pilih Kru ({dataset.crewDirectory.length} Kru Terdaftar)
               </label>
               <HaraSelect
@@ -597,21 +597,21 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                   </div>
                   <div className="text-[11px] text-slate-500 mt-0.5">{selectedCrewReport.tcRecords.length} sesi tercatat</div>
                 </div>
-                <div className="p-4 rounded-xl bg-blue-50/50 border border-blue-100">
-                  <div className="text-[11px] font-semibold text-slate-500">Uji Lisan SOP v2</div>
-                  <div className="text-2xl font-black font-mono text-blue-700 tabular-nums mt-0.5">
+                <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-xs font-medium text-slate-500">Uji Lisan SOP</div>
+                  <div className="text-2xl font-bold font-mono text-blue-700 tabular-nums mt-0.5">
                     {selectedCrewReport.latestLisan ? `${selectedCrewReport.latestLisan.nilai_persen}%` : '—'}
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">
+                  <div className="text-xs text-slate-500 mt-0.5">
                     {selectedCrewReport.latestLisan ? selectedCrewReport.latestLisan.keputusan : 'Belum diuji'}
                   </div>
                 </div>
-                <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100">
-                  <div className="text-[11px] font-semibold text-slate-500">Praktik OJT 97 Item</div>
-                  <div className="text-2xl font-black font-mono text-emerald-700 tabular-nums mt-0.5">
+                <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-xs font-medium text-slate-500">Praktik OJT (97 Item)</div>
+                  <div className="text-2xl font-bold font-mono text-emerald-700 tabular-nums mt-0.5">
                     {selectedCrewReport.latestPraktik ? `${selectedCrewReport.latestPraktik.capaian_persen}%` : '—'}
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">
+                  <div className="text-xs text-slate-500 mt-0.5">
                     {selectedCrewReport.latestPraktik ? selectedCrewReport.latestPraktik.keputusan : 'Belum dinilai'}
                   </div>
                 </div>

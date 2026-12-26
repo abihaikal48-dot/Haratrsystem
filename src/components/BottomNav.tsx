@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { NavTab } from './Sidebar';
 import { AppUser } from '../types';
-import { getBottomNavTabsForRole } from '../lib/rbac';
+import { getBottomNavTabsForRole, resolveCanonicalNavTab } from '../lib/rbac';
 
 interface BottomNavProps {
   currentTab: NavTab;
@@ -60,16 +60,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       <div className={`max-w-lg mx-auto grid ${gridColsClass} gap-1`}>
         {navItems.map((item) => {
           const Icon = item.icon;
+          const canonicalCurrent = resolveCanonicalNavTab(currentTab);
           const isActive =
-            currentTab === item.id ||
-            (item.id === 'kurikulum-onboarding' &&
-              ['kurikulum-onboarding', 'budaya-hara'].includes(currentTab)) ||
-            (item.id === 'monitoring-training' &&
-              ['monitoring-training', 'ojt-30hari'].includes(currentTab)) ||
-            (item.id === 'evaluasi-kompetensi' &&
-              ['evaluasi-kompetensi', 'evaluasi-kru', 'bank-sop-soal', 'bank-sop', 'bank-soal', 'penilaian-teori', 'penilaian-praktik', 'penilaian-lisan', 'kompetensi'].includes(currentTab)) ||
-            (item.id === 'laporan-resmi' &&
-              ['laporan-resmi', 'laporan-diagnostik', 'laporan-eksekutif', 'laporan'].includes(currentTab));
+            canonicalCurrent === item.id ||
+            (item.id === 'kurikulum-onboarding' && canonicalCurrent === 'budaya-hara') ||
+            (item.id === 'evaluasi-kompetensi' && canonicalCurrent === 'bank-sop-soal');
 
           return (
             <button

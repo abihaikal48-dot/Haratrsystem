@@ -1843,7 +1843,7 @@ export const OFFICIAL_HARA_SOP_DATABASE: BankSOP[] = [
   },
   {
     id: 'sop-rendang-01',
-    kode_sop: 'SOP-PenyejianSausRendang-01',
+    kode_sop: 'SOP-PenyajianSausRendang-01',
     kategori: 'Kitchen & Saus Rendang',
     divisi: 'Kitchen',
     judul_sop: 'Proses Penyajian Saus Rendang Dine In dan Take Away',
@@ -1862,7 +1862,7 @@ export const OFFICIAL_HARA_SOP_DATABASE: BankSOP[] = [
     poin_kritis: 'Penyimpanan chiller maks 4°C FIFO. Kasir wajib konfirmasi tuang atau pisah. Take away campur wajib alas plastik (seperti Nashville). Take away pisah wajib alas kertas nasi + cup rapat tanpa bocor. Saus tidak boleh meluber ke pinggir piring.',
     standar_waktu: '2 menit per porsi',
     alat_bahan: 'Kemasan Food Grade, Cup Saus Tertutup, Box Alas Plastik, Box Alas Kertas Nasi, Piring Saji, Sarung Tangan',
-    sumber: 'Dokumen SOP Departemen RnD - SOP-PenyejianSausRendang-01 (Berlaku 10 Februari 2026)',
+    sumber: 'Dokumen SOP Departemen RnD - SOP-PenyajianSausRendang-01 (Berlaku 10 Februari 2026)',
     status_aktif: 'Aktif',
     created_at: '2026-02-10T08:00:00.000Z',
   },

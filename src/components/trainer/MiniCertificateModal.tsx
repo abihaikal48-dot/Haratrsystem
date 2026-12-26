@@ -40,18 +40,18 @@ export const MiniCertificateModal: React.FC<MiniCertificateModalProps> = ({
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
         transition={{ duration: 0.2 }}
-        className="bg-white rounded-2xl border border-[#E6E1DA] shadow-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 text-[#181411]"
+        className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 text-slate-900"
       >
         {/* Modal Top Bar */}
-        <div className="flex items-center justify-between pb-3 border-b border-[#E6E1DA]">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200">
           <div className="flex items-center gap-2">
             <Award className="text-[#96171B]" size={20} />
-            <h3 className="font-bold text-sm text-[#181411]">Sertifikat Kelulusan Onboarding</h3>
+            <h3 className="font-bold text-sm text-slate-900">Sertifikat Kelulusan Onboarding</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-[#645D55] hover:text-[#181411] hover:bg-[#FAF8F5] transition-colors"
+            className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-colors"
           >
             <X size={18} />
           </button>
@@ -61,7 +61,7 @@ export const MiniCertificateModal: React.FC<MiniCertificateModalProps> = ({
         <div
           ref={certificateRef}
           id="printable-certificate"
-          className="relative rounded-xl border-2 border-[#96171B]/20 bg-gradient-to-b from-[#FAF8F5] to-white p-6 sm:p-8 text-center space-y-5 shadow-xs overflow-hidden"
+          className="relative rounded-xl border-2 border-[#96171B]/20 bg-gradient-to-b from-slate-50 to-white p-6 sm:p-8 text-center space-y-5 shadow-xs overflow-hidden"
         >
           {/* Subtle Corner Accents */}
           <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-[#96171B]" />
@@ -72,41 +72,41 @@ export const MiniCertificateModal: React.FC<MiniCertificateModalProps> = ({
           {/* Header Identity */}
           <div className="flex flex-col items-center justify-center gap-1.5">
             <HaraLogo size="md" variant="full" />
-            <div className="text-[10px] font-bold text-[#645D55] tracking-widest uppercase mt-1">
+            <div className="text-[10px] font-bold text-slate-500 tracking-widest uppercase mt-1">
               HARA CHICKEN • TRAINING & OPERATIONS
             </div>
           </div>
 
           <div className="py-1">
-            <h2 className="text-xl sm:text-2xl font-black text-[#181411] tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
               BUKTI KELULUSAN ONBOARDING KRU
             </h2>
-            <p className="text-xs text-[#645D55] mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Diberikan secara resmi kepada:
             </p>
           </div>
 
           {/* Participant Name */}
-          <div className="py-2 border-y border-[#E6E1DA] bg-white/70 rounded-lg">
+          <div className="py-2 border-y border-slate-200 bg-white/70 rounded-lg">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#96171B] tracking-tight">
               {kruNama}
             </h1>
-            <p className="text-[11px] text-[#645D55] mt-0.5">
-              Penempatan Outlet: <span className="font-semibold text-[#181411]">{kodeOutlet}</span> • {batchName}
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              Penempatan Outlet: <span className="font-semibold text-slate-900">{kodeOutlet}</span> • {batchName}
             </p>
           </div>
 
           {/* Achievement Description */}
-          <p className="text-xs text-[#645D55] leading-relaxed max-w-lg mx-auto">
+          <p className="text-xs text-slate-500 leading-relaxed max-w-lg mx-auto">
             Telah menyelesaikan seluruh rangkaian Kurikulum Onboarding, Retraining Mutu Produk, dan Praktik Standar Operasional Prosedur (SOP) Day 1 & Day 2 secara tuntas.
           </p>
 
           {/* Score & Status Badge */}
           <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
-            <div className="px-4 py-2 rounded-lg bg-white border border-[#E6E1DA] shadow-2xs">
-              <span className="block text-[10px] text-[#645D55] uppercase font-bold">Skor Rata-Rata</span>
-              <span className="text-lg font-black font-mono text-[#181411]">{skorAkhir.toFixed(1)}</span>
-              <span className="text-[10px] text-[#645D55]"> / 100</span>
+            <div className="px-4 py-2 rounded-lg bg-white border border-slate-200 shadow-2xs">
+              <span className="block text-[10px] text-slate-500 uppercase font-bold">Skor Rata-Rata</span>
+              <span className="text-lg font-black font-mono text-slate-900">{skorAkhir.toFixed(1)}</span>
+              <span className="text-[10px] text-slate-500"> / 100</span>
             </div>
 
             <div
@@ -125,35 +125,35 @@ export const MiniCertificateModal: React.FC<MiniCertificateModalProps> = ({
           </div>
 
           {/* Signatures & Serial Number */}
-          <div className="pt-6 grid grid-cols-2 gap-4 text-xs border-t border-[#E6E1DA]/80">
+          <div className="pt-6 grid grid-cols-2 gap-4 text-xs border-t border-slate-200/80">
             <div className="text-left">
-              <span className="text-[10px] text-[#645D55] block">Nomor Sertifikat:</span>
-              <span className="font-mono font-bold text-[11px] text-[#181411]">{certNumber}</span>
-              <span className="text-[10px] text-[#645D55] block mt-0.5">Tanggal: {tanggalLulus}</span>
+              <span className="text-[10px] text-slate-500 block">Nomor Sertifikat:</span>
+              <span className="font-mono font-bold text-[11px] text-slate-900">{certNumber}</span>
+              <span className="text-[10px] text-slate-500 block mt-0.5">Tanggal: {tanggalLulus}</span>
             </div>
 
             <div className="text-right">
-              <span className="text-[10px] text-[#645D55] block">Trainer / Penilai Resmi:</span>
+              <span className="text-[10px] text-slate-500 block">Trainer / Penilai Resmi:</span>
               <div className="h-8 flex items-center justify-end">
                 <span className="text-sm font-bold text-[#96171B] underline decoration-[#96171B]/30 decoration-wavy">
                   {trainerNama || 'Haikal Abi'}
                 </span>
               </div>
-              <span className="text-[10px] text-[#645D55] block font-semibold">RnD Penilai (Tim Penilai)</span>
+              <span className="text-[10px] text-slate-500 block font-semibold">RnD Penilai (Tim Penilai)</span>
             </div>
           </div>
         </div>
 
         {/* Modal Actions */}
         <div className="flex items-center justify-between pt-2">
-          <span className="text-[11px] text-[#645D55]">
+          <span className="text-[11px] text-slate-500">
             Bukti kelulusan onboarding resmi QSR HARA Chicken.
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handlePrint}
-              className="px-4 py-2 rounded-lg border border-[#E6E1DA] hover:bg-slate-50 text-xs font-semibold text-[#181411] inline-flex items-center gap-1.5 transition-colors"
+              className="px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-900 inline-flex items-center gap-1.5 transition-colors"
             >
               <Printer size={14} />
               <span>Cetak Sertifikat</span>

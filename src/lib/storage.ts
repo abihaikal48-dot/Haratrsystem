@@ -20,11 +20,13 @@ import {
   OFFICIAL_HARA_CREW_REPORTS,
   OFFICIAL_HARA_TRAINER_FINANCIAL_REPORTS
 } from './officialAuditData';
-import { INITIAL_HASIL_UJIAN_MINGGUAN } from '../data/bankSoalMingguan';
 import { INITIAL_PENILAIAN_ONBOARDING_TC } from '../data/onboardingAssessmentData';
 import { DAFTAR_PESERTA_ONBOARDING_TC } from '../data/trainingCenterData';
-import { IMPORTED_ONBOARDING_PRACTICE_HISTORY } from '../data/importedOnboardingPracticeHistory';
 import { isPlaceholderKepalaOutlet } from './outletAutoCode';
+import { idbGetAllTables, idbSetTable, idbClearAll } from './offlineIdb';
+import { clearAuthToken } from './authSession';
+import { areAllOjtGatesPassed } from './canonicalMaster';
+import { EVALUATION_STANDARDS } from './evaluationStandards';
 
 const STORAGE_KEYS = {
   OUTLETS: 'hara_pd_outlets_v2',
@@ -3518,9 +3520,42 @@ export const INITIAL_PENILAIAN_PRAKTIK_PRODUK: PenilaianPraktikOnboardingProduk[
 // Generic Database Engine
 class StorageDatabase {
   private listeners: Map<string, Set<() => void>> = new Map();
+  private memoryJsonCache: Map<string, string> = new Map();
 
   constructor() {
     this.init();
+    this.hydrateFromIndexedDB();
+  }
+
+  private hydrateFromIndexedDB() {
+    if (typeof window === 'undefined') return;
+    idbGetAllTables()
+      .then((records) => {
+        let restored = false;
+        for (const [key, val] of Object.entries(records)) {
+          if (val === undefined || val === null) continue;
+          const existingRaw = localStorage.getItem(key);
+          // Restore heavy tables from IndexedDB if localStorage was evicted or empty
+          if (!existingRaw || existingRaw === '[]') {
+            try {
+              const serialized = JSON.stringify(val);
+              this.memoryJsonCache.set(key, serialized);
+              try {
+                localStorage.setItem(key, serialized);
+              } catch {
+                // Keep safely in memoryJsonCache + IndexedDB even when localStorage quota is full
+              }
+              restored = true;
+            } catch {
+              // ignore unserializable entries
+            }
+          }
+        }
+        if (restored) {
+          this.notify('*');
+        }
+      })
+      .catch(() => {});
   }
 
   private init() {
@@ -3541,31 +3576,39 @@ class StorageDatabase {
     this.ensureSeed(STORAGE_KEYS.PENILAIAN_PRAKTIK, INITIAL_PENILAIAN_PRAKTIK);
     this.ensureSeed(STORAGE_KEYS.PENILAIAN_LISAN, INITIAL_PENILAIAN_LISAN);
     this.ensureSeed(STORAGE_KEYS.PENILAIAN_ONBOARDING_TC, INITIAL_PENILAIAN_ONBOARDING_TC);
-    this.ensureSeed(STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK, IMPORTED_ONBOARDING_PRACTICE_HISTORY);
-    try {
-      const pdfMergeFlag = 'hara_pdf_343_practice_merged_v1';
-      if (!localStorage.getItem(pdfMergeFlag)) {
-        const existing = this.get<PenilaianPraktikOnboardingProduk[]>(
-          STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK,
-          []
-        );
-        const byId = new Map<string, PenilaianPraktikOnboardingProduk>();
-        IMPORTED_ONBOARDING_PRACTICE_HISTORY.forEach((rec) => {
-          byId.set(rec.id, rec);
-        });
-        existing.forEach((rec) => {
-          if (rec && rec.id && !byId.has(rec.id)) {
-            byId.set(rec.id, rec);
+    // Lazy-load 11k-line historical practice dataset on-demand so it never bloats the main JS entry bundle
+    const pdfMergeFlag = 'hara_pdf_343_practice_merged_v1';
+    const hasExistingPractice = Boolean(localStorage.getItem(STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK));
+    if (!hasExistingPractice || !localStorage.getItem(pdfMergeFlag)) {
+      import('../data/importedOnboardingPracticeHistory')
+        .then(({ IMPORTED_ONBOARDING_PRACTICE_HISTORY }) => {
+          try {
+            const existing = this.get<PenilaianPraktikOnboardingProduk[]>(
+              STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK,
+              []
+            );
+            const byId = new Map<string, PenilaianPraktikOnboardingProduk>();
+            IMPORTED_ONBOARDING_PRACTICE_HISTORY.forEach((rec) => {
+              byId.set(rec.id, rec);
+            });
+            existing.forEach((rec) => {
+              if (rec && rec.id && !byId.has(rec.id)) {
+                byId.set(rec.id, rec);
+              }
+            });
+            const merged = Array.from(byId.values()).sort((a, b) =>
+              String(b.tanggal || '').localeCompare(String(a.tanggal || ''))
+            );
+            this.set(STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK, merged);
+            try {
+              localStorage.setItem(STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK + '_initialized', 'true');
+              localStorage.setItem(pdfMergeFlag, new Date().toISOString());
+            } catch {}
+          } catch {
+            // ignore storage errors
           }
-        });
-        const merged = Array.from(byId.values()).sort((a, b) =>
-          String(b.tanggal || '').localeCompare(String(a.tanggal || ''))
-        );
-        localStorage.setItem(STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK, JSON.stringify(merged));
-        localStorage.setItem(pdfMergeFlag, new Date().toISOString());
-      }
-    } catch {
-      // ignore storage quota errors
+        })
+        .catch(() => {});
     }
     this.ensureSeed(STORAGE_KEYS.PENUGASAN_TRAINER, INITIAL_PENUGASAN_TRAINER);
     this.ensureSeed(STORAGE_KEYS.TRAINEE_OUTLET, INITIAL_TRAINEE_OUTLET);
@@ -3944,10 +3987,19 @@ class StorageDatabase {
   }
 
   public get<T>(key: string, fallback: T): T {
+    const cachedRaw = this.memoryJsonCache.get(key);
+    if (cachedRaw !== undefined) {
+      try {
+        return JSON.parse(cachedRaw) as T;
+      } catch {
+        this.memoryJsonCache.delete(key);
+      }
+    }
     try {
       const val = localStorage.getItem(key);
       if (!val) return fallback;
-      return JSON.parse(val);
+      this.memoryJsonCache.set(key, val);
+      return JSON.parse(val) as T;
     } catch {
       return fallback;
     }
@@ -3955,11 +4007,19 @@ class StorageDatabase {
 
   public set<T>(key: string, data: T): void {
     try {
-      localStorage.setItem(key, JSON.stringify(data));
-      this.notify(key);
+      const serialized = JSON.stringify(data);
+      this.memoryJsonCache.set(key, serialized);
+      // Mirror asynchronously to IndexedDB so heavy tables survive localStorage 5MB quota pressure
+      idbSetTable(key, data).catch(() => {});
+      try {
+        localStorage.setItem(key, serialized);
+      } catch {
+        // QuotaExceededError safely handled by memoryJsonCache + IndexedDB mirror
+      }
     } catch {
-      // ignore
+      // ignore serialization errors
     }
+    this.notify(key);
   }
 
   private logSyncTimer: ReturnType<typeof setTimeout> | null = null;
@@ -4009,6 +4069,7 @@ class StorageDatabase {
   public logout(): void {
     const user = this.getCurrentUser();
     this.addLog('UBAH', 'Autentikasi', `User ${user ? user.nama : 'Unknown'} telah logout dari sistem.`);
+    clearAuthToken();
     this.set(STORAGE_KEYS.AUTH_STATE, false);
   }
 
@@ -4616,6 +4677,8 @@ class StorageDatabase {
 
   // Reset to Factory Seed
   public resetToInitialSeed(): void {
+    this.memoryJsonCache.clear();
+    idbClearAll().catch(() => {});
     localStorage.clear();
     // Re-seed all tables
     this.init();
@@ -4865,19 +4928,22 @@ class StorageDatabase {
     
     // Recalculate breakdown skor harian
     const sHarian = Math.min(100, Math.round((checkedCount / Math.max(record.hari_berjalan, checkedCount, 1)) * 100));
+    const w = EVALUATION_STANDARDS.ojtCompositeWeights;
     if (!record.breakdown_skor) {
+      const initComposite = Number(((sHarian * w.harian) + (85 * w.gates) + (85 * w.teori) + (90 * w.budayaHara)).toFixed(1));
+      record.skor_komposit_ojt = initComposite;
       record.breakdown_skor = {
         skor_harian: sHarian,
         skor_gates: 85,
         skor_teori: 85,
         skor_sikap: 90,
-        rumus_kalkulasi: `(${sHarian} × 0.25) + (85 × 0.40) + (85 × 0.20) + (90 × 0.15) = 85.5`
+        rumus_kalkulasi: `(${sHarian} × ${w.harian.toFixed(2)}) + (85 × ${w.gates.toFixed(2)}) + (85 × ${w.teori.toFixed(2)}) + (90 × ${w.budayaHara.toFixed(2)}) = ${initComposite}`
       };
     } else {
       record.breakdown_skor.skor_harian = sHarian;
-      const composite = Number(((sHarian * 0.25) + (record.breakdown_skor.skor_gates * 0.40) + (record.breakdown_skor.skor_teori * 0.20) + (record.breakdown_skor.skor_sikap * 0.15)).toFixed(1));
+      const composite = Number(((sHarian * w.harian) + (record.breakdown_skor.skor_gates * w.gates) + (record.breakdown_skor.skor_teori * w.teori) + (record.breakdown_skor.skor_sikap * w.budayaHara)).toFixed(1));
       record.skor_komposit_ojt = composite;
-      record.breakdown_skor.rumus_kalkulasi = `(${sHarian} × 0.25) + (${record.breakdown_skor.skor_gates} × 0.40) + (${record.breakdown_skor.skor_teori} × 0.20) + (${record.breakdown_skor.skor_sikap} × 0.15) = ${composite}`;
+      record.breakdown_skor.rumus_kalkulasi = `(${sHarian} × ${w.harian.toFixed(2)}) + (${record.breakdown_skor.skor_gates} × ${w.gates.toFixed(2)}) + (${record.breakdown_skor.skor_teori} × ${w.teori.toFixed(2)}) + (${record.breakdown_skor.skor_sikap} × ${w.budayaHara.toFixed(2)}) = ${composite}`;
     }
 
     this.saveOJTMonitoring(record);
@@ -4909,27 +4975,32 @@ class StorageDatabase {
       const sTeori = evaluation.skor_teori || record.breakdown_skor?.skor_teori || 85;
       const sSikap = evaluation.skor_budaya_hara || record.breakdown_skor?.skor_sikap || 90;
 
-      const composite = Number(((sHarian * 0.25) + (avgGate * 0.40) + (sTeori * 0.20) + (sSikap * 0.15)).toFixed(1));
+      const w = EVALUATION_STANDARDS.ojtCompositeWeights;
+      const composite = Number(((sHarian * w.harian) + (avgGate * w.gates) + (sTeori * w.teori) + (sSikap * w.budayaHara)).toFixed(1));
       record.skor_komposit_ojt = composite;
       record.breakdown_skor = {
         skor_harian: sHarian,
         skor_gates: avgGate,
         skor_teori: sTeori,
         skor_sikap: sSikap,
-        rumus_kalkulasi: `(${sHarian} × 0.25) + (${avgGate} × 0.40) + (${sTeori} × 0.20) + (${sSikap} × 0.15) = ${composite}`,
+        rumus_kalkulasi: `(${sHarian} × ${w.harian.toFixed(2)}) + (${avgGate} × ${w.gates.toFixed(2)}) + (${sTeori} × ${w.teori.toFixed(2)}) + (${sSikap} × ${w.budayaHara.toFixed(2)}) = ${composite}`,
       };
 
-      // Strict SOP Gate Status Rule
+      // Strict SOP Gate Status Rule: Wajib seluruh Gate 1–4 terisi & lulus sebelum Lulus Bersertifikat
       const hasAnyRemedialGate = Object.values(record.evaluasi_gates).some(g => g && g.status === 'REMEDIAL_TERBIMBING');
       const hasCriticalDeviations = (evaluation.deviasi_kritis_ditemukan && evaluation.deviasi_kritis_ditemukan.length > 0);
+      const allGatesPassed = areAllOjtGatesPassed(record.evaluasi_gates);
 
       if (hasAnyRemedialGate || hasCriticalDeviations || evaluation.status === 'REMEDIAL_TERBIMBING') {
         record.status_keseluruhan = 'Kritis / Remedial';
         record.catatan_remedial_aktif = evaluation.tindakan_remedial || 'Wajib pendampingan remedial intensif trainer sebelum diizinkan solo shift.';
-      } else if (evaluation.gate_stage === 'GATE_4_DAY_30' && evaluation.status === 'LULUS_MANDIRI' && composite >= 85) {
+      } else if (allGatesPassed && composite >= 85) {
         record.status_keseluruhan = 'Lulus Bersertifikat';
         record.progres_persen = 100;
         record.catatan_remedial_aktif = undefined;
+      } else if (evaluation.gate_stage === 'GATE_4_DAY_30' && !allGatesPassed) {
+        record.status_keseluruhan = 'Butuh Pendampingan';
+        record.catatan_remedial_aktif = 'Gate 1–3 wajib lengkap & lulus sebelum kru dapat memperoleh status Lulus Bersertifikat.';
       } else if (composite < 75) {
         record.status_keseluruhan = 'Butuh Pendampingan';
         record.catatan_remedial_aktif = undefined;
@@ -5107,36 +5178,72 @@ class StorageDatabase {
     });
   }
 
+  private getPracticeCompositeKey(item: Partial<PenilaianPraktikOnboardingProduk> | null | undefined): string {
+    if (!item) return '';
+    const batchKey = (item.batch_id || item.nama_batch || item.batch_name || 'umum').trim().toLowerCase();
+    const crewKey = (item.nama_kru || item.kru_id || '').trim().toLowerCase();
+    const prodKey = (item.produk_nama || '').trim().toLowerCase();
+    if (!crewKey || !prodKey) return '';
+    return `${batchKey}::${crewKey}::${prodKey}`;
+  }
+
   public savePenilaianPraktikProduk(item: PenilaianPraktikOnboardingProduk): void {
     this.markTableMutated('penilaian_praktik_onboarding_produk');
-    this.trackRecentLocalRecord('penilaian_praktik_onboarding_produk', item);
     const list = this.getPenilaianPraktikProduk();
-    const idx = list.findIndex(p => p.id === item.id);
+    const targetCompKey = this.getPracticeCompositeKey(item);
+    const idIdx = list.findIndex((p) => p.id === item.id);
+    const compIdx =
+      idIdx >= 0
+        ? idIdx
+        : targetCompKey
+        ? list.findIndex((p) => this.getPracticeCompositeKey(p) === targetCompKey)
+        : -1;
+
+    let finalItem = item;
     let updated: PenilaianPraktikOnboardingProduk[];
-    if (idx >= 0) {
-      updated = [...list];
-      updated[idx] = item;
-      this.addLog('UBAH', 'Penilaian Praktik Produk SOP', `Update evaluasi ${item.produk_nama} kru ${item.nama_kru}`);
+    let replacedOldIds: string[] = [];
+
+    if (compIdx >= 0) {
+      const existingRecord = list[compIdx];
+      finalItem = { ...item, id: existingRecord.id };
+      // Hapus seluruh baris lain yang memiliki kombinasi (batch + kru + produk) yang sama agar tidak dobel
+      replacedOldIds = list
+        .filter((p, i) => i !== compIdx && targetCompKey && this.getPracticeCompositeKey(p) === targetCompKey)
+        .map((p) => p.id);
+      updated = list
+        .map((p, i) => (i === compIdx ? finalItem : p))
+        .filter((p, i) => i === compIdx || !targetCompKey || this.getPracticeCompositeKey(p) !== targetCompKey);
+      this.addLog('UBAH', 'Penilaian Praktik Produk SOP', `Perbarui evaluasi ${finalItem.produk_nama} kru ${finalItem.nama_kru} (Skor: ${finalItem.skor_akhir})`);
     } else {
-      updated = [item, ...list];
-      this.addLog('TAMBAH', 'Penilaian Praktik Produk SOP', `Input evaluasi baru ${item.produk_nama} kru ${item.nama_kru} (Skor: ${item.skor_akhir})`);
+      updated = [finalItem, ...list];
+      this.addLog('TAMBAH', 'Penilaian Praktik Produk SOP', `Input evaluasi baru ${finalItem.produk_nama} kru ${finalItem.nama_kru} (Skor: ${finalItem.skor_akhir})`);
     }
+
+    this.trackRecentLocalRecord('penilaian_praktik_onboarding_produk', finalItem);
+    replacedOldIds.forEach((oldId) => this.trackRecentLocalDelete('penilaian_praktik_onboarding_produk', oldId));
+
     this.set(STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK, updated);
     this.set(STORAGE_KEYS.PENILAIAN_ONBOARDING_RND, updated);
 
     // Supabase auto-sync (immediate structured row + coalesced app_store snapshot)
-    import('./supabase').then(({ syncRecordToSupabase }) => {
-      syncRecordToSupabase('penilaian_praktik_onboarding_produk', item).catch(() => {});
+    import('./supabase').then(({ syncRecordToSupabase, deleteRecordFromSupabase }) => {
+      syncRecordToSupabase('penilaian_praktik_onboarding_produk', finalItem).catch(() => {});
+      replacedOldIds.forEach((oldId) => {
+        deleteRecordFromSupabase('penilaian_praktik_onboarding_produk', oldId).catch(() => {});
+      });
     }).catch(() => {});
 
     // Server Proxy auto-sync (serialized FIFO queue)
     import('./serverSync').then(({ pushToServer }) => {
-      pushToServer('penilaian_praktik_onboarding_produk', item, 'UPSERT').catch(() => {});
+      pushToServer('penilaian_praktik_onboarding_produk', finalItem, 'UPSERT').catch(() => {});
+      if (replacedOldIds.length > 0) {
+        pushToServer('penilaian_praktik_onboarding_produk', replacedOldIds.map((id) => ({ id })), 'DELETE').catch(() => {});
+      }
     }).catch(() => {});
 
     // Google Sheets Auto-Sync
     import('./googleSheetSync').then(({ syncPenilaianToGoogleSheets }) => {
-      syncPenilaianToGoogleSheets(item).catch(() => {});
+      syncPenilaianToGoogleSheets(finalItem).catch(() => {});
     }).catch(() => {});
 
     // Free Google Sheets Webhook Sync (Cadangan Gratis Selamanya)
@@ -5152,7 +5259,7 @@ class StorageDatabase {
             event: 'PENILAIAN_ONBOARDING_SAVED',
             source: 'HARA_TRAINER_PRO_SYSTEM',
             timestamp: new Date().toISOString(),
-            payload: item,
+            payload: finalItem,
           }),
         }).catch((err) => console.warn('Google Sheets Webhook notice:', err));
       }
@@ -5165,22 +5272,57 @@ class StorageDatabase {
     if (!Array.isArray(items) || items.length === 0) return;
     this.markTableMutated('penilaian_praktik_onboarding_produk');
     const list = this.getPenilaianPraktikProduk();
-    const map = new Map<string, PenilaianPraktikOnboardingProduk>();
-    items.forEach((it) => {
-      if (it && it.id) {
-        this.trackRecentLocalRecord('penilaian_praktik_onboarding_produk', it);
-        map.set(it.id, it);
+
+    // Map existing records by composite key so batch save reuses existing IDs instead of duplicating
+    const existingByComp = new Map<string, PenilaianPraktikOnboardingProduk>();
+    list.forEach((rec) => {
+      const ck = this.getPracticeCompositeKey(rec);
+      if (ck && !existingByComp.has(ck)) {
+        existingByComp.set(ck, rec);
       }
     });
-    const remaining = list.filter((existing) => existing?.id && !map.has(existing.id));
-    const updated = [...items, ...remaining];
+
+    const normalizedItems: PenilaianPraktikOnboardingProduk[] = [];
+    const seenBatchComp = new Set<string>();
+    const mapById = new Map<string, PenilaianPraktikOnboardingProduk>();
+    const incomingCompKeys = new Set<string>();
+
+    items.forEach((it) => {
+      if (!it || !it.id) return;
+      const ck = this.getPracticeCompositeKey(it);
+      if (ck && seenBatchComp.has(ck)) return;
+      if (ck) {
+        seenBatchComp.add(ck);
+        incomingCompKeys.add(ck);
+      }
+      const prev = ck ? existingByComp.get(ck) : undefined;
+      const finalIt = prev ? { ...it, id: prev.id } : it;
+      this.trackRecentLocalRecord('penilaian_praktik_onboarding_produk', finalIt);
+      mapById.set(finalIt.id, finalIt);
+      normalizedItems.push(finalIt);
+    });
+
+    const removedDuplicateIds: string[] = [];
+    const remaining = list.filter((existing) => {
+      if (!existing?.id) return false;
+      if (mapById.has(existing.id)) return false;
+      const ck = this.getPracticeCompositeKey(existing);
+      if (ck && incomingCompKeys.has(ck)) {
+        removedDuplicateIds.push(existing.id);
+        this.trackRecentLocalDelete('penilaian_praktik_onboarding_produk', existing.id);
+        return false;
+      }
+      return true;
+    });
+
+    const updated = [...normalizedItems, ...remaining];
 
     this.set(STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK, updated);
     this.set(STORAGE_KEYS.PENILAIAN_ONBOARDING_RND, updated);
     this.addLog(
       'TAMBAH',
       'Penilaian Praktik Produk SOP',
-      `Simpan serentak ${items.length} evaluasi praktik produk (${items.map((i) => i.nama_kru).slice(0, 4).join(', ')}${items.length > 4 ? ', dll.' : ''})`
+      `Simpan serentak ${normalizedItems.length} evaluasi praktik produk (${normalizedItems.map((i) => i.nama_kru).slice(0, 4).join(', ')}${normalizedItems.length > 4 ? ', dll.' : ''})`
     );
 
     import('./supabase').then(({ syncTableToSupabase }) => {
@@ -5188,14 +5330,63 @@ class StorageDatabase {
     }).catch(() => {});
 
     import('./serverSync').then(({ pushToServer }) => {
-      pushToServer('penilaian_praktik_onboarding_produk', items, 'UPSERT').catch(() => {});
+      pushToServer('penilaian_praktik_onboarding_produk', normalizedItems, 'UPSERT').catch(() => {});
+      if (removedDuplicateIds.length > 0) {
+        pushToServer('penilaian_praktik_onboarding_produk', removedDuplicateIds.map((id) => ({ id })), 'DELETE').catch(() => {});
+      }
     }).catch(() => {});
 
     import('./googleSheetSync').then(({ syncPenilaianToGoogleSheets }) => {
-      items.forEach((it) => {
+      normalizedItems.forEach((it) => {
         syncPenilaianToGoogleSheets(it).catch(() => {});
       });
     }).catch(() => {});
+  }
+
+  public deduplicatePenilaianPraktikProduk(): number {
+    const list = this.getPenilaianPraktikProduk();
+    const seenComp = new Set<string>();
+    const kept: PenilaianPraktikOnboardingProduk[] = [];
+    const removedIds: string[] = [];
+
+    // Sort newest first so we keep the latest evaluation for each (batch + crew + product)
+    const sorted = [...list].sort((a, b) =>
+      String(b.created_at || b.tanggal || '').localeCompare(String(a.created_at || a.tanggal || ''))
+    );
+
+    sorted.forEach((item) => {
+      const ck = this.getPracticeCompositeKey(item);
+      if (ck && seenComp.has(ck)) {
+        removedIds.push(item.id);
+        this.trackRecentLocalDelete('penilaian_praktik_onboarding_produk', item.id);
+      } else {
+        if (ck) seenComp.add(ck);
+        kept.push(item);
+      }
+    });
+
+    if (removedIds.length > 0) {
+      this.markTableMutated('penilaian_praktik_onboarding_produk');
+      this.set(STORAGE_KEYS.PENILAIAN_PRAKTIK_ONBOARDING_PRODUK, kept);
+      this.set(STORAGE_KEYS.PENILAIAN_ONBOARDING_RND, kept);
+      this.addLog('HAPUS', 'Penilaian Praktik Produk SOP', `Bersihkan ${removedIds.length} data penilaian praktik dobel`);
+
+      import('./supabase').then(async ({ syncTableToSupabase, getSupabase }) => {
+        await syncTableToSupabase('penilaian_praktik_onboarding_produk', kept).catch(() => {});
+        const sb = getSupabase();
+        if (sb) {
+          try {
+            await sb.from('penilaian_praktik_onboarding_produk').delete().in('id', removedIds);
+          } catch {}
+        }
+      }).catch(() => {});
+
+      import('./serverSync').then(({ pushToServer }) => {
+        pushToServer('penilaian_praktik_onboarding_produk', removedIds.map((id) => ({ id })), 'DELETE').catch(() => {});
+      }).catch(() => {});
+    }
+
+    return removedIds.length;
   }
 
   public deletePenilaianPraktikProduk(id: string): void {

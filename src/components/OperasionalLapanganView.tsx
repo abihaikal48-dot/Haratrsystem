@@ -18,6 +18,7 @@ import { ModernOptionSelector } from './ModernOptionSelector';
 import { PageHeaderBanner } from './PageHeaderBanner';
 import { RCAFishboneModal } from './RCAFishboneModal';
 import { TouchAuditModal } from './TouchAuditModal';
+import { ConfirmModal } from './ui/ConfirmModal';
 
 export type OperasionalSubTab =
   | 'observasi'
@@ -68,6 +69,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isTouchAuditOpen, setIsTouchAuditOpen] = useState(false);
   const [editItem, setEditItem] = useState<any | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ table: string; id: string } | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // RCA & Fishbone State
@@ -241,11 +243,15 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
   };
 
   const handleDeleteItem = (table: string, id: string) => {
-    if (window.confirm('Apakah Anda yakin ingin menghapus data operasional ini?')) {
-      db.deleteRow(table, id);
-      showToast('Data berhasil dihapus dari sistem.');
-      loadData();
-    }
+    setDeleteTarget({ table, id });
+  };
+
+  const confirmDeleteItem = () => {
+    if (!deleteTarget) return;
+    db.deleteRow(deleteTarget.table, deleteTarget.id);
+    setDeleteTarget(null);
+    showToast('Data berhasil dihapus dari sistem.');
+    loadData();
   };
 
   const handleSaveForm = (e: React.FormEvent) => {
@@ -432,10 +438,10 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
 
       {/* 1. UNIFIED MINIMALIST PAGE HEADER & SUB-TABS */}
       <PageHeaderBanner
-        category={customCategory || "OPERASIONAL & LAPANGAN"}
-        title={customTitle || "Pusat Operasional & Pengawasan Lapangan"}
-        description={customDescription || "Monitoring kepatuhan SOP shift restoran, bimbingan GROW coaching 1-on-1, mitigasi TNA gap kompetensi, resolusi keluhan pelanggan, dan akselerasi promosi talenta."}
-        icon={<Activity size={22} />}
+        category={customCategory || 'Operasional Cabang'}
+        title={customTitle || 'Operasional & Pengawasan Cabang'}
+        description={customDescription || 'Catat observasi shift, bimbingan coaching kru, tindak lanjut TNA, penanganan keluhan pelanggan, dan rekomendasi talenta.'}
+        icon={<Activity size={20} />}
         tabs={visibleTabs.map((t) => ({
           id: t.id,
           label: t.label,
@@ -568,8 +574,8 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
           </div>
 
           {/* Table / Card List */}
-          <div className="card-enterprise !p-4 bg-white border border-[#E5E0D8] space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E0D8]">
+          <div className="card-enterprise !p-4 bg-white border border-slate-200 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
                 <input
                   type="text"
@@ -843,7 +849,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
               .map((tna) => (
                 <div
                   key={tna.id}
-                  className="card-enterprise !p-4 bg-white border border-[#E5E0D8] space-y-3 hover:border-purple-300 transition-all"
+                  className="card-enterprise !p-4 bg-white border border-slate-200 space-y-3 hover:border-purple-300 transition-all"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -977,7 +983,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                           item.status === 'Selesai'
                             ? 'bg-emerald-100 text-emerald-800'
                             : item.status === 'Berjalan'
-                            ? 'bg-amber-100 text-amber-800 animate-pulse'
+                            ? 'bg-amber-100 text-amber-800 border-amber-200'
                             : 'bg-slate-100 text-slate-700'
                         }`}
                       >
@@ -1080,14 +1086,14 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
 
           {/* POLA BERULANG EARLY WARNING ALERT (LEAN SIX SIGMA) */}
           {polaBerulangAlerts.length > 0 && (
-            <div className="p-4 bg-gradient-to-r from-rose-50 via-amber-50 to-white rounded-2xl border-2 border-rose-300 shadow-sm space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-rose-900 flex items-center gap-2">
-                  <ShieldAlert size={16} className="text-rose-600 animate-pulse" />
-                  <span>EARLY WARNING: DETEKSI POLA KEGAGALAN BERULANG (LEAN SIX SIGMA)</span>
+            <div className="p-4 bg-rose-50/70 rounded-xl border border-rose-200 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-rose-900 flex items-center gap-2">
+                  <ShieldAlert size={16} className="text-rose-600 shrink-0" />
+                  <span>Peringatan Dini: Pola Kegagalan Berulang</span>
                 </span>
-                <span className="text-[10px] font-black text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">
-                  Ambang Batas ≥ 2 Deviasi Terlampaui
+                <span className="text-[11px] font-semibold text-rose-700">
+                  Ambang batas ≥ 2 deviasi terlampaui
                 </span>
               </div>
               <div className="grid sm:grid-cols-2 gap-2 text-xs">
@@ -1123,7 +1129,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
               .map((kel) => (
                 <div
                   key={kel.id}
-                  className="card-enterprise !p-4 bg-white border border-[#E5E0D8] space-y-3 hover:border-amber-300 transition-all"
+                  className="card-enterprise !p-4 bg-white border border-slate-200 space-y-3 hover:border-amber-300 transition-all"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
                     <div className="flex items-center gap-2">
@@ -1351,10 +1357,10 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
             </button>
           </div>
 
-          <div className="card-enterprise !p-0 bg-white border border-[#E5E0D8] overflow-hidden">
+          <div className="card-enterprise !p-0 bg-white border border-slate-200 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 text-slate-600 font-bold uppercase border-b border-[#E5E0D8]">
+                <thead className="bg-slate-50 text-slate-600 font-bold uppercase border-b border-slate-200">
                   <tr>
                     <th className="p-3">Nama Kru</th>
                     <th className="p-3">Divisi & Outlet</th>
@@ -1429,7 +1435,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
       {/* ========================================================================= */}
       {isAddModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-2xl shadow-2xl border border-[#E5E0D8] max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
             {/* Modal Header */}
             <div className="px-5 py-4 bg-[#8C161B] text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -2065,6 +2071,18 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
           showToast(msg);
           loadData();
         }}
+      />
+
+      {/* In-App Delete Confirmation Modal */}
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        title="Hapus Data Operasional"
+        message="Apakah Anda yakin ingin menghapus catatan operasional ini? Tindakan ini tidak dapat dibatalkan."
+        confirmLabel="Ya, Hapus"
+        cancelLabel="Batal"
+        isDestructive={true}
+        onConfirm={confirmDeleteItem}
+        onCancel={() => setDeleteTarget(null)}
       />
     </div>
   );

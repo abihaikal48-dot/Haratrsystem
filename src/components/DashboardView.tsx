@@ -15,10 +15,16 @@ import { PageHeaderBanner } from './PageHeaderBanner';
 import {
   ModernDashboardCharts, DashboardDomain, OutletUnifiedStat
 } from './analytics/ModernDashboardCharts';
-import { DataAnalyticsCard } from './analytics/DataAnalyticsCard';
 import { HaraSelect } from './ui/HaraSelect';
 import { getReadableOutletName, stripHaraPrefix } from '../lib/outletAutoCode';
 import { canAccessTab, getAllowedDashboardDomains } from '../lib/rbac';
+import {
+  getActiveOperationalOutlets,
+  getActiveCanonicalKru,
+  computePairedRetentionDelta,
+} from '../lib/canonicalMaster';
+import { AnimatedProgressBar } from './ui/MotionPrimitives';
+import { EVALUATION_STANDARDS } from '../lib/evaluationStandards';
 
 interface DashboardViewProps {
   onNavigate: (tab: NavTab) => void;
@@ -69,8 +75,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const data = useMemo(() => {
     void tick;
-    const outlets = db.getTable<Outlet>('outlets');
-    const allKru = db.getTable<Kru>('kru');
+    const rawOutlets = db.getTable<Outlet>('outlets');
+    const outlets = getActiveOperationalOutlets(rawOutlets);
+    const allKru = getActiveCanonicalKru(db.getTable<Kru>('kru'));
     const allExams = db.getTable<HasilUjianKruMingguan>('hasil_ujian_mingguan');
     const allPractice = db.getTable<PenilaianPraktikOnboardingProduk>('penilaian_praktik_onboarding_produk');
     const allLegacyPractice = db.getTable<PenilaianPraktik>('penilaian_praktik');
@@ -86,7 +93,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       const target = selectedOutletCode.toLowerCase();
       const c = (code || '').toLowerCase();
       const a = (altName || '').toLowerCase();
-      const resolved = normalizeOutletKey(code || altName, outlets).toLowerCase();
+      const resolved = normalizeOutletKey(code || altName, rawOutlets).toLowerCase();
       return c === target || a === target || resolved === target;
     };
 
@@ -102,22 +109,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     const ujiLisanV2 = allUjiLisanV2.filter((u) => matchesOutlet(u.kode_outlet, u.nama_outlet));
     const praktikOjtV2 = allPraktikOjtV2.filter((p) => matchesOutlet(p.kode_outlet, p.nama_outlet));
 
-    // Build complete unified stats for EVERY outlet (master outlets + any placement outlet present in records)
+    // Single source of truth: hanya outlet operasional aktif (bebas duplikat, office, pooling, event, dan dummy)
     const outletMap = new Map<string, { kode: string; nama: string }>();
     outlets.forEach((o) => {
       outletMap.set(o.kode_outlet, { kode: o.kode_outlet, nama: o.nama_outlet });
     });
-
-    // Include any outlet referenced in practice/exams/kru not yet in master outlets
-    const registerExtraOutlet = (raw?: string) => {
-      if (!raw || !raw.trim()) return;
-      const key = normalizeOutletKey(raw, outlets);
-      if (!outletMap.has(key)) {
-        outletMap.set(key, { kode: key, nama: getReadableOutletName(key, outlets) });
-      }
-    };
-    allPractice.forEach((p) => registerExtraOutlet(p.outlet_penempatan || p.nama_outlet || p.kode_outlet));
-    allExams.forEach((e) => registerExtraOutlet(e.kode_outlet));
 
     const outletUnifiedStats: OutletUnifiedStat[] = Array.from(outletMap.values()).map((o) => {
       const codeLow = o.kode.toLowerCase();
@@ -192,7 +188,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       };
     });
 
-    // Domain KPI summaries
     const onboardingTotalSesi = practice.length + legacyPractice.length;
     const onboardingAvgScore = onboardingTotalSesi > 0
       ? Math.round(
@@ -220,12 +215,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       ? Math.round((exams.filter((e) => Number(e.skor_akhir_komposit || 0) >= 70).length / trainingTotalExams) * 100)
       : 0;
     const openTnaCount = tna.filter((t) => t.status !== 'Selesai').length;
+    const resolvedTnaCount = tna.length - openTnaCount;
     const openKeluhanCount = keluhan.filter((k) => k.status !== 'Selesai').length;
     const activeOjtCount = ojt.filter((o) => o.status_keseluruhan !== 'Lulus Bersertifikat').length;
+    const completedOjtCount = ojt.length - activeOjtCount;
 
     const evaluatedOutletsCount = outletUnifiedStats.filter((o) => o.totalSesi > 0).length;
-    const remedialOutletsCount = outletUnifiedStats.filter((o) => o.totalSesi > 0 && o.compositeAvg < 70).length;
+    const remedialOutletsCount = outletUnifiedStats.filter((o) => o.status === 'Perlu Pembinaan').length;
+    const lulusOutletsCount = outletUnifiedStats.filter((o) => o.status === 'Lulus').length;
     const unggulOutletsCount = outletUnifiedStats.filter((o) => o.status === 'Unggul').length;
+    const unassessedOutletsCount = outletUnifiedStats.filter((o) => o.status === 'Belum Ada Data').length;
 
     const lisanV2Count = ujiLisanV2.length;
     const lisanV2Avg = lisanV2Count > 0
@@ -238,6 +237,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       ? Math.round(praktikOjtV2.reduce((a, p) => a + Number(p.capaian_persen || 0), 0) / praktikV2Count)
       : 0;
     const praktikV2Verified = praktikOjtV2.filter((p) => p.verifikasi_status === 'Terverifikasi').length;
+    const praktikV2PendingVerify = praktikV2Count - praktikV2Verified;
 
     const ojtV2CombinedAvg =
       lisanV2Count > 0 && praktikV2Count > 0
@@ -245,10 +245,64 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         : lisanV2Count > 0
         ? lisanV2Avg
         : praktikV2Avg;
-    const deltaTcToOjt =
-      onboardingTotalSesi > 0 && (lisanV2Count > 0 || praktikV2Count > 0)
-        ? ojtV2CombinedAvg - onboardingAvgScore
-        : null;
+    const retentionInfo = computePairedRetentionDelta(practice, praktikOjtV2, ujiLisanV2, allKru);
+    const deltaTcToOjt = retentionInfo.delta;
+
+    const crewOnbMap = new Map<
+      string,
+      { nama: string; outlet: string; sesi: number; sum: number; criticalFails: number }
+    >();
+    practice.forEach((p) => {
+      const nama = (p.nama_kru || '').trim();
+      if (!nama) return;
+      const key = nama.toLowerCase();
+      const outletKey = normalizeOutletKey(p.outlet_penempatan || p.nama_outlet || p.kode_outlet, outlets);
+      const cur = crewOnbMap.get(key) || {
+        nama,
+        outlet: getReadableOutletName(outletKey, outlets),
+        sesi: 0,
+        sum: 0,
+        criticalFails: 0,
+      };
+      cur.sesi += 1;
+      cur.sum += Number(p.skor_akhir || 0);
+      if (p.gagal_titik_kritis) cur.criticalFails += 1;
+      crewOnbMap.set(key, cur);
+    });
+
+    const remedialOnboardingCrew = Array.from(crewOnbMap.values())
+      .map((c) => ({
+        ...c,
+        avgScore: Math.round((c.sum / c.sesi) * 10) / 10,
+      }))
+      .filter((c) => c.avgScore < 70 || c.criticalFails > 0)
+      .sort((a, b) => a.avgScore - b.avgScore)
+      .slice(0, 6);
+
+    const lisanCrewSet = new Set(ujiLisanV2.map((u) => (u.nama_kru || '').trim().toLowerCase()));
+    const praktikOjtCrewSet = new Set(praktikOjtV2.map((p) => (p.nama_kru || '').trim().toLowerCase()));
+    const allPendingOjtEvalCrew = Array.from(crewOnbMap.values())
+      .map((c) => {
+        const key = c.nama.toLowerCase();
+        return {
+          nama: c.nama,
+          outlet: c.outlet,
+          hasLisan: lisanCrewSet.has(key),
+          hasPraktik: praktikOjtCrewSet.has(key),
+        };
+      })
+      .filter((c) => !c.hasLisan || !c.hasPraktik);
+    const pendingOjtEvalTotal = allPendingOjtEvalCrew.length;
+    const pendingOjtEvalCrew = allPendingOjtEvalCrew.slice(0, 6);
+
+    const priorityOutlets = outletUnifiedStats
+      .filter((o) => o.status === 'Perlu Pembinaan' || o.status === 'Belum Ada Data')
+      .sort((a, b) => {
+        if (a.status === 'Perlu Pembinaan' && b.status !== 'Perlu Pembinaan') return -1;
+        if (b.status === 'Perlu Pembinaan' && a.status !== 'Perlu Pembinaan') return 1;
+        return a.compositeAvg - b.compositeAvg;
+      })
+      .slice(0, 6);
 
     return {
       outlets,
@@ -261,6 +315,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       keluhan,
       ojt,
       outletUnifiedStats,
+      actionQueues: {
+        remedialOnboardingCrew,
+        pendingOjtEvalCrew,
+        priorityOutlets,
+      },
       kpi: {
         onboardingTotalSesi,
         onboardingAvgScore,
@@ -272,20 +331,27 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         trainingAvgScore,
         trainingPassRate,
         openTnaCount,
+        resolvedTnaCount,
         openKeluhanCount,
         activeOjtCount,
+        completedOjtCount,
         totalOutlets: outletUnifiedStats.length,
         evaluatedOutletsCount,
         remedialOutletsCount,
+        lulusOutletsCount,
         unggulOutletsCount,
+        unassessedOutletsCount,
         lisanV2Count,
         lisanV2Avg,
         lisanV2Pass,
         praktikV2Count,
         praktikV2Avg,
         praktikV2Verified,
+        praktikV2PendingVerify,
+        pendingOjtEvalTotal,
         ojtV2CombinedAvg,
         deltaTcToOjt,
+        retentionInfo,
       },
     };
   }, [tick, selectedOutletCode]);
@@ -315,180 +381,414 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       ? `Seluruh Jaringan (${data.kpi.totalOutlets} Outlet)`
       : getReadableOutletName(selectedOutletCode, data.outlets);
 
+  const ojtCompletionPct = data.ojt.length > 0 ? Math.round((data.kpi.completedOjtCount / data.ojt.length) * 100) : 0;
+  const tnaResolutionPct = data.tna.length > 0 ? Math.round((data.kpi.resolvedTnaCount / data.tna.length) * 100) : 0;
+  const totalOutletSafe = Math.max(data.kpi.totalOutlets, 1);
+
   return (
-    <div className="w-full max-w-full space-y-5 sm:space-y-6 overflow-x-clip">
-      {/* Unified Header Banner with Explicit Domain Separation Tabs */}
+    <div className="w-full max-w-full space-y-6 overflow-x-clip">
       <PageHeaderBanner
-        category="PUSAT ANALITIK DATA"
-        title="Dashboard Operasional, Onboarding & Training"
-        description={`Cakupan aktif: ${scopeLabel} · Ringkasan metrik disesuaikan dengan hak akses peran ${currentUser?.role || 'Staf'}.`}
+        category="Ringkasan Operasional"
+        title="Dashboard Operasional & Training"
+        description={`Cakupan aktif: ${scopeLabel} · Pantau praktik onboarding, efektivitas OJT cabang, dan performa seluruh outlet.`}
         icon={<BarChart3 size={20} />}
         tabs={[
-          { id: 'semua' as DashboardDomain, label: 'Semua Ringkasan', icon: Layers },
-          { id: 'onboarding' as DashboardDomain, label: 'Onboarding (TC)', icon: GraduationCap, count: data.kpi.onboardingTotalSesi },
-          { id: 'training' as DashboardDomain, label: 'Training & OJT', icon: Target, count: data.kpi.trainingTotalExams },
-          { id: 'outlet' as DashboardDomain, label: 'Seluruh Outlet', icon: Store, count: data.kpi.totalOutlets },
+          { id: 'semua' as DashboardDomain, label: 'Ringkasan Utama', icon: Layers },
+          { id: 'onboarding' as DashboardDomain, label: 'Praktik Onboarding', icon: GraduationCap, count: data.kpi.onboardingTotalSesi },
+          { id: 'training' as DashboardDomain, label: 'Evaluasi & OJT', icon: Target, count: data.kpi.trainingTotalExams },
+          { id: 'outlet' as DashboardDomain, label: 'Performa Cabang', icon: Store, count: data.kpi.totalOutlets },
         ].filter((t) => allowedDomains.includes(t.id))}
         activeTab={domain}
         onSelectTab={(id) => setDomain(id as DashboardDomain)}
       />
 
-      {/* Consolidated Visual Data Analytics Card (Training Completion, Active Batches & All Outlets) */}
-      {domain === 'semua' && (
-        <DataAnalyticsCard
-          scopeLabel={scopeLabel}
-          trainingPassRate={data.kpi.trainingPassRate}
-          trainingTotalExams={data.kpi.trainingTotalExams}
-          trainingAvgScore={data.kpi.trainingAvgScore}
-          ojtTotal={data.ojt.length}
-          ojtCompleted={data.ojt.length - data.kpi.activeOjtCount}
-          tnaTotal={data.tna.length}
-          tnaResolved={data.tna.length - data.kpi.openTnaCount}
-          batches={data.allBatches}
-          onboardingAvgScore={data.kpi.onboardingAvgScore}
-          onboardingPassRate={data.kpi.onboardingPassRate}
-          onboardingTotalSesi={data.kpi.onboardingTotalSesi}
-          stopwatchRate={data.kpi.stopwatchRate}
-          outletStats={data.outletUnifiedStats}
-          onSwitchDomain={(next) => setDomain(next)}
-        />
-      )}
-
       {/* =====================================================================
-          KPI CARDS — EXPLICITLY GROUPED BY DOMAIN
+          ROW 1: RINGKASAN UTAMA — 4 KPI FLAT SINGLE-ELEVATION
           ===================================================================== */}
       {domain === 'semua' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {/* Card Group 1: Onboarding */}
-          <div className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#96171B] uppercase tracking-wider">
-                <GraduationCap size={14} /> Onboarding (TC)
-              </span>
-              {canAccessTab(currentUser?.role, 'kurikulum-onboarding') && (
-                <button
-                  type="button"
-                  onClick={() => onNavigate('kurikulum-onboarding')}
-                  className="text-[11px] font-semibold text-slate-500 hover:text-[#96171B] inline-flex items-center gap-1 cursor-pointer"
-                >
-                  Buka <ArrowRight size={12} />
-                </button>
-              )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          {/* KPI 1: Praktik Onboarding */}
+          <div className="rounded-xl bg-white border border-slate-200 p-4 flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-600">Praktik Onboarding (TC)</span>
+              <GraduationCap size={16} className="text-[#96171B] shrink-0" />
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-xl bg-red-50/60 border border-red-100">
-                <div className="text-[11px] text-slate-500 font-medium">Rata-rata SOP</div>
-                <div className="text-2xl font-black font-mono text-[#96171B] tabular-nums mt-0.5">
+            <div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-3xl font-bold font-mono text-[#96171B] tabular-nums">
                   {data.kpi.onboardingAvgScore}
-                </div>
-                <div className="text-[10.5px] text-slate-500">KKM 70 · {data.kpi.onboardingPassRate}% lulus</div>
+                </span>
+                <span className="text-xs font-semibold text-slate-500 tabular-nums">
+                  {data.kpi.onboardingPassRate}% lulus
+                </span>
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <div className="text-[11px] text-slate-500 font-medium">Total Praktik</div>
-                <div className="text-2xl font-black font-mono text-slate-900 tabular-nums mt-0.5">
-                  {data.kpi.onboardingTotalSesi}
-                </div>
-                <div className="text-[10.5px] text-slate-500">{data.allBatches.length} batch · {data.kpi.totalBatchParticipants} peserta</div>
-              </div>
+              <p className="text-xs text-slate-500 mt-1 tabular-nums">
+                {data.kpi.onboardingTotalSesi} sesi uji · {data.allBatches.length} batch ({data.kpi.totalBatchParticipants} kru)
+              </p>
             </div>
-          </div>
-
-          {/* Card Group 2: Training */}
-          <div className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 uppercase tracking-wider">
-                <Target size={14} /> Training &amp; OJT
-              </span>
-              {canAccessTab(currentUser?.role, 'evaluasi-kompetensi') && (
-                <button
-                  type="button"
-                  onClick={() => onNavigate('evaluasi-kompetensi')}
-                  className="text-[11px] font-semibold text-slate-500 hover:text-blue-700 inline-flex items-center gap-1 cursor-pointer"
-                >
-                  Buka <ArrowRight size={12} />
-                </button>
-              )}
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-100">
-                <div className="text-[11px] text-slate-500 font-medium">Rata-rata Ujian</div>
-                <div className="text-2xl font-black font-mono text-blue-700 tabular-nums mt-0.5">
-                  {data.kpi.trainingAvgScore}
-                </div>
-                <div className="text-[10.5px] text-slate-500">{data.kpi.trainingTotalExams} ujian · {data.kpi.trainingPassRate}% lulus</div>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <div className="text-[11px] text-slate-500 font-medium">OJT &amp; TNA Aktif</div>
-                <div className="text-2xl font-black font-mono text-slate-900 tabular-nums mt-0.5">
-                  {data.kpi.activeOjtCount + data.kpi.openTnaCount}
-                </div>
-                <div className="text-[10.5px] text-slate-500">{data.kpi.activeOjtCount} OJT · {data.kpi.openTnaCount} TNA</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Card Group 3: Seluruh Outlet */}
-          <div className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 uppercase tracking-wider">
-                <Store size={14} /> Cakupan Outlet
-              </span>
+            {canAccessTab(currentUser?.role, 'kurikulum-onboarding') && (
               <button
                 type="button"
-                onClick={() => setDomain('outlet')}
-                className="text-[11px] font-semibold text-slate-500 hover:text-emerald-700 inline-flex items-center gap-1 cursor-pointer"
+                onClick={() => onNavigate('kurikulum-onboarding')}
+                className="pt-2.5 border-t border-slate-100 text-xs font-semibold text-slate-700 hover:text-[#96171B] inline-flex items-center justify-between cursor-pointer transition-colors"
               >
-                Semua Outlet <ArrowRight size={12} />
+                <span>Buka Praktik Onboarding</span>
+                <ArrowRight size={13} />
               </button>
+            )}
+          </div>
+
+          {/* KPI 2: Evaluasi OJT Cabang */}
+          <div className="rounded-xl bg-white border border-slate-200 p-4 flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-600">Evaluasi OJT Cabang</span>
+              <GitCompareArrows size={16} className="text-emerald-700 shrink-0" />
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100">
-                <div className="text-[11px] text-slate-500 font-medium">Total Outlet</div>
-                <div className="text-2xl font-black font-mono text-emerald-700 tabular-nums mt-0.5">
-                  {data.kpi.totalOutlets}
-                </div>
-                <div className="text-[10.5px] text-slate-500">{data.kpi.evaluatedOutletsCount} sudah dievaluasi</div>
+            <div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-3xl font-bold font-mono text-slate-900 tabular-nums">
+                  {data.kpi.lisanV2Count + data.kpi.praktikV2Count > 0 ? `${data.kpi.ojtV2CombinedAvg}%` : '—'}
+                </span>
+                {data.kpi.deltaTcToOjt !== null ? (
+                  <span
+                    className={`text-xs font-semibold font-mono tabular-nums ${
+                      data.kpi.deltaTcToOjt >= 0 ? 'text-emerald-700' : 'text-amber-700'
+                    }`}
+                  >
+                    {data.kpi.deltaTcToOjt > 0 ? `+${data.kpi.deltaTcToOjt}` : data.kpi.deltaTcToOjt} vs TC
+                  </span>
+                ) : (
+                  <span className="text-[11px] font-medium text-slate-500">
+                    {data.kpi.retentionInfo.label}
+                  </span>
+                )}
               </div>
-              <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-100">
-                <div className="text-[11px] text-slate-500 font-medium">Perlu Pembinaan</div>
-                <div className="text-2xl font-black font-mono text-amber-800 tabular-nums mt-0.5">
-                  {data.kpi.remedialOutletsCount}
-                </div>
-                <div className="text-[10.5px] text-slate-500">{data.kpi.unggulOutletsCount} outlet unggul (≥85)</div>
-              </div>
+              <p className="text-xs text-slate-500 mt-1 tabular-nums">
+                {data.kpi.lisanV2Count} uji lisan · {data.kpi.praktikV2Count} praktik KO/SPV
+                {data.kpi.praktikV2PendingVerify > 0 && (
+                  <span className="text-amber-700 font-semibold">
+                    {' '}· {data.kpi.praktikV2PendingVerify} menunggu verifikasi
+                  </span>
+                )}
+              </p>
             </div>
+            {canAccessTab(currentUser?.role, 'efektivitas-training') && (
+              <button
+                type="button"
+                onClick={() => onNavigate('efektivitas-training')}
+                className="pt-2.5 border-t border-slate-100 text-xs font-semibold text-slate-700 hover:text-[#96171B] inline-flex items-center justify-between cursor-pointer transition-colors"
+              >
+                <span>Buka Efektivitas Training</span>
+                <ArrowRight size={13} />
+              </button>
+            )}
+          </div>
+
+          {/* KPI 3: Ujian & Pembinaan */}
+          <div className="rounded-xl bg-white border border-slate-200 p-4 flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-600">Ujian Kru &amp; Pembinaan</span>
+              <Target size={16} className="text-blue-700 shrink-0" />
+            </div>
+            <div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-3xl font-bold font-mono text-blue-700 tabular-nums">
+                  {data.kpi.trainingAvgScore}
+                </span>
+                <span className="text-xs font-semibold text-slate-500 tabular-nums">
+                  {data.kpi.trainingPassRate}% lulus
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-1 tabular-nums">
+                {data.kpi.trainingTotalExams} ujian · {data.kpi.activeOjtCount} OJT · {data.kpi.openTnaCount} TNA aktif
+              </p>
+            </div>
+            {canAccessTab(currentUser?.role, 'evaluasi-kompetensi') && (
+              <button
+                type="button"
+                onClick={() => onNavigate('evaluasi-kompetensi')}
+                className="pt-2.5 border-t border-slate-100 text-xs font-semibold text-slate-700 hover:text-[#96171B] inline-flex items-center justify-between cursor-pointer transition-colors"
+              >
+                <span>Buka Evaluasi &amp; Ujian</span>
+                <ArrowRight size={13} />
+              </button>
+            )}
+          </div>
+
+          {/* KPI 4: Cakupan & Kualitas Cabang */}
+          <div className="rounded-xl bg-white border border-slate-200 p-4 flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-600">Cakupan Outlet Aktif</span>
+              <Store size={16} className="text-slate-700 shrink-0" />
+            </div>
+            <div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-3xl font-bold font-mono text-slate-900 tabular-nums">
+                  {data.kpi.evaluatedOutletsCount}
+                </span>
+                <span className="text-sm font-mono text-slate-400 tabular-nums">
+                  / {data.kpi.totalOutlets} cabang
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-1 tabular-nums">
+                {data.kpi.unggulOutletsCount} unggul · {data.kpi.remedialOutletsCount} perlu pembinaan
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDomain('outlet')}
+              className="pt-2.5 border-t border-slate-100 text-xs font-semibold text-slate-700 hover:text-[#96171B] inline-flex items-center justify-between cursor-pointer transition-colors"
+            >
+              <span>Lihat Semua Cabang</span>
+              <ArrowRight size={13} />
+            </button>
           </div>
         </div>
       )}
 
       {/* =====================================================================
-          RINGKASAN EFEKTIVITAS TC → OJT V2 & AKSI CEPAT DOKUMEN
+          ROW 2: OVERVIEW PROGRES & PERBANDINGAN TC vs OJT OUTLET
           ===================================================================== */}
-      {(domain === 'semua' || domain === 'training' || domain === 'onboarding') && (
-        <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-3.5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-red-50 border border-red-200/70 text-[#96171B] flex items-center justify-center shrink-0">
-                <GitCompareArrows size={16} />
+      {domain === 'semua' && (
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          {/* Left: Progres Pelatihan & Sebaran Cabang */}
+          <section className="xl:col-span-7 rounded-xl bg-white border border-slate-200 p-5 flex flex-col justify-between gap-5">
+            <div className="space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                    Progres Pelatihan &amp; Sebaran Cabang
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Ringkasan tingkat kelulusan program training dan kategori performa seluruh outlet.
+                  </p>
+                </div>
+                <span className="text-xs font-mono font-semibold text-slate-500 tabular-nums shrink-0">
+                  {data.kpi.stopwatchRate}% tepat waktu SOP
+                </span>
               </div>
-              <div>
-                <h3 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
-                  Retensi Efektivitas Training: Onboarding (TC) → OJT Cabang v2
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Perbandingan langsung skor kelas Training Center terhadap Uji Lisan 38 Topik &amp; Praktik 97 Item di outlet.
-                </p>
+
+              <div className="space-y-3.5">
+                <div>
+                  <div className="flex items-center justify-between text-xs mb-1.5">
+                    <span className="font-medium text-slate-700">Kelulusan Praktik Onboarding (KKM 70)</span>
+                    <span className="font-mono font-bold text-slate-900 tabular-nums">
+                      {data.kpi.onboardingPassRate}% <span className="font-normal text-slate-400">({data.kpi.onboardingTotalSesi} sesi)</span>
+                    </span>
+                  </div>
+                  <AnimatedProgressBar
+                    value={data.kpi.onboardingPassRate}
+                    tone="brand"
+                    heightClass="h-2"
+                    label="Kelulusan Praktik Onboarding"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between text-xs mb-1.5">
+                    <span className="font-medium text-slate-700">Kelulusan Ujian Teori Kru</span>
+                    <span className="font-mono font-bold text-slate-900 tabular-nums">
+                      {data.kpi.trainingPassRate}% <span className="font-normal text-slate-400">({data.kpi.trainingTotalExams} ujian)</span>
+                    </span>
+                  </div>
+                  <AnimatedProgressBar
+                    value={data.kpi.trainingPassRate}
+                    tone="slate"
+                    heightClass="h-2"
+                    label="Kelulusan Ujian Teori Kru"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                  <div>
+                    <div className="flex items-center justify-between text-xs mb-1.5">
+                      <span className="font-medium text-slate-700">Penyelesaian OJT 30 Hari</span>
+                      <span className="font-mono font-bold text-slate-900 tabular-nums">
+                        {data.kpi.completedOjtCount}/{data.ojt.length}
+                      </span>
+                    </div>
+                    <AnimatedProgressBar
+                      value={ojtCompletionPct}
+                      tone="emerald"
+                      heightClass="h-1.5"
+                      label="Penyelesaian OJT 30 Hari"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between text-xs mb-1.5">
+                      <span className="font-medium text-slate-700">Penyelesaian TNA Cabang</span>
+                      <span className="font-mono font-bold text-slate-900 tabular-nums">
+                        {data.kpi.resolvedTnaCount}/{data.tna.length}
+                      </span>
+                    </div>
+                    <AnimatedProgressBar
+                      value={tnaResolutionPct}
+                      tone="amber"
+                      heightClass="h-1.5"
+                      label="Penyelesaian TNA Cabang"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Stacked distribution bar for Outlets */}
+            <div className="pt-4 border-t border-slate-100 space-y-2.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-slate-700">Sebaran Status {data.kpi.totalOutlets} Outlet</span>
+                <button
+                  type="button"
+                  onClick={() => setDomain('outlet')}
+                  className="text-xs font-semibold text-[#96171B] hover:underline cursor-pointer"
+                >
+                  Rincian Outlet
+                </button>
+              </div>
+
+              <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden flex">
+                {data.kpi.unggulOutletsCount > 0 && (
+                  <div
+                    className="h-full bg-emerald-600"
+                    style={{ width: `${(data.kpi.unggulOutletsCount / totalOutletSafe) * 100}%` }}
+                    title={`Unggul: ${data.kpi.unggulOutletsCount}`}
+                  />
+                )}
+                {data.kpi.lulusOutletsCount > 0 && (
+                  <div
+                    className="h-full bg-amber-500"
+                    style={{ width: `${(data.kpi.lulusOutletsCount / totalOutletSafe) * 100}%` }}
+                    title={`Lulus: ${data.kpi.lulusOutletsCount}`}
+                  />
+                )}
+                {data.kpi.remedialOutletsCount > 0 && (
+                  <div
+                    className="h-full bg-rose-600"
+                    style={{ width: `${(data.kpi.remedialOutletsCount / totalOutletSafe) * 100}%` }}
+                    title={`Perlu Pembinaan: ${data.kpi.remedialOutletsCount}`}
+                  />
+                )}
+                {data.kpi.unassessedOutletsCount > 0 && (
+                  <div
+                    className="h-full bg-slate-200"
+                    style={{ width: `${(data.kpi.unassessedOutletsCount / totalOutletSafe) * 100}%` }}
+                    title={`Belum Ada Data: ${data.kpi.unassessedOutletsCount}`}
+                  />
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-emerald-600 shrink-0" />
+                  Mahir (≥85): <strong className="text-slate-900">{data.kpi.unggulOutletsCount}</strong>
+                </span>
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-amber-500 shrink-0" />
+                  Lulus (70–84): <strong className="text-slate-900">{data.kpi.lulusOutletsCount}</strong>
+                </span>
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-rose-600 shrink-0" />
+                  Remedial (&lt;70): <strong className="text-slate-900">{data.kpi.remedialOutletsCount}</strong>
+                </span>
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-slate-300 shrink-0" />
+                  Belum Dinilai: <strong className="text-slate-900">{data.kpi.unassessedOutletsCount}</strong>
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {/* Right: Perbandingan Hasil TC vs OJT Outlet */}
+          <section className="xl:col-span-5 rounded-xl bg-white border border-slate-200 p-5 flex flex-col justify-between gap-4">
+            <div>
+              <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                Efektivitas Training (TC ke Outlet)
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Perbandingan nilai praktik kelas Training Center dengan evaluasi langsung di outlet.
+              </p>
+
+              <div className="mt-4 divide-y divide-slate-100">
+                <div className="py-2.5 flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-semibold text-slate-800">1. Praktik Onboarding (TC)</div>
+                    <div className="text-[11px] text-slate-500 tabular-nums">
+                      {data.kpi.onboardingTotalSesi} sesi · {data.kpi.onboardingPassRate}% lulus
+                    </div>
+                  </div>
+                  <span className="text-lg font-bold font-mono text-[#96171B] tabular-nums">
+                    {data.kpi.onboardingAvgScore}
+                  </span>
+                </div>
+
+                <div className="py-2.5 flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-semibold text-slate-800">2. Uji Lisan Kru (Trainer)</div>
+                    <div className="text-[11px] text-slate-500 tabular-nums">
+                      {data.kpi.lisanV2Count} kru dinilai · {data.kpi.lisanV2Pass} lulus (≥{EVALUATION_STANDARDS.ujiLisanV2.passingPercent}%)
+                    </div>
+                  </div>
+                  <span className="text-lg font-bold font-mono text-blue-700 tabular-nums">
+                    {data.kpi.lisanV2Count > 0 ? `${data.kpi.lisanV2Avg}%` : '—'}
+                  </span>
+                </div>
+
+                <div className="py-2.5 flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-semibold text-slate-800">3. Praktik Outlet (KO / SPV)</div>
+                    <div className="text-[11px] text-slate-500 tabular-nums">
+                      {data.kpi.praktikV2Count} kru dinilai · {data.kpi.praktikV2Verified} terverifikasi
+                      {data.kpi.praktikV2PendingVerify > 0 && (
+                        <span className="text-amber-700 font-semibold">
+                          {' '}· {data.kpi.praktikV2PendingVerify} tunggu verifikasi
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <span className="text-lg font-bold font-mono text-emerald-700 tabular-nums">
+                    {data.kpi.praktikV2Count > 0 ? `${data.kpi.praktikV2Avg}%` : '—'}
+                  </span>
+                </div>
+
+                <div className="py-2.5 flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-semibold text-slate-800">Selisih Skor (Outlet − TC)</div>
+                    <div className="text-[11px] text-slate-500">
+                      {data.kpi.deltaTcToOjt === null
+                        ? data.kpi.retentionInfo.label
+                        : data.kpi.deltaTcToOjt >= 0
+                        ? `Kompetensi stabil & meningkat (${data.kpi.retentionInfo.pairedEmployeeCount} kru)`
+                        : `Perlu pendampingan lanjutan (${data.kpi.retentionInfo.pairedEmployeeCount} kru)`}
+                    </div>
+                  </div>
+                  <span
+                    className={`text-sm font-bold font-mono tabular-nums ${
+                      data.kpi.deltaTcToOjt === null
+                        ? 'text-slate-500'
+                        : data.kpi.deltaTcToOjt >= 0
+                        ? 'text-emerald-700'
+                        : data.kpi.deltaTcToOjt >= -8
+                        ? 'text-amber-700'
+                        : 'text-rose-700'
+                    }`}
+                  >
+                    {data.kpi.deltaTcToOjt === null
+                      ? data.kpi.retentionInfo.status === 'waiting_ojt'
+                        ? 'Menunggu Data OJT'
+                        : '—'
+                      : `${data.kpi.deltaTcToOjt > 0 ? '+' : ''}${data.kpi.deltaTcToOjt}`}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
               {canAccessTab(currentUser?.role, 'efektivitas-training') && (
                 <button
                   type="button"
                   onClick={() => onNavigate('efektivitas-training')}
-                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                  className="flex-1 min-h-[38px] px-3.5 py-2 rounded-lg bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
                 >
-                  <span>Efektivitas v2</span>
+                  <span>Efektivitas Training</span>
                   <ArrowRight size={13} />
                 </button>
               )}
@@ -496,178 +796,276 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('laporan-resmi')}
-                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                  className="flex-1 min-h-[38px] px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
                 >
                   <FileCheck size={13} />
-                  <span>Unduh Rapor &amp; Sertifikat</span>
+                  <span>Unduh Rapor</span>
                 </button>
               )}
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="p-3 rounded-xl bg-red-50/50 border border-red-100">
-              <div className="text-[11px] font-semibold text-slate-500">Praktik Onboarding (TC)</div>
-              <div className="text-2xl font-black font-mono text-[#96171B] tabular-nums mt-0.5">
-                {data.kpi.onboardingAvgScore}
-              </div>
-              <div className="text-[10.5px] text-slate-500">{data.kpi.onboardingTotalSesi} sesi · {data.kpi.onboardingPassRate}% lulus</div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-blue-50/50 border border-blue-100">
-              <div className="text-[11px] font-semibold text-slate-500">Uji Lisan SOP v2</div>
-              <div className="text-2xl font-black font-mono text-blue-700 tabular-nums mt-0.5">
-                {data.kpi.lisanV2Count > 0 ? `${data.kpi.lisanV2Avg}%` : '—'}
-              </div>
-              <div className="text-[10.5px] text-slate-500">
-                {data.kpi.lisanV2Count} lembar · {data.kpi.lisanV2Pass} lulus (≥75%)
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100">
-              <div className="text-[11px] font-semibold text-slate-500">Praktik OJT 97 Item</div>
-              <div className="text-2xl font-black font-mono text-emerald-700 tabular-nums mt-0.5">
-                {data.kpi.praktikV2Count > 0 ? `${data.kpi.praktikV2Avg}%` : '—'}
-              </div>
-              <div className="text-[10.5px] text-slate-500">
-                {data.kpi.praktikV2Count} formulir · {data.kpi.praktikV2Verified} terverifikasi
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-              <div className="text-[11px] font-semibold text-slate-500">Delta Retensi (OJT − TC)</div>
-              <div
-                className={`text-2xl font-black font-mono tabular-nums mt-0.5 ${
-                  data.kpi.deltaTcToOjt === null
-                    ? 'text-slate-400'
-                    : data.kpi.deltaTcToOjt >= 0
-                    ? 'text-emerald-700'
-                    : data.kpi.deltaTcToOjt >= -8
-                    ? 'text-amber-700'
-                    : 'text-rose-700'
-                }`}
-              >
-                {data.kpi.deltaTcToOjt === null
-                  ? '—'
-                  : `${data.kpi.deltaTcToOjt > 0 ? '+' : ''}${data.kpi.deltaTcToOjt}`}
-              </div>
-              <div className="text-[10.5px] text-slate-500">
-                {data.kpi.deltaTcToOjt === null
-                  ? 'Lengkapi evaluasi OJT v2'
-                  : data.kpi.deltaTcToOjt >= 0
-                  ? 'Transfer ilmu meningkat'
-                  : 'Pantau retensi cabang'}
-              </div>
-            </div>
-          </div>
-        </section>
+          </section>
+        </div>
       )}
 
+      {/* =====================================================================
+          ROW 3: ANTREAN TINDAK LANJUT OPERASIONAL
+          ===================================================================== */}
+      {domain === 'semua' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* 1. Kru Perlu Remedial Praktik Onboarding */}
+          <section className="rounded-xl bg-white border border-slate-200 p-4 flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2 min-w-0">
+                <AlertTriangle size={15} className="text-rose-600 shrink-0" />
+                <h4 className="font-['Outfit'] font-bold text-sm text-slate-900 truncate">
+                  Perlu Remedial Praktik TC
+                </h4>
+              </div>
+              {canAccessTab(currentUser?.role, 'kurikulum-onboarding') && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('kurikulum-onboarding')}
+                  className="text-xs font-semibold text-[#96171B] hover:underline cursor-pointer shrink-0"
+                >
+                  Nilai Ulang
+                </button>
+              )}
+            </div>
+            {data.actionQueues.remedialOnboardingCrew.length === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-500">
+                Seluruh peserta praktik onboarding telah lulus KKM 70.
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100 max-h-[240px] overflow-y-auto mt-1">
+                {data.actionQueues.remedialOnboardingCrew.map((c) => (
+                  <div
+                    key={c.nama}
+                    className="py-2.5 flex items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-semibold text-slate-900 truncate">{c.nama}</div>
+                      <div className="text-[11px] text-slate-500 truncate">
+                        {c.outlet} · {c.sesi} produk{c.criticalFails > 0 ? ` · ${c.criticalFails} gagal kritis` : ''}
+                      </div>
+                    </div>
+                    <span className="font-mono font-bold text-rose-700 tabular-nums shrink-0">
+                      {c.avgScore}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* 2. Kru Belum Lengkap Evaluasi OJT Outlet */}
+          <section className="rounded-xl bg-white border border-slate-200 p-4 flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2 min-w-0">
+                <ClipboardCheck size={15} className="text-blue-700 shrink-0" />
+                <h4 className="font-['Outfit'] font-bold text-sm text-slate-900 truncate">
+                  Belum Lengkap Evaluasi OJT{' '}
+                  {data.kpi.pendingOjtEvalTotal > 0 && (
+                    <span className="font-mono text-xs font-semibold text-slate-500 tabular-nums">
+                      ({data.kpi.pendingOjtEvalTotal})
+                    </span>
+                  )}
+                </h4>
+              </div>
+              {canAccessTab(currentUser?.role, 'efektivitas-training') && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('efektivitas-training')}
+                  className="text-xs font-semibold text-blue-700 hover:underline cursor-pointer shrink-0"
+                >
+                  Isi Evaluasi
+                </button>
+              )}
+            </div>
+            {data.actionQueues.pendingOjtEvalCrew.length === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-500">
+                Seluruh peserta onboarding sudah memiliki evaluasi Uji Lisan &amp; Praktik Outlet.
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100 max-h-[240px] overflow-y-auto mt-1">
+                {data.actionQueues.pendingOjtEvalCrew.map((c) => (
+                  <div
+                    key={c.nama}
+                    className="py-2.5 flex items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-semibold text-slate-900 truncate">{c.nama}</div>
+                      <div className="text-[11px] text-slate-500 truncate">{c.outlet}</div>
+                    </div>
+                    <div className="flex items-center gap-2.5 shrink-0 text-[11px] font-medium">
+                      <span className={c.hasLisan ? 'text-emerald-700' : 'text-amber-700'}>
+                        Lisan: {c.hasLisan ? 'Selesai' : 'Belum'}
+                      </span>
+                      <span className="text-slate-300">·</span>
+                      <span className={c.hasPraktik ? 'text-emerald-700' : 'text-amber-700'}>
+                        Praktik: {c.hasPraktik ? 'Selesai' : 'Belum'}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* 3. Cabang Prioritas Pembinaan */}
+          <section className="rounded-xl bg-white border border-slate-200 p-4 flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2 min-w-0">
+                <Store size={15} className="text-amber-700 shrink-0" />
+                <h4 className="font-['Outfit'] font-bold text-sm text-slate-900 truncate">
+                  Cabang Prioritas Pembinaan
+                </h4>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDomain('outlet')}
+                className="text-xs font-semibold text-slate-600 hover:text-[#96171B] hover:underline cursor-pointer shrink-0"
+              >
+                Lihat Tabel
+              </button>
+            </div>
+            {data.actionQueues.priorityOutlets.length === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-500">
+                Seluruh cabang telah dievaluasi dan mencapai skor rata-rata ≥ 70.
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100 max-h-[240px] overflow-y-auto mt-1">
+                {data.actionQueues.priorityOutlets.map((o) => (
+                  <button
+                    key={o.kode}
+                    type="button"
+                    onClick={() => onSelectOutletCode && onSelectOutletCode(o.kode)}
+                    className="w-full text-left py-2.5 hover:bg-slate-50 flex items-center justify-between gap-3 text-xs transition-colors cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-semibold text-slate-900 truncate">{o.nama}</div>
+                      <div className="text-[11px] text-slate-500 tabular-nums">
+                        {o.totalSesi > 0 ? `${o.totalSesi} sesi dievaluasi` : 'Belum ada sesi evaluasi'}
+                      </div>
+                    </div>
+                    <span className="font-mono font-bold text-amber-700 tabular-nums shrink-0">
+                      {o.totalSesi > 0 ? o.compositeAvg : '0 Sesi'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+
+      {/* =====================================================================
+          DOMAIN-SPECIFIC KPI STRIPS
+          ===================================================================== */}
       {domain === 'onboarding' && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="p-4 rounded-xl bg-white border border-slate-200">
+            <div className="flex items-center justify-between text-xs text-slate-600 font-semibold">
               <span>Rata-rata Praktik SOP</span>
               <Award size={15} className="text-[#96171B]" />
             </div>
-            <div className="text-3xl font-black font-mono text-[#96171B] mt-1.5 tabular-nums">{data.kpi.onboardingAvgScore}</div>
-            <div className="text-[11px] text-slate-500 mt-1">Skala 0–100 (50/30/20 · KKM 70)</div>
+            <div className="text-3xl font-bold font-mono text-[#96171B] mt-2 tabular-nums">{data.kpi.onboardingAvgScore}</div>
+            <div className="text-xs text-slate-500 mt-1">Skala 0–100 · KKM 70</div>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+          <div className="p-4 rounded-xl bg-white border border-slate-200">
+            <div className="flex items-center justify-between text-xs text-slate-600 font-semibold">
               <span>Tingkat Kelulusan</span>
               <CheckCircle2 size={15} className="text-emerald-600" />
             </div>
-            <div className="text-3xl font-black font-mono text-emerald-700 mt-1.5 tabular-nums">{data.kpi.onboardingPassRate}%</div>
-            <div className="text-[11px] text-slate-500 mt-1">Dari {data.kpi.onboardingTotalSesi} sesi uji praktik</div>
+            <div className="text-3xl font-bold font-mono text-emerald-700 mt-2 tabular-nums">{data.kpi.onboardingPassRate}%</div>
+            <div className="text-xs text-slate-500 mt-1">Dari {data.kpi.onboardingTotalSesi} sesi uji praktik</div>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+          <div className="p-4 rounded-xl bg-white border border-slate-200">
+            <div className="flex items-center justify-between text-xs text-slate-600 font-semibold">
               <span>Kepatuhan Stopwatch</span>
               <Clock size={15} className="text-amber-600" />
             </div>
-            <div className="text-3xl font-black font-mono text-amber-700 mt-1.5 tabular-nums">{data.kpi.stopwatchRate}%</div>
-            <div className="text-[11px] text-slate-500 mt-1">Sesuai target durasi baku SOS</div>
+            <div className="text-3xl font-bold font-mono text-amber-700 mt-2 tabular-nums">{data.kpi.stopwatchRate}%</div>
+            <div className="text-xs text-slate-500 mt-1">Sesuai target durasi baku</div>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+          <div className="p-4 rounded-xl bg-white border border-slate-200">
+            <div className="flex items-center justify-between text-xs text-slate-600 font-semibold">
               <span>Batch &amp; Peserta</span>
               <Users size={15} className="text-slate-600" />
             </div>
-            <div className="text-3xl font-black font-mono text-slate-900 mt-1.5 tabular-nums">{data.allBatches.length}</div>
-            <div className="text-[11px] text-slate-500 mt-1">{data.kpi.activeBatchesCount} berjalan · {data.kpi.totalBatchParticipants} kru</div>
+            <div className="text-3xl font-bold font-mono text-slate-900 mt-2 tabular-nums">{data.allBatches.length}</div>
+            <div className="text-xs text-slate-500 mt-1">{data.kpi.activeBatchesCount} berjalan · {data.kpi.totalBatchParticipants} kru</div>
           </div>
         </div>
       )}
 
       {domain === 'training' && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="p-4 rounded-xl bg-white border border-slate-200">
+            <div className="flex items-center justify-between text-xs text-slate-600 font-semibold">
               <span>Rata-rata Ujian Kru</span>
               <BookOpen size={15} className="text-blue-600" />
             </div>
-            <div className="text-3xl font-black font-mono text-blue-700 mt-1.5 tabular-nums">{data.kpi.trainingAvgScore}</div>
-            <div className="text-[11px] text-slate-500 mt-1">{data.kpi.trainingTotalExams} lembar ujian dinilai</div>
+            <div className="text-3xl font-bold font-mono text-blue-700 mt-2 tabular-nums">{data.kpi.trainingAvgScore}</div>
+            <div className="text-xs text-slate-500 mt-1">{data.kpi.trainingTotalExams} lembar ujian dinilai</div>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+          <div className="p-4 rounded-xl bg-white border border-slate-200">
+            <div className="flex items-center justify-between text-xs text-slate-600 font-semibold">
               <span>Kelulusan Ujian</span>
               <CheckCircle2 size={15} className="text-emerald-600" />
             </div>
-            <div className="text-3xl font-black font-mono text-emerald-700 mt-1.5 tabular-nums">{data.kpi.trainingPassRate}%</div>
-            <div className="text-[11px] text-slate-500 mt-1">Ambang batas KKM 70</div>
+            <div className="text-3xl font-bold font-mono text-emerald-700 mt-2 tabular-nums">{data.kpi.trainingPassRate}%</div>
+            <div className="text-xs text-slate-500 mt-1">Ambang batas KKM 70</div>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+          <div className="p-4 rounded-xl bg-white border border-slate-200">
+            <div className="flex items-center justify-between text-xs text-slate-600 font-semibold">
               <span>Program OJT 30 Hari</span>
               <ClipboardCheck size={15} className="text-amber-600" />
             </div>
-            <div className="text-3xl font-black font-mono text-slate-900 mt-1.5 tabular-nums">{data.ojt.length}</div>
-            <div className="text-[11px] text-slate-500 mt-1">{data.kpi.activeOjtCount} masih berjalan</div>
+            <div className="text-3xl font-bold font-mono text-slate-900 mt-2 tabular-nums">{data.ojt.length}</div>
+            <div className="text-xs text-slate-500 mt-1">{data.kpi.activeOjtCount} masih berjalan</div>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-            <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+          <div className="p-4 rounded-xl bg-white border border-slate-200">
+            <div className="flex items-center justify-between text-xs text-slate-600 font-semibold">
               <span>TNA &amp; Keluhan Terbuka</span>
               <AlertTriangle size={15} className="text-rose-600" />
             </div>
-            <div className="text-3xl font-black font-mono text-rose-700 mt-1.5 tabular-nums">
+            <div className="text-3xl font-bold font-mono text-rose-700 mt-2 tabular-nums">
               {data.kpi.openTnaCount + data.kpi.openKeluhanCount}
             </div>
-            <div className="text-[11px] text-slate-500 mt-1">{data.kpi.openTnaCount} TNA · {data.kpi.openKeluhanCount} keluhan</div>
+            <div className="text-xs text-slate-500 mt-1">{data.kpi.openTnaCount} TNA · {data.kpi.openKeluhanCount} keluhan</div>
           </div>
         </div>
       )}
 
       {domain === 'outlet' && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-            <div className="text-xs text-slate-500 font-semibold">Total Outlet Terdaftar</div>
-            <div className="text-3xl font-black font-mono text-slate-900 mt-1.5 tabular-nums">{data.kpi.totalOutlets}</div>
-            <div className="text-[11px] text-slate-500 mt-1">Semua cabang tampil di grafik &amp; tabel</div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="p-4 rounded-xl bg-white border border-slate-200">
+            <div className="text-xs text-slate-600 font-semibold">Total Outlet Terdaftar</div>
+            <div className="text-3xl font-bold font-mono text-slate-900 mt-2 tabular-nums">{data.kpi.totalOutlets}</div>
+            <div className="text-xs text-slate-500 mt-1">Seluruh jaringan outlet</div>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-            <div className="text-xs text-slate-500 font-semibold">Sudah Dievaluasi</div>
-            <div className="text-3xl font-black font-mono text-blue-700 mt-1.5 tabular-nums">{data.kpi.evaluatedOutletsCount}</div>
-            <div className="text-[11px] text-slate-500 mt-1">
+          <div className="p-4 rounded-xl bg-white border border-slate-200">
+            <div className="text-xs text-slate-600 font-semibold">Sudah Dievaluasi</div>
+            <div className="text-3xl font-bold font-mono text-blue-700 mt-2 tabular-nums">{data.kpi.evaluatedOutletsCount}</div>
+            <div className="text-xs text-slate-500 mt-1">
               {data.kpi.totalOutlets > 0 ? Math.round((data.kpi.evaluatedOutletsCount / data.kpi.totalOutlets) * 100) : 0}% cakupan jaringan
             </div>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-            <div className="text-xs text-slate-500 font-semibold">Outlet Unggul (≥85)</div>
-            <div className="text-3xl font-black font-mono text-emerald-700 mt-1.5 tabular-nums">{data.kpi.unggulOutletsCount}</div>
-            <div className="text-[11px] text-slate-500 mt-1">Siap operasional optimal</div>
+          <div className="p-4 rounded-xl bg-white border border-slate-200">
+            <div className="text-xs text-slate-600 font-semibold">Outlet Unggul (≥85)</div>
+            <div className="text-3xl font-bold font-mono text-emerald-700 mt-2 tabular-nums">{data.kpi.unggulOutletsCount}</div>
+            <div className="text-xs text-slate-500 mt-1">Siap operasional optimal</div>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-            <div className="text-xs text-slate-500 font-semibold">Perlu Pembinaan (&lt;70)</div>
-            <div className="text-3xl font-black font-mono text-rose-700 mt-1.5 tabular-nums">{data.kpi.remedialOutletsCount}</div>
-            <div className="text-[11px] text-slate-500 mt-1">Prioritas kunjungan &amp; coaching</div>
+          <div className="p-4 rounded-xl bg-white border border-slate-200">
+            <div className="text-xs text-slate-600 font-semibold">Perlu Pembinaan (&lt;70)</div>
+            <div className="text-3xl font-bold font-mono text-rose-700 mt-2 tabular-nums">{data.kpi.remedialOutletsCount}</div>
+            <div className="text-xs text-slate-500 mt-1">Prioritas kunjungan &amp; coaching</div>
           </div>
         </div>
       )}
 
       {/* =====================================================================
-          INTERACTIVE DATA-ANALYST CHARTS
+          GRAFIK ANALITIK INTERAKTIF
           ===================================================================== */}
       <ModernDashboardCharts
         domain={domain}
@@ -681,29 +1079,29 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       />
 
       {/* =====================================================================
-          MATRIKS SKOR SELURUH OUTLET (ZERO TRUNCATION — SUPPORTS 100+ OUTLETS)
+          TABEL PERFORMA SELURUH OUTLET
           ===================================================================== */}
       {(domain === 'semua' || domain === 'outlet') && (
-        <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
+        <section className="rounded-xl bg-white border border-slate-200 p-5 space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div>
-              <h3 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
-                Tabel Matriks Seluruh Outlet ({filteredTableOutlets.length} Cabang)
+              <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                Performa Seluruh Outlet ({filteredTableOutlets.length} Cabang)
               </h3>
-              <p className="text-xs text-slate-500">
-                Perbandingan langsung skor Onboarding vs Training pada setiap outlet. Klik baris outlet untuk memfokuskan seluruh dashboard.
+              <p className="text-xs text-slate-500 mt-0.5">
+                Perbandingan skor Praktik Onboarding dan Ujian Kru per cabang. Klik baris untuk memfokuskan cakupan.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <div className="relative">
-                <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   value={tableSearch}
                   onChange={(e) => setTableSearch(e.target.value)}
-                  placeholder="Cari nama/kode outlet..."
-                  className="pl-7 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:bg-white focus:border-[#96171B] w-44"
+                  placeholder="Cari nama atau kode outlet..."
+                  className="pl-8 pr-3 py-1.5 rounded-lg bg-white border border-slate-200 text-base sm:text-xs outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/10 w-48"
                 />
               </div>
 
@@ -737,14 +1135,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
 
-          <div className="overflow-x-auto max-h-[460px] overflow-y-auto rounded-xl border border-slate-100">
+          <div className="overflow-x-auto max-h-[460px] overflow-y-auto rounded-lg border border-slate-200">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-slate-50 text-slate-500 uppercase text-[10.5px] font-bold sticky top-0 z-10 border-b border-slate-200">
+              <thead className="bg-slate-50 text-slate-600 text-xs font-semibold sticky top-0 z-10 border-b border-slate-200">
                 <tr>
-                  <th className="py-2.5 px-3">#</th>
+                  <th className="py-2.5 px-3 w-10">#</th>
                   <th className="py-2.5 px-3">Nama Outlet</th>
-                  <th className="py-2.5 px-3 text-center">Onboarding (SOP)</th>
-                  <th className="py-2.5 px-3 text-center">Training (Ujian)</th>
+                  <th className="py-2.5 px-3 text-center">Praktik Onboarding</th>
+                  <th className="py-2.5 px-3 text-center">Ujian Kru</th>
                   <th className="py-2.5 px-3 text-center">Total Sesi</th>
                   <th className="py-2.5 px-3 text-center">Skor Gabungan</th>
                   <th className="py-2.5 px-3 text-center">Kelulusan</th>
@@ -754,7 +1152,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <tbody className="divide-y divide-slate-100">
                 {filteredTableOutlets.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-8 text-center text-slate-400">
+                    <td colSpan={8} className="py-10 text-center text-slate-400">
                       Tidak ada outlet yang cocok dengan filter.
                     </td>
                   </tr>
@@ -763,19 +1161,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <tr
                       key={o.kode}
                       onClick={() => onSelectOutletCode && onSelectOutletCode(o.kode)}
-                      className={`hover:bg-red-50/40 transition-colors cursor-pointer ${
-                        selectedOutletCode === o.kode ? 'bg-red-50/70' : ''
+                      className={`hover:bg-slate-50 transition-colors cursor-pointer ${
+                        selectedOutletCode === o.kode ? 'bg-red-50/50' : ''
                       }`}
                     >
                       <td className="py-2.5 px-3 font-mono text-slate-400 tabular-nums">{idx + 1}</td>
                       <td className="py-2.5 px-3">
-                        <div className="font-bold text-slate-900">{o.nama}</div>
-                        <div className="text-[10px] font-mono text-slate-400">{o.kode}</div>
+                        <div className="font-semibold text-slate-900">{o.nama}</div>
+                        <div className="text-[11px] font-mono text-slate-400">{o.kode}</div>
                       </td>
                       <td className="py-2.5 px-3 text-center font-mono tabular-nums">
                         {o.onboardingCount > 0 ? (
-                          <span className="font-bold text-slate-800">
-                            {o.onboardingAvg} <span className="text-[10px] text-slate-400 font-normal">({o.onboardingCount}x)</span>
+                          <span className="font-semibold text-slate-800">
+                            {o.onboardingAvg} <span className="text-[11px] text-slate-400 font-normal">({o.onboardingCount}x)</span>
                           </span>
                         ) : (
                           <span className="text-slate-300">—</span>
@@ -783,17 +1181,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       </td>
                       <td className="py-2.5 px-3 text-center font-mono tabular-nums">
                         {o.trainingCount > 0 ? (
-                          <span className="font-bold text-blue-700">
-                            {o.trainingAvg} <span className="text-[10px] text-slate-400 font-normal">({o.trainingCount}x)</span>
+                          <span className="font-semibold text-blue-700">
+                            {o.trainingAvg} <span className="text-[11px] text-slate-400 font-normal">({o.trainingCount}x)</span>
                           </span>
                         ) : (
                           <span className="text-slate-300">—</span>
                         )}
                       </td>
-                      <td className="py-2.5 px-3 text-center font-mono font-semibold text-slate-700 tabular-nums">
+                      <td className="py-2.5 px-3 text-center font-mono font-medium text-slate-700 tabular-nums">
                         {o.totalSesi}
                       </td>
-                      <td className="py-2.5 px-3 text-center font-mono font-black tabular-nums">
+                      <td className="py-2.5 px-3 text-center font-mono font-bold tabular-nums">
                         <span
                           className={
                             o.totalSesi === 0
@@ -813,14 +1211,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       </td>
                       <td className="py-2.5 px-3 text-center">
                         <span
-                          className={`inline-flex px-2 py-0.5 rounded-lg text-[10.5px] font-bold border ${
+                          className={`text-xs font-semibold ${
                             o.status === 'Unggul'
-                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              ? 'text-emerald-700'
                               : o.status === 'Lulus'
-                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              ? 'text-amber-700'
                               : o.status === 'Perlu Pembinaan'
-                              ? 'bg-rose-50 text-rose-800 border-rose-200'
-                              : 'bg-slate-50 text-slate-400 border-slate-200'
+                              ? 'text-rose-700'
+                              : 'text-slate-400'
                           }`}
                         >
                           {o.status}

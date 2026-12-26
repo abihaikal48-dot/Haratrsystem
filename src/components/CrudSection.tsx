@@ -258,41 +258,58 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
   };
 
   const renderBadge = (key: string, val: any) => {
-    const s = val === null || val === undefined || String(val).trim() === '' ? '-' : String(val);
+    const s = val === null || val === undefined || String(val).trim() === '' ? '—' : String(val);
     if (key === 'status_aktif' || key === 'status') {
       if (s === 'Aktif' || s === 'Selesai') {
-        return <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">● {s}</span>;
+        return <span className="text-xs font-semibold text-emerald-700">{s}</span>;
       }
       if (s === 'Direncanakan' || s === 'Proses' || s === 'Dalam kajian') {
-        return <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200">● {s}</span>;
+        return <span className="text-xs font-semibold text-amber-700">{s}</span>;
       }
-      return <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-slate-100 text-slate-600">● {s}</span>;
+      return <span className="text-xs font-medium text-slate-500">{s}</span>;
     }
     if (key === 'prioritas') {
-      if (s === 'Tinggi') return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200"><Flame size={12} className="text-rose-600" /> <span>Tinggi</span></span>;
-      if (s === 'Sedang') return <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Sedang</span>;
-      return <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-slate-100 text-slate-600">Rendah</span>;
+      if (s === 'Tinggi') {
+        return (
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700">
+            <Flame size={12} className="text-rose-600" />
+            <span>Tinggi</span>
+          </span>
+        );
+      }
+      if (s === 'Sedang') return <span className="text-xs font-semibold text-amber-700">Sedang</span>;
+      return <span className="text-xs font-medium text-slate-500">Rendah</span>;
     }
     if (key === 'hasil') {
-      if (s === 'Sesuai Standar') return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><CheckCircle2 size={12} className="text-emerald-600" /> <span>Sesuai Standar</span></span>;
-      if (s === 'Perlu Perbaikan') return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200"><AlertTriangle size={12} className="text-amber-600" /> <span>Perlu Perbaikan</span></span>;
-      return <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200">{s}</span>;
+      if (s === 'Sesuai Standar') {
+        return (
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+            <CheckCircle2 size={12} className="text-emerald-600" />
+            <span>Sesuai Standar</span>
+          </span>
+        );
+      }
+      if (s === 'Perlu Perbaikan') {
+        return (
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700">
+            <AlertTriangle size={12} className="text-amber-600" />
+            <span>Perlu Perbaikan</span>
+          </span>
+        );
+      }
+      return <span className="text-xs font-semibold text-rose-700">{s}</span>;
     }
     if (key === 'divisi') {
-      return (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10.5px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
-          {s}
-        </span>
-      );
+      return <span className="text-xs font-semibold text-slate-700">{s}</span>;
     }
     return s;
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.04)] p-4 sm:p-5 space-y-4">
+    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4">
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 text-xs font-bold border border-slate-800 animate-in fade-in slide-in-from-bottom-3">
+        <div className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2 text-xs font-semibold border border-slate-800">
           <CheckCircle2 size={15} className="text-emerald-400" />
           <span>{toastMsg}</span>
         </div>
@@ -302,27 +319,27 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div className="flex items-center gap-3">
           {icon && (
-            <div className="w-9 h-9 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center text-sm shadow-2xs text-[#96171B]">
+            <div className="w-8 h-8 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-center text-sm text-[#96171B] shrink-0">
               {icon}
             </div>
           )}
           <div>
-            <h2 className="font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2">
+            <h2 className="font-['Outfit'] font-bold text-base text-slate-900 flex items-center gap-2">
               <span>{title}</span>
-              <span className="text-[10px] font-extrabold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
-                {filteredRows.length} Data
+              <span className="text-xs font-mono font-semibold text-slate-400 tabular-nums">
+                ({filteredRows.length})
               </span>
             </h2>
-            {description && <p className="text-xs text-slate-400 mt-0.5">{description}</p>}
+            {description && <p className="text-xs text-slate-500 mt-0.5">{description}</p>}
           </div>
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-56">
-            <Search className="absolute left-2.5 top-2.5 text-slate-400" size={14} />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
             <input
-              className="w-full bg-[#FAF9F7] border border-slate-200/90 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#96171B]/20"
-              placeholder="Cari entri data..."
+              className="w-full bg-white border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/10"
+              placeholder="Cari data..."
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -334,18 +351,18 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
           <button
             onClick={exportCSV}
             title="Ekspor Data ke CSV"
-            className="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <Download size={13} />
-            <span className="hidden md:inline text-xs">CSV</span>
+            <span className="hidden md:inline">CSV</span>
           </button>
 
           <button
             onClick={openAdd}
-            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#96171B] hover:bg-[#801216] text-white shadow-xs flex items-center gap-1.5 cursor-pointer transition-all active:scale-[0.99] shrink-0"
+            className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#96171B] hover:bg-[#7A1216] text-white flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
           >
             <Plus size={14} />
-            <span className="text-xs">Tambah</span>
+            <span>Tambah</span>
           </button>
         </div>
       </div>
@@ -357,13 +374,13 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
           <span>Memuat data...</span>
         </div>
       ) : !filteredRows.length ? (
-        <div className="py-10 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
+        <div className="py-10 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-lg bg-slate-50/50">
           Tidak ada data ditemukan untuk kriteria pencarian saat ini.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200/90">
+        <div className="overflow-x-auto rounded-lg border border-slate-200">
           <table className="w-full text-xs text-left border-collapse">
-            <thead className="bg-slate-50/80 text-slate-600 font-bold text-[10.5px] uppercase tracking-wider border-b border-slate-200/90">
+            <thead className="bg-slate-50 text-slate-600 font-semibold text-xs border-b border-slate-200">
               <tr>
                 {columns.map((c) => (
                   <th
@@ -472,7 +489,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
           onClick={() => setModalOpen(false)}
         >
           <div
-            className="bg-white rounded-2xl sm:rounded-3xl p-6 w-full max-w-lg max-h-[88vh] overflow-y-auto shadow-xl space-y-4 animate-in fade-in zoom-in-95 border border-slate-200"
+            className="bg-white rounded-2xl p-6 w-full max-w-lg max-h-[88vh] overflow-y-auto shadow-xl space-y-4 border border-slate-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -520,7 +537,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
                     />
                   ) : f.type === 'textarea' || f.type === 'arrayLines' ? (
                     <textarea
-                      className="w-full bg-[#FAF9F7] border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#96171B]/20"
+                      className="w-full bg-white border border-slate-200 rounded-lg p-3 text-base sm:text-xs text-slate-800 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/10"
                       rows={f.type === 'arrayLines' ? 3 : 2.5}
                       placeholder={f.type === 'arrayLines' ? 'Tuliskan satu item per baris...' : f.placeholder}
                       value={form[f.name] || ''}
@@ -528,7 +545,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
                     />
                   ) : (
                     <input
-                      className="w-full bg-[#FAF9F7] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#96171B]/20"
+                      className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-800 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/10"
                       type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'}
                       placeholder={f.placeholder}
                       value={form[f.name] || ''}
@@ -572,7 +589,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
       {/* Delete Confirmation Modal */}
       {deleteId && (
         <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl sm:rounded-3xl p-6 w-full max-w-sm text-center shadow-xl space-y-4 animate-in fade-in zoom-in-95 border border-slate-200">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-sm text-center shadow-xl space-y-4 border border-slate-200">
             <div className="w-11 h-11 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mx-auto border border-rose-100">
               <AlertTriangle size={20} />
             </div>

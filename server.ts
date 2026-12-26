@@ -3,75 +3,62 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
-import {
-  seedSupabaseMasterDataIfEmpty,
-  handleHealth,
-  handleDbStatus,
-  handleDbVersion,
-  handleDbInit,
-  handleDbConfig,
-  handleDbSync,
-  handleDbBootstrap,
-  handleDbAutoProvision,
-  handleAuthLogin,
-  handleAuthChangePassword,
-  handleAuthUsersGet,
-  handleAuthUsersUpsert,
-  handleAuthUsersDelete,
-  handleSyncSpreadsheet,
-  handleWebhookAutoSync,
-  handleWebhookScript,
-  handleGeminiAdvisor,
-  handleGeminiTrainingPlan,
-} from './api/_lib/backend.ts';
+import { seedSupabaseMasterDataIfEmpty, handleHealth } from './api/_lib/backend.ts';
+import { dispatchApiRequest } from './api/_lib/router.ts';
 
 dotenv.config({ override: true });
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+async function startServer() {
+  const app = express();
+  const PORT = Number(process.env.PORT) || 3000;
+  const isProd = process.env.NODE_ENV === 'production';
 
-app.use(express.json({ limit: '10mb' }));
+  app.use(express.json({ limit: '10mb' }));
 
-// Seed master staff accounts non-destructively on startup
-seedSupabaseMasterDataIfEmpty().catch(() => {});
+  // Seed master staff accounts non-destructively on startup
+  seedSupabaseMasterDataIfEmpty().catch(() => {});
 
-// Unified API routes shared with Vercel Serverless Functions (/api/*)
-app.get(['/healthz', '/_health', '/api/health'], (req, res) => handleHealth(req, res));
-app.get('/api/db/status', (req, res) => handleDbStatus(req, res));
-app.get('/api/db/version', (req, res) => handleDbVersion(req, res));
-app.get('/api/db/init', (req, res) => handleDbInit(req, res));
-app.post('/api/db/config', (req, res) => handleDbConfig(req, res));
-app.post('/api/db/sync', (req, res) => handleDbSync(req, res));
-app.post('/api/db/bootstrap', (req, res) => handleDbBootstrap(req, res));
-app.post('/api/db/auto-provision', (req, res) => handleDbAutoProvision(req, res));
-app.post('/api/auth/login', (req, res) => handleAuthLogin(req, res));
-app.post('/api/auth/change-password', (req, res) => handleAuthChangePassword(req, res));
-app.get('/api/auth/users', (req, res) => handleAuthUsersGet(req, res));
-app.post('/api/auth/users', (req, res) => handleAuthUsersUpsert(req, res));
-app.delete('/api/auth/users', (req, res) => handleAuthUsersDelete(req, res));
-app.post('/api/sync/spreadsheet', (req, res) => handleSyncSpreadsheet(req, res));
-app.post('/api/webhook/auto-sync', (req, res) => handleWebhookAutoSync(req, res));
-app.get('/api/webhook/script', (req, res) => handleWebhookScript(req, res));
-app.post('/api/gemini/advisor', (req, res) => handleGeminiAdvisor(req, res));
-app.post('/api/gemini/training-plan', (req, res) => handleGeminiTrainingPlan(req, res));
+  // Health probes
+  app.get(['/healthz', '/_health'], (req, res) => handleHealth(req, res));
 
-// Serve frontend in production
-const distPath = path.join(__dirname, 'dist');
-app.use(express.static(distPath));
+  // Single unified API router shared with Vercel Serverless Functions (/api/*)
+  app.all('/api/*', (req, res) => {
+    void dispatchApiRequest(req, res);
+  });
 
-app.get('*', (_req, res) => {
-  const indexPath = path.join(distPath, 'index.html');
-  if (fs.existsSync(indexPath)) {
-    res.sendFile(indexPath);
+  if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: {
+        middlewareMode: true,
+        hmr: process.env.DISABLE_HMR === 'true' ? false : undefined,
+      },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
   } else {
-    res.status(200).send('HARA Chicken Trainer & Ops starting up...');
-  }
-});
+    const distPath = path.join(__dirname, 'dist');
+    app.use(express.static(distPath, { maxAge: '7d' }));
 
-const portNumber = Number(PORT) || 3000;
-app.listen(portNumber, '0.0.0.0', () => {
-  console.log(`Server listening on 0.0.0.0:${portNumber}`);
+    app.get('*', (_req, res) => {
+      const indexPath = path.join(distPath, 'index.html');
+      if (fs.existsSync(indexPath)) {
+        res.sendFile(indexPath);
+      } else {
+        res.status(200).send('HARA Chicken Trainer & Ops starting up...');
+      }
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`HARA TROS Server listening on 0.0.0.0:${PORT} (${isProd ? 'production' : 'dev'})`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start HARA TROS server:', err);
+  process.exit(1);
 });

@@ -106,6 +106,12 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
   }, [outletUnifiedStats, outletSearch, outletSort, outletDataFilter, outletMetric]);
 
   const outletChartData = useMemo(() => {
+    const labelCounts = new Map<string, number>();
+    visibleOutlets.forEach((o) => {
+      const base = o.shortName.length > 22 ? `${o.shortName.slice(0, 21)}…` : o.shortName;
+      labelCounts.set(base, (labelCounts.get(base) || 0) + 1);
+    });
+
     return visibleOutlets.map((o) => {
       const val =
         outletMetric === 'onboarding'
@@ -119,9 +125,12 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
           : outletMetric === 'training'
           ? o.trainingCount
           : o.totalSesi;
+      const baseLabel = o.shortName.length > 22 ? `${o.shortName.slice(0, 21)}…` : o.shortName;
+      const uniqueLabel =
+        (labelCounts.get(baseLabel) || 0) > 1 ? `${baseLabel} (${o.kode})` : baseLabel;
       return {
         ...o,
-        label: o.shortName.length > 22 ? `${o.shortName.slice(0, 21)}…` : o.shortName,
+        label: uniqueLabel,
         activeScore: val,
         activeCount: count,
       };
@@ -481,9 +490,9 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
                       }}
                       className="cursor-pointer"
                     >
-                      {outletChartData.map((entry) => (
+                      {outletChartData.map((entry, idx) => (
                         <Cell
-                          key={entry.kode}
+                          key={`${entry.kode}-${idx}`}
                           fill={getScoreBarColor(entry.activeScore, entry.activeCount > 0)}
                         />
                       ))}

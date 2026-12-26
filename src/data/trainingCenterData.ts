@@ -916,7 +916,7 @@ export const AGENDA_STATION_TASKS: TrainingStationTask[] = [
     id: 'd2-st2-sambal-mattah',
     day: 2,
     station: 'Station 2',
-    nama_tugas: 'Sambal Mattah',
+    nama_tugas: 'Sambal Matah',
     kode_sop_ref: 'HC-SOP-GPK-10',
     durasi_menit: 20,
     durasi_detik: 20 * 60,

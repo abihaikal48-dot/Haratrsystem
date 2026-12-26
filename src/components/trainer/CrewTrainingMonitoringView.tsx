@@ -21,6 +21,8 @@ import {
 import { OfficialHaraMonitoringMatrix } from './OfficialHaraMonitoringMatrix';
 import { OfficialHaraSyllabusTimeline } from './OfficialHaraSyllabusTimeline';
 import { HaraSelect } from '../ui/HaraSelect';
+import { EVALUATION_STANDARDS } from '../../lib/evaluationStandards';
+import { AnimatedProgressBar } from '../ui/MotionPrimitives';
 
 interface CrewTrainingMonitoringViewProps {
   onOpenRaporKru?: (kruName: string) => void;
@@ -335,15 +337,16 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
           <span className="text-[10px] text-blue-600 mt-0.5 block">Gate 4 Lulus Mandiri</span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm col-span-2 sm:col-span-1">
+        <div className="bg-white border border-slate-200 rounded-xl p-3.5 col-span-2 sm:col-span-1">
           <span className="text-[11px] font-medium text-slate-500 block">Rata-rata Skor Komposit</span>
-          <span className="text-xl font-bold text-slate-900 mt-1 block">{stats.avgScore} / 100</span>
-          <div className="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
-            <div
-              className={`h-full rounded-full ${stats.avgScore >= 80 ? 'bg-emerald-500' : 'bg-amber-500'}`}
-              style={{ width: `${Math.min(stats.avgScore, 100)}%` }}
-            />
-          </div>
+          <span className="text-xl font-bold font-mono tabular-nums text-slate-900 mt-1 block">{stats.avgScore} / 100</span>
+          <AnimatedProgressBar
+            value={stats.avgScore}
+            tone={stats.avgScore >= 80 ? 'emerald' : 'amber'}
+            heightClass="h-1.5"
+            className="mt-2"
+            label="Rata-rata skor komposit OJT"
+          />
         </div>
       </div>
 
@@ -491,18 +494,18 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
 
                     {/* Timeline */}
                     <td className="py-3.5 px-3 text-center">
-                      <span className="font-semibold text-slate-800 block text-xs">
+                      <span className="font-semibold text-slate-800 block text-xs font-mono tabular-nums">
                         Hari ke-{item.hari_berjalan} / 30
                       </span>
-                      <div className="w-20 bg-slate-100 rounded-full h-1.5 mx-auto mt-1 overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${
-                            isRemedial ? 'bg-red-500' : 'bg-slate-900'
-                          }`}
-                          style={{ width: `${Math.round((item.hari_berjalan / 30) * 100)}%` }}
+                      <div className="w-20 mx-auto mt-1">
+                        <AnimatedProgressBar
+                          value={Math.round((item.hari_berjalan / 30) * 100)}
+                          tone={isRemedial ? 'rose' : 'slate'}
+                          heightClass="h-1.5"
+                          label={`Progres hari OJT ${item.nama_kru}`}
                         />
                       </div>
-                      <span className="text-[9px] text-slate-400 block mt-0.5">
+                      <span className="text-[10px] text-slate-400 block mt-0.5">
                         Minggu ke-{item.minggu_aktif}
                       </span>
                     </td>
@@ -1086,28 +1089,36 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                   {/* Real Breakdown Scores */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
                     <div className="p-2 bg-white rounded-lg border border-slate-200">
-                      <span className="text-[10px] text-slate-400 block">Checklist Harian (25%)</span>
+                      <span className="text-[10px] text-slate-400 block">
+                        Checklist Harian ({Math.round(EVALUATION_STANDARDS.ojtCompositeWeights.harian * 100)}%)
+                      </span>
                       <span className="font-mono font-bold text-slate-800 text-sm">
                         {auditSelectedKru.breakdown_skor?.skor_harian || 85}
                       </span>
                     </div>
 
                     <div className="p-2 bg-white rounded-lg border border-slate-200">
-                      <span className="text-[10px] text-slate-400 block">Rata-rata Gate (40%)</span>
+                      <span className="text-[10px] text-slate-400 block">
+                        Rata-rata Gate ({Math.round(EVALUATION_STANDARDS.ojtCompositeWeights.gates * 100)}%)
+                      </span>
                       <span className="font-mono font-bold text-slate-800 text-sm">
                         {auditSelectedKru.breakdown_skor?.skor_gates || 82}
                       </span>
                     </div>
 
                     <div className="p-2 bg-white rounded-lg border border-slate-200">
-                      <span className="text-[10px] text-slate-400 block">Ujian Teori (20%)</span>
+                      <span className="text-[10px] text-slate-400 block">
+                        Ujian Teori ({Math.round(EVALUATION_STANDARDS.ojtCompositeWeights.teori * 100)}%)
+                      </span>
                       <span className="font-mono font-bold text-slate-800 text-sm">
                         {auditSelectedKru.breakdown_skor?.skor_teori || 88}
                       </span>
                     </div>
 
                     <div className="p-2 bg-white rounded-lg border border-slate-200">
-                      <span className="text-[10px] text-slate-400 block">Sikap Budaya (15%)</span>
+                      <span className="text-[10px] text-slate-400 block">
+                        Budaya H.A.R.A ({Math.round(EVALUATION_STANDARDS.ojtCompositeWeights.budayaHara * 100)}%)
+                      </span>
                       <span className="font-mono font-bold text-slate-800 text-sm">
                         {auditSelectedKru.breakdown_skor?.skor_sikap || 90}
                       </span>
@@ -1117,11 +1128,11 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                   {/* Mathematical Expression */}
                   <div className="p-3 bg-white rounded-xl border border-slate-200 font-mono text-[11px] text-slate-800 space-y-1">
                     <div className="font-sans font-bold text-slate-900 text-xs">
-                      Formula Matematis Komposit:
+                      Formula Matematis Komposit ({EVALUATION_STANDARDS.ojtCompositeWeights.formulaText}):
                     </div>
                     <div className="text-slate-600">
                       {auditSelectedKru.breakdown_skor?.rumus_kalkulasi ||
-                        `(${auditSelectedKru.breakdown_skor?.skor_harian || 85} × 0.25) + (${auditSelectedKru.breakdown_skor?.skor_gates || 82} × 0.40) + (${auditSelectedKru.breakdown_skor?.skor_teori || 88} × 0.20) + (${auditSelectedKru.breakdown_skor?.skor_sikap || 90} × 0.15) = ${auditSelectedKru.skor_komposit_ojt || 84.5}`}
+                        `(${auditSelectedKru.breakdown_skor?.skor_harian || 85} × 0.20) + (${auditSelectedKru.breakdown_skor?.skor_gates || 82} × 0.35) + (${auditSelectedKru.breakdown_skor?.skor_teori || 88} × 0.20) + (${auditSelectedKru.breakdown_skor?.skor_sikap || 90} × 0.25) = ${auditSelectedKru.skor_komposit_ojt || 85.8}`}
                     </div>
                   </div>
 

@@ -458,32 +458,136 @@ ALTER TABLE public.app_users ADD COLUMN IF NOT EXISTS divisi_akses JSONB DEFAULT
 ALTER TABLE public.app_users ADD COLUMN IF NOT EXISTS last_login TIMESTAMPTZ;
 
 -- =========================================================================
--- KEBIJAKAN ROW LEVEL SECURITY (RLS) & HAK AKSES ANON / AUTHENTICATED
+-- KEBIJAKAN ROW LEVEL SECURITY (RLS) TERPERKETAT (PRODUCTION-GRADE)
 -- =========================================================================
+-- Helper: Ambil peran aktif & kode outlet dari tabel app_users berdasarkan Supabase Auth UID
+CREATE OR REPLACE FUNCTION public.hara_current_role()
+RETURNS TEXT
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+AS $$
+  SELECT COALESCE(
+    (SELECT role FROM public.app_users WHERE auth_uid = auth.uid() AND status_aktif <> 'Nonaktif' LIMIT 1),
+    auth.jwt() -> 'user_metadata' ->> 'role',
+    ''
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.hara_current_outlet()
+RETURNS TEXT
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+AS $$
+  SELECT COALESCE(
+    (SELECT kode_outlet FROM public.app_users WHERE auth_uid = auth.uid() AND status_aktif <> 'Nonaktif' LIMIT 1),
+    auth.jwt() -> 'user_metadata' ->> 'kode_outlet',
+    ''
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.hara_is_hq_staff()
+RETURNS BOOLEAN
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+AS $$
+  SELECT public.hara_current_role() IN (
+    'Admin', 'Trainer', 'Onboarding', 'RnD', 'Area Supervisor', 'SPV Rekrutmen'
+  );
+$$;
+
+-- Cabut izin akses bebas untuk role anon terlebih dahulu
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon;
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
+
+-- 1. Kunci ketat tabel akun pengguna (app_users): anon dilarang total
+ALTER TABLE IF EXISTS public.app_users ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public full access for app_users" ON public.app_users;
+DROP POLICY IF EXISTS "hara_ops_access" ON public.app_users;
+DROP POLICY IF EXISTS "app_users_self_read" ON public.app_users;
+DROP POLICY IF EXISTS "app_users_admin_manage" ON public.app_users;
+
+CREATE POLICY "app_users_self_read"
+  ON public.app_users
+  FOR SELECT
+  TO authenticated
+  USING (auth_uid = auth.uid() OR public.hara_current_role() = 'Admin');
+
+CREATE POLICY "app_users_admin_manage"
+  ON public.app_users
+  FOR ALL
+  TO authenticated
+  USING (public.hara_current_role() = 'Admin')
+  WITH CHECK (public.hara_current_role() = 'Admin');
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.app_users TO authenticated;
+
+-- 2. Tabel app_store: lindungi key kredensial internal dari akses publik maupun non-Admin
+ALTER TABLE IF EXISTS public.app_store ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public full access for app_store" ON public.app_store;
+DROP POLICY IF EXISTS "hara_app_store_public_ops" ON public.app_store;
+DROP POLICY IF EXISTS "app_store_authenticated_ops" ON public.app_store;
+
+CREATE POLICY "app_store_authenticated_ops"
+  ON public.app_store
+  FOR ALL
+  TO authenticated
+  USING (
+    key NOT IN ('app_users_credentials', 'app_users_deleted_ids')
+    OR public.hara_current_role() = 'Admin'
+  )
+  WITH CHECK (
+    key NOT IN ('app_users_credentials', 'app_users_deleted_ids')
+    OR public.hara_current_role() = 'Admin'
+  );
+
+GRANT SELECT, INSERT, UPDATE ON public.app_store TO authenticated;
+
+-- 3. Tabel operasional lainnya: hanya staff terautentikasi (HQ atau sesuai outlet untuk Kepala Outlet)
 DO $$
 DECLARE
   tbl text;
 BEGIN
   FOR tbl IN
     SELECT unnest(ARRAY[
-      'app_store', 'outlets', 'kru', 'bank_sop', 'bank_soal',
+      'outlets', 'kru', 'bank_sop', 'bank_soal',
       'onboarding_batches', 'penilaian_praktik_onboarding_produk',
       'attitude_hara', 'penilaian_sikap_kebersihan_kru', 'penilaian_jobdesk_stasiun',
       'penugasan_trainer', 'hasil_ujian_mingguan', 'kartu_keluhan',
       'tna', 'rencana_training', 'observasi_lapangan', 'coaching_log',
       'gap_analysis', 'penilaian_teori', 'penilaian_praktik', 'penilaian_lisan',
-      'talent_tracker', 'ojt_monitoring', 'log_aktivitas', 'app_users'
+      'talent_tracker', 'ojt_monitoring', 'log_aktivitas'
     ])
   LOOP
     EXECUTE format('ALTER TABLE IF EXISTS public.%I ENABLE ROW LEVEL SECURITY;', tbl);
     EXECUTE format('DROP POLICY IF EXISTS "Public full access for %s" ON public.%I;', tbl, tbl);
-    EXECUTE format('CREATE POLICY "Public full access for %s" ON public.%I FOR ALL USING (true) WITH CHECK (true);', tbl, tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "hara_ops_access" ON public.%I;', tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "hara_auth_access_%s" ON public.%I;', tbl, tbl);
+    EXECUTE format(
+      'CREATE POLICY "hara_auth_access_%s" ON public.%I FOR ALL TO authenticated USING (public.hara_current_role() <> '''') WITH CHECK (public.hara_current_role() <> '''');',
+      tbl, tbl
+    );
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO authenticated;', tbl);
   END LOOP;
 END $$;
 
-GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
-GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
-GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
+-- 4. Akses publik minimal khusus Portal Ujian Kru (#ujian): baca outlet/kru aktif & submit hasil ujian
+GRANT SELECT ON public.outlets, public.onboarding_batches TO anon;
+GRANT INSERT ON public.hasil_ujian_mingguan TO anon;
+
+DROP POLICY IF EXISTS "public_exam_read_outlets" ON public.outlets;
+CREATE POLICY "public_exam_read_outlets" ON public.outlets FOR SELECT TO anon USING (status_aktif = 'Aktif');
+
+DROP POLICY IF EXISTS "public_exam_read_batches" ON public.onboarding_batches;
+CREATE POLICY "public_exam_read_batches" ON public.onboarding_batches FOR SELECT TO anon USING (true);
+
+DROP POLICY IF EXISTS "public_exam_insert_result" ON public.hasil_ujian_mingguan;
+CREATE POLICY "public_exam_insert_result" ON public.hasil_ujian_mingguan FOR INSERT TO anon WITH CHECK (nama_kru IS NOT NULL AND length(trim(nama_kru)) >= 2);
 
 -- =========================================================================
 -- AKTIFKAN SUPABASE REALTIME UNTUK SINKRONISASI MULTI-PERANGKAT

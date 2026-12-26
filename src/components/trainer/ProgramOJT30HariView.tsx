@@ -458,29 +458,28 @@ export const ProgramOJT30HariView: React.FC<ProgramOJT30HariViewProps> = ({
       {/* ========================================================================= */}
       {/* TOP HEADER CONTROLS */}
       {/* ========================================================================= */}
-      <div className="bg-white p-5 rounded-3xl border border-stone-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white p-5 rounded-xl border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           {onBack && (
             <button
               type="button"
               onClick={onBack}
-              className="p-2.5 rounded-2xl border border-stone-200 hover:bg-stone-50 text-stone-600 transition-colors cursor-pointer text-xs font-bold flex items-center gap-1.5"
+              className="px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <ArrowLeft size={16} />
               <span>Kembali</span>
             </button>
           )}
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-widest bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded font-mono">
-                PROGRAM ONBOARDING RESMI 30 HARI
-              </span>
-              <span className="text-xs text-stone-400 font-medium">Kurikulum Fondasi QSR HARA</span>
+            <div className="flex items-center gap-2 text-xs">
+              <span className="font-semibold text-[#96171B]">Program Onboarding 30 Hari</span>
+              <span className="text-slate-300" aria-hidden="true">·</span>
+              <span className="text-slate-500">Kurikulum Fondasi QSR HARA</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight mt-0.5">
-              Program & Silabus OJT 30 Hari Pertama Kru
+            <h1 className="text-xl sm:text-2xl font-bold font-['Outfit'] text-slate-900 tracking-tight mt-0.5">
+              Program &amp; Silabus OJT 30 Hari Pertama Kru
             </h1>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-slate-500 mt-0.5">
               Panduan terstruktur dari pengenalan Visi Misi, 4 Nilai Budaya H.A.R.A, sanitasi 5S, resep inti hingga Gate Exam hari ke-30.
             </p>
           </div>
@@ -491,7 +490,7 @@ export const ProgramOJT30HariView: React.FC<ProgramOJT30HariViewProps> = ({
           <button
             type="button"
             onClick={handlePrint}
-            className="px-4 py-2.5 bg-[#8B1418] hover:bg-[#720e12] text-white rounded-2xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow-md shadow-red-900/15"
+            className="btn-enterprise-primary whitespace-nowrap shrink-0"
           >
             <Printer size={15} />
             <span>Cetak Silabus OJT (A4)</span>
@@ -500,23 +499,22 @@ export const ProgramOJT30HariView: React.FC<ProgramOJT30HariViewProps> = ({
       </div>
 
       {/* Trainee Selection & Progress Highlight Card */}
-      <div className="bg-gradient-to-r from-[#7a0f12] via-[#8B1418] to-[#590a0c] text-white rounded-3xl p-6 sm:p-7 shadow-lg">
+      <div className="bg-[#96171B] text-white rounded-xl p-5 sm:p-6 border border-[#7A1215]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 bg-black/25 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase text-red-200">
-              <UserCheck size={13} />
-              DATA TRAINEE OJT TERPILIH
+          <div className="space-y-1.5">
+            <div className="text-xs font-semibold text-red-100">
+              Data Trainee OJT Terpilih
             </div>
-            <div className="flex items-baseline gap-3">
-              <h2 className="text-2xl sm:text-3xl font-black text-white">
+            <div className="flex flex-wrap items-baseline gap-2.5">
+              <h2 className="text-2xl sm:text-3xl font-bold font-['Outfit'] text-white">
                 {targetKru.nama_kru}
               </h2>
-              <span className="text-xs bg-white/20 px-2 py-0.5 rounded font-bold">
-                Stasiun: {targetKru.divisi}
+              <span className="text-xs text-red-100 font-medium">
+                · Stasiun {targetKru.divisi}
               </span>
             </div>
-            <p className="text-xs text-red-100 max-w-xl font-medium">
-              Cabang: <strong>{targetOutlet?.nama_outlet}</strong> ({targetKru.kode_outlet}) • Tanggal Mulai OJT: <strong>{targetKru.tanggal_masuk || '2025-11-01'}</strong>
+            <p className="text-xs text-red-100 max-w-xl">
+              Cabang: <strong>{targetOutlet?.nama_outlet}</strong> ({targetKru.kode_outlet}) · Tanggal Mulai OJT: <strong>{targetKru.tanggal_masuk || '2025-11-01'}</strong>
             </p>
           </div>
 
@@ -571,7 +569,7 @@ export const ProgramOJT30HariView: React.FC<ProgramOJT30HariViewProps> = ({
           className={`px-4 py-2.5 rounded-2xl font-bold transition-all cursor-pointer whitespace-nowrap ${
             selectedWeek === 'ALL'
               ? 'bg-[#8B1418] text-white shadow-xs'
-              : 'bg-white text-stone-600 hover:bg-stone-50 border border-stone-200'
+              : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'
           }`}
         >
           Semua Materi (Hari 1–30)
@@ -589,7 +587,7 @@ export const ProgramOJT30HariView: React.FC<ProgramOJT30HariViewProps> = ({
             className={`px-4 py-2.5 rounded-2xl font-bold transition-all cursor-pointer whitespace-nowrap ${
               selectedWeek === tab.w
                 ? 'bg-[#8B1418] text-white shadow-xs'
-                : 'bg-white text-stone-600 hover:bg-stone-50 border border-stone-200'
+                : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'
             }`}
           >
             {tab.label}
@@ -607,7 +605,7 @@ export const ProgramOJT30HariView: React.FC<ProgramOJT30HariViewProps> = ({
             <div
               key={m.dayNumber}
               className={`bg-white rounded-2xl border transition-all overflow-hidden ${
-                isVerified ? 'border-emerald-200 shadow-2xs' : 'border-stone-200 shadow-2xs'
+                isVerified ? 'border-emerald-200 shadow-2xs' : 'border-slate-200 shadow-2xs'
               }`}
             >
               {/* Card Summary Header */}
@@ -623,7 +621,7 @@ export const ProgramOJT30HariView: React.FC<ProgramOJT30HariViewProps> = ({
                       ? 'bg-amber-500 text-white shadow-xs'
                       : isVerified
                       ? 'bg-emerald-600 text-white'
-                      : 'bg-stone-100 text-stone-700'
+                      : 'bg-slate-100 text-slate-700'
                   }`}>
                     H-{m.dayNumber}
                   </div>
@@ -634,7 +632,7 @@ export const ProgramOJT30HariView: React.FC<ProgramOJT30HariViewProps> = ({
                         m.category === 'Ujian Kelulusan' ? 'bg-amber-100 text-amber-800' :
                         m.category === 'Visi & Budaya' ? 'bg-red-100 text-red-800' :
                         m.category === 'Resep & Cooking' ? 'bg-orange-100 text-orange-800' :
-                        'bg-stone-100 text-stone-700'
+                        'bg-slate-100 text-slate-700'
                       }`}>
                         {m.category} • Minggu {m.week}
                       </span>
@@ -645,7 +643,7 @@ export const ProgramOJT30HariView: React.FC<ProgramOJT30HariViewProps> = ({
                         </span>
                       )}
                     </div>
-                    <h3 className="text-sm font-black text-stone-900 mt-0.5">
+                    <h3 className="text-sm font-black text-slate-900 mt-0.5">
                       {m.title}
                     </h3>
                   </div>
@@ -661,30 +659,30 @@ export const ProgramOJT30HariView: React.FC<ProgramOJT30HariViewProps> = ({
                     className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer ${
                       isVerified
                         ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                        : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
                     {isVerified ? <Check size={14} /> : <CheckSquare size={14} />}
                     <span>{isVerified ? 'Tervalidasi' : 'Validasi Trainer'}</span>
                   </button>
-                  <ChevronRight size={18} className={`text-stone-400 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
+                  <ChevronRight size={18} className={`text-slate-400 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
                 </div>
               </div>
 
               {/* Expanded Detail Panel */}
               {isExpanded && (
-                <div className="p-5 pt-2 border-t border-stone-200/80 bg-stone-50/50 space-y-4 text-xs">
-                  <p className="text-stone-600 leading-relaxed font-medium">
+                <div className="p-5 pt-2 border-t border-slate-200/80 bg-slate-50/50 space-y-4 text-xs">
+                  <p className="text-slate-600 leading-relaxed font-medium">
                     {m.description}
                   </p>
 
                   {/* Materi Penjelasan Mendalam */}
-                  <div className="bg-white p-4 rounded-xl border border-stone-200 space-y-2">
-                    <strong className="text-stone-900 block text-xs uppercase tracking-wider flex items-center gap-1.5">
+                  <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                    <strong className="text-slate-900 block text-xs uppercase tracking-wider flex items-center gap-1.5">
                       <BookOpen size={14} className="text-[#8B1418]" />
                       Materi & Penjelasan Kunci untuk Kru:
                     </strong>
-                    <ul className="space-y-1.5 text-stone-700 list-disc list-inside">
+                    <ul className="space-y-1.5 text-slate-700 list-disc list-inside">
                       {m.materiPenjelasan.map((mat, idx) => (
                         <li key={idx} className="leading-relaxed">{mat}</li>
                       ))}

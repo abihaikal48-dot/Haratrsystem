@@ -3,9 +3,9 @@ import {
   BarChart3,
   ClipboardCheck,
   Mic,
-  TrendingUp,
   ShieldCheck,
   GitCompareArrows,
+  FileCheck,
 } from 'lucide-react';
 import type { AppUser } from '../../types';
 import { getRolePermission } from '../../lib/rbac';
@@ -13,9 +13,8 @@ import { PageHeaderBanner } from '../PageHeaderBanner';
 import { OnboardingVsOjtComparisonTab } from './OnboardingVsOjtComparisonTab';
 import { UjiLisanV2Tab } from './UjiLisanV2Tab';
 import { PraktikOJTV2Tab } from './PraktikOJTV2Tab';
-import { NewCrewTrainingEffectivenessView } from './NewCrewTrainingEffectivenessView';
 
-export type EfektivitasSubTab = 'komparasi' | 'uji_lisan_v2' | 'praktik_ojt_v2' | 'matriks_l1_l4';
+export type EfektivitasSubTab = 'komparasi' | 'uji_lisan_v2' | 'praktik_ojt_v2';
 
 interface EfektivitasTrainingPageProps {
   selectedOutletCode?: string;
@@ -51,70 +50,76 @@ export const EfektivitasTrainingPage: React.FC<EfektivitasTrainingPageProps> = (
   return (
     <div className="space-y-5">
       <PageHeaderBanner
-        category="EFEKTIVITAS TRAINING & INSTRUMEN V2"
-        title="Efektivitas Training & Komparasi Onboarding vs OJT"
-        description="Bandingkan hasil praktik Training Center (Onboarding) dengan capaian aktual di outlet melalui Lembar Uji Lisan SOP v2 (38 Topik) dan Formulir Praktik OJT v2 (97 Item)."
-        icon={<BarChart3 size={22} />}
+        category="Evaluasi OJT Cabang"
+        title="Efektivitas Training & Evaluasi OJT"
+        description="Bandingkan hasil Praktik Onboarding (TC) dengan Uji Lisan SOP dan Penilaian Praktik langsung di outlet."
+        icon={<BarChart3 size={20} />}
         tabs={[
           {
             id: 'komparasi',
-            label: 'Komparasi TC vs OJT',
+            label: 'Perbandingan Hasil',
             icon: GitCompareArrows,
           },
           {
             id: 'uji_lisan_v2',
-            label: 'Uji Lisan SOP v2 (38 Topik)',
+            label: 'Uji Lisan (Trainer)',
             icon: Mic,
           },
           {
             id: 'praktik_ojt_v2',
-            label: 'Formulir Praktik OJT v2 (97 Item)',
+            label: 'Praktik Outlet (KO / SPV)',
             icon: ClipboardCheck,
-          },
-          {
-            id: 'matriks_l1_l4',
-            label: 'Matriks Efektivitas L1–L4',
-            icon: TrendingUp,
           },
         ]}
         activeTab={activeTab}
         onSelectTab={(id) => setActiveTab(id as EfektivitasSubTab)}
+        actions={
+          onOpenRaporKru ? (
+            <button
+              type="button"
+              onClick={() => onOpenRaporKru('')}
+              className="btn-secondary-enterprise text-xs"
+            >
+              <FileCheck size={14} className="text-[#96171B]" />
+              <span>Unduh Rapor &amp; Sertifikat</span>
+            </button>
+          ) : undefined
+        }
       />
 
-      {/* Crisp Role Authority Strip */}
-      <div className="rounded-2xl bg-white border border-slate-200/90 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <ShieldCheck size={16} className="text-[#96171B] shrink-0" />
-          <div className="min-w-0">
-            <span className="font-bold text-slate-900">Otoritas Peran Anda ({currentUser.role}):</span>{' '}
-            <span className="text-slate-600">{rolePerm.jobdeskSummary}</span>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-          <span
-            className={`px-2.5 py-1 rounded-lg border ${
-              rolePerm.canFillUjiLisanV2
-                ? 'bg-blue-50 text-blue-800 border-blue-200'
-                : 'bg-slate-50 text-slate-500 border-slate-200'
-            }`}
-          >
-            Uji Lisan v2: {rolePerm.canFillUjiLisanV2 ? 'Dapat Mengisi' : 'Lihat Saja'}
+      {/* Clean Operational Role Authority Info */}
+      <div className="rounded-xl bg-white border border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex items-center gap-2 min-w-0 text-slate-600">
+          <ShieldCheck size={15} className="text-[#96171B] shrink-0" />
+          <span className="truncate">
+            Akses <strong className="text-slate-900">{currentUser.role}</strong>: {rolePerm.jobdeskSummary}
           </span>
-          <span
-            className={`px-2.5 py-1 rounded-lg border ${
-              rolePerm.canFillPraktikOjtV2
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+        </div>
+        <div className="flex items-center gap-3 text-[11px] font-medium text-slate-500 shrink-0">
+          <span>
+            Uji Lisan:{' '}
+            <strong className={rolePerm.canFillUjiLisanV2 ? 'text-blue-700' : 'text-slate-700'}>
+              {rolePerm.canFillUjiLisanV2 ? 'Penilai' : 'Lihat Saja'}
+            </strong>
+          </span>
+          <span className="text-slate-300">·</span>
+          <span>
+            Praktik Outlet:{' '}
+            <strong
+              className={
+                rolePerm.canFillPraktikOjtV2
+                  ? 'text-emerald-700'
+                  : rolePerm.canVerifyPraktikOjtV2
+                  ? 'text-amber-700'
+                  : 'text-slate-700'
+              }
+            >
+              {rolePerm.canFillPraktikOjtV2
+                ? 'Penilai (KO/SPV)'
                 : rolePerm.canVerifyPraktikOjtV2
-                ? 'bg-amber-50 text-amber-800 border-amber-200'
-                : 'bg-slate-50 text-slate-500 border-slate-200'
-            }`}
-          >
-            Praktik 97 Item:{' '}
-            {rolePerm.canFillPraktikOjtV2
-              ? 'Penilai (KO/SPV)'
-              : rolePerm.canVerifyPraktikOjtV2
-              ? 'Verifikator (Trainer)'
-              : 'Lihat Saja'}
+                ? 'Verifikator (Trainer)'
+                : 'Lihat Saja'}
+            </strong>
           </span>
         </div>
       </div>
@@ -141,14 +146,6 @@ export const EfektivitasTrainingPage: React.FC<EfektivitasTrainingPageProps> = (
           currentUser={currentUser}
           preselectedCrewName={preselectedCrew?.name}
           preselectedOutletCode={preselectedCrew?.outlet}
-        />
-      )}
-
-      {activeTab === 'matriks_l1_l4' && (
-        <NewCrewTrainingEffectivenessView
-          selectedOutletCode={selectedOutletCode}
-          onOpenRaporKru={onOpenRaporKru}
-          hideV2Tabs
         />
       )}
     </div>

@@ -1,4 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  AnimatedProgressBar,
+  AnimatedScoreValue,
+  HARA_SPRING,
+  HARA_TRANSITION,
+} from '../ui/MotionPrimitives';
 import {
   UtensilsCrossed, Clock, CheckCircle2, AlertTriangle, Play,
   Pause, Square, RotateCcw, Award, FileText, Search,
@@ -35,6 +42,11 @@ import {
   HARA_ONBOARDING_PRODUCTS_MASTER,
   OnboardingProductItem
 } from '../../data/haraOnboardingProducts';
+import { getActiveMasterProducts } from '../../lib/sopProductCatalog';
+import {
+  type PracticeLaunchIntent,
+  resolveSnapshotTasksForCrew,
+} from '../../lib/smartTaskAllocator';
 import {
   DAFTAR_PESERTA_ONBOARDING_TC,
   TrainingParticipantItem
@@ -69,6 +81,8 @@ import {
 interface OnboardingProductPracticeViewProps {
   selectedOutletCode: string;
   onOpenFullAuditLog?: () => void;
+  launchIntent?: PracticeLaunchIntent | null;
+  onLaunchIntentHandled?: () => void;
 }
 
 export type SOPProductItem = OnboardingProductItem;
@@ -261,7 +275,11 @@ export interface AssessmentSessionTab {
 export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeViewProps> = ({
   selectedOutletCode,
   onOpenFullAuditLog,
+  launchIntent,
+  onLaunchIntentHandled,
 }) => {
+  const [menuStripFilter, setMenuStripFilter] = useState<'sk' | 'all'>('sk');
+  const lastHandledLaunchKeyRef = useRef<string | null>(null);
   // Navigation Sub-Tab: 'produk' | 'jobdesk' (Catatan Trainer Kebersihan & Tim) | 'riwayat' | 'analitik_outlet'
   const [activeSubTab, setActiveSubTab] = useState<'produk' | 'riwayat' | 'jobdesk' | 'tim' | 'analitik_outlet'>(() => {
     try {
@@ -633,7 +651,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     customProducts.forEach(cp => {
       customMap[cp.id] = cp;
     });
-    return HARA_ONBOARDING_PRODUCTS_MASTER.map(mp => {
+    const merged = HARA_ONBOARDING_PRODUCTS_MASTER.map(mp => {
       const custom = customMap[mp.id];
       if (custom) {
         if (mp.id === 'd1-s2-spinach' && custom.stdDetik === 360) {
@@ -643,6 +661,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       }
       return mp;
     }).concat(customProducts.filter(cp => !HARA_ONBOARDING_PRODUCTS_MASTER.some(mp => mp.id === cp.id)));
+    return getActiveMasterProducts(merged);
   }, [customProducts]);
 
   // Certificate and Report Modals
@@ -965,6 +984,147 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
     });
     return () => unsub();
   }, [selectedOutletCode]);
+
+  // Direct launch handler from Pembagi Tugas & SK
+  useEffect(() => {
+    if (!launchIntent || launchIntent.key === lastHandledLaunchKeyRef.current) return;
+    lastHandledLaunchKeyRef.current = launchIntent.key;
+
+    const latestBatches = db.getOnboardingBatches();
+    setBatches(latestBatches);
+    setActiveSubTab('produk');
+    setMenuStripFilter('sk');
+    setLastSavedBanner(null);
+
+    if (launchIntent.batchId && latestBatches.some((b) => b.id === launchIntent.batchId)) {
+      setSelectedBatchId(launchIntent.batchId);
+    }
+
+    const targetProd = findProductDefinition(launchIntent.productName);
+    const normalizedQueue = Array.from(
+      new Set(
+        [launchIntent.productName, ...(launchIntent.productQueue || [])]
+          .filter(Boolean)
+          .map((n) => findProductDefinition(n).nama)
+      )
+    );
+    const targetIdx = Math.max(0, normalizedQueue.indexOf(targetProd.nama));
+    const normCrewName = launchIntent.namaKru.trim().toLowerCase();
+    const nowMs = Date.now();
+
+    setSessions((prev) => {
+      const existing = prev.find(
+        (s) =>
+          !s.isManualName &&
+          (s.kruId === launchIntent.kruId ||
+            (s.namaKru || '').trim().toLowerCase() === normCrewName)
+      );
+
+      if (existing) {
+        const currProd = existing.productNama;
+        const currSnapshot: ProductPracticeState = {
+          timerSeconds: resolveLiveElapsedSeconds(existing, nowMs),
+          timerBaseSeconds:
+            typeof existing.timerBaseSeconds === 'number'
+              ? existing.timerBaseSeconds
+              : existing.timerSeconds,
+          timerStartedAt: existing.isTimerRunning ? existing.timerStartedAt || nowMs : null,
+          isTimerRunning: existing.isTimerRunning,
+          stepChecklist: existing.stepChecklist,
+          knowledgeAnswers: existing.knowledgeAnswers,
+          skorKnowledge: existing.skorKnowledge,
+          suhuMinyakProbe: existing.suhuMinyakProbe,
+          gramaturAktual: existing.gramaturAktual,
+          catatanTrainer: existing.catatanTrainer,
+          catatanKebersihan: existing.catatanKebersihan,
+          catatanKerjasama: existing.catatanKerjasama,
+        };
+        const updatedStates: Record<string, ProductPracticeState> = {
+          ...(existing.productStates || {}),
+          [currProd]: currSnapshot,
+        };
+        const targetState = updatedStates[targetProd.nama];
+        const nextSteps = resolveStepsForProduct(targetProd, targetState?.stepChecklist);
+        const nextTimerSec = targetState ? resolveLiveElapsedSeconds(targetState, nowMs) : 0;
+        const nextRunning = targetState ? !!targetState.isTimerRunning : false;
+
+        setActiveTabId(existing.id);
+        return prev.map((s) =>
+          s.id === existing.id
+            ? {
+                ...s,
+                outletCode: launchIntent.kodeOutlet || s.outletCode,
+                productQueue: normalizedQueue,
+                currentProductIndex: targetIdx,
+                productNama: targetProd.nama,
+                day: launchIntent.day,
+                station: targetProd.station === 'Station 2' ? 'Station 2' : 'Station 1',
+                batch: targetProd.batch,
+                timerSeconds: nextTimerSec,
+                timerBaseSeconds: targetState
+                  ? typeof targetState.timerBaseSeconds === 'number'
+                    ? targetState.timerBaseSeconds
+                    : nextTimerSec
+                  : 0,
+                timerStartedAt: nextRunning ? targetState?.timerStartedAt || nowMs : null,
+                isTimerRunning: nextRunning,
+                stepChecklist: nextSteps,
+                knowledgeAnswers: targetState
+                  ? targetState.knowledgeAnswers
+                  : { 0: true, 1: true, 2: true, 3: true, 4: true },
+                skorKnowledge: targetState ? targetState.skorKnowledge : 100,
+                gramaturAktual: targetState
+                  ? targetState.gramaturAktual
+                  : targetProd.targetGramatur || 0,
+                catatanTrainer: targetState
+                  ? targetState.catatanTrainer || ''
+                  : s.productNotes?.[targetProd.nama] || '',
+                productStates: updatedStates,
+                isSaved: false,
+              }
+            : s
+        );
+      }
+
+      const fresh: AssessmentSessionTab = {
+        id: `session-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        kruId: launchIntent.kruId,
+        namaKru: launchIntent.namaKru,
+        isManualName: false,
+        manualNameInput: '',
+        outletCode: launchIntent.kodeOutlet || 'Kantor Lempongsari',
+        day: launchIntent.day,
+        batch: targetProd.batch,
+        station: targetProd.station === 'Station 2' ? 'Station 2' : 'Station 1',
+        productNama: targetProd.nama,
+        productQueue: normalizedQueue,
+        currentProductIndex: targetIdx,
+        completedProducts: [],
+        timerSeconds: 0,
+        timerBaseSeconds: 0,
+        timerStartedAt: null,
+        isTimerRunning: false,
+        suhuMinyakProbe: 0,
+        gramaturAktual: targetProd.targetGramatur || 0,
+        stepChecklist: resolveStepsForProduct(targetProd),
+        knowledgeAnswers: { 0: true, 1: true, 2: true, 3: true, 4: true },
+        skorKnowledge: 100,
+        catatanTrainer: '',
+        catatanKebersihan: '',
+        catatanKerjasama: '',
+        productNotes: {},
+        productStates: {},
+        isSaved: false,
+      };
+      setActiveTabId(fresh.id);
+      return [...prev, fresh];
+    });
+
+    showToast(
+      `Tugas ${launchIntent.skLabel}: ${launchIntent.namaKru} — ${targetProd.nama} (${normalizedQueue.length} menu)`
+    );
+    onLaunchIntentHandled?.();
+  }, [launchIntent?.key]);
 
   // Active Session Object
   const activeSession = useMemo(() => {
@@ -2686,25 +2846,34 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
   return (
     <div className="space-y-4">
-      {/* Toast Alert */}
-      {toastMsg && (
-        <div className="fixed top-5 right-5 z-50 bg-[#181411] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold border border-neutral-700 animate-in fade-in slide-in-from-top-2">
-          <CheckCircle2 size={16} className="text-[#96171B] shrink-0" />
-          <span>{toastMsg}</span>
-        </div>
-      )}
+      {/* Toast Alert (bottom-right to avoid overlapping sticky Header) */}
+      <AnimatePresence>
+        {toastMsg && (
+          <motion.div
+            key="opp-toast"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            transition={HARA_TRANSITION}
+            className="fixed bottom-20 sm:bottom-6 right-4 sm:right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs font-semibold border border-slate-700"
+          >
+            <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+            <span>{toastMsg}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ===================================================================
-          COMPACT WORKSPACE HEADER: SUB-TABS + COLLAPSIBLE PENGATURAN SESI
+          CLEAN WORKSPACE HEADER: SUB-TABS + ALWAYS-VISIBLE BATCH SELECTOR
           =================================================================== */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs">
-        {/* Row 1: Sub-Tab Navigation + 1-Line Session Context Toggle */}
-        <div className="px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        {/* Row 1: Sub-Tab Navigation + Direct Batch Selector + Session Toggle */}
+        <div className="px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80 overflow-x-auto no-scrollbar scroll-smooth">
             {[
-              { id: 'produk' as const, label: 'Praktik Produk', icon: UtensilsCrossed, count: null as number | null },
-              { id: 'jobdesk' as const, label: 'Catatan Trainer', icon: ClipboardCheck, count: filteredSikapList.length + filteredTimList.length },
-              { id: 'riwayat' as const, label: 'Rekapitulasi Nilai', icon: FileText, count: filteredHistoryList.length },
+              { id: 'produk' as const, label: 'Penilaian Praktik', icon: UtensilsCrossed, count: null as number | null },
+              { id: 'riwayat' as const, label: 'Rekap Nilai', icon: FileText, count: filteredHistoryList.length },
+              { id: 'jobdesk' as const, label: 'Catatan Kebersihan & Tim', icon: ClipboardCheck, count: filteredSikapList.length + filteredTimList.length },
             ].map((t) => {
               const Icon = t.icon;
               const isAct = activeSubTab === t.id || (t.id === 'jobdesk' && activeSubTab === 'tim');
@@ -2713,17 +2882,25 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   key={t.id}
                   type="button"
                   onClick={() => setActiveSubTab(t.id)}
-                  className={`min-h-[40px] shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                  className={`relative min-h-[38px] shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     isAct
-                      ? 'bg-[#96171B] text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      ? 'text-slate-900'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <Icon size={14} />
-                  <span>{t.label}</span>
+                  {isAct && (
+                    <motion.span
+                      layoutId="onboarding-practice-subtab"
+                      transition={HARA_SPRING}
+                      className="absolute inset-0 rounded-lg bg-white border border-slate-200/80 shadow-2xs"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <Icon size={14} className={`relative z-10 ${isAct ? 'text-[#96171B]' : 'text-slate-400'}`} />
+                  <span className="relative z-10">{t.label}</span>
                   {t.count !== null && (
-                    <span className={`font-mono tabular-nums text-[11px] ${isAct ? 'text-white/80' : 'text-slate-400'}`}>
-                      ({t.count})
+                    <span className={`relative z-10 font-mono tabular-nums text-[11px] ${isAct ? 'text-[#96171B]' : 'text-slate-400'}`}>
+                      {t.count}
                     </span>
                   )}
                 </button>
@@ -2731,27 +2908,46 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             })}
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            {/* Compact Summary Trigger for Trainer / Batch / Tanggal */}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {/* Direct Batch Selector right on top bar so trainers never hunt for it */}
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] font-bold text-slate-500 hidden md:inline">Batch:</span>
+              <BatchSearchDropdown
+                batches={batches}
+                selectedBatchId={selectedBatchId}
+                onSelectBatch={(bId) => {
+                  setSelectedBatchId(bId);
+                  setHistoryBatchFilter(bId);
+                  const chosenBatch = batches.find((b) => b.id === bId);
+                  if (chosenBatch) {
+                    updateActiveSession({
+                      batch: `${chosenBatch.nomor_batch} - ${chosenBatch.nama_batch}`,
+                    });
+                  }
+                }}
+                onCreateNewBatch={handleOpenCreateBatch}
+                includeAllOption
+                allOptionLabel="Semua Batch"
+                compact
+                className="w-[215px] sm:w-[270px]"
+              />
+            </div>
+
             <button
               type="button"
               onClick={() => setShowSessionSettings((prev) => !prev)}
-              className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-[36px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                 showSessionSettings
                   ? 'bg-slate-900 text-white border-slate-900'
                   : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
               }`}
-              title="Ubah Trainer, Batch, Tanggal, atau Target Waktu SOP"
+              title="Pengaturan Trainer, Tanggal, dan Target Waktu SOP"
             >
-              <span className="truncate max-w-[140px] sm:max-w-[230px]">
+              <span className="truncate max-w-[110px]">
                 {isCustomPenilai ? (customPenilai || 'Trainer') : namaPenilai}
-                {' · '}
-                {selectedBatchId === 'ALL'
-                  ? 'Semua Batch'
-                  : (batches.find((b) => b.id === selectedBatchId)?.nomor_batch || 'Batch Aktif')}
               </span>
               <ChevronDown
-                size={14}
+                size={13}
                 className={`shrink-0 transition-transform duration-200 ${showSessionSettings ? 'rotate-180' : ''}`}
               />
             </button>
@@ -2759,7 +2955,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             <button
               type="button"
               onClick={handleSyncCohort}
-              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 border border-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 border border-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               title="Sinkronkan Data Terbaru dari Cloud"
             >
               <RefreshCw size={13} />
@@ -2768,13 +2964,12 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           </div>
         </div>
 
-        {/* Collapsible Session Settings Strip (Hidden by default to keep live workspace spacious) */}
+        {/* Collapsible Session Settings Strip */}
         {showSessionSettings && (
-          <div className="px-4 py-3 bg-slate-50/80 border-t border-slate-100 rounded-b-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-              {/* Penilai Selector */}
+          <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <div className="flex items-center gap-1.5">
-                <span className="font-semibold text-slate-500 text-[11px]">Trainer</span>
+                <span className="font-semibold text-slate-500 text-[11px]">Penilai:</span>
                 {!isCustomPenilai ? (
                   <HaraSelect
                     value={namaPenilai}
@@ -2799,7 +2994,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       value={customPenilai}
                       onChange={(e) => setCustomPenilai(e.target.value)}
                       placeholder="Ketik nama penilai..."
-                      className="min-h-[36px] py-1 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold focus:border-[#96171B] outline-none"
+                      className="min-h-[34px] py-1 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold focus:border-[#96171B] outline-none"
                     />
                     <button
                       type="button"
@@ -2813,39 +3008,26 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 )}
               </div>
 
-              {/* Unified Batch Selector */}
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="font-semibold text-slate-500 text-[11px] shrink-0">Batch</span>
-                <BatchSearchDropdown
-                  batches={batches}
-                  selectedBatchId={selectedBatchId}
-                  onSelectBatch={(bId) => {
-                    setSelectedBatchId(bId);
-                    setHistoryBatchFilter(bId);
-                    const chosenBatch = batches.find(b => b.id === bId);
-                    if (chosenBatch) {
-                      updateActiveSession({
-                        batch: `${chosenBatch.nomor_batch} - ${chosenBatch.nama_batch}`,
-                      });
-                    }
-                  }}
-                  includeAllOption
-                  allOptionLabel="Semua Batch"
-                  compact
-                  className="w-[210px] sm:w-[260px]"
-                />
-              </div>
-
-              {/* Tanggal Pelaksanaan */}
               <div className="flex items-center gap-1.5">
-                <span className="font-semibold text-slate-500 text-[11px]">Tanggal</span>
+                <span className="font-semibold text-slate-500 text-[11px]">Tanggal:</span>
                 <input
                   type="date"
                   value={tanggalUji}
                   onChange={(e) => setTanggalUji(e.target.value)}
-                  className="min-h-[36px] py-1 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:border-[#96171B] outline-none"
+                  className="min-h-[34px] py-1 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:border-[#96171B] outline-none"
                 />
               </div>
+
+              {selectedBatchId !== 'ALL' && (
+                <button
+                  type="button"
+                  onClick={handleOpenEditBatch}
+                  className="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Edit3 size={12} />
+                  <span>Kelola Peserta Batch</span>
+                </button>
+              )}
             </div>
 
             {activeSubTab === 'produk' && (
@@ -2853,15 +3035,15 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 <button
                   type="button"
                   onClick={handleOpenSOPTargetEditor}
-                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  className="min-h-[34px] px-3 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Clock size={13} className="text-amber-700" />
-                  <span>Ubah Target SOP</span>
+                  <Clock size={12} className="text-amber-700" />
+                  <span>Ubah Target Waktu SOP</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleResetActiveDraft}
-                  className="min-h-[36px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  className="min-h-[34px] px-3 py-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <RotateCcw size={12} />
                   <span>Reset Form</span>
@@ -2873,7 +3055,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       </div>
 
       {/* ===================================================================
-          SUB-TAB 1: PRAKTIK PRODUK (FAST, ERGONOMIC, TOUCH-FIRST COCKPIT)
+          SUB-TAB 1: PRAKTIK PRODUK (USER-FRIENDLY BATCH ROSTER + COCKPIT)
           =================================================================== */}
       {activeSubTab === 'produk' && activeSession && (() => {
         const queue = activeSession.productQueue && activeSession.productQueue.length > 0
@@ -2898,7 +3080,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           (activeSession.catatanKerjasama || '').trim()
         );
 
-        // Map skor terakhir peserta aktif untuk tiap menu di batch aktif (indikator progres 1-pandang)
+        // Map skor terakhir peserta aktif untuk tiap menu di batch aktif (indikator anti-dobel input)
         const activeKruLower = activeDisplayName.toLowerCase().trim();
         const savedByProductMap = new Map<string, PenilaianPraktikOnboardingProduk>();
         filteredHistoryList.forEach((h) => {
@@ -2910,12 +3092,47 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           }
         });
 
+        // Cek apakah kombinasi (kru aktif + produk aktif + batch aktif) sudah pernah dinilai
+        const existingSavedForActiveProduct = savedByProductMap.get(currentProductDef.nama) || null;
+
+        // Hitung jumlah produk yang sudah dinilai untuk setiap peserta batch (untuk Daftar Peserta Batch 1-Klik)
+        const crewProgressMap = new Map<string, number>();
+        const seenCrewProd = new Set<string>();
+        filteredHistoryList.forEach((h) => {
+          const cKey = (h.nama_kru || '').trim().toLowerCase();
+          const pKey = (h.produk_nama || '').trim().toLowerCase();
+          if (!cKey || !pKey) return;
+          const pair = `${cKey}::${pKey}`;
+          if (!seenCrewProd.has(pair)) {
+            seenCrewProd.add(pair);
+            crewProgressMap.set(cKey, (crewProgressMap.get(cKey) || 0) + 1);
+          }
+        });
+
+        const activeBatchObj = batches.find((b) => b.id === selectedBatchId);
+        const crewAllocation = !activeSession.isManualName
+          ? resolveSnapshotTasksForCrew(activeBatchObj, activeSession.kruId, activeDisplayName)
+          : null;
+        const activeDayAssignedNames = crewAllocation
+          ? (currentProductDef.day === 'Day 2' ? crewAllocation.day2Queue : crewAllocation.day1Queue)
+          : [];
+        const assignedProductsList = activeDayAssignedNames
+          .map((nm) => allAvailableProducts.find((p) => p.nama === nm))
+          .filter((p): p is OnboardingProductItem => Boolean(p));
+        const showAssignedOnly =
+          menuStripFilter === 'sk' && assignedProductsList.length > 0;
+        const displayedStripProducts = showAssignedOnly
+          ? assignedProductsList
+          : allAvailableProducts;
+
         const sameStationProducts = allAvailableProducts.filter((p) =>
           currentProductDef.station === 'Station 2' ? p.station === 'Station 2' : p.station !== 'Station 2'
         );
 
-        // Cari menu berikutnya yang belum dinilai pada station aktif (untuk tombol 1-klik pasca simpan)
         const nextUnevaluatedProduct =
+          assignedProductsList.find(
+            (p) => p.nama !== currentProductDef.nama && !savedByProductMap.has(p.nama)
+          ) ||
           sameStationProducts.find(
             (p) => p.nama !== currentProductDef.nama && !savedByProductMap.has(p.nama)
           ) ||
@@ -2937,7 +3154,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
         return (
           <div className="w-full space-y-4">
-            {/* POST-SAVE QUICK-NEXT BANNER (Continuous Kitchen Evaluation Rhythm) */}
+            {/* POST-SAVE QUICK-NEXT BANNER */}
             {lastSavedBanner && (
               <div className="px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="flex items-center gap-2.5 text-xs text-emerald-950 min-w-0">
@@ -2967,19 +3184,6 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      setLastSavedBanner(null);
-                      setCrewPickerMode('replace');
-                      setCrewPickerSearch('');
-                      setCrewPickerFilter('ALL');
-                      setIsCrewPickerOpen(true);
-                    }}
-                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100/60 border border-emerald-200 text-emerald-900 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    Ganti Peserta
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => setLastSavedBanner(null)}
                     className="p-1.5 rounded-lg text-emerald-700 hover:bg-emerald-100 cursor-pointer"
                     aria-label="Tutup notifikasi"
@@ -2990,7 +3194,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
             )}
 
-            {/* REAL-TIME MULTI-TIMER KITCHEN DOCK (Parallel Crew & Product Control) */}
+            {/* REAL-TIME MULTI-TIMER KITCHEN DOCK */}
             <LiveMultiTimerDock
               sessions={sessions}
               activeTabId={activeTabId}
@@ -3010,72 +3214,20 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               onCloseSession={(sid) => handleCloseSession(sid)}
             />
 
-            {/* CLEAN 1-ROW PARTICIPANT + MENU SELECTOR BAR */}
-            <div id="hara-active-grading-cockpit" className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-              {/* Multi-Crew Tab Strip — ONLY rendered when observing 2+ crew simultaneously */}
-              {sessions.length > 1 && (
-                <div className="px-4 py-2 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0">
-                    {sessions.map((sess, idx) => {
-                      const isActive = sess.id === activeTabId;
-                      const displayName = sess.isManualName
-                        ? (sess.manualNameInput.trim() || `Peserta ${idx + 1}`)
-                        : sess.namaKru;
-                      const doneCount = (sess.completedProducts || []).length;
-
-                      return (
-                        <button
-                          key={sess.id}
-                          type="button"
-                          onClick={() => {
-                            setLastSavedBanner(null);
-                            setActiveTabId(sess.id);
-                          }}
-                          className={`min-h-[36px] px-3 py-1.5 rounded-xl text-left transition-colors border shrink-0 flex items-center gap-2 cursor-pointer select-none ${
-                            isActive
-                              ? 'bg-slate-900 text-white border-slate-900'
-                              : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
-                          }`}
-                        >
-                          <span
-                            className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold shrink-0 ${
-                              isActive
-                                ? 'bg-[#96171B] text-white'
-                                : sess.isSaved
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-slate-100 text-slate-600'
-                            }`}
-                          >
-                            {sess.isSaved ? '✓' : idx + 1}
-                          </span>
-                          <span className="text-xs font-bold truncate max-w-[130px]">{displayName}</span>
-                          {doneCount > 0 && (
-                            <span className={`text-[10px] font-mono tabular-nums shrink-0 ${isActive ? 'text-slate-300' : 'text-slate-400'}`}>
-                              {doneCount}✓
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
+            {/* ===============================================================
+                ERGONOMIC CREW ROSTER + PRODUCT SELECTOR PANEL
+                =============================================================== */}
+            <div id="hara-active-grading-cockpit" className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden divide-y divide-slate-100">
+              {/* Row 1: 1-Click Batch Participant Roster Strip */}
+              <div className="px-4 py-2.5 bg-slate-50/70 space-y-2">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-1.5 font-bold text-slate-700">
+                    <Users size={13} className="text-[#96171B]" />
+                    <span>
+                      Peserta Batch ({candidateKrus.length} Kru) — Ketuk Nama untuk Menilai:
+                    </span>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={(e) => handleCloseSession(activeSession.id, e)}
-                    className="min-h-[34px] px-2.5 py-1 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-                    title="Tutup tab peserta aktif"
-                  >
-                    <Trash2 size={13} />
-                    <span className="hidden sm:inline">Tutup</span>
-                  </button>
-                </div>
-              )}
-
-              {/* Primary Row: Peserta + Menu SOP + Compact Multi-Kru Trigger */}
-              <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2.5">
-                {/* 1. Participant Picker */}
-                <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                  {!activeSession.isManualName ? (
+                  <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => {
@@ -3084,177 +3236,262 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         setCrewPickerFilter('ALL');
                         setIsCrewPickerOpen(true);
                       }}
-                      className="min-h-[46px] px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-[#96171B]/50 flex items-center gap-2.5 text-left transition-colors cursor-pointer min-w-0 flex-1"
-                      title="Klik untuk ganti peserta uji"
+                      className="text-[11px] font-semibold text-slate-600 hover:text-[#96171B] inline-flex items-center gap-1 cursor-pointer"
                     >
-                      <div className="w-8 h-8 rounded-lg bg-[#96171B] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                        {(activeDisplayName || 'K')[0].toUpperCase()}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="font-bold text-[13px] text-slate-900 truncate flex items-center gap-1">
-                          <span className="truncate">{activeDisplayName}</span>
-                          <ChevronDown size={14} className="text-slate-400 shrink-0" />
-                        </div>
-                        <div className="text-[11px] text-slate-500 truncate">
-                          {activePlacement}
-                          {savedByProductMap.size > 0 && (
-                            <span className="text-emerald-700 font-semibold">
-                              {' · '}{savedByProductMap.size} menu selesai
-                            </span>
-                          )}
-                        </div>
-                      </div>
+                      <Search size={11} />
+                      <span>Cari / Semua Kru</span>
                     </button>
-                  ) : (
-                    <input
-                      type="text"
-                      value={activeSession.manualNameInput}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        updateActiveSession({
-                          manualNameInput: val,
-                          namaKru: val.trim() || 'Peserta Mandiri',
-                          outletCode: 'Kantor Lempongsari',
-                        });
+                    <span className="text-slate-300">·</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBatchCrewSearch('');
+                        setBatchCrewFilter('ALL');
+                        setBatchCrewModalOpen(true);
                       }}
-                      placeholder="Ketik nama lengkap kru..."
-                      className="min-h-[46px] flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-red-300 text-xs font-bold text-slate-900 bg-red-50/20 focus:border-[#96171B] outline-none"
-                    />
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      updateActiveSession({
-                        isManualName: !activeSession.isManualName,
-                        manualNameInput: activeSession.isManualName ? '' : activeSession.namaKru,
-                      });
-                    }}
-                    className="min-h-[38px] px-2 rounded-lg text-[11px] text-slate-500 hover:text-[#96171B] hover:bg-red-50 font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
-                    title="Ubah mode pilih daftar atau ketik manual"
-                  >
-                    {activeSession.isManualName ? 'Daftar' : 'Manual'}
-                  </button>
+                      className="text-[11px] font-semibold text-[#96171B] hover:underline cursor-pointer"
+                    >
+                      + Multi-Timer Paralel
+                    </button>
+                  </div>
                 </div>
 
-                {/* 2. Menu SOP Selector (Opens Searchable Menu & Antrean Modal) */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProductSearchQuery('');
-                    setIsProductPickerOpen(true);
-                  }}
-                  className="min-h-[46px] px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-[#96171B]/50 flex items-center gap-2.5 text-left transition-colors cursor-pointer min-w-0 flex-1"
-                  title="Pilih menu praktik SOP atau atur antrean menu"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
-                    <UtensilsCrossed size={14} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="font-bold text-[13px] text-slate-900 truncate flex items-center gap-1">
-                      <span className="truncate">{currentProductDef.nama}</span>
-                      <ChevronDown size={14} className="text-slate-400 shrink-0" />
-                    </div>
-                    <div className="text-[11px] text-slate-500 truncate">
-                      {currentProductDef.station} · Target {(currentProductDef.stdDetik / 60).toFixed(1)} mnt
-                      {queue.length > 1 && (
-                        <span className="text-amber-700 font-semibold">
-                          {' · '}Antrean {currentIdx + 1}/{queue.length}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </button>
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                  {candidateKrus.map((k) => {
+                    const isSelectedCrew =
+                      !activeSession.isManualName &&
+                      (activeSession.kruId === k.id ||
+                        activeSession.namaKru.trim().toLowerCase() === k.nama_kru.trim().toLowerCase());
+                    const openSess = sessions.find(
+                      (s) =>
+                        !s.isManualName &&
+                        (s.kruId === k.id || s.namaKru.trim().toLowerCase() === k.nama_kru.trim().toLowerCase())
+                    );
+                    const doneProdCount = crewProgressMap.get(k.nama_kru.trim().toLowerCase()) || 0;
 
-                {/* 3. Subtle Secondary Multi-Crew Actions */}
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCrewPickerMode('new_tab');
-                      setCrewPickerSearch('');
-                      setCrewPickerFilter('ALL');
-                      setIsCrewPickerOpen(true);
-                    }}
-                    className="min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                    title="Tambah tab peserta paralel"
-                  >
-                    <UserPlus size={14} className="text-[#96171B]" />
-                    <span>+ Tab</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBatchCrewSearch('');
-                      setBatchCrewFilter('ALL');
-                      setBatchCrewModalOpen(true);
-                    }}
-                    className="min-h-[42px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                    title="Buka beberapa peserta sekaligus"
-                  >
-                    <Users size={14} />
-                    <span className="hidden xl:inline">Multi-Kru</span>
-                  </button>
+                    return (
+                      <button
+                        key={k.id}
+                        type="button"
+                        onClick={() => {
+                          setLastSavedBanner(null);
+                          if (openSess) {
+                            setActiveTabId(openSess.id);
+                          } else {
+                            handleSelectCrewFromPicker(k, 'replace');
+                          }
+                        }}
+                        className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors shrink-0 inline-flex items-center gap-2 cursor-pointer ${
+                          isSelectedCrew
+                            ? 'bg-[#96171B] text-white border-[#96171B] shadow-2xs'
+                            : openSess?.isTimerRunning
+                            ? 'bg-amber-50 text-amber-900 border-amber-300'
+                            : doneProdCount > 0
+                            ? 'bg-emerald-50/70 text-slate-800 border-emerald-200 hover:bg-emerald-50'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        <span className="truncate max-w-[145px]">{k.nama_kru}</span>
+                        {openSess?.isTimerRunning && (
+                          <span className={`text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded ${isSelectedCrew ? 'bg-white/20 text-white' : 'bg-amber-200/80 text-amber-950'}`}>
+                            ⏱ {formatTime(openSess.timerSeconds)}
+                          </span>
+                        )}
+                        {doneProdCount > 0 && (
+                          <span
+                            className={`text-[10px] font-mono tabular-nums font-bold px-1.5 py-0.2 rounded ${
+                              isSelectedCrew
+                                ? 'bg-white/20 text-white'
+                                : 'bg-emerald-100 text-emerald-800'
+                            }`}
+                            title={`${doneProdCount} produk sudah dinilai`}
+                          >
+                            {doneProdCount}✓
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Queued Multi-Menu Strip — ONLY shown when trainer queued 2+ custom menus */}
-              {queue.length > 1 && (
-                <div className="px-4 py-2 bg-amber-50/50 border-t border-amber-100 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-0">
-                    <span className="text-[11px] font-bold text-amber-900 shrink-0 mr-1">
-                      Antrean ({currentIdx + 1}/{queue.length}):
+              {/* Row 2: Active Crew Info + Active Product Selector + Quick Station Product Chips */}
+              <div className="px-4 py-3 space-y-2.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  {/* Active Crew Summary & Manual Name Switch */}
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    {!activeSession.isManualName ? (
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                        <div className="w-9 h-9 rounded-xl bg-[#96171B] text-white flex items-center justify-center font-bold text-sm shrink-0">
+                          {(activeDisplayName || 'K')[0].toUpperCase()}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-bold text-sm text-slate-900 truncate">
+                              {activeDisplayName}
+                            </span>
+                            <span className="text-[11px] font-semibold text-slate-500">
+                              ({activePlacement})
+                            </span>
+                            {crewAllocation && (
+                              <span className="text-[11px] font-bold text-[#96171B]">
+                                · {crewAllocation.skLabel}
+                              </span>
+                            )}
+                            {savedByProductMap.size > 0 && (
+                              <span className="text-[11px] font-semibold text-emerald-700 font-mono tabular-nums">
+                                · {savedByProductMap.size} produk selesai
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            Pilih produk di kanan atau ketuk chip produk di bawah untuk mulai menilai.
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <input
+                        type="text"
+                        value={activeSession.manualNameInput}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          updateActiveSession({
+                            manualNameInput: val,
+                            namaKru: val.trim() || 'Peserta Mandiri',
+                            outletCode: 'Kantor Lempongsari',
+                          });
+                        }}
+                        placeholder="Ketik nama lengkap kru..."
+                        className="min-h-[42px] flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-red-300 text-base sm:text-xs font-bold text-slate-900 bg-red-50/20 focus:border-[#96171B] outline-none"
+                      />
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        updateActiveSession({
+                          isManualName: !activeSession.isManualName,
+                          manualNameInput: activeSession.isManualName ? '' : activeSession.namaKru,
+                        });
+                      }}
+                      className="min-h-[34px] px-2.5 rounded-lg border border-slate-200 text-[11px] text-slate-600 hover:text-[#96171B] hover:bg-red-50 font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                    >
+                      {activeSession.isManualName ? 'Pilih dari Daftar' : 'Ketik Nama Manual'}
+                    </button>
+                  </div>
+
+                  {/* Product Modal Trigger */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProductSearchQuery('');
+                      setIsProductPickerOpen(true);
+                    }}
+                    className="min-h-[42px] px-3.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-[#96171B]/50 flex items-center gap-2.5 text-left transition-colors cursor-pointer shrink-0"
+                    title="Cari produk SOP atau susun antrean beberapa produk"
+                  >
+                    <UtensilsCrossed size={14} className="text-[#96171B] shrink-0" />
+                    <div className="min-w-0">
+                      <div className="font-bold text-xs text-slate-900 flex items-center gap-1">
+                        <span className="truncate max-w-[180px]">{currentProductDef.nama}</span>
+                        <ChevronDown size={13} className="text-slate-400 shrink-0" />
+                      </div>
+                      <div className="text-[10.5px] text-slate-500 font-mono tabular-nums">
+                        {currentProductDef.station} · Target {(currentProductDef.stdDetik / 60).toFixed(1)} mnt
+                      </div>
+                    </div>
+                  </button>
+                </div>
+
+                {/* 1-Click Quick Product Strip with Live SK Assignment Filter & Saved Score Badges */}
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                  {assignedProductsList.length > 0 ? (
+                    <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 shrink-0 mr-1">
+                      <button
+                        type="button"
+                        onClick={() => setMenuStripFilter('sk')}
+                        className={`px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                          showAssignedOnly
+                            ? 'bg-white text-[#96171B] shadow-2xs border border-slate-200'
+                            : 'text-slate-500 hover:text-slate-800 border border-transparent'
+                        }`}
+                      >
+                        Tugas {crewAllocation?.skLabel} ({assignedProductsList.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMenuStripFilter('all')}
+                        className={`px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                          !showAssignedOnly
+                            ? 'bg-white text-slate-900 shadow-2xs border border-slate-200'
+                            : 'text-slate-500 hover:text-slate-800 border border-transparent'
+                        }`}
+                      >
+                        Semua ({allAvailableProducts.length})
+                      </button>
+                    </div>
+                  ) : (
+                    <span className="text-[11px] font-bold text-slate-400 shrink-0 mr-1">
+                      Menu SOP:
                     </span>
-                    {queue.map((prodName, pIdx) => {
-                      const isCurrent = pIdx === currentIdx;
-                      const isDone = (activeSession.completedProducts || []).some(cp => cp.productNama === prodName);
-                      return (
-                        <button
-                          key={`${prodName}-${pIdx}`}
-                          type="button"
-                          onClick={() => {
-                            setLastSavedBanner(null);
-                            switchSessionProduct(prodName, pIdx);
-                          }}
-                          className={`min-h-[30px] shrink-0 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors whitespace-nowrap ${
-                            isCurrent
-                              ? 'bg-slate-900 text-white border-slate-900'
-                              : isDone
-                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                              : 'bg-white text-slate-700 border-amber-200 hover:bg-amber-50'
-                          }`}
-                        >
-                          {isDone ? '✓ ' : `${pIdx + 1}. `}{prodName}
-                        </button>
-                      );
-                    })}
+                  )}
+                  {displayedStripProducts.map((prod) => {
+                    const isCurrentProd = prod.nama === currentProductDef.nama;
+                    const savedRec = savedByProductMap.get(prod.nama);
+                    return (
+                      <button
+                        key={prod.id}
+                        type="button"
+                        onClick={() => {
+                          setLastSavedBanner(null);
+                          switchSessionProduct(prod.nama);
+                        }}
+                        className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-colors shrink-0 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                          isCurrentProd
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : savedRec
+                            ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100/70'
+                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        <span>{prod.nama}</span>
+                        {savedRec && (
+                          <span
+                            className={`font-mono tabular-nums font-bold text-[10px] px-1 rounded ${
+                              isCurrentProd ? 'bg-emerald-500 text-white' : 'bg-emerald-200/80 text-emerald-950'
+                            }`}
+                          >
+                            ✓ {savedRec.skor_akhir}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Anti-Dobel Input Notice Banner when current crew + product already has a saved score */}
+              {existingSavedForActiveProduct && (
+                <div className="px-4 py-2 bg-amber-50/90 text-amber-950 text-xs flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 size={14} className="text-amber-700 shrink-0" />
+                    <span>
+                      <strong>{activeDisplayName}</strong> sudah memiliki nilai tersimpan untuk{' '}
+                      <strong>{currentProductDef.nama}</strong> (Skor{' '}
+                      <strong className="font-mono tabular-nums">{existingSavedForActiveProduct.skor_akhir}</strong> ·{' '}
+                      {existingSavedForActiveProduct.status}). Menyimpan ulang akan{' '}
+                      <strong>memperbarui nilai ini tanpa membuat data dobel</strong>.
+                    </span>
                   </div>
-                  <div className="flex items-center gap-1 shrink-0">
+                  {nextUnevaluatedProduct && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setLastSavedBanner(null);
-                        const prevIdx = (currentIdx - 1 + queue.length) % queue.length;
-                        switchSessionProduct(queue[prevIdx], prevIdx);
-                      }}
-                      className="min-h-[30px] min-w-[30px] flex items-center justify-center rounded-lg border border-amber-200 bg-white hover:bg-amber-50 text-slate-700 cursor-pointer"
-                      aria-label="Menu antrean sebelumnya"
+                      onClick={() => switchSessionProduct(nextUnevaluatedProduct.nama)}
+                      className="px-2.5 py-1 rounded-lg bg-amber-800 hover:bg-amber-900 text-white text-[11px] font-bold cursor-pointer shrink-0"
                     >
-                      <ChevronLeft size={14} />
+                      Pindah ke {nextUnevaluatedProduct.nama} →
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLastSavedBanner(null);
-                        const nextIdx = (currentIdx + 1) % queue.length;
-                        switchSessionProduct(queue[nextIdx], nextIdx);
-                      }}
-                      className="min-h-[30px] min-w-[30px] flex items-center justify-center rounded-lg border border-amber-200 bg-white hover:bg-amber-50 text-slate-700 cursor-pointer"
-                      aria-label="Menu antrean berikutnya"
-                    >
-                      <ChevronRight size={14} />
-                    </button>
-                  </div>
+                  )}
                 </div>
               )}
             </div>
@@ -3262,8 +3499,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             {/* MAIN ASSESSMENT WORKSPACE: STICKY LEFT (4) + CALM RIGHT (8) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               {/* LEFT STICKY COLUMN: SINGLE STOPWATCH + CLEAN LIGHT SCORE SUMMARY */}
-              <div className="lg:col-span-4 lg:sticky lg:top-4">
-                <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-5">
+              <div className="lg:col-span-4 lg:sticky lg:top-20">
+                <div className="p-5 rounded-xl bg-white border border-slate-200 space-y-5">
                   {/* 1. SINGLE STOPWATCH (SOS) */}
                   <div className="space-y-3.5">
                     <div className="flex items-center justify-between gap-2">
@@ -3302,21 +3539,19 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       </span>
                     </div>
 
-                    {/* Slim Progress Bar */}
-                    <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                      <div
-                        className={`h-full transition-all duration-300 rounded-full ${
-                          activeSession.timerSeconds <= currentProductDef.stdDetik
-                            ? 'bg-emerald-600'
-                            : activeSession.timerSeconds <= currentProductDef.stdDetik + 30
-                            ? 'bg-amber-500'
-                            : 'bg-rose-600'
-                        }`}
-                        style={{
-                          width: `${Math.min(100, Math.round((activeSession.timerSeconds / currentProductDef.stdDetik) * 100))}%`,
-                        }}
-                      />
-                    </div>
+                    {/* Compositor-only Slim Progress Bar (scaleX) */}
+                    <AnimatedProgressBar
+                      value={(activeSession.timerSeconds / Math.max(1, currentProductDef.stdDetik)) * 100}
+                      tone={
+                        activeSession.timerSeconds <= currentProductDef.stdDetik
+                          ? 'emerald'
+                          : activeSession.timerSeconds <= currentProductDef.stdDetik + 30
+                          ? 'amber'
+                          : 'rose'
+                      }
+                      heightClass="h-2"
+                      label="Progres durasi praktik produk"
+                    />
 
                     {/* Primary Timer Controls */}
                     <div className="grid grid-cols-3 gap-2">
@@ -3405,8 +3640,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     <div className="flex items-baseline justify-between gap-2">
                       <div>
                         <div className="text-[11px] font-medium text-slate-500">Skor Akhir · KKM 70</div>
-                        <div className="text-3xl font-black font-mono tabular-nums text-slate-900 mt-0.5 leading-none">
-                          {calculatedScores.skorAkhir}
+                        <div className="text-3xl font-bold font-mono tabular-nums text-slate-900 mt-0.5 leading-none">
+                          <AnimatedScoreValue value={calculatedScores.skorAkhir} />
                           <span className="text-xs font-normal text-slate-400 ml-1">/ 100</span>
                         </div>
                       </div>
@@ -3659,7 +3894,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       onClick={() => setActiveSubTab('jobdesk')}
                       className="text-xs font-semibold text-[#96171B] hover:underline cursor-pointer"
                     >
-                      Catatan Trainer →
+                      Catatan Kebersihan &amp; Tim →
                     </button>
                   </div>
 
@@ -3727,8 +3962,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
             </div>
 
-            {/* CLEAN STICKY SAVE BAR (NO DUPLICATE TIMER) */}
-            <div className="sticky bottom-16 md:bottom-3 z-30 bg-white/95 backdrop-blur-md border border-slate-200 py-2.5 px-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm rounded-2xl">
+            {/* CLEAN STICKY SAVE BAR (ANTI-DOBEL INPUT INDICATOR) */}
+            <div className="sticky bottom-16 md:bottom-3 z-30 bg-white border border-slate-200 py-2.5 px-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl">
               <div className="flex items-center gap-1.5 flex-wrap text-xs min-w-0">
                 <span className="font-bold text-slate-900 truncate max-w-[160px] sm:max-w-[200px]">
                   {activeDisplayName}
@@ -3745,6 +3980,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 >
                   Skor {calculatedScores.skorAkhir}
                 </span>
+                {existingSavedForActiveProduct && (
+                  <span className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg">
+                    Sudah Dinilai ({existingSavedForActiveProduct.skor_akhir})
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 flex-wrap">
@@ -3767,17 +4007,29 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     className="min-h-[42px] sm:min-h-[40px] flex-1 sm:flex-none px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
                     title="Simpan menu ini tanpa berpindah"
                   >
-                    Simpan Saja
+                    {existingSavedForActiveProduct ? 'Perbarui Saja' : 'Simpan Saja'}
                   </button>
                 )}
 
                 <button
                   type="button"
                   onClick={hasNext ? handleSaveAndAdvanceProduct : handleSaveAssessment}
-                  className="min-h-[42px] sm:min-h-[40px] flex-1 sm:flex-none px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className={`min-h-[42px] sm:min-h-[40px] flex-1 sm:flex-none px-5 py-2 rounded-xl text-white font-bold text-xs shadow-2xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                    existingSavedForActiveProduct
+                      ? 'bg-amber-700 hover:bg-amber-800'
+                      : 'bg-emerald-600 hover:bg-emerald-700'
+                  }`}
                 >
                   <CheckCircle2 size={15} />
-                  <span>{hasNext ? 'Simpan & Lanjut' : 'Simpan Penilaian'}</span>
+                  <span>
+                    {hasNext
+                      ? existingSavedForActiveProduct
+                        ? 'Perbarui & Lanjut'
+                        : 'Simpan & Lanjut'
+                      : existingSavedForActiveProduct
+                      ? 'Perbarui Nilai'
+                      : 'Simpan Penilaian'}
+                  </span>
                 </button>
 
                 <button
@@ -3785,7 +4037,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   onClick={() => {
                     const finalPenilai = isCustomPenilai ? (customPenilai.trim() || 'Haikal') : namaPenilai;
                     const recordToExport: PenilaianPraktikOnboardingProduk = {
-                      id: `prak-${Date.now()}`,
+                      id: existingSavedForActiveProduct?.id || `prak-${Date.now()}`,
                       tanggal: tanggalUji,
                       batch_id: selectedBatchId !== 'ALL' ? selectedBatchId : '',
                       nama_batch: selectedBatchId !== 'ALL' ? (batches.find(b => b.id === selectedBatchId)?.nama_batch || '') : '',
@@ -3842,42 +4094,49 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       {activeSubTab === 'riwayat' && (
         <div className="w-full space-y-5">
           {/* Header Card */}
-          <div className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E6E1DA] pb-4">
+          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
                 <span className="text-[11px] font-bold text-[#96171B] uppercase tracking-wider block">
                   Rekapitulasi Evaluasi Kru · Standar Bobot 50/30/20 · KKM 70
                 </span>
-                <h3 className="text-lg font-black text-[#181411] tracking-tight mt-0.5">
+                <h3 className="text-lg font-black text-slate-900 tracking-tight mt-0.5">
                   Rekapitulasi Nilai Praktik Produk (Station 1 &amp; Station 2)
                 </h3>
-                <p className="text-xs text-[#645D55] mt-1 leading-relaxed">
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                   Menampilkan hasil penilaian Prosedur Kerja (50%), Waktu SOS (30%), dan Knowledge SOP (20%) untuk setiap produk SOP, disertai catatan kebersihan &amp; kerjasama dari trainer.
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const docUrl = getSavedGoogleSheetDocUrl();
-                    if (docUrl) {
-                      window.open(docUrl, '_blank');
-                    } else {
-                      setIsSheetLinkModalOpen(true);
-                    }
-                  }}
-                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-md"
-                  title="Buka Spreadsheet di Google Drive Anda"
-                >
-                  <FileSpreadsheet size={14} className="text-emerald-100" />
-                  <span>Buka Google Sheet ↗</span>
-                </button>
+                {getSavedGoogleSheetDocUrl() ? (
+                  <a
+                    href={getSavedGoogleSheetDocUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs whitespace-nowrap"
+                    title="Buka Spreadsheet di Google Drive Anda"
+                  >
+                    <FileSpreadsheet size={14} className="text-emerald-100" />
+                    <span>Buka Google Sheet</span>
+                    <ExternalLink size={12} className="text-emerald-100" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsSheetLinkModalOpen(true)}
+                    className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs whitespace-nowrap"
+                    title="Tautkan URL Spreadsheet Google Drive Anda"
+                  >
+                    <FileSpreadsheet size={14} className="text-emerald-100" />
+                    <span>Hubungkan Google Sheet</span>
+                  </button>
+                )}
 
                 <button
                   type="button"
                   onClick={() => setIsSheetLinkModalOpen(true)}
-                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-50 border border-[#E6E1DA] text-xs font-bold text-[#645D55] hover:text-[#181411] flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-500 hover:text-slate-900 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                   title="Tautkan file Google Sheet & Webhook Apps Script"
                 >
                   <ExternalLink size={13} className="text-[#96171B]" />
@@ -3886,8 +4145,26 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
                 <button
                   type="button"
+                  onClick={() => {
+                    const removed = db.deduplicatePenilaianPraktikProduk();
+                    setHistoryList(db.getPenilaianPraktikProduk());
+                    if (removed > 0) {
+                      showToast(`${removed} data penilaian dobel berhasil dibersihkan.`);
+                    } else {
+                      showToast('Tidak ada data dobel — seluruh kombinasi kru & produk sudah unik.');
+                    }
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold text-amber-900 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                  title="Bersihkan input penilaian yang dobel pada kru & produk yang sama"
+                >
+                  <CheckCircle2 size={14} className="text-amber-700" />
+                  <span>Bersihkan Data Dobel</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => exportPenilaianToCSV(filteredHistoryList)}
-                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FAF8F5] border border-[#E6E1DA] text-xs font-bold text-[#181411] flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                 >
                   <Download size={14} className="text-[#96171B]" />
                   <span>Ekspor CSV / Excel</span>
@@ -3918,10 +4195,10 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
               return (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-                  <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
-                    <span className="text-[10px] font-bold text-[#645D55] uppercase block">Total Sesi Ujian</span>
-                    <span className="text-2xl font-black text-[#181411] font-mono mt-0.5 block">{total}</span>
-                    <span className="text-[10px] text-[#645D55]">Observasi Lapangan</span>
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase block">Total Sesi Ujian</span>
+                    <span className="text-2xl font-black text-slate-900 font-mono mt-0.5 block">{total}</span>
+                    <span className="text-[10px] text-slate-500">Observasi Lapangan</span>
                   </div>
 
                   <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
@@ -3949,11 +4226,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           </div>
 
           {/* Table Card with Filter & Search */}
-          <div className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E1DA] pb-3">
+          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <FileText size={18} className="text-[#96171B]" />
-                <h4 className="font-bold text-sm text-[#181411]">
+                <h4 className="font-bold text-sm text-slate-900">
                   Data Observasi ({filteredHistoryList.length} Catatan
                   {historyList.length > filteredHistoryList.length ? ` dari ${historyList.length} Total` : ''})
                 </h4>
@@ -3979,7 +4256,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={historySearchQuery}
                     onChange={(e) => setHistorySearchQuery(e.target.value)}
                     placeholder="Cari kru / produk..."
-                    className="p-2 pl-7 rounded-lg border border-[#E6E1DA] text-base sm:text-xs font-semibold bg-[#FAF8F5] focus:bg-white focus:border-[#96171B] w-44 sm:w-56"
+                    className="p-2 pl-7 rounded-lg border border-slate-200 text-base sm:text-xs font-semibold bg-slate-50 focus:bg-white focus:border-[#96171B] w-44 sm:w-56"
                   />
                   <Search size={13} className="absolute left-2.5 top-3 text-neutral-400" />
                 </div>
@@ -4464,8 +4741,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
         return (
           <div className="w-full space-y-5">
             {/* Header Card */}
-            <div className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E6E1DA] pb-4">
+            <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 text-[#96171B] border border-rose-200">
@@ -4475,10 +4752,10 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       Bobot 50/30/20 · KKM 70
                     </span>
                   </div>
-                  <h3 className="text-xl font-black text-[#181411] tracking-tight">
+                  <h3 className="text-xl font-black text-slate-900 tracking-tight">
                     Analitik Kinerja Onboarding per Outlet Penempatan
                   </h3>
-                  <p className="text-xs text-[#645D55] mt-1 leading-relaxed max-w-3xl">
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed max-w-3xl">
                     Pemetaan kesiapan <strong>{totalOutlet} kru onboarding</strong> yang sedang menjalani pelatihan di <strong>Kantor Lempongsari</strong> berdasarkan bobot nilai praktik <strong>Prosedur 50% · Waktu 30% · Knowledge 20%</strong>. Kebersihan &amp; kerjasama tampil sebagai catatan trainer.
                   </p>
                 </div>
@@ -4487,7 +4764,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   <button
                     type="button"
                     onClick={handleExportAnalitikCSV}
-                    className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#FAF8F5] border border-[#E6E1DA] text-[#181411] text-xs font-bold flex items-center gap-2 shadow-2xs hover:border-[#96171B] transition-colors cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold flex items-center gap-2 shadow-2xs hover:border-[#96171B] transition-colors cursor-pointer"
                   >
                     <Download size={15} className="text-[#96171B]" />
                     <span>Ekspor Analitik CSV / Excel</span>
@@ -4497,13 +4774,13 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
               {/* KPI Summary Cards */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-                <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-[#645D55] uppercase tracking-wider">Total Peserta / Outlet</span>
-                    <Building2 size={16} className="text-[#645D55]" />
+                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Peserta / Outlet</span>
+                    <Building2 size={16} className="text-slate-500" />
                   </div>
-                  <span className="text-2xl font-black text-[#181411] font-mono mt-1 block">{totalOutlet}</span>
-                  <span className="text-[11px] text-[#645D55]">Lokasi TC: Kantor Lempongsari</span>
+                  <span className="text-2xl font-black text-slate-900 font-mono mt-1 block">{totalOutlet}</span>
+                  <span className="text-[11px] text-slate-500">Lokasi TC: Kantor Lempongsari</span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
@@ -4545,7 +4822,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             <PracticeAnalyticsCharts assessments={filteredHistoryList} />
 
             {/* Tabel Detail Peserta per Outlet */}
-            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
+            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
               {/* Filter & Search Bar */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div className="relative flex-1">
@@ -4555,7 +4832,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={outletSearchQuery}
                     onChange={(e) => setOutletSearchQuery(e.target.value)}
                     placeholder="Cari outlet penempatan, nama kru, atau status..."
-                    className="w-full pl-9 pr-4 py-2.5 bg-[#FAF8F5] border border-[#E6E1DA] rounded-xl text-xs font-medium focus:outline-none focus:border-[#96171B] focus:bg-white transition-all"
+                    className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#96171B] focus:bg-white transition-all"
                   />
                   {outletSearchQuery && (
                     <button
@@ -4574,8 +4851,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     onClick={() => setOutletFilterStatus('ALL')}
                     className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       outletFilterStatus === 'ALL'
-                        ? 'bg-[#181411] text-white shadow-2xs'
-                        : 'bg-[#FAF8F5] text-[#645D55] hover:bg-neutral-200'
+                        ? 'bg-slate-900 text-white shadow-2xs'
+                        : 'bg-slate-50 text-slate-500 hover:bg-neutral-200'
                     }`}
                   >
                     Semua ({totalOutlet})
@@ -4617,7 +4894,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     row.totalUji === 0
                       ? 'border-slate-200 hover:border-slate-300'
                       : row.isOke
-                      ? 'border-[#E6E1DA] hover:border-emerald-400'
+                      ? 'border-slate-200 hover:border-emerald-400'
                       : 'border-rose-300 bg-rose-50/20 hover:border-rose-400'
                   }`}
                 >
@@ -4626,17 +4903,17 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wide bg-[#181411] text-white">
+                          <span className="px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wide bg-slate-900 text-white">
                             {row.outlet}
                           </span>
-                          <span className="text-[10px] text-[#645D55] font-mono">
+                          <span className="text-[10px] text-slate-500 font-mono">
                             {row.totalUji} menu dinilai
                           </span>
                         </div>
-                        <h4 className="text-base font-black text-[#181411] mt-1.5 flex items-center gap-2">
+                        <h4 className="text-base font-black text-slate-900 mt-1.5 flex items-center gap-2">
                           <span>{row.nama}</span>
                         </h4>
-                        <div className="flex items-center gap-1.5 text-[11px] text-[#645D55] mt-0.5">
+                        <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
                           <span className="font-semibold text-[#96171B]">Pelatihan TC:</span>
                           <span>{row.lokasiTC}</span>
                         </div>
@@ -4664,53 +4941,53 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                             {row.totalUji === 0 ? 'BELUM DIUJI' : row.isOke ? 'OKE / SIAP' : 'KURANG / SUPERVISI'}
                           </span>
                         </span>
-                        <div className="text-[10px] text-[#645D55] font-mono mt-1">
-                          Skor: <strong className="text-[#181411] text-xs font-black">{row.totalUji > 0 ? row.skorKomposit : '—'}</strong> / 100
+                        <div className="text-[10px] text-slate-500 font-mono mt-1">
+                          Skor: <strong className="text-slate-900 text-xs font-black">{row.totalUji > 0 ? row.skorKomposit : '—'}</strong> / 100
                         </div>
                       </div>
                     </div>
 
                     {/* Breakdown Score 50 / 30 / 20 */}
-                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E6E1DA]">
-                      <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
-                        <span className="text-[10px] font-bold text-[#645D55] uppercase block">Prosedur (50%)</span>
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200">
+                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <span className="text-[10px] font-bold text-slate-500 uppercase block">Prosedur (50%)</span>
                         <div className="flex items-baseline justify-between mt-1">
-                          <span className="text-base font-black text-[#181411] font-mono">{row.avgTeknis}</span>
-                          <span className="text-[10px] text-[#645D55]">{row.totalUji} uji</span>
+                          <span className="text-base font-black text-slate-900 font-mono">{row.avgTeknis}</span>
+                          <span className="text-[10px] text-slate-500">{row.totalUji} uji</span>
                         </div>
                       </div>
 
-                      <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
-                        <span className="text-[10px] font-bold text-[#645D55] uppercase block">Waktu (30%)</span>
+                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <span className="text-[10px] font-bold text-slate-500 uppercase block">Waktu (30%)</span>
                         <div className="flex items-baseline justify-between mt-1">
-                          <span className="text-base font-black text-[#181411] font-mono">{row.avg5S}</span>
+                          <span className="text-base font-black text-slate-900 font-mono">{row.avg5S}</span>
                           <span className="text-[10px] text-emerald-700 font-semibold">{row.sosPct}% SOS</span>
                         </div>
                       </div>
 
-                      <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
-                        <span className="text-[10px] font-bold text-[#645D55] uppercase block">Knowledge (20%)</span>
+                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <span className="text-[10px] font-bold text-slate-500 uppercase block">Knowledge (20%)</span>
                         <div className="flex items-baseline justify-between mt-1">
-                          <span className="text-base font-black text-[#181411] font-mono">{row.avgTim}</span>
+                          <span className="text-base font-black text-slate-900 font-mono">{row.avgTim}</span>
                           <span className="text-[10px] text-blue-700 font-semibold">SOP</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Catatan Trainer (Kebersihan & Kerjasama) */}
-                    <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] text-xs">
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
                       <span className="text-[10px] font-bold text-[#96171B] uppercase tracking-wider block mb-0.5">
                         Catatan Trainer (Kebersihan &amp; Kerjasama):
                       </span>
-                      <p className="text-[#181411] leading-relaxed text-[11px]">
+                      <p className="text-slate-900 leading-relaxed text-[11px]">
                         {row.rekomendasi}
                       </p>
                     </div>
                   </div>
 
                   {/* Action Button: Jump to Practice Assessment */}
-                  <div className="pt-2 border-t border-[#E6E1DA] flex items-center justify-between">
-                    <span className="text-[10px] text-[#645D55] font-mono">
+                  <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
+                    <span className="text-[10px] text-slate-500 font-mono">
                       SOS Compliance: <strong>{row.sosPct}%</strong>
                     </span>
 
@@ -4729,10 +5006,10 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             </div>
 
             {filteredOutletRows.length === 0 && (
-              <div className="p-12 text-center rounded-2xl bg-white border border-[#E6E1DA] text-[#645D55]">
+              <div className="p-12 text-center rounded-2xl bg-white border border-slate-200 text-slate-500">
                 <Store size={36} className="mx-auto mb-2 opacity-40 text-[#96171B]" />
-                <p className="text-sm font-bold text-[#181411]">Tidak ada outlet atau kru yang cocok</p>
-                <p className="text-xs text-[#645D55] mt-1">Coba ubah filter status atau kata kunci pencarian</p>
+                <p className="text-sm font-bold text-slate-900">Tidak ada outlet atau kru yang cocok</p>
+                <p className="text-xs text-slate-500 mt-1">Coba ubah filter status atau kata kunci pencarian</p>
               </div>
             )}
           </div>
@@ -5462,17 +5739,17 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           =================================================================== */}
       {isBatchModalOpen && editingBatch && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-[#E6E1DA] shadow-2xl max-w-lg w-full overflow-hidden text-[#181411] animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-5 border-b border-[#E6E1DA] flex items-center justify-between bg-stone-50">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden text-slate-900 animate-in fade-in zoom-in-95 duration-150">
+            <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-red-50 text-[#96171B] flex items-center justify-center border border-red-100">
                   <GraduationCap size={18} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-[#181411]">
+                  <h3 className="font-bold text-sm text-slate-900">
                     {batchFormMode === 'create' ? 'Buat Batch Onboarding Baru' : 'Edit Batch Onboarding'}
                   </h3>
-                  <p className="text-[11px] text-[#645D55]">
+                  <p className="text-[11px] text-slate-500">
                     Kelola kelas pelatihan kru (kapasitas standar 11-17 kru)
                   </p>
                 </div>
@@ -5489,7 +5766,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             <div className="p-5 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#645D55] uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
                     Nomor Batch:
                   </label>
                   <input
@@ -5497,12 +5774,12 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={editingBatch.nomor_batch || ''}
                     onChange={(e) => setEditingBatch(prev => prev ? { ...prev, nomor_batch: e.target.value } : null)}
                     placeholder="Contoh: B01, B12"
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-bold text-[#181411] focus:outline-none focus:border-[#96171B]"
+                    className="w-full p-2.5 rounded-xl border border-slate-200 font-bold text-slate-900 focus:outline-none focus:border-[#96171B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#645D55] uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
                     Status Kelas:
                   </label>
                   <HaraSelect
@@ -5518,7 +5795,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
 
               <div>
-                <label className="block font-bold text-[#645D55] uppercase text-[10px] mb-1">
+                <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
                   Nama Batch Onboarding:
                 </label>
                 <input
@@ -5526,40 +5803,40 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   value={editingBatch.nama_batch || ''}
                   onChange={(e) => setEditingBatch(prev => prev ? { ...prev, nama_batch: e.target.value } : null)}
                   placeholder="Contoh: Batch Onboarding 23-24 Okt 2026"
-                  className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-bold text-[#181411] focus:outline-none focus:border-[#96171B]"
+                  className="w-full p-2.5 rounded-xl border border-slate-200 font-bold text-slate-900 focus:outline-none focus:border-[#96171B]"
                   autoFocus
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#645D55] uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
                     Tanggal Mulai:
                   </label>
                   <input
                     type="date"
                     value={editingBatch.tanggal_mulai || ''}
                     onChange={(e) => setEditingBatch(prev => prev ? { ...prev, tanggal_mulai: e.target.value } : null)}
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-semibold text-[#181411]"
+                    className="w-full p-2.5 rounded-xl border border-slate-200 font-semibold text-slate-900"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#645D55] uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
                     Tanggal Selesai:
                   </label>
                   <input
                     type="date"
                     value={editingBatch.tanggal_selesai || ''}
                     onChange={(e) => setEditingBatch(prev => prev ? { ...prev, tanggal_selesai: e.target.value } : null)}
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-semibold text-[#181411]"
+                    className="w-full p-2.5 rounded-xl border border-slate-200 font-semibold text-slate-900"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#645D55] uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
                     Lokasi Pelaksanaan TC:
                   </label>
                   <input
@@ -5567,12 +5844,12 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={editingBatch.kode_outlet_lokasi || 'Kantor Lempongsari'}
                     onChange={(e) => setEditingBatch(prev => prev ? { ...prev, kode_outlet_lokasi: e.target.value } : null)}
                     placeholder="Kantor Lempongsari"
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-bold text-[#181411] bg-stone-50 focus:bg-white focus:border-[#96171B]"
+                    className="w-full p-2.5 rounded-xl border border-slate-200 font-bold text-slate-900 bg-slate-50 focus:bg-white focus:border-[#96171B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#645D55] uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
                     Lead Trainer:
                   </label>
                   <input
@@ -5580,15 +5857,15 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={editingBatch.lead_trainer || ''}
                     onChange={(e) => setEditingBatch(prev => prev ? { ...prev, lead_trainer: e.target.value } : null)}
                     placeholder="Nama trainer"
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-semibold text-[#181411]"
+                    className="w-full p-2.5 rounded-xl border border-slate-200 font-semibold text-slate-900"
                   />
                 </div>
               </div>
 
               {/* DAFTAR PESERTA BATCH MANAGEMENT */}
-              <div className="pt-2 border-t border-[#E6E1DA] space-y-3">
+              <div className="pt-2 border-t border-slate-200 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#181411] uppercase text-[10.5px]">
+                  <span className="font-bold text-slate-900 uppercase text-[10.5px]">
                     Peserta Kelas Batch ({editingBatch.peserta?.length || 0} Peserta)
                   </span>
                   <button
@@ -5603,21 +5880,21 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
                 {/* Manual Participant Entry Form */}
                 {isAddingManualParticipant && (
-                  <div className="p-3.5 rounded-xl bg-stone-50 border border-[#E6E1DA] space-y-3 animate-in fade-in zoom-in-95">
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3 animate-in fade-in zoom-in-95">
                     <span className="font-bold text-xs text-[#96171B] block">Form Tambah Peserta Manual (Pengganti)</span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block text-[10px] font-bold text-[#645D55] mb-1">Nama Lengkap Kru:</label>
+                        <label className="block text-[10px] font-bold text-slate-500 mb-1">Nama Lengkap Kru:</label>
                         <input
                           type="text"
                           value={manualNamaInput}
                           onChange={(e) => setManualNamaInput(e.target.value)}
                           placeholder="Nama kru baru..."
-                          className="w-full p-2.5 rounded-xl border border-[#E6E1DA] text-xs font-semibold bg-white"
+                          className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold text-[#645D55] mb-1">Nama Outlet Tujuan (Kode Otomatis):</label>
+                        <label className="block text-[10px] font-bold text-slate-500 mb-1">Nama Outlet Tujuan (Kode Otomatis):</label>
                         <OutletNameCombobox
                           value={manualOutletInput}
                           valueMode="name"
@@ -5637,7 +5914,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[10px] font-bold text-[#645D55] mb-0.5">Divisi / Posisi:</label>
+                        <label className="block text-[10px] font-bold text-slate-500 mb-0.5">Divisi / Posisi:</label>
                         <HaraSelect
                           value={manualDivisiInput}
                           onChange={(val) => setManualDivisiInput(val as Division)}
@@ -5651,7 +5928,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold text-[#645D55] mb-0.5">Tipe Status:</label>
+                        <label className="block text-[10px] font-bold text-slate-500 mb-0.5">Tipe Status:</label>
                         <HaraSelect
                           value={manualTipeInput}
                           onChange={(val) => setManualTipeInput(val as any)}
@@ -5675,17 +5952,17 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 )}
 
                 {/* List of participants in batch */}
-                <div className="max-h-40 overflow-y-auto space-y-1.5 border border-[#E6E1DA] rounded-xl p-2 bg-[#FAF8F5]">
+                <div className="max-h-40 overflow-y-auto space-y-1.5 border border-slate-200 rounded-xl p-2 bg-slate-50">
                   {(!editingBatch.peserta || editingBatch.peserta.length === 0) ? (
-                    <div className="text-center py-4 text-stone-400 italic text-[11px]">
+                    <div className="text-center py-4 text-slate-400 italic text-[11px]">
                       Belum ada peserta di batch ini. Klik tombol di atas untuk menambah peserta.
                     </div>
                   ) : (
                     editingBatch.peserta.map((p, idx) => (
-                      <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-white border border-[#E6E1DA] text-xs">
+                      <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200 text-xs">
                         <div>
-                          <span className="font-bold text-[#181411] block">{idx + 1}. {p.nama_kru}</span>
-                          <span className="text-[10px] text-[#645D55]">
+                          <span className="font-bold text-slate-900 block">{idx + 1}. {p.nama_kru}</span>
+                          <span className="text-[10px] text-slate-500">
                             {getFullOutletName(p.kode_outlet)} • {p.divisi} • {p.tipe}
                           </span>
                         </div>
@@ -5704,11 +5981,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
             </div>
 
-            <div className="p-4 border-t border-[#E6E1DA] bg-stone-50 flex items-center justify-between">
+            <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => setIsBatchModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-stone-600 hover:text-stone-900 transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors"
               >
                 Batal
               </button>
@@ -5730,17 +6007,17 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           =================================================================== */}
       {isSOPTargetModalOpen && sopEditTargetProd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-[#E6E1DA] shadow-2xl max-w-lg w-full overflow-hidden text-[#181411] animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-5 border-b border-[#E6E1DA] flex items-center justify-between bg-stone-50">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden text-slate-900 animate-in fade-in zoom-in-95 duration-150">
+            <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-900 flex items-center justify-center border border-amber-200">
                   <Clock size={18} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-[#181411]">
+                  <h3 className="font-bold text-sm text-slate-900">
                     Standarisasi Target Waktu SOP Realistis
                   </h3>
-                  <p className="text-[11px] text-[#645D55]">
+                  <p className="text-[11px] text-slate-500">
                     {sopEditTargetProd.nama} ({sopEditTargetProd.kode})
                   </p>
                 </div>
@@ -5755,59 +6032,59 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             </div>
 
             <div className="p-5 space-y-4 text-xs">
-              <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] text-[11px] text-[#645D55] leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-500 leading-relaxed">
                 Waktu pengerjaan disesuaikan dengan SOP logis HARA Chicken: mulai dari persiapan bahan & dusting (misal 3 mnt), proses menggoreng deep fryer (12 mnt), hingga penirisan dan siap warmer (2 mnt).
               </div>
 
               <div className="space-y-3">
                 <div className="grid grid-cols-3 gap-3">
                   <div>
-                    <label className="block font-bold text-[#645D55] uppercase text-[10px] mb-1">
+                    <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
                       1. Dusting / Siap (detik):
                     </label>
                     <input
                       type="number"
                       value={sopEditPersiapanDetik}
                       onChange={(e) => setSopEditPersiapanDetik(Number(e.target.value))}
-                      className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-mono font-bold text-[#181411]"
+                      className="w-full p-2.5 rounded-xl border border-slate-200 font-mono font-bold text-slate-900"
                       min="0"
                       step="15"
                     />
-                    <span className="text-[10px] text-[#645D55] block mt-0.5">
+                    <span className="text-[10px] text-slate-500 block mt-0.5">
                       = {Math.round(sopEditPersiapanDetik / 60 * 10) / 10} menit
                     </span>
                   </div>
 
                   <div>
-                    <label className="block font-bold text-[#645D55] uppercase text-[10px] mb-1">
+                    <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
                       2. Goreng / Masak (detik):
                     </label>
                     <input
                       type="number"
                       value={sopEditMasakDetik}
                       onChange={(e) => setSopEditMasakDetik(Number(e.target.value))}
-                      className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-mono font-bold text-[#181411]"
+                      className="w-full p-2.5 rounded-xl border border-slate-200 font-mono font-bold text-slate-900"
                       min="0"
                       step="15"
                     />
-                    <span className="text-[10px] text-[#645D55] block mt-0.5">
+                    <span className="text-[10px] text-slate-500 block mt-0.5">
                       = {Math.round(sopEditMasakDetik / 60 * 10) / 10} menit
                     </span>
                   </div>
 
                   <div>
-                    <label className="block font-bold text-[#645D55] uppercase text-[10px] mb-1">
+                    <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
                       3. Tiris / Plating (detik):
                     </label>
                     <input
                       type="number"
                       value={sopEditFinishingDetik}
                       onChange={(e) => setSopEditFinishingDetik(Number(e.target.value))}
-                      className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-mono font-bold text-[#181411]"
+                      className="w-full p-2.5 rounded-xl border border-slate-200 font-mono font-bold text-slate-900"
                       min="0"
                       step="15"
                     />
-                    <span className="text-[10px] text-[#645D55] block mt-0.5">
+                    <span className="text-[10px] text-slate-500 block mt-0.5">
                       = {Math.round(sopEditFinishingDetik / 60 * 10) / 10} menit
                     </span>
                   </div>
@@ -5829,11 +6106,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
             </div>
 
-            <div className="p-4 border-t border-[#E6E1DA] bg-stone-50 flex items-center justify-between">
+            <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => setIsSOPTargetModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-stone-600 hover:text-stone-900 transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors"
               >
                 Batal
               </button>
@@ -5855,17 +6132,17 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           =================================================================== */}
       {isManageQueueOpen && activeSession && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-[#E6E1DA] shadow-2xl max-w-2xl w-full overflow-hidden text-[#181411] animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
-            <div className="p-5 border-b border-[#E6E1DA] flex items-center justify-between bg-stone-50 shrink-0">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden text-slate-900 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+            <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-red-50 text-[#96171B] flex items-center justify-center border border-red-200">
                   <Layers size={18} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-[#181411]">
+                  <h3 className="font-bold text-sm text-slate-900">
                     Atur Antrean Menu Praktik Kru
                   </h3>
-                  <p className="text-[11px] text-[#645D55]">
+                  <p className="text-[11px] text-slate-500">
                     Peserta: <strong>{activeSession.namaKru}</strong> ({activeSession.outletCode})
                   </p>
                 </div>
@@ -5882,7 +6159,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             <div className="p-5 space-y-4 overflow-y-auto flex-1 text-xs">
               {/* CURRENT QUEUE */}
               <div>
-                <label className="block font-bold text-[#645D55] uppercase text-[10.5px] mb-1.5">
+                <label className="block font-bold text-slate-500 uppercase text-[10.5px] mb-1.5">
                   1. Daftar Menu yang Sedang Ditugaskan (Urutan Pengerjaan):
                 </label>
                 {(() => {
@@ -5891,7 +6168,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     : [activeSession.productNama];
 
                   return (
-                    <div className="space-y-1.5 p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
+                    <div className="space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
                       {queue.map((item, idx) => {
                         const isCurrent = idx === (activeSession.currentProductIndex || 0);
                         const isDone = (activeSession.completedProducts || []).some(cp => cp.productNama === item);
@@ -5899,15 +6176,15 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         return (
                           <div
                             key={`${item}-${idx}`}
-                            className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-[#E6E1DA]"
+                            className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200"
                           >
                             <div className="flex items-center gap-2 min-w-0">
                               <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 ${
-                                isCurrent ? 'bg-[#96171B] text-white' : isDone ? 'bg-emerald-600 text-white' : 'bg-stone-200 text-stone-700'
+                                isCurrent ? 'bg-[#96171B] text-white' : isDone ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'
                               }`}>
                                 {isDone ? '✓' : idx + 1}
                               </span>
-                              <span className="font-bold text-[#181411] truncate">{item}</span>
+                              <span className="font-bold text-slate-900 truncate">{item}</span>
                               {isCurrent && (
                                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-[#96171B] font-bold shrink-0">
                                   Sedang Diuji
@@ -5924,7 +6201,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                               <button
                                 type="button"
                                 onClick={(e) => handleRemoveProductFromQueue(idx, e)}
-                                className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                                 title={`Hapus "${item}" dari antrean`}
                               >
                                 <Trash2 size={13} />
@@ -5940,7 +6217,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
               {/* ADD MORE PRODUCTS FROM MASTER LIST */}
               <div>
-                <label className="block font-bold text-[#645D55] uppercase text-[10.5px] mb-1.5">
+                <label className="block font-bold text-slate-500 uppercase text-[10.5px] mb-1.5">
                   2. Tambah Menu Lain ke Antrean Praktik:
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto p-1">
@@ -5953,11 +6230,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     return (
                       <div
                         key={p.id}
-                        className="flex items-center justify-between p-2.5 rounded-xl border border-[#E6E1DA] bg-white hover:border-neutral-400 text-xs transition-colors"
+                        className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-white hover:border-neutral-400 text-xs transition-colors"
                       >
                         <div className="min-w-0 pr-2">
-                          <span className="font-bold text-[#181411] block truncate">{p.nama}</span>
-                          <span className="text-[10.5px] text-[#645D55] block truncate">
+                          <span className="font-bold text-slate-900 block truncate">{p.nama}</span>
+                          <span className="text-[10.5px] text-slate-500 block truncate">
                             {p.day} • {p.stationLabel} • {Math.round(p.stdDetik / 60)} mnt
                           </span>
                         </div>
@@ -5972,7 +6249,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                           }}
                           className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all shrink-0 cursor-pointer ${
                             isInQueue
-                              ? 'bg-stone-100 text-stone-400 cursor-not-allowed border border-stone-200'
+                              ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
                               : 'bg-red-50 hover:bg-red-100 text-[#96171B] border border-red-200'
                           }`}
                         >
@@ -5985,8 +6262,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
             </div>
 
-            <div className="p-4 border-t border-[#E6E1DA] bg-stone-50 flex items-center justify-between shrink-0">
-              <span className="text-[11px] text-[#645D55]">
+            <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
+              <span className="text-[11px] text-slate-500">
                 {(activeSession.productQueue || [activeSession.productNama]).length} menu siap diujikan berurutan.
               </span>
               <button
@@ -6006,18 +6283,18 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           =================================================================== */}
       {isSheetLinkModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-[#E6E1DA] shadow-2xl max-w-xl w-full max-h-[90vh] flex flex-col text-[#181411] animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full max-h-[90vh] flex flex-col text-slate-900 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
             {/* Modal Header */}
-            <div className="px-5 py-4 border-b border-[#E6E1DA] flex items-center justify-between shrink-0 bg-emerald-50/50">
+            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-emerald-50/50">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
                   <FileSpreadsheet size={20} />
                 </div>
                 <div>
-                  <h3 className="font-black text-sm sm:text-base text-[#181411]">
+                  <h3 className="font-black text-sm sm:text-base text-slate-900">
                     Tautan & Pengaturan Google Spreadsheet
                   </h3>
-                  <p className="text-[11px] text-[#645D55]">
+                  <p className="text-[11px] text-slate-500">
                     Pusat rekap data penilaian otomatis multi-perangkat HARA TC
                   </p>
                 </div>
@@ -6034,9 +6311,9 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             {/* Modal Body */}
             <div className="p-5 overflow-y-auto space-y-4 text-xs">
               {/* Card Link Dokumen Spreadsheet */}
-              <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] space-y-3">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <label className="font-bold text-[#181411] uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                  <label className="font-bold text-slate-900 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                     <FileSpreadsheet size={14} className="text-emerald-700" />
                     <span>1. Link Dokumen Google Spreadsheet Anda:</span>
                   </label>
@@ -6057,7 +6334,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={sheetDocUrlInput}
                     onChange={(e) => setSheetDocUrlInput(e.target.value)}
                     placeholder="https://docs.google.com/spreadsheets/d/1.../edit"
-                    className="flex-1 p-2.5 rounded-lg border border-[#E6E1DA] bg-white text-xs font-mono focus:outline-none focus:border-[#96171B]"
+                    className="flex-1 p-2.5 rounded-lg border border-slate-200 bg-white text-xs font-mono focus:outline-none focus:border-[#96171B]"
                   />
                   <button
                     type="button"
@@ -6071,7 +6348,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   </button>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#645D55]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
                   <span>Tempel URL spreadsheet tempat data penilaian diarsipkan.</span>
                   {sheetDocUrlInput && (
                     <a
@@ -6088,9 +6365,9 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
 
               {/* Card Webhook Apps Script */}
-              <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] space-y-3">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="font-bold text-[#181411] uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                  <label className="font-bold text-slate-900 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                     <Zap size={14} className="text-amber-600" />
                     <span>2. URL Webhook Google Apps Script (Otomatisasi Simpan):</span>
                   </label>
@@ -6126,7 +6403,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={sheetWebhookUrlInput}
                     onChange={(e) => setSheetWebhookUrlInput(e.target.value)}
                     placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                    className="flex-1 p-2.5 rounded-lg border border-[#E6E1DA] bg-white text-xs font-mono focus:outline-none focus:border-[#96171B]"
+                    className="flex-1 p-2.5 rounded-lg border border-slate-200 bg-white text-xs font-mono focus:outline-none focus:border-[#96171B]"
                   />
                   <button
                     type="button"
@@ -6159,7 +6436,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#E6E1DA]">
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => {
@@ -6168,7 +6445,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     setTimeout(() => setSheetModalCopiedScript(false), 2500);
                     showToast('Kode Google Apps Script berhasil disalin ke clipboard!');
                   }}
-                  className="px-3.5 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                 >
                   {sheetModalCopiedScript ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
                   <span>{sheetModalCopiedScript ? 'Script Berhasil Disalin!' : 'Salin Kode Google Apps Script'}</span>
@@ -6178,7 +6455,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   <button
                     type="button"
                     onClick={() => exportPenilaianToCSV(filteredHistoryList)}
-                    className="px-3.5 py-2 rounded-lg bg-white hover:bg-stone-50 border border-[#E6E1DA] text-xs font-bold text-[#181411] flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 flex items-center gap-1.5 cursor-pointer"
                   >
                     <Download size={13} className="text-[#96171B]" />
                     <span>Unduh CSV / Excel Langsung</span>
@@ -6197,14 +6474,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             </div>
 
             {/* Modal Footer */}
-            <div className="px-5 py-3 border-t border-[#E6E1DA] bg-stone-50 flex items-center justify-between shrink-0">
-              <span className="text-[11px] text-[#645D55]">
+            <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
+              <span className="text-[11px] text-slate-500">
                 {sheetDocUrlInput ? '✅ Tautan Google Sheet aktif' : '⚠️ Belum ada tautan dokumen'}
               </span>
               <button
                 type="button"
                 onClick={() => setIsSheetLinkModalOpen(false)}
-                className="px-5 py-2 rounded-xl bg-white border border-[#E6E1DA] hover:bg-stone-100 text-xs font-bold text-[#181411] cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-900 cursor-pointer"
               >
                 Tutup
               </button>

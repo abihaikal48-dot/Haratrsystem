@@ -30,24 +30,24 @@ export const UnifiedTrainingOJTView: React.FC<UnifiedTrainingOJTViewProps> = ({
   return (
     <div className="space-y-6">
       <PageHeaderBanner
-        category="MONITORING OJT CABANG"
-        title="Pusat Monitoring OJT 30 Hari Kru Outlet"
-        description="Pemantauan progres harian kru baru di cabang (H1–H45), panduan kepatuhan SOP stasiun kerja, dan logbook observasi lapangan."
-        icon={<CalendarCheck size={22} />}
+        category="Training & OJT"
+        title="Monitoring OJT Cabang"
+        description="Pantau progres harian kru baru di outlet (Hari 1–45), panduan kerja harian, dan catatan pendampingan lapangan."
+        icon={<CalendarCheck size={20} />}
         tabs={[
           {
             id: 'monitoring',
-            label: 'Matriks Monitoring OJT (H1–H45)',
+            label: 'Progres OJT Kru',
             icon: Users,
           },
           {
             id: 'panduan',
-            label: 'Panduan OJT Harian',
+            label: 'Panduan 30 Hari',
             icon: BookOpen,
           },
           {
             id: 'logbook',
-            label: 'Logbook Audit Lapangan',
+            label: 'Catatan Pendampingan',
             icon: FileText,
           },
         ]}
@@ -58,10 +58,10 @@ export const UnifiedTrainingOJTView: React.FC<UnifiedTrainingOJTViewProps> = ({
             <button
               type="button"
               onClick={onOpenEfektivitas}
-              className="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+              className="btn-primary-enterprise text-xs"
             >
               <BarChart3 size={14} />
-              <span>Buka Efektivitas Training v2</span>
+              <span>Efektivitas Training</span>
               <ArrowRight size={13} />
             </button>
           ) : undefined

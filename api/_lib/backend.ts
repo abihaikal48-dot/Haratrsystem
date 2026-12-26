@@ -2,7 +2,28 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { GoogleGenAI } from '@google/genai';
+import {
+  signSessionToken,
+  getSessionFromRequest,
+  requireAuth,
+  requireRole,
+  sha256Hex,
+  hashPasswordScrypt,
+  verifyPasswordAgainstStored,
+  validateGoogleWebhookUrl,
+  validateSupabaseProjectUrl,
+  STAFF_ROLES,
+  PUBLIC_EXAM_READ_TABLES,
+  PUBLIC_EXAM_WRITE_TABLES,
+  SETTINGS_EDITOR_ROLES,
+  EXAM_SESSION_CREATOR_ROLES,
+  sendSecurityError,
+  buildSessionCookieHeader,
+  validateCleanUsername,
+  generateExamPin,
+  hashExamPin,
+  verifyExamPin,
+} from './security.ts';
 
 export const DEFAULT_SUPABASE_URL = 'https://hunafmbuefjnizcffwgp.supabase.co';
 export const DEFAULT_SUPABASE_KEY = 'sb_publishable_INztCJFhf6ul2aB2piKgdg_0uppPBaR';
@@ -1195,55 +1216,7 @@ function isRlsError(error: any): boolean {
   );
 }
 
-function sha256Hex(value: string): string {
-  return crypto.createHash('sha256').update(String(value || '')).digest('hex');
-}
-
-function hashPasswordScrypt(password: string): string {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
-  return `scrypt$${salt}$${derived}`;
-}
-
-function verifyPasswordAgainstStored(inputPass: string, storedValue: string): boolean {
-  const cleanInput = String(inputPass || '').trim();
-  const cleanStored = String(storedValue || '').trim();
-  if (!cleanInput || !cleanStored) return false;
-
-  if (cleanStored.startsWith('scrypt$')) {
-    const parts = cleanStored.split('$');
-    if (parts.length !== 3) return false;
-    const [, salt, hexHash] = parts;
-    try {
-      const derived = crypto.scryptSync(cleanInput, salt, 64);
-      const expected = Buffer.from(hexHash, 'hex');
-      if (derived.length !== expected.length) return false;
-      return crypto.timingSafeEqual(derived, expected);
-    } catch {
-      return false;
-    }
-  }
-
-  if (cleanStored.startsWith('pbkdf2$')) {
-    const parts = cleanStored.split('$');
-    if (parts.length !== 3) return false;
-    const [, salt, hexHash] = parts;
-    try {
-      const derived = crypto.pbkdf2Sync(cleanInput, salt, 100000, 32, 'sha256');
-      const expected = Buffer.from(hexHash, 'hex');
-      if (derived.length !== expected.length) return false;
-      return crypto.timingSafeEqual(derived, expected);
-    } catch {
-      return false;
-    }
-  }
-
-  // Exact match for direct Supabase Table Editor password_hash edits
-  const a = Buffer.from(cleanInput, 'utf8');
-  const b = Buffer.from(cleanStored, 'utf8');
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
-}
+// Password hashing and verification helpers are imported from ./security.ts
 
 interface CloudCredentialRecord {
   id: string;
@@ -1638,6 +1611,12 @@ export async function handleAuthLogin(req: any, res: any) {
           });
         } catch {}
 
+        const assignedOutlets: string[] = Array.isArray(userFound.assigned_outlet_ids)
+          ? userFound.assigned_outlet_ids.map((x: any) => String(x).trim()).filter(Boolean)
+          : Array.isArray(userFound.outlet_akses)
+          ? userFound.outlet_akses.map((x: any) => String(x).trim()).filter(Boolean)
+          : [];
+
         const safeUser = {
           id: userFound.id,
           nama: userFound.nama,
@@ -1645,14 +1624,29 @@ export async function handleAuthLogin(req: any, res: any) {
           username: userFound.username || (userFound.email ? String(userFound.email).split('@')[0] : ''),
           role: userFound.role,
           kode_outlet: userFound.kode_outlet || 'Kantor Lempongsari',
+          assigned_outlet_ids: assignedOutlets,
           status_aktif: 'Aktif',
           created_at: userFound.created_at || nowIso,
         };
+
+        const token = signSessionToken({
+          id: safeUser.id,
+          nama: safeUser.nama,
+          email: safeUser.email,
+          role: safeUser.role,
+          kode_outlet: safeUser.kode_outlet,
+          assigned_outlet_ids: assignedOutlets,
+        });
+        res.setHeader?.(
+          'Set-Cookie',
+          buildSessionCookieHeader(req, token, 60 * 60 * 24 * 7)
+        );
 
         return sendJson(res, 200, {
           success: true,
           message: 'Login berhasil.',
           user: safeUser,
+          token,
         });
       }
     }
@@ -1682,10 +1676,22 @@ export async function handleAuthLogin(req: any, res: any) {
           status_aktif: 'Aktif',
           created_at: profile?.created_at || authData.user.created_at || nowIso,
         };
+        const token = signSessionToken({
+          id: safeUser.id,
+          nama: safeUser.nama,
+          email: safeUser.email,
+          role: safeUser.role,
+          kode_outlet: safeUser.kode_outlet,
+        });
+        res.setHeader?.(
+          'Set-Cookie',
+          buildSessionCookieHeader(req, token, 60 * 60 * 24 * 7)
+        );
         return sendJson(res, 200, {
           success: true,
           message: 'Login berhasil via Supabase Auth.',
           user: safeUser,
+          token,
         });
       }
 
@@ -1707,8 +1713,34 @@ export async function handleAuthLogin(req: any, res: any) {
   }
 }
 
+export async function handleAuthMe(req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const session = requireAuth(req, res);
+  if (!session) return;
+  return sendJson(res, 200, {
+    success: true,
+    user: {
+      id: session.id,
+      nama: session.nama,
+      email: session.email,
+      role: session.role,
+      kode_outlet: session.kode_outlet,
+      assigned_outlet_ids: Array.isArray(session.assigned_outlet_ids) ? session.assigned_outlet_ids : [],
+      status_aktif: 'Aktif',
+    },
+  });
+}
+
+export async function handleAuthLogout(req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.setHeader?.('Set-Cookie', buildSessionCookieHeader(req, '', 0));
+  return sendJson(res, 200, { success: true, message: 'Sesi berhasil diakhiri.' });
+}
+
 export async function handleAuthChangePassword(req: any, res: any) {
   res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const session = requireAuth(req, res);
+  if (!session) return;
   try {
     const body = await parseRequestBody(req);
     const { identifier, oldPass, newPass } = body || {};
@@ -1717,6 +1749,14 @@ export async function handleAuthChangePassword(req: any, res: any) {
     }
 
     const cleanId = String(identifier).trim().toLowerCase();
+    const isSelf =
+      session.id.toLowerCase() === cleanId ||
+      session.email.toLowerCase() === cleanId ||
+      session.email.split('@')[0].toLowerCase() === cleanId;
+    if (session.role !== 'Admin' && !isSelf) {
+      return sendSecurityError(res, 403, 'Anda hanya dapat mengubah kata sandi akun Anda sendiri.');
+    }
+
     const cleanOld = String(oldPass).trim();
     const cleanNew = String(newPass).trim();
 
@@ -1788,13 +1828,14 @@ export async function handleAuthChangePassword(req: any, res: any) {
       } catch {}
     }
 
-    // 2. Attempt direct update to public.app_users
+    // 2. Attempt direct update to public.app_users with salted scrypt hash (never plaintext)
+    const hashedNewPass = hashPasswordScrypt(cleanNew);
     let tableUpdated = false;
     let tableErr: any = null;
     try {
       const { error } = await supabase
         .from('app_users')
-        .update({ password_hash: cleanNew, updated_at: nowIso })
+        .update({ password_hash: hashedNewPass, updated_at: nowIso })
         .eq('id', userFound.id);
       if (!error) {
         tableUpdated = true;
@@ -1810,9 +1851,9 @@ export async function handleAuthChangePassword(req: any, res: any) {
     nextCreds.push({
       id: userFound.id,
       email: String(userFound.email || '').toLowerCase(),
-      hash: hashPasswordScrypt(cleanNew),
+      hash: hashedNewPass,
       updated_at: nowIso,
-      base_table_pass_sig: sha256Hex(tableUpdated ? cleanNew : resolved.liveTablePass),
+      base_table_pass_sig: sha256Hex(tableUpdated ? hashedNewPass : resolved.liveTablePass),
     });
 
     const credSaved = await writeAppStoreKey(supabase, 'app_users_credentials', nextCreds);
@@ -1880,8 +1921,10 @@ async function persistSanitizedUsersToStore(supabase: SupabaseClient, safeUsers:
   return cleanList;
 }
 
-export async function handleAuthUsersGet(_req: any, res: any) {
+export async function handleAuthUsersGet(req: any, res: any) {
   res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const session = requireRole(req, res, STAFF_ROLES);
+  if (!session) return;
   try {
     const supabase = getServerSupabase();
     if (supabase) {
@@ -1906,6 +1949,8 @@ export async function handleAuthUsersGet(_req: any, res: any) {
 
 export async function handleAuthUsersUpsert(req: any, res: any) {
   res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const session = requireRole(req, res, ['Admin']);
+  if (!session) return;
   try {
     const body = await parseRequestBody(req);
     const {
@@ -1915,6 +1960,7 @@ export async function handleAuthUsersUpsert(req: any, res: any) {
       username,
       role,
       kode_outlet,
+      assigned_outlet_ids,
       status_aktif,
       password,
     } = body || {};
@@ -1923,6 +1969,9 @@ export async function handleAuthUsersUpsert(req: any, res: any) {
     const cleanEmail = String(email || '').trim().toLowerCase();
     const cleanRole = String(role || 'Trainer').trim();
     const cleanOutlet = String(kode_outlet || 'Kantor Lempongsari').trim();
+    const cleanAssignedOutlets: string[] = Array.isArray(assigned_outlet_ids)
+      ? Array.from(new Set(assigned_outlet_ids.map((x: any) => String(x || '').trim()).filter(Boolean)))
+      : [];
     const cleanPassword = typeof password === 'string' ? password.trim() : '';
     const isActive = status_aktif !== false && String(status_aktif || 'Aktif').toLowerCase() !== 'nonaktif';
 
@@ -1939,6 +1988,14 @@ export async function handleAuthUsersUpsert(req: any, res: any) {
       return sendJson(res, 400, { success: false, message: 'Kata sandi minimal 6 karakter.' });
     }
 
+    const rawUsernameInput = String(username || '').trim();
+    if (rawUsernameInput) {
+      const checkU = validateCleanUsername(rawUsernameInput);
+      if (!checkU.valid) {
+        return sendJson(res, 400, { success: false, message: checkU.reason || 'Format username tidak valid.' });
+      }
+    }
+
     const supabase = getServerSupabase();
     const adminSupabase = getAdminSupabase();
     if (!supabase) {
@@ -1949,7 +2006,7 @@ export async function handleAuthUsersUpsert(req: any, res: any) {
     const nowIso = new Date().toISOString();
     const targetId = String(id || `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`).trim();
     const cleanUsername =
-      String(username || '').trim().toLowerCase() ||
+      (rawUsernameInput ? validateCleanUsername(rawUsernameInput).username : '') ||
       cleanEmail.split('@')[0].replace(/[^a-z0-9._-]/g, '');
 
     const existingUser = merged.users.find((u) => u.id === targetId) || null;
@@ -1973,7 +2030,8 @@ export async function handleAuthUsersUpsert(req: any, res: any) {
     const tableRow = merged.tableMap.get(targetId);
     const prevTablePass = String(tableRow?.password_hash ?? tableRow?.password ?? '').trim();
 
-    // 1. Attempt direct upsert into public.app_users
+    // 1. Attempt direct upsert into public.app_users using salted scrypt hash (never plaintext)
+    const hashedPassword = cleanPassword ? hashPasswordScrypt(cleanPassword) : '';
     const tablePayload: Record<string, any> = {
       id: targetId,
       nama: cleanNama,
@@ -1981,28 +2039,40 @@ export async function handleAuthUsersUpsert(req: any, res: any) {
       username: cleanUsername,
       role: cleanRole,
       kode_outlet: cleanOutlet,
+      assigned_outlet_ids: cleanAssignedOutlets,
+      outlet_akses: cleanAssignedOutlets,
       status_aktif: isActive,
       updated_at: nowIso,
     };
     if (!existingUser) {
       tablePayload.created_at = nowIso;
-      tablePayload.password_hash = cleanPassword;
-    } else if (cleanPassword) {
-      tablePayload.password_hash = cleanPassword;
+      tablePayload.password_hash = hashedPassword;
+    } else if (hashedPassword) {
+      tablePayload.password_hash = hashedPassword;
     }
 
     let tableSaved = false;
     let tableErr: any = null;
     try {
-      const { error } = await supabase.from('app_users').upsert(tablePayload, { onConflict: 'id' });
-      if (error && (error.code === '22P02' || String(error.message || '').toLowerCase().includes('boolean'))) {
-        const retryPayload = { ...tablePayload, status_aktif: isActive ? 'Aktif' : 'Nonaktif' };
-        const retry = await supabase.from('app_users').upsert(retryPayload, { onConflict: 'id' });
-        tableSaved = !retry.error;
-        tableErr = retry.error;
-      } else {
-        tableSaved = !error;
+      let attemptPayload = { ...tablePayload };
+      for (let i = 0; i < 4; i += 1) {
+        const { error } = await supabase.from('app_users').upsert(attemptPayload, { onConflict: 'id' });
+        if (!error) {
+          tableSaved = true;
+          tableErr = null;
+          break;
+        }
+        const colMatch = error.message?.match(/Could not find the '([^']+)' column/);
+        if (error.code === 'PGRST204' && colMatch?.[1]) {
+          delete attemptPayload[colMatch[1]];
+          continue;
+        }
+        if (error.code === '22P02' || String(error.message || '').toLowerCase().includes('boolean')) {
+          attemptPayload = { ...attemptPayload, status_aktif: isActive ? 'Aktif' : 'Nonaktif' };
+          continue;
+        }
         tableErr = error;
+        break;
       }
     } catch (e) {
       tableErr = e;
@@ -2022,7 +2092,12 @@ export async function handleAuthUsersUpsert(req: any, res: any) {
           const authPatch: Record<string, any> = {
             email: cleanEmail,
             email_confirm: true,
-            user_metadata: { nama: cleanNama, role: cleanRole, kode_outlet: cleanOutlet },
+            user_metadata: {
+              nama: cleanNama,
+              role: cleanRole,
+              kode_outlet: cleanOutlet,
+              assigned_outlet_ids: cleanAssignedOutlets,
+            },
           };
           if (cleanPassword.length >= 6) authPatch.password = cleanPassword;
           await adminSupabase.auth.admin.updateUserById(existingAuth.id, authPatch);
@@ -2031,7 +2106,12 @@ export async function handleAuthUsersUpsert(req: any, res: any) {
             email: cleanEmail,
             password: passForAuth,
             email_confirm: true,
-            user_metadata: { nama: cleanNama, role: cleanRole, kode_outlet: cleanOutlet },
+            user_metadata: {
+              nama: cleanNama,
+              role: cleanRole,
+              kode_outlet: cleanOutlet,
+              assigned_outlet_ids: cleanAssignedOutlets,
+            },
           });
         }
       } catch {}
@@ -2046,6 +2126,7 @@ export async function handleAuthUsersUpsert(req: any, res: any) {
       username: cleanUsername,
       role: cleanRole,
       kode_outlet: cleanOutlet,
+      assigned_outlet_ids: cleanAssignedOutlets,
       status_aktif: isActive ? 'Aktif' : 'Nonaktif',
       created_at: existingUser?.created_at || nowIso,
       updated_at: nowIso,
@@ -2072,9 +2153,9 @@ export async function handleAuthUsersUpsert(req: any, res: any) {
       nextCreds.push({
         id: targetId,
         email: cleanEmail,
-        hash: hashPasswordScrypt(cleanPassword),
+        hash: hashedPassword,
         updated_at: nowIso,
-        base_table_pass_sig: sha256Hex(tableSaved ? cleanPassword : prevTablePass),
+        base_table_pass_sig: sha256Hex(tableSaved ? hashedPassword : prevTablePass),
       });
       credOk = await writeAppStoreKey(supabase, 'app_users_credentials', nextCreds);
     }
@@ -2106,6 +2187,8 @@ export async function handleAuthUsersUpsert(req: any, res: any) {
 
 export async function handleAuthUsersDelete(req: any, res: any) {
   res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const session = requireRole(req, res, ['Admin']);
+  if (!session) return;
   try {
     const body = await parseRequestBody(req);
     const targetId = String(body?.id || '').trim();
@@ -2354,11 +2437,44 @@ export async function handleDbInit(req: any, res: any) {
       store.settings?.[0]?.google_sheets_webhook_url ||
       DEFAULT_GOOGLE_SHEETS_WEBHOOK;
 
-    let responseData: Record<string, any> = store;
-    if (requestedTables && requestedTables.length > 0) {
-      responseData = {};
-      for (const tbl of requestedTables) {
-        if (store[tbl] !== undefined) {
+    const session = getSessionFromRequest(req);
+    const isStaffAuthenticated = Boolean(session && STAFF_ROLES.has(session.role));
+
+    let responseData: Record<string, any> = {};
+    if (isStaffAuthenticated) {
+      if (requestedTables && requestedTables.length > 0) {
+        for (const tbl of requestedTables) {
+          if (store[tbl] !== undefined) {
+            responseData[tbl] = store[tbl];
+          }
+        }
+      } else {
+        responseData = store;
+      }
+    } else {
+      // Unauthenticated public mode (e.g. #ujian public crew exam):
+      // strictly restrict payload to minimal exam master data (no user directory, no audit/evaluation records)
+      const allowedPublicTables = requestedTables
+        ? requestedTables.filter((t) => PUBLIC_EXAM_READ_TABLES.has(t))
+        : Array.from(PUBLIC_EXAM_READ_TABLES);
+
+      for (const tbl of allowedPublicTables) {
+        if (tbl === 'kru' && Array.isArray(store.kru)) {
+          responseData.kru = store.kru
+            .filter((k: any) => k && k.status_aktif !== 'Nonaktif')
+            .map((k: any) => ({
+              id: k.id,
+              nama_kru: k.nama_kru,
+              divisi: k.divisi,
+              kode_outlet: k.kode_outlet,
+              status_aktif: k.status_aktif || 'Aktif',
+            }));
+        } else if (tbl === 'settings' && Array.isArray(store.settings)) {
+          responseData.settings = store.settings.map((s: any) => {
+            const { google_sheets_webhook_url: _wh, ...safeSetting } = s || {};
+            return safeSetting;
+          });
+        } else if (store[tbl] !== undefined) {
           responseData[tbl] = store[tbl];
         }
       }
@@ -2366,12 +2482,16 @@ export async function handleDbInit(req: any, res: any) {
 
     return sendJson(res, 200, {
       success: true,
+      authenticated: isStaffAuthenticated,
       revision: serverStoreRevision,
       tableRevisions: serverTableRevisions,
       data: responseData,
-      supabaseConfig: cfgUrl && publicAnonKey ? { url: cfgUrl, anonKey: publicAnonKey } : null,
+      supabaseConfig:
+        isStaffAuthenticated && cfgUrl && publicAnonKey
+          ? { url: cfgUrl, anonKey: publicAnonKey }
+          : null,
       supabaseConnected: Boolean(supabase && supabaseReadOk),
-      googleSheetsWebhookUrl: sheetsWebhook,
+      googleSheetsWebhookUrl: isStaffAuthenticated ? sheetsWebhook : '',
       timestamp: new Date().toISOString(),
     });
   } catch (err: any) {
@@ -2383,6 +2503,8 @@ export async function handleDbInit(req: any, res: any) {
 }
 
 export async function handleDbBootstrap(req: any, res: any) {
+  const session = requireRole(req, res, ['Admin']);
+  if (!session) return;
   try {
     const body = await parseRequestBody(req);
     const incomingTables = body?.tables || {};
@@ -2443,6 +2565,8 @@ export async function handleDbBootstrap(req: any, res: any) {
 }
 
 export async function handleDbAutoProvision(req: any, res: any) {
+  const session = requireRole(req, res, ['Admin']);
+  if (!session) return;
   try {
     const body = await parseRequestBody(req);
     const incomingTables = body?.tables || {};
@@ -2490,6 +2614,8 @@ export async function handleDbAutoProvision(req: any, res: any) {
 }
 
 export async function handleDbConfig(req: any, res: any) {
+  const session = requireRole(req, res, ['Admin']);
+  if (!session) return;
   try {
     const body = await parseRequestBody(req);
     const { url, anonKey, disconnect, googleSheetsWebhookUrl, webhookUrl } = body || {};
@@ -2508,15 +2634,15 @@ export async function handleDbConfig(req: any, res: any) {
     }
 
     if (url && anonKey) {
-      const cleanUrl = String(url).trim();
+      const checkedUrl = validateSupabaseProjectUrl(url);
       const cleanKey = String(anonKey).trim();
-      if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
-        return sendJson(res, 400, { success: false, message: 'Project URL harus diawali dengan https://' });
+      if (!checkedUrl.valid) {
+        return sendJson(res, 400, { success: false, message: checkedUrl.reason });
       }
       if (cleanKey.length < 20) {
         return sendJson(res, 400, { success: false, message: 'Anon Key Supabase tidak valid.' });
       }
-      store._supabase_config = { url: cleanUrl, anonKey: cleanKey, disconnected: false };
+      store._supabase_config = { url: checkedUrl.normalizedUrl, anonKey: cleanKey, disconnected: false };
       writeServerStore(store);
       resetServerSupabaseClients();
       bumpStoreRevision();
@@ -2524,7 +2650,11 @@ export async function handleDbConfig(req: any, res: any) {
 
     const targetWebhook = googleSheetsWebhookUrl || webhookUrl;
     if (targetWebhook) {
-      store._google_sheet_webhook = String(targetWebhook).trim();
+      const checkedHook = validateGoogleWebhookUrl(targetWebhook);
+      if (!checkedHook.valid) {
+        return sendJson(res, 400, { success: false, message: checkedHook.reason });
+      }
+      store._google_sheet_webhook = checkedHook.normalizedUrl;
       if (!Array.isArray(store.settings) || store.settings.length === 0) {
         store.settings = [{ ...DEFAULT_SYSTEM_SETTINGS, google_sheets_webhook_url: store._google_sheet_webhook }];
       } else {
@@ -2557,8 +2687,28 @@ export async function handleDbSync(req: any, res: any) {
   try {
     const body = await parseRequestBody(req);
     const { table, records, record, action } = body || {};
-    if (!table) {
+    if (!table || typeof table !== 'string') {
       return sendJson(res, 400, { success: false, message: 'Nama tabel wajib diisi.' });
+    }
+
+    const session = getSessionFromRequest(req);
+    if (!session) {
+      const isPublicExamSubmit =
+        PUBLIC_EXAM_WRITE_TABLES.has(table) && action !== 'DELETE' && action !== 'REPLACE';
+      if (!isPublicExamSubmit) {
+        return sendSecurityError(
+          res,
+          401,
+          'Sesi login diperlukan untuk menyimpan atau mengubah data operasional.'
+        );
+      }
+    } else {
+      if (table === 'app_users' && session.role !== 'Admin') {
+        return sendSecurityError(res, 403, 'Hanya Administrator HQ yang dapat mengubah daftar akun pengguna.');
+      }
+      if ((table === 'settings' || table === 'exam_config') && !SETTINGS_EDITOR_ROLES.has(session.role)) {
+        return sendSecurityError(res, 403, 'Peran Anda tidak memiliki wewenang mengubah pengaturan sistem.');
+      }
     }
 
     const result = await runSerializedStoreOp(async () => {
@@ -2700,25 +2850,28 @@ export async function handleDbSync(req: any, res: any) {
 }
 
 export async function handleSyncSpreadsheet(req: any, res: any) {
+  const session = requireRole(req, res, STAFF_ROLES);
+  if (!session) return;
   try {
     const body = await parseRequestBody(req);
     const { payload, webhookUrl } = body || {};
     const store = readServerStore();
-    const targetUrl =
+    const rawTargetUrl =
       process.env.GOOGLE_SHEETS_WEBHOOK_URL ||
-      webhookUrl ||
       store._google_sheet_webhook ||
       store.settings?.[0]?.google_sheets_webhook_url ||
+      (session.role === 'Admin' ? webhookUrl : '') ||
       DEFAULT_GOOGLE_SHEETS_WEBHOOK;
 
-    if (!targetUrl || !String(targetUrl).startsWith('https://script.google.com/')) {
+    const checked = validateGoogleWebhookUrl(rawTargetUrl);
+    if (!checked.valid) {
       return sendJson(res, 400, {
         success: false,
-        message: 'URL Webhook Google Sheets belum diatur atau tidak valid.',
+        message: checked.reason || 'URL Webhook Google Sheets belum diatur atau tidak valid.',
       });
     }
 
-    const response = await fetch(targetUrl, {
+    const response = await fetch(checked.normalizedUrl, {
       method: 'POST',
       redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2748,20 +2901,23 @@ export async function handleSyncSpreadsheet(req: any, res: any) {
 }
 
 export async function handleWebhookAutoSync(req: any, res: any) {
+  const session = requireRole(req, res, STAFF_ROLES);
+  if (!session) return;
   try {
     const body = await parseRequestBody(req);
     const store = readServerStore();
-    const targetUrl =
-      body?.webhookUrl ||
+    const rawTargetUrl =
+      (session.role === 'Admin' ? body?.webhookUrl : '') ||
       process.env.GOOGLE_SHEETS_WEBHOOK_URL ||
       store._google_sheet_webhook ||
       store.settings?.[0]?.google_sheets_webhook_url ||
       DEFAULT_GOOGLE_SHEETS_WEBHOOK;
 
-    if (!targetUrl || !String(targetUrl).startsWith('https://script.google.com/')) {
+    const checked = validateGoogleWebhookUrl(rawTargetUrl);
+    if (!checked.valid) {
       return sendJson(res, 400, {
         success: false,
-        message: 'URL Web App Google Apps Script belum diatur atau tidak valid.',
+        message: checked.reason || 'URL Web App Google Apps Script belum diatur atau tidak valid.',
       });
     }
 
@@ -2792,7 +2948,7 @@ export async function handleWebhookAutoSync(req: any, res: any) {
       }
     }
 
-    const response = await fetch(targetUrl, {
+    const response = await fetch(checked.normalizedUrl, {
       method: 'POST',
       redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2828,7 +2984,9 @@ export async function handleWebhookAutoSync(req: any, res: any) {
   }
 }
 
-export async function handleWebhookScript(_req: any, res: any) {
+export async function handleWebhookScript(req: any, res: any) {
+  const session = requireRole(req, res, STAFF_ROLES);
+  if (!session) return;
   try {
     const sourcePath = path.join(process.cwd(), 'src', 'lib', 'googleSheetSync.ts');
     let scriptBody = '';
@@ -2851,119 +3009,493 @@ export async function handleWebhookScript(_req: any, res: any) {
   }
 }
 
-function generateDomainAdvisorFallback(prompt: string): string {
-  const pLower = prompt.toLowerCase();
-  if (pLower.includes('grow') || pLower.includes('coaching')) {
-    return `### Rekomendasi Skenario Coaching GROW (Trainer Operasional Hara Chicken)
+// ============================================================================
+// FASE 1 — AUDIT TRAIL PERMANEN, RE-AUTENTIKASI ADMIN, & SESI UJIAN BER-PIN
+// ============================================================================
 
-**1. Goal (Tujuan):**
-* Menyelaraskan target kru dengan standar operasional restoran (kecepatan saji, kepatuhan gramasi bumbu, dan keramahan pelayanan).
-* Kru memahami ekspektasi pencapaian skor audit minimal 85% pada evaluasi berikutnya.
+const ALLOWED_AUDIT_ACTIONS = new Set([
+  'IMPERSONATE',
+  'UPDATE_STANDARDS',
+  'BACKUP_EXPORT',
+  'ROLE_CHANGE',
+  'USER_UPSERT',
+  'USER_DELETE',
+  'PIN_ISSUE',
+  'PIN_REVOKE',
+  'DATA_REPAIR',
+  'REAUTH_SUCCESS',
+]);
 
-**2. Reality (Kondisi Saat Ini):**
-* Evaluasi kesenjangan antara SOP riil di outlet dengan praktik yang dilakukan (misal: suhu minyak turun akibat batch terlalu padat, atau kelalaian ucapan greeting/upselling).
+async function recordAuditLogInternal(entry: {
+  actor_id: string;
+  actor_nama: string;
+  actor_role: string;
+  target_user_id?: string | null;
+  target_label?: string | null;
+  action: string;
+  metadata?: Record<string, any>;
+}) {
+  const safeAction = ALLOWED_AUDIT_ACTIONS.has(entry.action) ? entry.action : 'UPDATE_STANDARDS';
+  const record = {
+    id: `aud-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+    actor_id: String(entry.actor_id || 'system'),
+    actor_nama: String(entry.actor_nama || 'System'),
+    actor_role: String(entry.actor_role || 'Admin'),
+    target_user_id: entry.target_user_id ? String(entry.target_user_id) : null,
+    target_label: entry.target_label ? String(entry.target_label) : null,
+    action: safeAction,
+    metadata: entry.metadata && typeof entry.metadata === 'object' ? entry.metadata : {},
+    created_at: new Date().toISOString(),
+  };
 
-**3. Options (Pilihan Solusi):**
-* **Opsi A:** Pendampingan (Shadowing) langsung oleh Senior Cook / Kepala Outlet selama 3 shift operasional.
-* **Opsi B:** Refreshment modul 15 menit sebelum open store (fokus pada titik kritis SOP).
+  const store = readServerStore();
+  const prevLogs = Array.isArray(store.admin_audit_logs) ? store.admin_audit_logs : [];
+  store.admin_audit_logs = [record, ...prevLogs].slice(0, 500);
+  writeServerStore(store);
 
-**4. Will (Komitmen Tindakan):**
-* Kru menandatangani lembar komitmen GROW perbaikan mandiri dalam 7 hari kalender.`;
-  }
-
-  return `### Rekomendasi Trainer Operasional Hara Chicken
-
-Terkait topik **"${prompt}"**, berikut panduan operasional terstandarisasi untuk tim outlet:
-
-1. **Standarisasi Prosedur Kerja Baku:**
-   * Pastikan setiap kru mematuhi lembar panduan SOP baku terkini: Deep Fryer 160°C selama 12 menit, Core Temp >= 74°C, Holding Warmer maks 120 menit (60-70°C), dan Sambal Bawang 30g.
-2. **Evaluasi Berkala 4 Pilar Terpadu:**
-   * Lakukan pengujian berkala melalui 4 pilar uji resmi: Teori SOP (20%), Praktik SOS (40%), Lisan HACCP (15%), dan Sikap Budaya H.A.R.A (25%).
-3. **Tindak Lanjut Perbaikan Berkelanjutan:**
-   * Catat setiap anomali ke dalam Modul Observasi Lapangan & TNA untuk pemetaan tren performa outlet secara menyeluruh.`;
-}
-
-export async function handleGeminiAdvisor(req: any, res: any) {
-  const body = await parseRequestBody(req);
-  const { prompt, contextData } = body || {};
-  if (!prompt) {
-    return sendJson(res, 400, { error: 'Prompt is required' });
-  }
-
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (apiKey) {
+  const supabase = getServerSupabase();
+  if (supabase) {
     try {
-      const ai = new GoogleGenAI({ apiKey });
-      const systemInstruction = `Anda adalah "Hara Trainer AI Advisor" - Konsultan Ahli Trainer Operasional & Pelatihan Lapangan Restoran Cepat Saji (F&B) untuk Hara Chicken.
-Gunakan bahasa Indonesia profesional, tegas, ramah, dan solutif. Gunakan bullet points atau penomoran rapi.`;
-      const contents = contextData
-        ? `[DATA OPERASIONAL HARA CHICKEN]\n${contextData}\n\n[PERMINTAAN USER]\n${prompt}`
-        : prompt;
-
-      for (const model of ['gemini-2.5-flash', 'gemini-2.5-flash-lite']) {
-        try {
-          const response = await ai.models.generateContent({
-            model,
-            contents,
-            config: { systemInstruction, temperature: 0.7 },
-          });
-          if (response?.text) {
-            return sendJson(res, 200, { text: response.text });
-          }
-        } catch {}
+      const { error } = await supabase.from('admin_audit_logs').insert(record);
+      if (error) {
+        await writeAppStoreKey(supabase, 'admin_audit_logs', store.admin_audit_logs);
       }
     } catch {}
   }
 
-  return sendJson(res, 200, { text: generateDomainAdvisorFallback(prompt) });
+  return record;
 }
 
-export async function handleGeminiTrainingPlan(req: any, res: any) {
-  const body = await parseRequestBody(req);
-  const { tnaDescription, divisi, kodeOutlet } = body || {};
+export async function handleAuditEventPost(req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const session = requireRole(req, res, STAFF_ROLES);
+  if (!session) return;
+  try {
+    const body = await parseRequestBody(req);
+    const action = String(body?.action || '').trim().toUpperCase();
+    if (!ALLOWED_AUDIT_ACTIONS.has(action)) {
+      return sendJson(res, 400, { success: false, message: 'Jenis aksi audit tidak dikenali.' });
+    }
+    if (
+      (action === 'IMPERSONATE' || action === 'BACKUP_EXPORT' || action === 'ROLE_CHANGE') &&
+      session.role !== 'Admin'
+    ) {
+      return sendSecurityError(res, 403, 'Hanya Admin yang dapat mencatat atau menjalankan aksi kritis ini.');
+    }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (apiKey) {
-    try {
-      const ai = new GoogleGenAI({ apiKey });
-      const prompt = `Berdasarkan temuan TNA berikut di Outlet ${kodeOutlet || 'Semua'} untuk divisi ${divisi || 'Operasional'}:
-"${tnaDescription || 'Kesenjangan standar operasional'}"
+    const record = await recordAuditLogInternal({
+      actor_id: session.id,
+      actor_nama: session.nama,
+      actor_role: session.role,
+      target_user_id: body?.target_user_id ? String(body.target_user_id) : null,
+      target_label: body?.target_label ? String(body.target_label) : null,
+      action,
+      metadata: body?.metadata && typeof body.metadata === 'object' ? body.metadata : {},
+    });
 
-Buatkan rencana training terstruktur dengan format JSON valid persis seperti ini:
-{
-  "topik": "Judul Training Singkat & Menarik",
-  "tujuan": "Tujuan pembelajaran spesifik (SMART)",
-  "metode": "Demonstrasi Praktik / Roleplay / Simulasi",
-  "durasi": "90 Menit",
-  "alatBantu": "Alat bantu yang dibutuhkan",
-  "rencanaLangkah": ["Langkah 1", "Langkah 2", "Langkah 3", "Langkah 4"]
-}`;
-      for (const model of ['gemini-2.5-flash', 'gemini-2.5-flash-lite']) {
-        try {
-          const response = await ai.models.generateContent({
-            model,
-            contents: prompt,
-            config: { responseMimeType: 'application/json' },
-          });
-          if (response?.text) {
-            return sendJson(res, 200, JSON.parse(response.text));
-          }
-        } catch {}
+    return sendJson(res, 201, { success: true, log: record });
+  } catch (err: any) {
+    return sendJson(res, 500, { success: false, message: err?.message || 'Gagal mencatat audit log.' });
+  }
+}
+
+export async function handleAuditLogsGet(req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const session = requireRole(req, res, ['Admin']);
+  if (!session) return;
+  try {
+    const supabase = getServerSupabase();
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('admin_audit_logs')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (!error && Array.isArray(data)) {
+        return sendJson(res, 200, { success: true, logs: data, source: 'supabase_table' });
       }
+      const { data: fallbackRow } = await supabase
+        .from('app_store')
+        .select('value')
+        .eq('key', 'admin_audit_logs')
+        .maybeSingle();
+      if (Array.isArray(fallbackRow?.value)) {
+        return sendJson(res, 200, { success: true, logs: fallbackRow.value.slice(0, 200), source: 'app_store' });
+      }
+    }
+    const store = readServerStore();
+    return sendJson(res, 200, {
+      success: true,
+      logs: Array.isArray(store.admin_audit_logs) ? store.admin_audit_logs.slice(0, 200) : [],
+      source: 'server_cache',
+    });
+  } catch (err: any) {
+    return sendJson(res, 500, { success: false, message: err?.message || 'Gagal membaca audit log.' });
+  }
+}
+
+export async function handleAuthReauth(req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const session = requireRole(req, res, ['Admin']);
+  if (!session) return;
+  try {
+    const body = await parseRequestBody(req);
+    const inputPass = String(body?.password || '').trim();
+    const purpose = String(body?.purpose || 'SENSITIVE_ACTION').trim().toUpperCase();
+    if (!inputPass) {
+      return sendJson(res, 400, { success: false, message: 'Kata sandi Admin wajib diisi untuk konfirmasi.' });
+    }
+
+    let verified = false;
+    const supabase = getServerSupabase();
+    if (supabase) {
+      const merged = await loadMergedCloudAccounts(supabase);
+      const userFound = merged.users.find(
+        (u) => u.id === session.id || String(u.email || '').toLowerCase() === session.email.toLowerCase()
+      );
+      if (userFound) {
+        const resolved = resolveActivePasswordForUser(
+          userFound.id,
+          merged.tableMap,
+          merged.credMap,
+          userFound.email,
+          merged.tableByEmail
+        );
+        if (resolved.mode === 'cred_hash' || resolved.mode === 'table_pass') {
+          verified = verifyPasswordAgainstStored(inputPass, resolved.secret);
+        }
+        if (!verified && resolved.liveTablePass && resolved.liveTablePass !== resolved.secret) {
+          verified = verifyPasswordAgainstStored(inputPass, resolved.liveTablePass);
+        }
+        if (!verified && userFound.email && String(userFound.email).includes('@')) {
+          const check = await verifyPasswordWithSupabaseAuth(String(userFound.email).toLowerCase(), inputPass);
+          verified = check.ok;
+        }
+      }
+    }
+
+    if (!verified) {
+      return sendJson(res, 401, { success: false, message: 'Kata sandi konfirmasi Admin tidak sesuai.' });
+    }
+
+    await recordAuditLogInternal({
+      actor_id: session.id,
+      actor_nama: session.nama,
+      actor_role: session.role,
+      action: 'REAUTH_SUCCESS',
+      target_label: purpose,
+      metadata: { purpose },
+    });
+
+    return sendJson(res, 200, { success: true, verified: true, purpose });
+  } catch (err: any) {
+    return sendJson(res, 500, { success: false, message: err?.message || 'Gagal memverifikasi ulang Admin.' });
+  }
+}
+
+async function readExamSessionsStore(): Promise<any[]> {
+  const supabase = getServerSupabase();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('exam_sessions')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (!error && Array.isArray(data)) return data;
+    } catch {}
+    try {
+      const { data: row } = await supabase
+        .from('app_store')
+        .select('value')
+        .eq('key', 'exam_sessions')
+        .maybeSingle();
+      if (Array.isArray(row?.value)) return row.value;
     } catch {}
   }
+  const store = readServerStore();
+  return Array.isArray(store.exam_sessions) ? store.exam_sessions : [];
+}
 
-  return sendJson(res, 200, {
-    topik: `Pelatihan Standarisasi ${divisi || 'Operasional'} (${kodeOutlet || 'Semua Outlet'})`,
-    tujuan: `Mengatasi gap: ${(tnaDescription || 'Kesesuaian standar operasional F&B').slice(0, 80)}...`,
-    metode: 'Demonstrasi Praktik & Evaluasi Langsung',
-    durasi: '90 Menit',
-    alatBantu: 'Checklist SOP, Timer, Alat Masak & Bahan Praktik',
-    rencanaLangkah: [
-      'Briefing tujuan dan review materi titik kritis SOP',
-      'Demonstrasi langsung oleh Lead Trainer / PIC Outlet',
-      'Praktik mandiri berulang oleh kru yang dinilai',
-      'Evaluasi rubrik skor dan komitmen GROW',
-    ],
-  });
+async function writeExamSessionsStore(sessions: any[]): Promise<void> {
+  const store = readServerStore();
+  store.exam_sessions = sessions;
+  writeServerStore(store);
+  const supabase = getServerSupabase();
+  if (supabase) {
+    try {
+      await writeAppStoreKey(supabase, 'exam_sessions', sessions);
+    } catch {}
+  }
+}
+
+export async function handleExamSessionCreate(req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const session = requireRole(req, res, EXAM_SESSION_CREATOR_ROLES);
+  if (!session) return;
+  try {
+    const body = await parseRequestBody(req);
+    const title = String(body?.title || 'Sesi Ujian SOP Kru').trim().slice(0, 120);
+    const batchId = body?.batch_id ? String(body.batch_id).trim() : null;
+    const outletId = body?.outlet_id ? String(body.outlet_id).trim() : null;
+    const mingguPaket = ['MINGGU_1', 'MINGGU_2', 'MINGGU_3', 'MINGGU_4'].includes(String(body?.minggu_paket))
+      ? String(body.minggu_paket)
+      : 'MINGGU_1';
+    const ttlHours = Math.max(1, Math.min(168, Number(body?.ttl_hours || 24)));
+    const maxAttempts = Math.max(1, Math.min(10, Number(body?.max_attempts_per_kru || 2)));
+    const customPin = String(body?.custom_pin || '').trim().toUpperCase();
+    if (customPin && (customPin.length < 4 || customPin.length > 12 || /\s/.test(customPin))) {
+      return sendJson(res, 400, { success: false, message: 'PIN sesi harus 4–12 karakter tanpa spasi.' });
+    }
+
+    const plainPin = customPin || generateExamPin(6);
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + ttlHours * 60 * 60 * 1000).toISOString();
+    const record = {
+      id: `exs-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      title,
+      batch_id: batchId,
+      outlet_id: outletId,
+      minggu_paket: mingguPaket,
+      pin_hash: hashExamPin(plainPin),
+      pin_hint: `${plainPin.slice(0, 2)}${'*'.repeat(Math.max(2, plainPin.length - 2))}`,
+      created_by_id: session.id,
+      created_by_nama: session.nama,
+      max_attempts_per_kru: maxAttempts,
+      is_active: true,
+      expires_at: expiresAt,
+      created_at: now.toISOString(),
+    };
+
+    const supabase = getServerSupabase();
+    if (supabase) {
+      try {
+        const sqlRow = {
+          id: record.id,
+          title: record.title,
+          batch_id: record.batch_id,
+          outlet_id: record.outlet_id,
+          minggu_paket: record.minggu_paket,
+          pin_hash: record.pin_hash,
+          created_by_id: record.created_by_id,
+          created_by_nama: record.created_by_nama,
+          max_attempts_per_kru: record.max_attempts_per_kru,
+          is_active: record.is_active,
+          expires_at: record.expires_at,
+          created_at: record.created_at,
+        };
+        await supabase.from('exam_sessions').insert(sqlRow);
+      } catch {}
+    }
+
+    const existing = await readExamSessionsStore();
+    await writeExamSessionsStore([record, ...existing].slice(0, 100));
+
+    await recordAuditLogInternal({
+      actor_id: session.id,
+      actor_nama: session.nama,
+      actor_role: session.role,
+      action: 'PIN_ISSUE',
+      target_label: `${record.title} (${record.id})`,
+      metadata: { session_id: record.id, batch_id: batchId, outlet_id: outletId, minggu_paket: mingguPaket, expires_at: expiresAt },
+    });
+
+    const { pin_hash: _ph, ...safeSession } = record;
+    return sendJson(res, 201, {
+      success: true,
+      session: safeSession,
+      pin: plainPin,
+      message: `PIN sesi ujian "${title}" berhasil diterbitkan.`,
+    });
+  } catch (err: any) {
+    return sendJson(res, 500, { success: false, message: err?.message || 'Gagal menerbitkan PIN sesi ujian.' });
+  }
+}
+
+export async function handleExamSessionList(req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const session = requireRole(req, res, STAFF_ROLES);
+  if (!session) return;
+  try {
+    const all = await readExamSessionsStore();
+    const safeList = all.map(({ pin_hash: _ph, ...rest }) => rest);
+    return sendJson(res, 200, { success: true, sessions: safeList });
+  } catch (err: any) {
+    return sendJson(res, 500, { success: false, message: err?.message || 'Gagal memuat sesi ujian.' });
+  }
+}
+
+export async function handleExamSessionRevoke(req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const session = requireRole(req, res, EXAM_SESSION_CREATOR_ROLES);
+  if (!session) return;
+  try {
+    const body = await parseRequestBody(req);
+    const sessionId = String(body?.session_id || body?.id || '').trim();
+    if (!sessionId) {
+      return sendJson(res, 400, { success: false, message: 'ID sesi ujian wajib diisi.' });
+    }
+    const all = await readExamSessionsStore();
+    const next = all.map((s) => (s.id === sessionId ? { ...s, is_active: false } : s));
+    await writeExamSessionsStore(next);
+
+    const supabase = getServerSupabase();
+    if (supabase) {
+      try {
+        await supabase.from('exam_sessions').update({ is_active: false }).eq('id', sessionId);
+      } catch {}
+    }
+
+    await recordAuditLogInternal({
+      actor_id: session.id,
+      actor_nama: session.nama,
+      actor_role: session.role,
+      action: 'PIN_REVOKE',
+      target_label: sessionId,
+    });
+
+    return sendJson(res, 200, { success: true, message: 'PIN sesi ujian berhasil dinonaktifkan.' });
+  } catch (err: any) {
+    return sendJson(res, 500, { success: false, message: err?.message || 'Gagal menonaktifkan sesi ujian.' });
+  }
+}
+
+export async function handleExamVerifyPin(req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  try {
+    const body = await parseRequestBody(req);
+    const inputPin = String(body?.pin || '').trim().toUpperCase();
+    const employeeId = String(body?.employee_id || '').trim();
+    const namaKru = String(body?.nama_kru || '').trim();
+    if (!inputPin || inputPin.length < 4) {
+      return sendJson(res, 400, { success: false, message: 'Masukkan PIN Sesi Ujian yang diberikan Trainer.' });
+    }
+    if (!employeeId || !namaKru) {
+      return sendJson(res, 400, { success: false, message: 'Pilih nama kru dari daftar roster terlebih dahulu.' });
+    }
+
+    const nowMs = Date.now();
+    const sessions = await readExamSessionsStore();
+    const matched = sessions.find((s) => {
+      if (!s?.is_active) return false;
+      const expMs = s.expires_at ? new Date(s.expires_at).getTime() : 0;
+      if (expMs && expMs < nowMs) return false;
+      return verifyExamPin(inputPin, String(s.pin_hash || ''));
+    });
+
+    if (!matched) {
+      return sendJson(res, 401, {
+        success: false,
+        message: 'PIN Sesi Ujian tidak valid, tidak aktif, atau sudah kedaluwarsa. Minta PIN terbaru ke Trainer.',
+      });
+    }
+
+    const { pin_hash: _ph, ...safeSession } = matched;
+    return sendJson(res, 200, {
+      success: true,
+      session: safeSession,
+      verified_at: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    return sendJson(res, 500, { success: false, message: err?.message || 'Gagal memverifikasi PIN ujian.' });
+  }
+}
+
+export async function handleExamSubmit(req: any, res: any) {
+  res.setHeader?.('Cache-Control', 'no-store, no-cache, must-revalidate');
+  try {
+    const body = await parseRequestBody(req);
+    const sessionId = String(body?.session_id || '').trim();
+    const inputPin = String(body?.pin || '').trim().toUpperCase();
+    const employeeId = String(body?.employee_id || '').trim();
+    const examRecord = body?.exam_record && typeof body.exam_record === 'object' ? body.exam_record : null;
+
+    if (!sessionId || !inputPin || !employeeId || !examRecord) {
+      return sendJson(res, 400, {
+        success: false,
+        message: 'Data penyerahan ujian tidak lengkap (wajib menyertakan sesi PIN & ID kru).',
+      });
+    }
+
+    const sessions = await readExamSessionsStore();
+    const targetSession = sessions.find((s) => s.id === sessionId);
+    if (!targetSession || !targetSession.is_active) {
+      return sendJson(res, 403, { success: false, message: 'Sesi ujian sudah ditutup atau tidak ditemukan.' });
+    }
+    if (!verifyExamPin(inputPin, String(targetSession.pin_hash || ''))) {
+      return sendJson(res, 403, { success: false, message: 'PIN sesi ujian tidak cocok.' });
+    }
+
+    const nowIso = new Date().toISOString();
+    const startedAt = body?.started_at ? String(body.started_at) : nowIso;
+    const finishedAt = body?.finished_at ? String(body.finished_at) : nowIso;
+    const tabSwitchCount = Math.max(0, Math.floor(Number(body?.tab_switch_count || 0)));
+
+    const attempt = {
+      id: `att-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      session_id: sessionId,
+      employee_id: employeeId,
+      nama_kru: String(examRecord.nama_kru || '').trim(),
+      outlet_id: examRecord.outlet_id || examRecord.kode_outlet || null,
+      kode_outlet: String(examRecord.kode_outlet || '').trim(),
+      divisi: String(examRecord.divisi || 'Kitchen').trim(),
+      minggu_paket: String(examRecord.minggu || targetSession.minggu_paket || 'MINGGU_1'),
+      started_at: startedAt,
+      finished_at: finishedAt,
+      tab_switch_count: tabSwitchCount,
+      skor_pilihan_ganda: Number(examRecord.skor_pilihan_ganda || 0),
+      skor_essay: Number(examRecord.skor_essay || 0),
+      skor_akhir: Number(examRecord.skor_akhir_komposit || 0),
+      status_kelulusan: String(examRecord.status_kelulusan || 'Remedial Terbimbing'),
+      hasil_ujian_id: String(examRecord.id || `exam-${Date.now()}`),
+      created_at: nowIso,
+    };
+
+    const enrichedRecord = {
+      ...examRecord,
+      employee_id: employeeId,
+      kru_id: employeeId,
+      exam_session_id: sessionId,
+      started_at: startedAt,
+      finished_at: finishedAt,
+      jumlah_pindah_tab: tabSwitchCount,
+      tab_switch_count: tabSwitchCount,
+    };
+
+    const store = readServerStore();
+    store.exam_attempts = [attempt, ...(Array.isArray(store.exam_attempts) ? store.exam_attempts : [])].slice(0, 1000);
+    store.hasil_ujian_mingguan = [
+      enrichedRecord,
+      ...(Array.isArray(store.hasil_ujian_mingguan) ? store.hasil_ujian_mingguan : []).filter(
+        (r: any) => r?.id !== enrichedRecord.id
+      ),
+    ];
+    writeServerStore(store);
+
+    const supabase = getServerSupabase();
+    if (supabase) {
+      try {
+        await supabase.from('exam_attempts').insert(attempt);
+      } catch {}
+      try {
+        await supabase.from('hasil_ujian_mingguan').upsert(
+          sanitizeRecordServerSide('hasil_ujian_mingguan', enrichedRecord),
+          { onConflict: 'id' }
+        );
+      } catch {}
+      try {
+        await writeAppStoreKey(supabase, 'exam_attempts', store.exam_attempts);
+        await writeAppStoreKey(supabase, 'hasil_ujian_mingguan', store.hasil_ujian_mingguan);
+      } catch {}
+    }
+
+    return sendJson(res, 201, {
+      success: true,
+      attempt,
+      record: enrichedRecord,
+      message: 'Hasil ujian berhasil dicatat dan diverifikasi dengan sesi PIN.',
+    });
+  } catch (err: any) {
+    return sendJson(res, 500, { success: false, message: err?.message || 'Gagal menyerahkan hasil ujian.' });
+  }
 }

@@ -184,19 +184,19 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden border border-[#E8DFD3] flex flex-col max-h-[80vh] animate-in zoom-in-95 duration-200"
+        className="bg-white rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
-        <div className="p-4 border-b border-[#E8DFD3] flex items-center gap-3 bg-[#FCFAF7]">
-          <Search className="text-[#A21D21] shrink-0" size={18} />
+        <div className="p-4 border-b border-slate-200 flex items-center gap-3 bg-slate-50/70">
+          <Search className="text-[#96171B] shrink-0" size={18} />
           <input
             type="text"
             placeholder="Cari modul, kru, outlet, SOP, kuis, atau ketik aksi cepat..."
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-transparent text-xs sm:text-sm font-bold text-[#1F1813] outline-none placeholder:text-slate-400"
+            className="w-full bg-transparent text-xs sm:text-sm font-semibold text-slate-900 outline-none placeholder:text-slate-400"
           />
           {query && (
             <button
@@ -246,7 +246,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                       className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
                         isSelected
                           ? 'bg-white/20 border-white/30 text-white'
-                          : 'bg-[#F8F5F0] border-[#E8DFD3] text-[#A21D21]'
+                          : 'bg-[#F8F5F0] border-slate-200 text-[#A21D21]'
                       }`}
                     >
                       <Icon size={16} />

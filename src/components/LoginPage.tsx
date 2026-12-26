@@ -223,7 +223,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               className="hidden sm:flex flex-col items-center justify-end shrink-0 relative z-30 -mr-[5px] md:-mr-[6px] lg:-mr-[7px] pb-1 pointer-events-none select-none"
             >
               <img
-                src="/assets/mascot/hara_boy_lean_left_clean.png"
+                src="/assets/mascot/hara_boy_lean_left_clean.webp"
                 alt="Maskot cowok HARA Chicken bersandar santai di sisi kiri kotak login"
                 referrerPolicy="no-referrer"
                 onError={() => setLeftMascotFailed(true)}
@@ -455,7 +455,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               className="hidden sm:flex flex-col items-center justify-end shrink-0 relative z-30 -ml-[5px] md:-ml-[6px] lg:-ml-[7px] pb-1 pointer-events-none select-none"
             >
               <img
-                src="/assets/mascot/hara_girl_lean_right_clean.png"
+                src="/assets/mascot/hara_girl_lean_right_clean.webp"
                 alt="Maskot cewek HARA Chicken bersandar santai di sisi kanan kotak login"
                 referrerPolicy="no-referrer"
                 onError={() => setRightMascotFailed(true)}
@@ -478,7 +478,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           >
             <div className="flex flex-col items-center">
               <img
-                src="/assets/mascot/hara_boy_lean_left_clean.png"
+                src="/assets/mascot/hara_boy_lean_left_clean.webp"
                 alt="Maskot cowok HARA Chicken"
                 referrerPolicy="no-referrer"
                 onError={() => setMobileBgFailed(true)}
@@ -489,7 +489,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             </div>
             <div className="flex flex-col items-center">
               <img
-                src="/assets/mascot/hara_girl_lean_right_clean.png"
+                src="/assets/mascot/hara_girl_lean_right_clean.webp"
                 alt="Maskot cewek HARA Chicken"
                 referrerPolicy="no-referrer"
                 onError={() => setMobileBgFailed(true)}

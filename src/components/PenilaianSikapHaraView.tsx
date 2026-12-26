@@ -209,7 +209,7 @@ export const PenilaianSikapHaraView: React.FC<PenilaianSikapHaraViewProps> = ({
         <div className="lg:col-span-2 space-y-5">
           <form onSubmit={handleSaveAssessment} className="space-y-5">
             {/* Pemilihan Kru */}
-            <div className="card-enterprise !p-4 bg-white border border-[#E5E0D8] space-y-3">
+            <div className="card-enterprise !p-4 bg-white border border-slate-200 space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-slate-800 flex items-center gap-2">
                   <User size={15} className="text-[#96171B]" />
@@ -280,7 +280,7 @@ export const PenilaianSikapHaraView: React.FC<PenilaianSikapHaraViewProps> = ({
             </div>
 
             {/* Active Pillar Card & Interactive SOP Checklist */}
-            <div className="card-enterprise !p-4 bg-white border border-[#E5E0D8] space-y-3">
+            <div className="card-enterprise !p-4 bg-white border border-slate-200 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                 <div>
                   <div className="flex items-center gap-2">
@@ -351,7 +351,7 @@ export const PenilaianSikapHaraView: React.FC<PenilaianSikapHaraViewProps> = ({
             </div>
 
             {/* Input Bukti Audit, Catatan Faktual, & Rekomendasi Coaching */}
-            <div className="card-enterprise !p-4 bg-white border border-[#E5E0D8] space-y-3">
+            <div className="card-enterprise !p-4 bg-white border border-slate-200 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-800 mb-1">
@@ -412,13 +412,13 @@ export const PenilaianSikapHaraView: React.FC<PenilaianSikapHaraViewProps> = ({
         {/* Kolom 3: Live Summary Ceklis & Riwayat Audit */}
         <div className="space-y-5">
           {/* Card Live Calculation */}
-          <div className="card-enterprise !p-5 bg-gradient-to-br from-slate-900 to-[#1E2530] text-white border-0 shadow-lg space-y-4">
+          <div className="card-enterprise !p-5 !bg-slate-900 text-white !border-slate-800 space-y-4">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
-                <span className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-wider block">
+                <span className="text-[11px] font-semibold text-amber-300 block">
                   Skor Objektif Terverifikasi
                 </span>
-                <h4 className="font-black text-sm text-white">
+                <h4 className="font-bold font-['Outfit'] text-sm text-white">
                   Audit Budaya H.A.R.A
                 </h4>
               </div>
@@ -472,7 +472,7 @@ export const PenilaianSikapHaraView: React.FC<PenilaianSikapHaraViewProps> = ({
           </div>
 
           {/* Riwayat Audit Sikap HARA */}
-          <div className="card-enterprise !p-4 bg-white border border-[#E5E0D8] space-y-3">
+          <div className="card-enterprise !p-4 bg-white border border-slate-200 space-y-3">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                 <Clock size={14} className="text-[#96171B]" />

@@ -1,4 +1,5 @@
 import { PenilaianPraktikOnboardingProduk } from '../types';
+import { authFetch } from './authSession';
 
 export const GOOGLE_SHEET_WEBHOOK_STORAGE_KEY = 'hara_google_sheet_webhook_url';
 export const GOOGLE_SHEET_DOC_STORAGE_KEY = 'hara_google_sheet_doc_url';
@@ -402,7 +403,7 @@ export async function syncAllDataToGoogleSheets(
   }
 
   try {
-    const res = await fetch('/api/webhook/auto-sync', {
+    const res = await authFetch('/api/webhook/auto-sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useId } from 'react';
+import { motion } from 'framer-motion';
+import { HARA_SPRING } from './ui/MotionPrimitives';
 
 interface PageHeaderBannerProps {
   category: string;
@@ -18,6 +20,25 @@ interface PageHeaderBannerProps {
   onSelectTab?: (id: any) => void;
 }
 
+const formatKicker = (raw: string): string => {
+  const clean = (raw || '').trim();
+  if (!clean) return '';
+  if (clean === clean.toUpperCase()) {
+    return clean
+      .toLowerCase()
+      .split(/\s+/)
+      .map((w) => {
+        if (['sop', 'ojt', 'tna', 'tc', 'spv', 'ko', 'rnd', 'hara', 'tros'].includes(w)) {
+          return w.toUpperCase();
+        }
+        if (w === '&' || w === '/') return w;
+        return w.charAt(0).toUpperCase() + w.slice(1);
+      })
+      .join(' ');
+  }
+  return clean;
+};
+
 export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
   category,
   title,
@@ -29,26 +50,29 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
   activeTab,
   onSelectTab,
 }) => {
+  const kickerLabel = formatKicker(category);
+  const tabGroupId = useId();
+
   if (compact) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+      <div className="bg-white rounded-xl border border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-red-50 text-[#96171B] border border-red-100 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-red-50 text-[#96171B] flex items-center justify-center shrink-0">
             {icon}
           </div>
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-[10px] font-bold text-[#96171B] uppercase tracking-wider whitespace-nowrap shrink-0">
-              {category}
+            <span className="text-xs font-semibold text-[#96171B] whitespace-nowrap shrink-0">
+              {kickerLabel}
             </span>
-            <span className="text-slate-300">·</span>
-            <h1 className="text-sm font-black font-['Outfit'] text-[#0F172A] leading-none truncate">
+            <span className="text-slate-300" aria-hidden="true">/</span>
+            <h1 className="text-sm font-bold font-['Outfit'] text-slate-900 leading-none truncate">
               {title}
             </h1>
           </div>
         </div>
 
         {tabs && tabs.length > 0 && onSelectTab && (
-          <div className="flex items-center gap-1 overflow-x-auto p-1 bg-slate-100 rounded-xl border border-slate-200">
+          <div className="flex items-center gap-1 overflow-x-auto p-1 bg-slate-100 rounded-xl border border-slate-200/80">
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
               const Icon = tab.icon;
@@ -57,17 +81,25 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => onSelectTab(tab.id)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`relative flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-white text-slate-900 font-bold shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                      ? 'text-slate-900'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  {Icon && <Icon size={13} className={active ? 'text-[#96171B]' : 'text-slate-400'} />}
-                  <span>{tab.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId={`phb-compact-${tabGroupId}`}
+                      transition={HARA_SPRING}
+                      className="absolute inset-0 rounded-lg bg-white border border-slate-200/80 shadow-2xs"
+                      aria-hidden="true"
+                    />
+                  )}
+                  {Icon && <Icon size={13} className={`relative z-10 ${active ? 'text-[#96171B]' : 'text-slate-400'}`} />}
+                  <span className="relative z-10">{tab.label}</span>
                   {tab.count !== undefined && (
-                    <span className={`text-[10px] font-mono tabular-nums ${active ? 'text-[#96171B] font-bold' : 'text-slate-400'}`}>
-                      ({tab.count})
+                    <span className={`relative z-10 text-[11px] font-mono tabular-nums ${active ? 'text-[#96171B]' : 'text-slate-400'}`}>
+                      {tab.count}
                     </span>
                   )}
                 </button>
@@ -86,43 +118,39 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
   }
 
   return (
-    <div className="space-y-3.5">
-      {/* Top Banner Box - Unified Slate & Rounded-2xl Tokens */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs transition-colors">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          {/* Left Title & Description */}
-          <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-red-50 text-[#96171B] border border-red-100 flex items-center justify-center shrink-0 mt-0.5">
-              {icon}
+    <div className="space-y-4">
+      {/* Clean Editorial Page Header (Zero Heavy Box Clutter) */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-1">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-[#96171B] flex items-center justify-center shrink-0 mt-0.5">
+            {icon}
+          </div>
+          <div className="space-y-1 min-w-0">
+            <div className="text-xs font-semibold text-[#96171B]">
+              {kickerLabel}
             </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-[10.5px] font-bold tracking-wider text-[#96171B] uppercase">
-                  {category}
-                </span>
-              </div>
-              <h1 className="text-xl sm:text-2xl font-black font-['Outfit'] text-[#0F172A] tracking-tight leading-snug">
-                {title}
-              </h1>
+            <h1 className="text-xl sm:text-2xl font-bold font-['Outfit'] text-slate-900 tracking-tight leading-snug text-balance">
+              {title}
+            </h1>
+            {description && (
               <p className="text-xs sm:text-sm text-slate-500 max-w-3xl leading-relaxed">
                 {description}
               </p>
-            </div>
+            )}
           </div>
-
-          {/* Right Action Element */}
-          {rightElement && (
-            <div className="flex items-center gap-2 shrink-0 self-start lg:self-center">
-              {rightElement}
-            </div>
-          )}
         </div>
+
+        {rightElement && (
+          <div className="flex items-center gap-2 shrink-0 self-start lg:self-end">
+            {rightElement}
+          </div>
+        )}
       </div>
 
-      {/* Segmented Sub-tabs Switcher */}
-      {tabs && tabs.length > 0 && onSelectTab && (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-          <div className="flex p-1 bg-slate-100 rounded-xl border border-slate-200 gap-1">
+      {/* Crisp Horizontal Underline Navigation Tabs */}
+      {tabs && tabs.length > 0 && onSelectTab ? (
+        <div className="border-b border-slate-200 overflow-x-auto">
+          <div className="flex items-center gap-1 min-w-max">
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
               const Icon = tab.icon;
@@ -131,33 +159,43 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => onSelectTab(tab.id)}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`relative flex items-center gap-2 min-h-[40px] px-3.5 py-2.5 text-xs sm:text-[13px] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-white text-slate-900 font-bold border border-slate-200 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
+                      ? 'text-[#96171B] font-semibold'
+                      : 'text-slate-600 hover:text-slate-900 font-medium'
                   }`}
                 >
-                  {Icon && <Icon size={14} className={active ? 'text-[#96171B]' : 'text-slate-400'} />}
+                  {Icon && <Icon size={15} className={active ? 'text-[#96171B]' : 'text-slate-400'} />}
                   <span>{tab.label}</span>
                   {tab.count !== undefined && (
                     <span
                       className={`text-[11px] font-mono tabular-nums ${
-                        active ? 'text-[#96171B] font-bold' : 'text-slate-400'
+                        active ? 'text-[#96171B] font-semibold' : 'text-slate-400'
                       }`}
                     >
-                      ({tab.count})
+                      {tab.count}
                     </span>
                   )}
                   {tab.badge && (
-                    <span className="text-[10px] text-slate-500 font-normal">
+                    <span className="text-[11px] text-slate-400 font-normal">
                       · {tab.badge}
                     </span>
+                  )}
+                  {active && (
+                    <motion.span
+                      layoutId={`phb-underline-${tabGroupId}`}
+                      transition={HARA_SPRING}
+                      className="absolute bottom-0 inset-x-0 h-0.5 bg-[#96171B] rounded-full"
+                      aria-hidden="true"
+                    />
                   )}
                 </button>
               );
             })}
           </div>
         </div>
+      ) : (
+        <div className="border-b border-slate-200" />
       )}
     </div>
   );

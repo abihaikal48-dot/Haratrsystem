@@ -234,20 +234,18 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
         </div>
       )}
 
-      {/* Header Banner - Industrial Data Science Console */}
-      <div className="p-6 bg-gradient-to-r from-slate-900 via-stone-900 to-slate-950 text-white rounded-3xl shadow-md border border-slate-800">
+      {/* Header Banner - Data Science 360 */}
+      <div className="p-5 sm:p-6 bg-slate-900 text-white rounded-xl border border-slate-800">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold uppercase tracking-wider">
-              <ShieldCheck size={12} />
-              <span>KONSOL DATA SCIENCE & TRIANGULASI PENILAIAN OBJEKTIF 360°</span>
+          <div className="space-y-1.5">
+            <div className="text-xs font-semibold text-emerald-300">
+              Triangulasi Penilaian Objektif 360°
             </div>
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold font-['Outfit'] tracking-tight">
               Matriks Data Science 360° Kru Jaringan
             </h1>
             <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
-              Arsitektur evaluasi baku mengacu pada <strong>KSA Framework (*Knowledge 30%, Skill 45%, Attitude H.A.R.A 25%*)</strong> terstandar, 
-              dihubungkan langsung secara matematis dengan kurva normal Gauss ($Z$-Score) dan otomatis sinkron ke <strong>Rapor Resmi Kru</strong>.
+              Arsitektur evaluasi mengacu pada <strong>KSA Framework</strong> (Knowledge 30%, Skill 45%, Attitude Budaya H.A.R.A 25%) terstandar, terhubung dengan distribusi normal (Z-Score) dan sinkron otomatis ke <strong>Rapor Resmi Kru</strong>.
             </p>
           </div>
 
@@ -432,7 +430,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
             {activeRadarCrew ? (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 {/* Visualizer Spiderweb Radar */}
-                <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col items-center justify-between space-y-4">
+                <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 flex flex-col items-center justify-between space-y-4">
                   <div className="w-full flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
                       <h4 className="text-sm font-black text-slate-900">{activeRadarCrew.namaKru}</h4>
@@ -472,7 +470,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                 </div>
 
                 {/* 8-Axis Diagnostics Table */}
-                <div className="lg:col-span-7 bg-white border border-slate-200 rounded-3xl p-5 shadow-xs space-y-3">
+                <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 space-y-3">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                     <span className="text-xs font-black text-slate-900 uppercase tracking-wider">
                       Tabel Rincian 8-Axis & Analisis Kesenjangan (Gap)
@@ -552,7 +550,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="p-8 text-center text-slate-400 bg-white rounded-3xl border border-slate-200">
+              <div className="p-8 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">
                 Pilih atau cari kru untuk menampilkan visualisasi Radar 360°.
               </div>
             )}
@@ -667,7 +665,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
 
       {/* Cohort Normal Distribution (Gauss Bell Curve Data Science Widget) */}
       {(matrixMode === 'gauss' || matrixMode === 'ksa') && cohortStats && (
-        <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-3">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
               <BarChart3 size={16} className="text-[#96171B]" />
@@ -750,7 +748,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
       )}
 
       {/* Main Table: KSA vs 4-Dimensi */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse">
             <thead className="bg-slate-50 text-slate-600 font-black text-[10px] uppercase tracking-wider border-b border-slate-200">
@@ -985,7 +983,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setRaporKruTarget(item.namaKru)}
-                            className="px-2 py-1 bg-stone-100 hover:bg-stone-200 text-stone-800 text-[10.5px] font-bold rounded-lg flex items-center gap-1 transition-all cursor-pointer border border-stone-200"
+                            className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10.5px] font-bold rounded-lg flex items-center gap-1 transition-all cursor-pointer border border-slate-200"
                             title="Buka Rapor Resmi Kru"
                           >
                             <FileText size={12} className="text-[#8B1418]" />
@@ -1186,7 +1184,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
               <button
                 type="button"
                 onClick={() => downloadCertificatePDF(selectedCrewDrawer)}
-                className="w-full py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all border border-stone-200"
+                className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all border border-slate-200"
               >
                 <Download size={14} />
                 <span>Unduh Berita Acara & Sertifikat Resmi (PDF)</span>
@@ -1227,7 +1225,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
       {/* Official Crew Report Modal Container */}
       {raporKruTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-xs overflow-y-auto animate-in fade-in">
-          <div className="bg-[#FBF9F5] rounded-3xl border border-stone-200 shadow-2xl max-w-5xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6">
+          <div className="bg-slate-50 rounded-2xl border border-slate-200 shadow-2xl max-w-5xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6">
             <OfficialRaporKruView
               selectedCrewName={raporKruTarget}
               selectedOutletCode={selectedOutletCode}
@@ -1242,7 +1240,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
       {/* ========================================================================= */}
       {isChecklistModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs overflow-y-auto animate-in fade-in">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-2xl bg-[#96171B] text-white">

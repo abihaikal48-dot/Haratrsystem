@@ -23,6 +23,7 @@ import { PenilaianSikapHaraView } from './PenilaianSikapHaraView';
 import { KompetensiView } from './KompetensiView';
 import { ModernOptionSelector } from './ModernOptionSelector';
 import { PageHeaderBanner } from './PageHeaderBanner';
+import { AnimatedTabPanel } from './ui/MotionPrimitives';
 import { ConfirmModal } from './ui/ConfirmModal';
 import { CrewExamResultsViewer } from './trainer/CrewExamResultsViewer';
 import { OFFICIAL_HARA_SOP_DATABASE } from '../lib/sopData';
@@ -431,10 +432,10 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
 
       {/* 1. UNIFIED MINIMALIST PAGE HEADER & SUB-TABS */}
       <PageHeaderBanner
-        category={customCategory || "PELATIHAN & EVALUASI OBJEKTIF"}
-        title={customTitle || "Pusat Standardisasi, Evaluasi 360° & Data Science"}
-        description={customDescription || "Standardisasi mutu baku QSR dengan pengujian objektif 4 pilar: 20% Teori · 40% Praktik SOS Stopwatch · 15% Lisan HACCP · 25% Sikap Budaya H.A.R.A."}
-        icon={<Award size={22} />}
+        category={customCategory || 'Evaluasi & Kompetensi'}
+        title={customTitle || 'Evaluasi & Ujian Kompetensi Kru'}
+        description={customDescription || 'Kelola hasil ujian kru, bank soal, dan referensi SOP standar operasional HARA Chicken.'}
+        icon={<Award size={20} />}
         tabs={visibleTabs.map((t) => ({
           id: t.id,
           label: t.label,
@@ -530,6 +531,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
       </div>
 
       {/* 3. ACTIVE SUB-TAB CONTENT */}
+      <AnimatedTabPanel panelKey={activeTab} className="space-y-4">
       {/* ========================================================================= */}
       {/* 0. HASIL UJIAN MANDIRI KRU & KONTROL PAKET UJIAN */}
       {/* ========================================================================= */}
@@ -543,7 +545,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
       {activeTab === 'bank-sop' && (
         <div className="space-y-4">
           {/* Top Filter & Action Bar */}
-          <div className="card-enterprise !p-4 bg-white border border-[#E5E0D8] space-y-3">
+          <div className="card-enterprise !p-4 bg-white border border-slate-200 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 flex-1 max-w-lg">
                 <div className="relative flex-1">
@@ -680,7 +682,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
               .map((sop) => (
                 <div
                   key={sop.id}
-                  className="card-enterprise !p-4 bg-white border border-[#E5E0D8] hover:border-red-300 hover:shadow-md transition-all space-y-3 flex flex-col justify-between"
+                  className="card-enterprise !p-4 bg-white border border-slate-200 hover:border-red-300 hover:shadow-md transition-all space-y-3 flex flex-col justify-between"
                 >
                   <div className="space-y-2.5">
                     {/* Header Pill */}
@@ -791,7 +793,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
       {/* ========================================================================= */}
       {activeTab === 'bank-soal' && (
         <div className="space-y-4">
-          <div className="card-enterprise !p-4 bg-white border border-[#E5E0D8] space-y-3">
+          <div className="card-enterprise !p-4 bg-white border border-slate-200 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 flex-1 max-w-lg">
                 <div className="relative flex-1">
@@ -838,7 +840,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
               .map((soal, idx) => (
                 <div
                   key={soal.id}
-                  className="card-enterprise !p-4 bg-white border border-[#E5E0D8] hover:border-slate-300 transition-all space-y-3"
+                  className="card-enterprise !p-4 bg-white border border-slate-200 hover:border-slate-300 transition-all space-y-3"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
                     <div className="flex flex-wrap items-center gap-2">
@@ -991,6 +993,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
           }}
         />
       )}
+      </AnimatedTabPanel>
 
       {/* ========================================================================= */}
       {/* MODAL 1: INTERACTIVE SOP DOCUMENT READER */}
@@ -1323,7 +1326,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
                         className={`w-8 h-8 rounded-xl text-xs font-black shrink-0 transition-all flex items-center justify-center cursor-pointer border ${
                           isCorrect
                             ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs ring-2 ring-emerald-200'
-                            : 'bg-[#FAF8F5] text-slate-700 border-slate-300 hover:bg-white hover:border-slate-400'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white hover:border-slate-300'
                         }`}
                         title="Klik untuk jadikan kunci jawaban"
                       >

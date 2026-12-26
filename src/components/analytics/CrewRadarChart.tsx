@@ -82,7 +82,7 @@ export const CrewRadarChart: React.FC<CrewRadarChartProps> = ({
             <g key={lvl}>
               <polygon
                 points={levelPoints}
-                fill={lvl === 100 ? '#FAF8F5' : 'transparent'}
+                fill={lvl === 100 ? '#F8FAFC' : 'transparent'}
                 stroke="#E2DDD4"
                 strokeWidth={lvl === 100 ? '1.5' : '1'}
                 strokeDasharray={lvl < 100 ? '2,2' : undefined}
@@ -189,7 +189,7 @@ export const CrewRadarChart: React.FC<CrewRadarChartProps> = ({
 
       {/* Ringkasan Skor di Bawah Radar */}
       <div className="mt-3 flex items-center gap-2 text-xs">
-        <span className="font-semibold text-stone-500">Skor Komposit Objektif:</span>
+        <span className="font-semibold text-slate-500">Skor Komposit Objektif:</span>
         <span className="font-mono font-black text-sm text-[#8B1418]">
           {data.skor_komposit} / 100
         </span>

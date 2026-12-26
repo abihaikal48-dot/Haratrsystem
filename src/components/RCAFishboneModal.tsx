@@ -86,7 +86,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white w-full max-w-4xl rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="bg-white w-full max-w-4xl rounded-2xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
         
         {/* Header */}
         <div className="px-5 py-4 bg-gradient-to-r from-amber-600 via-orange-600 to-[#96171B] text-white flex items-center justify-between">
@@ -123,7 +123,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
           <div className="p-4 bg-amber-50 rounded-2xl border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
               <span className="text-[10.5px] font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1.5">
-                <span className="inline-block w-2 h-2 rounded-full bg-amber-600 animate-ping" />
+                <span className="inline-block w-2 h-2 rounded-full bg-amber-600" />
                 Problem Statement (Kepala Ikan):
               </span>
               <h4 className="text-sm font-black text-slate-900 leading-snug">

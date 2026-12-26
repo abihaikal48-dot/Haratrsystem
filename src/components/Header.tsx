@@ -44,7 +44,6 @@ export const Header: React.FC<HeaderProps> = ({
 
   const canSwitchOutlet = getRolePermission(currentUser?.role).canSwitchGlobalOutlet;
 
-  // Close dropdowns on outside click or Escape
   useEffect(() => {
     if (openMenu === 'none') return;
     const handlePointerDown = (e: MouseEvent) => {
@@ -181,55 +180,56 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 md:top-3 z-30 max-w-7xl w-full md:w-[calc(100%-2rem)] mx-auto md:my-3 px-3 sm:px-4 h-14 md:h-auto md:py-2 bg-white/95 backdrop-blur-md md:rounded-2xl border-b md:border border-slate-200/90 shadow-[0_4px_20px_-12px_rgba(15,23,42,0.10)] flex items-center justify-between gap-2 select-none"
+      className="sticky top-0 z-30 w-full h-14 px-4 sm:px-6 lg:px-8 bg-white border-b border-slate-200 flex items-center justify-between gap-4 select-none"
     >
-      {/* Left: Mobile Trigger + Active Page Context + Searchable Outlet Selector */}
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+      {/* Left: Mobile Trigger + Breadcrumb + Outlet Scope Selector */}
+      <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
-          className="md:hidden min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer transition-colors shrink-0"
+          className="md:hidden min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer transition-colors shrink-0"
           onClick={onOpenMobileSidebar}
           aria-label="Buka Menu Navigasi"
         >
           <Menu size={19} />
         </button>
 
-        {/* Contextual Page Title (Desktop) */}
-        <div className="hidden lg:flex flex-col min-w-0 pr-3 border-r border-slate-200/80">
-          <span className="text-[10px] font-bold text-[#96171B] uppercase tracking-wider leading-none">
+        {/* Contextual Breadcrumb (Desktop) */}
+        <div className="hidden lg:flex items-center gap-2 text-xs min-w-0 pr-3 border-r border-slate-200">
+          <span className="text-slate-400 font-medium whitespace-nowrap">
             {activePageMeta.group}
           </span>
-          <span className="text-xs font-bold font-['Outfit'] text-slate-900 truncate max-w-[200px] mt-0.5">
+          <span className="text-slate-300" aria-hidden="true">/</span>
+          <span className="font-semibold text-slate-900 truncate max-w-[200px]">
             {activePageMeta.title}
           </span>
         </div>
 
-        {/* Outlet Scope Selector (Locked Badge for Single-Outlet Roles) */}
+        {/* Outlet Scope Picker */}
         <div className="relative min-w-0">
           {canSwitchOutlet ? (
             <button
               type="button"
               onClick={() => toggleMenu('outlet')}
-              className={`min-h-[38px] md:min-h-[36px] flex items-center gap-1.5 sm:gap-2 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border ${
+              className={`min-h-[36px] flex items-center gap-2 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap border ${
                 openMenu === 'outlet'
-                  ? 'bg-red-50/70 border-red-200 text-[#96171B]'
+                  ? 'bg-red-50 border-red-200 text-[#96171B]'
                   : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800'
               }`}
               title="Pilih Cakupan Outlet"
             >
               <Building2 size={14} className="text-[#96171B] shrink-0" />
-              <span className="max-w-[125px] sm:max-w-[200px] truncate">{selectedOutletName}</span>
+              <span className="max-w-[140px] sm:max-w-[210px] truncate">{selectedOutletName}</span>
               <ChevronDown
                 size={13}
-                className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+                className={`text-slate-400 shrink-0 transition-transform duration-150 ${
                   openMenu === 'outlet' ? 'rotate-180 text-[#96171B]' : ''
                 }`}
               />
             </button>
           ) : (
             <div
-              className="min-h-[38px] md:min-h-[36px] flex items-center gap-1.5 sm:gap-2 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs font-semibold whitespace-nowrap border bg-slate-50 border-slate-200 text-slate-800"
-              title="Cakupan Outlet Terkunci Sesuai Peran Akun"
+              className="min-h-[36px] flex items-center gap-2 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold whitespace-nowrap border bg-slate-50 border-slate-200 text-slate-800"
+              title="Cakupan Outlet Sesuai Akun"
             >
               <Building2 size={14} className="text-[#96171B] shrink-0" />
               <span className="max-w-[140px] sm:max-w-[220px] truncate">{selectedOutletName}</span>
@@ -239,28 +239,27 @@ export const Header: React.FC<HeaderProps> = ({
           <AnimatePresence>
             {canSwitchOutlet && openMenu === 'outlet' && (
               <motion.div
-                initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 2 }}
                 transition={{ duration: 0.14 }}
-                className="absolute left-0 mt-2 w-72 sm:w-80 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 p-2 space-y-1.5"
+                className="absolute left-0 mt-1.5 w-72 sm:w-80 bg-white border border-slate-200 rounded-xl shadow-lg z-50 p-2 space-y-1.5"
               >
                 <div className="flex items-center justify-between px-2 pt-1">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    Cakupan Outlet ({outlets.length} Cabang)
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    Pilih Outlet ({outlets.length} cabang)
                   </span>
                   {outletSearch && (
                     <button
                       type="button"
                       onClick={() => setOutletSearch('')}
-                      className="text-[10px] font-semibold text-slate-400 hover:text-slate-700 cursor-pointer"
+                      className="text-[11px] font-medium text-slate-400 hover:text-slate-700 cursor-pointer"
                     >
                       Reset
                     </button>
                   )}
                 </div>
 
-                {/* Live Search for 100+ Outlets */}
                 <div className="relative px-1">
                   <Search size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
@@ -268,7 +267,7 @@ export const Header: React.FC<HeaderProps> = ({
                     value={outletSearch}
                     onChange={(e) => setOutletSearch(e.target.value)}
                     placeholder="Cari nama atau kode outlet..."
-                    className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#96171B] outline-none"
+                    className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-base sm:text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#96171B] outline-none"
                   />
                   {outletSearch && (
                     <button
@@ -287,13 +286,13 @@ export const Header: React.FC<HeaderProps> = ({
                     onSelectOutletCode('ALL');
                     setOpenMenu('none');
                   }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs cursor-pointer transition-colors ${
                     selectedOutletCode === 'ALL'
-                      ? 'bg-red-50 text-[#96171B] font-bold border border-red-200/70'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      ? 'bg-red-50 text-[#96171B] font-semibold'
+                      : 'text-slate-700 hover:bg-slate-50 font-medium'
                   }`}
                 >
-                  <span>Semua Outlet (Nasional · {outlets.length})</span>
+                  <span>Semua Outlet ({outlets.length})</span>
                   {selectedOutletCode === 'ALL' && <Check size={14} className="text-[#96171B]" />}
                 </button>
 
@@ -313,15 +312,15 @@ export const Header: React.FC<HeaderProps> = ({
                           onSelectOutletCode(o.kode_outlet);
                           setOpenMenu('none');
                         }}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-left cursor-pointer transition-colors ${
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs text-left cursor-pointer transition-colors ${
                           selectedOutletCode === o.kode_outlet
-                            ? 'bg-red-50 text-[#96171B] font-bold border border-red-200/70'
+                            ? 'bg-red-50 text-[#96171B] font-semibold'
                             : 'text-slate-700 hover:bg-slate-50'
                         }`}
                       >
                         <div className="truncate pr-2">
                           <div className="font-semibold text-xs text-slate-900 truncate">{o.nama_outlet}</div>
-                          <div className="text-[10px] text-slate-400 truncate">
+                          <div className="text-[11px] text-slate-400 truncate">
                             {o.kepala_outlet ? `${o.kode_outlet} · ${o.kepala_outlet}` : o.kode_outlet}
                           </div>
                         </div>
@@ -338,51 +337,49 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Right: Quick Search, Presence, Cloud Sync, Notifications, User Profile */}
+      {/* Right: Quick Search, Sync, Notifications, Account */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {/* Quick Search Trigger (Ctrl+K) */}
         <button
           type="button"
           onClick={onOpenCommandPalette}
-          className="min-h-[38px] min-w-[38px] md:min-h-[36px] md:min-w-0 flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs text-slate-600 font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="min-h-[36px] min-w-[36px] flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs text-slate-600 font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
           title="Pencarian Cepat (Ctrl+K)"
         >
           <Search size={14} className="text-slate-400 shrink-0" />
-          <span className="hidden md:inline text-xs">Cari...</span>
-          <kbd className="hidden lg:inline bg-white px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 text-slate-400 font-mono">
+          <span className="hidden md:inline text-xs">Cari menu...</span>
+          <kbd className="hidden lg:inline bg-white px-1.5 py-0.5 rounded text-[10px] font-semibold border border-slate-200 text-slate-400 font-mono">
             ⌘K
           </kbd>
         </button>
 
-        {/* Manual Cloud Sync Trigger */}
         <button
           type="button"
           onClick={handleManualSync}
           disabled={isManualSyncing}
-          className="min-h-[38px] min-w-[38px] md:min-h-[36px] md:min-w-0 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
-          title="Sinkronkan data terbaru dengan server"
+          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
+          title="Sinkronkan data terbaru"
         >
           <RefreshCw
             size={13}
             className={`text-slate-500 shrink-0 ${isManualSyncing ? 'animate-spin text-[#96171B]' : ''}`}
           />
-          <span className="hidden sm:inline font-semibold text-slate-700">
-            {isManualSyncing ? 'Sinkron...' : 'Sinkron'}
+          <span className="hidden sm:inline font-medium text-slate-700">
+            {isManualSyncing ? 'Menyinkronkan...' : 'Sinkron'}
           </span>
         </button>
 
-        {/* Notification Bell */}
+        {/* Notifications */}
         <div className="relative">
           <button
             type="button"
             onClick={() => toggleMenu('notif')}
-            className={`min-h-[38px] min-w-[38px] md:min-h-[36px] md:min-w-[36px] flex items-center justify-center rounded-xl relative transition-colors cursor-pointer border ${
+            className={`min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg relative transition-colors cursor-pointer border ${
               openMenu === 'notif'
                 ? 'bg-red-50 border-red-200 text-[#96171B]'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border-transparent hover:border-slate-200'
             }`}
-            title="Notifikasi Sistem"
-            aria-label="Notifikasi Sistem"
+            title="Notifikasi"
+            aria-label="Notifikasi"
           >
             <Bell size={16} />
             {unreadCount > 0 && (
@@ -393,18 +390,18 @@ export const Header: React.FC<HeaderProps> = ({
           <AnimatePresence>
             {openMenu === 'notif' && (
               <motion.div
-                initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 2 }}
                 transition={{ duration: 0.14 }}
-                className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] bg-white border border-slate-200 rounded-2xl shadow-xl p-3.5 z-50"
+                className="absolute right-0 mt-1.5 w-80 max-w-[calc(100vw-1.5rem)] bg-white border border-slate-200 rounded-xl shadow-lg p-3.5 z-50"
               >
                 <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-xs text-slate-900">Notifikasi</span>
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="font-semibold text-slate-900">Notifikasi</span>
                     {unreadCount > 0 && (
-                      <span className="text-[10px] text-[#96171B] font-bold bg-red-50 px-2 py-0.5 rounded-lg border border-red-200/70 tabular-nums">
-                        {unreadCount} baru
+                      <span className="text-[11px] text-[#96171B] font-mono font-semibold tabular-nums">
+                        · {unreadCount} baru
                       </span>
                     )}
                   </div>
@@ -412,7 +409,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <button
                       type="button"
                       onClick={() => setReadNotifIds(new Set(notifications.map((n) => n.id)))}
-                      className="text-[11px] font-semibold text-slate-500 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
+                      className="text-[11px] font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
                     >
                       <CheckCheck size={12} />
                       <span>Tandai dibaca</span>
@@ -420,14 +417,14 @@ export const Header: React.FC<HeaderProps> = ({
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5 pt-2.5 pb-1.5 text-[11px] font-medium">
+                <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg mt-2.5 text-[11px] font-medium">
                   <button
                     type="button"
                     onClick={() => setNotifFilter('ALL')}
-                    className={`px-3 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`flex-1 py-1 rounded-md transition-colors cursor-pointer ${
                       notifFilter === 'ALL'
-                        ? 'bg-slate-900 text-white font-semibold'
-                        : 'text-slate-600 hover:bg-slate-100'
+                        ? 'bg-white text-slate-900 font-semibold shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     Semua ({notifications.length})
@@ -435,17 +432,17 @@ export const Header: React.FC<HeaderProps> = ({
                   <button
                     type="button"
                     onClick={() => setNotifFilter('UNREAD')}
-                    className={`px-3 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`flex-1 py-1 rounded-md transition-colors cursor-pointer ${
                       notifFilter === 'UNREAD'
-                        ? 'bg-[#96171B] text-white font-semibold'
-                        : 'text-slate-600 hover:bg-slate-100'
+                        ? 'bg-white text-[#96171B] font-semibold shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     Belum Dibaca ({unreadCount})
                   </button>
                 </div>
 
-                <div className="space-y-1.5 max-h-72 overflow-y-auto mt-1 pr-1">
+                <div className="space-y-1.5 max-h-72 overflow-y-auto mt-2.5 pr-1">
                   {filteredNotifs.length === 0 ? (
                     <div className="py-6 text-center text-xs text-slate-400">
                       Tidak ada notifikasi saat ini.
@@ -454,9 +451,9 @@ export const Header: React.FC<HeaderProps> = ({
                     filteredNotifs.map((n) => (
                       <div
                         key={n.id}
-                        className={`p-2.5 rounded-xl border text-left transition-colors ${
+                        className={`p-2.5 rounded-lg border text-left transition-colors ${
                           n.unread
-                            ? 'bg-red-50/50 border-red-100'
+                            ? 'bg-red-50/40 border-red-100'
                             : 'bg-white border-slate-100 hover:bg-slate-50'
                         }`}
                       >
@@ -478,32 +475,29 @@ export const Header: React.FC<HeaderProps> = ({
           </AnimatePresence>
         </div>
 
-        {/* User Account Dropdown (No Session Lock) */}
+        {/* User Account Menu */}
         <div className="relative">
           <button
             type="button"
             onClick={() => toggleMenu('user')}
-            className={`min-h-[38px] min-w-[38px] md:min-h-[36px] flex items-center justify-center gap-2 px-1.5 sm:pl-1.5 sm:pr-2.5 rounded-xl border transition-colors cursor-pointer ${
+            className={`min-h-[36px] flex items-center justify-center gap-2 px-1.5 sm:pl-1.5 sm:pr-2.5 rounded-lg border transition-colors cursor-pointer ${
               openMenu === 'user'
-                ? 'bg-red-50/60 border-red-200'
-                : 'hover:bg-slate-100 border-slate-200 bg-slate-50'
+                ? 'bg-red-50 border-red-200'
+                : 'hover:bg-slate-100 border-slate-200 bg-white'
             }`}
             aria-label="Menu Akun Pengguna"
           >
-            <div className="w-7 h-7 rounded-lg bg-[#0F172A] text-white flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="w-6 h-6 rounded-md bg-slate-900 text-white flex items-center justify-center font-semibold text-[11px] shrink-0">
               {currentUser.nama.charAt(0).toUpperCase()}
             </div>
-            <div className="hidden sm:block text-left leading-none">
+            <div className="hidden sm:block text-left leading-tight">
               <div className="text-xs font-semibold text-slate-900 truncate max-w-[110px]">
                 {currentUser.nama}
-              </div>
-              <div className="text-[10.5px] text-slate-500 font-medium mt-0.5">
-                {currentUser.role}
               </div>
             </div>
             <ChevronDown
               size={12}
-              className={`text-slate-400 hidden sm:block transition-transform duration-200 ${
+              className={`text-slate-400 hidden sm:block transition-transform duration-150 ${
                 openMenu === 'user' ? 'rotate-180 text-[#96171B]' : ''
               }`}
             />
@@ -512,21 +506,21 @@ export const Header: React.FC<HeaderProps> = ({
           <AnimatePresence>
             {openMenu === 'user' && (
               <motion.div
-                initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 2 }}
                 transition={{ duration: 0.14 }}
-                className="absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl p-1.5 z-50"
+                className="absolute right-0 mt-1.5 w-56 bg-white border border-slate-200 rounded-xl shadow-lg p-1.5 z-50"
               >
-                <div className="px-3.5 py-2.5 border-b border-slate-100">
-                  <div className="text-xs font-bold text-slate-900 truncate font-['Outfit']">{currentUser.nama}</div>
+                <div className="px-3 py-2.5 border-b border-slate-100 space-y-0.5">
+                  <div className="text-xs font-semibold text-slate-900 truncate">{currentUser.nama}</div>
                   <div className="text-[11px] text-slate-500 truncate">{currentUser.email}</div>
-                  <div className="mt-1.5 inline-flex items-center text-[10px] font-semibold text-[#96171B] bg-red-50 px-2 py-0.5 rounded-md border border-red-200/60">
-                    Peran: {currentUser.role}
+                  <div className="text-[11px] font-medium text-[#96171B] pt-0.5">
+                    {currentUser.role}
                   </div>
                 </div>
 
-                <div className="py-1.5">
+                <div className="py-1">
                   {onLogout && (
                     <button
                       type="button"
@@ -534,7 +528,7 @@ export const Header: React.FC<HeaderProps> = ({
                         setOpenMenu('none');
                         onLogout();
                       }}
-                      className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                     >
                       <LogOut size={13} />
                       <span>Keluar dari Akun</span>

@@ -165,18 +165,17 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="p-6 bg-gradient-to-r from-stone-900 via-zinc-900 to-stone-950 text-white rounded-3xl shadow-md border border-stone-800">
+      <div className="p-5 sm:p-6 bg-slate-900 text-white rounded-xl border border-slate-800">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold uppercase tracking-wider">
-              <Mic size={12} />
-              <span>PILAR 3: PENILAIAN LISAN & HACCP REASONING (BOBOT 20%)</span>
+          <div className="space-y-1.5">
+            <div className="text-xs font-semibold text-emerald-300">
+              Pilar 3 · Penilaian Lisan &amp; Penalaran HACCP
             </div>
-            <h2 className="text-xl font-black tracking-tight">
-              Konsol Uji Pemahaman Poin Kritis & "Why Behind the SOP"
+            <h2 className="text-xl font-bold font-['Outfit'] tracking-tight">
+              Uji Pemahaman Poin Kritis &amp; Alasan di Balik SOP
             </h2>
-            <p className="text-xs text-slate-300 max-w-2xl">
-              Menilai apakah kru memahami alasan logis di balik setiap aturan standar operasional, bukan sekadar menghafal gerakan fisik mekanis.
+            <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
+              Menilai apakah kru memahami alasan logis di balik setiap aturan standar operasional, bukan sekadar menghafal gerakan fisik.
             </p>
           </div>
 
@@ -248,17 +247,17 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
 
       {/* 3-Dimensional Oral Checklist */}
       {currentSop && (
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-5">
+        <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <span className="text-[10.5px] font-bold text-[#96171B] uppercase tracking-wider">
-                LEMBAR UJI TANYA JAWAB LISAN KRITIS
+              <span className="text-xs font-semibold text-[#96171B]">
+                Lembar Uji Tanya Jawab Lisan Kritis
               </span>
-              <h3 className="text-base font-black text-slate-900 mt-0.5">
+              <h3 className="text-base font-bold font-['Outfit'] text-slate-900 mt-0.5">
                 {currentSop.kode_sop} — {currentSop.judul_sop}
               </h3>
               <p className="text-xs text-slate-500">
-                Tanyakan pertanyaan kepada kru dan centang 3 parameter: Hafal Prosedur, Paham Alasan (*Why*), dan Tindakan Korektif.
+                Tanyakan pertanyaan kepada kru dan centang 3 parameter: Hafal Prosedur, Paham Alasan (<em>Why</em>), dan Tindakan Korektif.
               </p>
             </div>
 
@@ -417,11 +416,11 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
       )}
 
       {/* Recent History */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
+      <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2">
             <Award size={16} className="text-[#96171B]" />
-            <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+            <h4 className="text-xs font-bold text-slate-800">
               Riwayat Evaluasi Lisan Terakhir
             </h4>
           </div>

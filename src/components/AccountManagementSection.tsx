@@ -26,11 +26,13 @@ import {
   deleteAccountFromCloud,
 } from '../lib/supabase';
 import { AppUser, Outlet, UserRole } from '../types';
+import { authFetch } from '../lib/authSession';
 import { HaraSelect } from './ui/HaraSelect';
 import { ConfirmModal } from './ui/ConfirmModal';
 
 interface ExtendedAppUser extends AppUser {
   username?: string;
+  assigned_outlet_ids?: string[];
 }
 
 interface AccountManagementSectionProps {
@@ -90,6 +92,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
     email: string;
     role: UserRole;
     kode_outlet: string;
+    assigned_outlet_ids: string[];
     status_aktif: 'Aktif' | 'Nonaktif';
     password: string;
     confirmPassword: string;
@@ -99,6 +102,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
     email: '',
     role: 'Trainer',
     kode_outlet: 'Kantor Lempongsari',
+    assigned_outlet_ids: [],
     status_aktif: 'Aktif',
     password: '',
     confirmPassword: '',
@@ -167,12 +171,18 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
       { value: 'HQ / All Outlet', label: 'HQ / Seluruh Outlet' },
     ];
     const seen = new Set(base.map((o) => o.value.toLowerCase()));
-    const dynamic = outlets
-      .filter((o) => o.nama_outlet && !seen.has(o.nama_outlet.toLowerCase()))
-      .map((o) => ({
-        value: o.nama_outlet,
-        label: `${o.nama_outlet}${o.kode_outlet ? ` (${o.kode_outlet})` : ''}`,
-      }));
+    const dynamic: { value: string; label: string }[] = [];
+    for (const o of outlets) {
+      const name = (o.nama_outlet || '').trim();
+      if (!name) continue;
+      const key = name.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      dynamic.push({
+        value: name,
+        label: `${name}${o.kode_outlet ? ` (${o.kode_outlet})` : ''}`,
+      });
+    }
     return [...base, ...dynamic];
   }, [outlets]);
 
@@ -201,6 +211,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
       email: '',
       role: 'Trainer',
       kode_outlet: 'Kantor Lempongsari',
+      assigned_outlet_ids: [],
       status_aktif: 'Aktif',
       password: '',
       confirmPassword: '',
@@ -212,12 +223,18 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
     setEditId(u.id);
     setFormError(null);
     setShowFormPassword(false);
+    const assigned = Array.isArray(u.assigned_outlet_ids)
+      ? u.assigned_outlet_ids
+      : Array.isArray(u.outlet_akses)
+      ? u.outlet_akses
+      : [];
     setForm({
       nama: u.nama || '',
       username: u.username || (u.email ? u.email.split('@')[0] : ''),
       email: u.email || '',
       role: u.role || 'Trainer',
       kode_outlet: u.kode_outlet || 'Kantor Lempongsari',
+      assigned_outlet_ids: assigned,
       status_aktif: u.status_aktif === 'Nonaktif' ? 'Nonaktif' : 'Aktif',
       password: '',
       confirmPassword: '',
@@ -239,6 +256,24 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
     }
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setFormError('Masukkan alamat email yang valid (contoh: nama@harachicken.com).');
+      return;
+    }
+    if (cleanUsername) {
+      if (/\s/.test(cleanUsername)) {
+        setFormError('Username tidak boleh mengandung spasi.');
+        return;
+      }
+      if (cleanUsername.includes('@')) {
+        setFormError('Username tidak boleh mengandung simbol "@". Gunakan huruf kecil, angka, ".", "_", atau "-".');
+        return;
+      }
+      if (!/^[a-z0-9][a-z0-9._-]{1,48}[a-z0-9]$/.test(cleanUsername) && !/^[a-z0-9]{2,3}$/.test(cleanUsername)) {
+        setFormError('Format username tidak valid (minimal 2 karakter: huruf kecil, angka, ".", "_", atau "-").');
+        return;
+      }
+    }
+    if (form.role === 'Area Supervisor' && form.assigned_outlet_ids.length === 0) {
+      setFormError('Pilih minimal 1 outlet binaan untuk peran Area Supervisor.');
       return;
     }
 
@@ -265,6 +300,8 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
 
     setIsSubmitting(true);
     try {
+      const assignedOutlets =
+        form.role === 'Area Supervisor' ? form.assigned_outlet_ids : [];
       const res = await saveAccountToCloud({
         id: editId || undefined,
         nama: cleanNama,
@@ -272,6 +309,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
         username: cleanUsername || undefined,
         role: form.role,
         kode_outlet: form.kode_outlet.trim() || 'Kantor Lempongsari',
+        assigned_outlet_ids: assignedOutlets,
         status_aktif: form.status_aktif,
         password: pwd || undefined,
       });
@@ -392,11 +430,27 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
     }
   };
 
-  const handleSwitchSession = (u: ExtendedAppUser) => {
+  const handleSwitchSession = async (u: ExtendedAppUser) => {
+    if (activeUser?.role !== 'Admin') {
+      notify('Hanya Administrator HQ yang dapat beralih sesi akun lain.', true);
+      return;
+    }
+    try {
+      await authFetch('/api/audit/event', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'IMPERSONATE',
+          target_user_id: u.id,
+          target_label: `${u.nama} (${u.role})`,
+          metadata: { target_email: u.email, target_role: u.role },
+        }),
+      });
+    } catch {}
     db.setCurrentUser(u);
-    db.addLog('UBAH', 'Manajemen Akun', `Beralih sesi aktif ke akun ${u.nama}.`);
+    db.addLog('UBAH', 'Manajemen Akun', `[AUDIT] Admin ${activeUser?.nama || 'HQ'} beralih sesi aktif ke ${u.nama} (${u.role}).`);
     if (onUserChanged) onUserChanged();
-    notify(`Beralih sesi aktif ke ${u.nama} (${u.role}).`);
+    notify(`Beralih sesi aktif ke ${u.nama} (${u.role}). Aktivitas dicatat di Audit Log.`);
   };
 
   const activeCount = users.filter((u) => u.status_aktif !== 'Nonaktif').length;
@@ -404,7 +458,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
   return (
     <div className="space-y-5">
       {/* Live Sync Info Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-[#1E293B] to-slate-900 text-white rounded-2xl p-4 sm:p-5 border border-slate-700/80 shadow-xs">
+      <div className="bg-slate-900 text-white rounded-xl p-4 sm:p-5 border border-slate-800">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#96171B] text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -413,14 +467,14 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-sm font-bold tracking-tight">
-                  Manajemen Akun Terhubung Langsung ke Supabase
+                  Manajemen Akun & RBAC Terenkripsi (7 Peran)
                 </h3>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                  {syncSource === 'local_cache' ? 'Cache Lokal' : 'Live Sync Aktif'}
+                  {syncSource === 'local_cache' ? 'Cache Lokal' : 'Audit Log Aktif'}
                 </span>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed max-w-2xl">
-                Tambah akun, ubah peran, atau reset kata sandi langsung dari sini. Perubahan di halaman ini — maupun pengeditan kolom <code className="text-amber-300 font-mono">password_hash</code> langsung di tabel <code className="text-amber-300 font-mono">app_users</code> Supabase — akan langsung berlaku untuk login web di semua perangkat tanpa perlu sinkronisasi manual.
+                Tambah akun, atur cakupan outlet binaan Area Supervisor, ubah peran, atau reset kata sandi hanya melalui panel resmi ini. Seluruh sandi dienkripsi otomatis (hashing salted di server) dan setiap aksi kritis tercatat di Audit Trail.
               </p>
             </div>
           </div>
@@ -605,7 +659,11 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
 
                   <div className="text-[11px] text-slate-500 flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">
                     <Building2 size={12} className="text-slate-400 shrink-0" />
-                    <span className="truncate">{u.kode_outlet || 'Kantor Lempongsari'}</span>
+                    <span className="truncate">
+                      {u.role === 'Area Supervisor' && Array.isArray(u.assigned_outlet_ids) && u.assigned_outlet_ids.length > 0
+                        ? `${u.assigned_outlet_ids.length} Outlet Binaan Area`
+                        : u.kode_outlet || 'Kantor Lempongsari'}
+                    </span>
                   </div>
                 </div>
 
@@ -622,12 +680,12 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                       <span>Reset Sandi</span>
                     </button>
 
-                    {allowSwitchSession && !isCurrent && isActive && (
+                    {allowSwitchSession && activeUser?.role === 'Admin' && !isCurrent && isActive && (
                       <button
                         type="button"
-                        onClick={() => handleSwitchSession(u)}
+                        onClick={() => void handleSwitchSession(u)}
                         className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1 cursor-pointer transition-colors"
-                        title="Beralih ke sesi akun ini"
+                        title="Beralih ke sesi akun ini (tercatat di Audit Log)"
                       >
                         <Key size={12} />
                         <span>Beralih</span>
@@ -669,7 +727,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
           onClick={() => !isSubmitting && setModalOpen(false)}
         >
           <div
-            className="bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4"
+            className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -775,6 +833,59 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                 </div>
               </div>
 
+              {form.role === 'Area Supervisor' && (
+                <div className="space-y-2 p-3 rounded-xl bg-blue-50/70 border border-blue-200/80">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="font-bold text-blue-950">
+                      Outlet Binaan Area ({form.assigned_outlet_ids.length} dipilih) *
+                    </label>
+                    {form.assigned_outlet_ids.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setForm({ ...form, assigned_outlet_ids: [] })}
+                        className="text-[10.5px] font-semibold text-blue-700 hover:underline cursor-pointer"
+                      >
+                        Kosongkan
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-[10.5px] text-blue-800/80 leading-relaxed">
+                    Area Supervisor hanya dapat melihat dan menilai data untuk outlet yang dicentang di bawah ini.
+                  </p>
+                  <div className="max-h-40 overflow-y-auto grid sm:grid-cols-2 gap-1.5 pr-1">
+                    {outlets
+                      .filter((o) => o.kode_outlet && o.status_aktif !== 'Nonaktif')
+                      .map((o) => {
+                        const code = o.kode_outlet;
+                        const checked = form.assigned_outlet_ids.includes(code);
+                        return (
+                          <label
+                            key={o.id || code}
+                            className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] cursor-pointer transition-colors ${
+                              checked
+                                ? 'bg-white border-blue-500 text-blue-950 font-semibold'
+                                : 'bg-white/60 border-slate-200 text-slate-600 hover:bg-white'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) => {
+                                const next = e.target.checked
+                                  ? [...form.assigned_outlet_ids, code]
+                                  : form.assigned_outlet_ids.filter((id) => id !== code);
+                                setForm({ ...form, assigned_outlet_ids: next });
+                              }}
+                              className="rounded border-slate-300 text-[#96171B] focus:ring-[#96171B]"
+                            />
+                            <span className="truncate">{o.nama_outlet || code}</span>
+                          </label>
+                        );
+                      })}
+                  </div>
+                </div>
+              )}
+
               {/* Password Field */}
               <div className="pt-2 border-t border-slate-100 space-y-3">
                 <div className="flex items-center justify-between">
@@ -841,7 +952,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
           onClick={() => !isResetting && setResetTarget(null)}
         >
           <div
-            className="bg-white rounded-2xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4"
+            className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">

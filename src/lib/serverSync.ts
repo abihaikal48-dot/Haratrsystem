@@ -6,13 +6,22 @@
 
 import { db } from './storage';
 import { getSupabaseConfig, saveSupabaseCredentials, pullAllFromSupabase, testSupabaseConnection } from './supabase';
+import { authFetch, getAuthToken } from './authSession';
+import { mergeRecords } from './syncMerge';
+import {
+  enqueueOfflineMutation,
+  flushOfflineQueueWithSender,
+  getOfflineQueueCount,
+} from './offlineQueue';
 
 let isSyncing = false;
+let isFlushingQueue = false;
 let lastSyncTimestamp: string | null = null;
 let hasAutoBootstrappedSession = false;
 let lastKnownRevision = 0;
 let lastKnownTableRevisions: Record<string, number> = {};
 let lastVisibilitySyncAt = 0;
+let lastServerSupabaseConnected = false;
 
 const BOOTSTRAP_TABLES = [
   'app_users',
@@ -63,64 +72,7 @@ export async function checkServerStatus(): Promise<ServerDbStatus> {
   };
 }
 
-/**
- * Helper merge rekaman berdasarkan id dengan menjaga keutuhan data terbaru
- */
-function mergeRecords<T extends { id?: string; created_at?: string; updated_at?: string; kode_outlet?: string }>(
-  localList: T[],
-  remoteList: T[],
-  tableName?: string
-): { merged: T[]; changed: boolean } {
-  if (!Array.isArray(localList)) localList = [];
-  if (!Array.isArray(remoteList)) remoteList = [];
-
-  const map = new Map<string, T>();
-  let changed = false;
-
-  const getKey = (item: any): string => {
-    if (tableName === 'outlets' && item.kode_outlet) {
-      return `outlet-${String(item.kode_outlet).trim().toUpperCase()}`;
-    }
-    return String(item.id || '');
-  };
-
-  // 1. Masukkan semua data lokal ke map
-  localList.forEach((item) => {
-    if (item && (item.id || (item as any).kode_outlet)) {
-      map.set(getKey(item), item);
-    }
-  });
-
-  const initialCount = map.size;
-
-  // 2. Gabungkan data remote (cloud/server)
-  remoteList.forEach((remoteItem) => {
-    if (!remoteItem || (!remoteItem.id && !(remoteItem as any).kode_outlet)) return;
-    const itemKey = getKey(remoteItem);
-    const existing = map.get(itemKey);
-
-    if (!existing) {
-      map.set(itemKey, remoteItem);
-      changed = true;
-    } else {
-      // Bandingkan timestamp jika ada
-      const remoteTime = (remoteItem as any).updated_at || (remoteItem as any).created_at || '';
-      const localTime = (existing as any).updated_at || (existing as any).created_at || '';
-      if (remoteTime && (!localTime || remoteTime >= localTime)) {
-        if (JSON.stringify(existing) !== JSON.stringify(remoteItem)) {
-          map.set(itemKey, { ...existing, ...remoteItem });
-          changed = true;
-        }
-      }
-    }
-  });
-
-  if (map.size !== initialCount) {
-    changed = true;
-  }
-
-  return { merged: Array.from(map.values()), changed };
-}
+// mergeRecords helper is imported from ./syncMerge for deterministic multi-device reconciliation & automated unit testing.
 
 /**
  * Tarik data master dan riwayat terbaru dari Server saat membuka aplikasi atau via polling
@@ -140,7 +92,7 @@ export async function initClientDataFromServer(options?: {
       params.set('tables', options.tables.join(','));
     }
 
-    const res = await fetch(`/api/db/init?${params.toString()}`, {
+    const res = await authFetch(`/api/db/init?${params.toString()}`, {
       cache: 'no-store',
       headers: { 'Cache-Control': 'no-cache' },
     });
@@ -152,12 +104,19 @@ export async function initClientDataFromServer(options?: {
       return false;
     }
 
-    const json = await res.json();
-    if (typeof json.revision === 'number') {
-      lastKnownRevision = json.revision;
+    if (options?.refresh) {
+      lastKnownRevision = 0;
     }
-    if (json.tableRevisions && typeof json.tableRevisions === 'object') {
-      lastKnownTableRevisions = { ...lastKnownTableRevisions, ...json.tableRevisions };
+
+    const json = await res.json();
+    lastServerSupabaseConnected = Boolean(json?.supabaseConnected);
+    if (json.authenticated !== false) {
+      if (typeof json.revision === 'number') {
+        lastKnownRevision = json.revision;
+      }
+      if (json.tableRevisions && typeof json.tableRevisions === 'object') {
+        lastKnownTableRevisions = { ...lastKnownTableRevisions, ...json.tableRevisions };
+      }
     }
     if (json.success && json.data) {
       const data = json.data;
@@ -321,13 +280,14 @@ export async function initClientDataFromServer(options?: {
         }
       }
 
-      // Jika server tidak terhubung ke Supabase, tarik langsung dari Supabase via browser client
-      if (!json.supabaseConnected) {
+      // Jika server tidak terhubung ke Supabase dan ini bukan delta pull parsial, fallback langsung via browser client
+      if (!json.supabaseConnected && !options?.tables) {
         await pullAllFromSupabase().catch(() => {});
       }
 
-      // 3. Auto-bootstrap sekali per sesi bila ada tabel master/operasional yang kosong di server tetapi ada di klien
-      if (!hasAutoBootstrappedSession) {
+      // 3. Auto-bootstrap sekali per sesi hanya bila pengguna terautentikasi sebagai Admin & ada tabel kosong di server
+      const currentUserRole = db.getCurrentUser()?.role;
+      if (!hasAutoBootstrappedSession && json.authenticated === true && currentUserRole === 'Admin') {
         hasAutoBootstrappedSession = true;
         const missingOnServer: Record<string, any[]> = {};
         for (const tKey of BOOTSTRAP_TABLES) {
@@ -362,8 +322,56 @@ export async function initClientDataFromServer(options?: {
 let clientPushQueue: Promise<any> = Promise.resolve();
 
 /**
+ * Kirim ulang seluruh antrean offline secara FIFO ke server backend.
+ */
+export async function flushPendingOfflineQueue(): Promise<{ sent: number; failed: number; remaining: number }> {
+  if (isFlushingQueue) {
+    return { sent: 0, failed: 0, remaining: getOfflineQueueCount() };
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return { sent: 0, failed: 0, remaining: getOfflineQueueCount() };
+  }
+  if (getOfflineQueueCount() === 0) {
+    return { sent: 0, failed: 0, remaining: 0 };
+  }
+
+  isFlushingQueue = true;
+  try {
+    const result = await flushOfflineQueueWithSender(async (item) => {
+      const res = await authFetch('/api/db/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          table: item.table,
+          records: item.records,
+          action: item.action,
+        }),
+      });
+      if (res.ok) {
+        lastSyncTimestamp = new Date().toISOString();
+        return { ok: true };
+      }
+      // Jangan retry permanen untuk error validasi/otorisasi (4xx selain 408/429)
+      const isPermanent = res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429;
+      return {
+        ok: false,
+        permanentFailure: isPermanent,
+        error: `HTTP ${res.status}`,
+      };
+    });
+    if (result.sent > 0) {
+      db.notify('*');
+    }
+    return result;
+  } finally {
+    isFlushingQueue = false;
+  }
+}
+
+/**
  * Kirim rekaman data yang baru disimpan / diubah ke server backend secara berurutan (FIFO)
- * agar klik simpan berturut-turut tidak saling balapan di jaringan maupun server.
+ * agar klik simpan berturut-turut tidak saling balapan. Bila koneksi terputus / 5xx,
+ * mutasi otomatis disimpan ke antrean offline untuk dikirim ulang saat online.
  */
 export async function pushToServer(
   table: string,
@@ -371,14 +379,20 @@ export async function pushToServer(
   action: 'UPSERT' | 'DELETE' | 'REPLACE' = 'UPSERT'
 ): Promise<boolean> {
   const run = async (): Promise<boolean> => {
-    try {
-      const payload = {
-        table,
-        records: Array.isArray(recordOrRecords) ? recordOrRecords : [recordOrRecords],
-        action,
-      };
+    const recordsArr = Array.isArray(recordOrRecords) ? recordOrRecords : [recordOrRecords];
+    const payload = {
+      table,
+      records: recordsArr,
+      action,
+    };
 
-      const res = await fetch('/api/db/sync', {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      enqueueOfflineMutation(table, recordsArr, action, 'Perangkat sedang offline');
+      return false;
+    }
+
+    try {
+      const res = await authFetch('/api/db/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -388,8 +402,14 @@ export async function pushToServer(
         lastSyncTimestamp = new Date().toISOString();
         return true;
       }
-    } catch (err) {
-      console.warn(`Gagal push ${table} ke server:`, err);
+
+      // Antrekan bila server sibuk/rate-limited/5xx; jangan antrekan 401/403/400
+      if (res.status >= 500 || res.status === 408 || res.status === 429) {
+        enqueueOfflineMutation(table, recordsArr, action, `HTTP ${res.status}`);
+      }
+    } catch (err: any) {
+      enqueueOfflineMutation(table, recordsArr, action, err?.message || 'Koneksi terputus');
+      console.warn(`Gagal push ${table} ke server (diantrekan offline):`, err);
     }
     return false;
   };
@@ -404,7 +424,7 @@ export async function pushToServer(
  */
 export async function saveCentralSupabaseConfig(url: string, anonKey: string): Promise<boolean> {
   try {
-    const res = await fetch('/api/db/config', {
+    const res = await authFetch('/api/db/config', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url, anonKey }),
@@ -417,7 +437,7 @@ export async function saveCentralSupabaseConfig(url: string, anonKey: string): P
 
 export async function disconnectCentralSupabaseConfig(): Promise<boolean> {
   try {
-    const res = await fetch('/api/db/config', {
+    const res = await authFetch('/api/db/config', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ disconnect: true }),
@@ -435,7 +455,10 @@ export async function disconnectCentralSupabaseConfig(): Promise<boolean> {
 export async function checkServerDeltaSync(): Promise<boolean> {
   if (isSyncing) return false;
   try {
-    const res = await fetch(`/api/db/version?_t=${Date.now()}`, { cache: 'no-store' });
+    if (getOfflineQueueCount() > 0) {
+      await flushPendingOfflineQueue().catch(() => {});
+    }
+    const res = await authFetch(`/api/db/version?_t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) return false;
     const info = await res.json();
     const nextRev = Number(info?.revision || 0);
@@ -463,8 +486,12 @@ export async function checkServerDeltaSync(): Promise<boolean> {
 export function startAutoSyncPolling(intervalMs: number = 60000): () => void {
   const safeInterval = Math.max(intervalMs, 30000);
 
-  // 1. Sinkronkan awal sekali saat aplikasi dibuka
-  initClientDataFromServer().catch(() => {});
+  // 1. Sinkronkan awal sekali saat aplikasi dibuka & kirim antrean offline bila ada
+  flushPendingOfflineQueue()
+    .catch(() => {})
+    .finally(() => {
+      initClientDataFromServer().catch(() => {});
+    });
 
   // 2. Cek delta ringan berkala (0 query Supabase bila tidak ada perubahan)
   const timer = setInterval(() => {
@@ -484,7 +511,11 @@ export function startAutoSyncPolling(intervalMs: number = 60000): () => void {
   const onVisibilityChange = () => {
     if (!document.hidden) triggerGuardedSync();
   };
-  const onOnline = () => triggerGuardedSync();
+  const onOnline = () => {
+    flushPendingOfflineQueue()
+      .catch(() => {})
+      .finally(() => triggerGuardedSync());
+  };
 
   window.addEventListener('focus', onFocus);
   window.addEventListener('online', onOnline);
@@ -507,22 +538,28 @@ export async function forceSyncAllNow(): Promise<{ connected: boolean; totalReco
   let connected = false;
   let totalRecords = 0;
 
+  // 1. Kirim seluruh antrean offline lebih dulu agar perubahan lokal tidak tertimpa
+  await flushPendingOfflineQueue().catch(() => {});
+
   try {
     await initClientDataFromServer({ refresh: true });
     const serverStatus = await checkServerStatus();
-    if (serverStatus.online && serverStatus.supabaseConfigured) {
+    if (serverStatus.online && serverStatus.supabaseConfigured && lastServerSupabaseConnected) {
       connected = true;
     }
   } catch {}
 
-  try {
-    const conn = await testSupabaseConnection();
-    if (conn.success) {
-      connected = true;
-      const pulled = await pullAllFromSupabase();
-      totalRecords = pulled.totalRecords;
-    }
-  } catch {}
+  // 2. Hemat egress: hanya tarik langsung dari Supabase di browser jika proxy server belum terhubung
+  if (!connected) {
+    try {
+      const conn = await testSupabaseConnection();
+      if (conn.success) {
+        connected = true;
+        const pulled = await pullAllFromSupabase();
+        totalRecords = pulled.totalRecords;
+      }
+    } catch {}
+  }
 
   db.notify('*');
   return { connected, totalRecords };
@@ -536,7 +573,7 @@ export async function proxyGoogleSheetSync(
   customWebhookUrl?: string
 ): Promise<{ success: boolean; message: string }> {
   try {
-    const res = await fetch('/api/sync/spreadsheet', {
+    const res = await authFetch('/api/sync/spreadsheet', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ payload, webhookUrl: customWebhookUrl }),
@@ -575,7 +612,7 @@ export async function bootstrapBackendFromLocal(
 ): Promise<{ success: boolean; seededTables: string[] }> {
   try {
     const tables = customTables || collectLocalManagedTables();
-    const res = await fetch('/api/db/bootstrap', {
+    const res = await authFetch('/api/db/bootstrap', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tables, force }),
@@ -603,7 +640,7 @@ export async function runAutoProvisionBackend(
 }> {
   try {
     const tables = customTables || collectLocalManagedTables();
-    const res = await fetch('/api/db/auto-provision', {
+    const res = await authFetch('/api/db/auto-provision', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tables }),
@@ -641,7 +678,7 @@ export async function triggerAutoWebhookBulkSync(
 ): Promise<{ success: boolean; syncedCount?: number; message: string }> {
   try {
     const tables = customTables || collectLocalManagedTables();
-    const res = await fetch('/api/webhook/auto-sync', {
+    const res = await authFetch('/api/webhook/auto-sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tables, webhookUrl }),

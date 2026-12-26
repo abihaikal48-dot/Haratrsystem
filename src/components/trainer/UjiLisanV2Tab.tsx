@@ -488,10 +488,16 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
               </div>
               <div
                 className={`text-sm font-bold ${
-                  metrics.keputusan === 'LULUS' ? 'text-emerald-700' : 'text-rose-700'
+                  metrics.filledCount === 0
+                    ? 'text-slate-500'
+                    : metrics.keputusan === 'LULUS'
+                    ? 'text-emerald-700'
+                    : 'text-rose-700'
                 }`}
               >
-                {metrics.keputusan === 'LULUS'
+                {metrics.filledCount === 0
+                  ? 'Belum Dinilai · Isi Skor Topik'
+                  : metrics.keputusan === 'LULUS'
                   ? 'LULUS · Memenuhi Standar SOP'
                   : 'REMEDIAL · Perlu Uji Ulang'}
               </div>
@@ -539,7 +545,7 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
               Lembar Uji Lisan Kru Training · Revisi v2
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Uji Sampling 15 / 38 Topik · 5 Wajib Kritis [K] + 10 Topik Paket (2 per Kategori A–E) · Ambang Lulus ≥ 57/75 (75%)
+              Uji Sampling 15 / 38 Topik · 5 Wajib Kritis [K] + 10 Topik Paket (2 per Kategori A–E) · Ambang Lulus ≥ 57/75 (76%)
             </p>
           </div>
           <button

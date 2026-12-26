@@ -3,12 +3,13 @@ import {
   LayoutDashboard, BookOpen, FileCheck, Brain,
   Shield, Settings, Users, HelpCircle, ChevronLeft, ChevronRight,
   GraduationCap, Target, UtensilsCrossed, BarChart3,
-  Flame, Building2, Award, X
+  Flame, Building2, Award, X, Download
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AppUser } from '../types';
 import { HaraLogo } from './HaraLogo';
-import { ROLE_PERMISSIONS, getRolePermission } from '../lib/rbac';
+import { ROLE_PERMISSIONS, getRolePermission, resolveCanonicalNavTab } from '../lib/rbac';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 
 export { ROLE_PERMISSIONS };
 
@@ -48,21 +49,21 @@ export type NavTab =
   | 'laporan-diagnostik';
 
 export const TAB_DISPLAY_TITLES: Partial<Record<NavTab, { title: string; group: string }>> = {
-  dashboard: { title: 'Dashboard Utama', group: 'Analitik & Ringkasan' },
-  'kurikulum-onboarding': { title: 'Praktik & Batch Onboarding', group: 'Onboarding (TC)' },
-  'monitoring-training': { title: 'Monitoring OJT Cabang', group: 'Training & OJT' },
-  'efektivitas-training': { title: 'Efektivitas Training & Instrumen v2', group: 'Efektivitas & Evaluasi' },
-  'ojt-30hari': { title: 'Program OJT 30 Hari', group: 'Training & OJT' },
-  'budaya-hara': { title: 'Nilai & Budaya Hara', group: 'Budaya Kerja' },
-  'stasiun-kerja': { title: 'Stasiun Kerja Kitchen & Service', group: 'Operasional' },
-  'bank-sop-soal': { title: 'Standar SOP & Bank Soal', group: 'Standar SOP' },
-  'evaluasi-kompetensi': { title: 'Evaluasi & Ujian Kompetensi', group: 'Evaluasi' },
-  'tna-rencana': { title: 'TNA & Rencana Training', group: 'Pengembangan' },
-  'laporan-resmi': { title: 'Rapor Kru & Cetak Laporan', group: 'Laporan' },
-  master: { title: 'Master Outlet & Kru Cabang', group: 'Master Data' },
-  users: { title: 'Manajemen Akun Pengguna', group: 'Administrasi' },
-  settings: { title: 'Pengaturan Sistem', group: 'Administrasi' },
-  bantuan: { title: 'Pusat Bantuan & Panduan', group: 'Bantuan' },
+  dashboard: { title: 'Dashboard Operasional', group: 'Ringkasan' },
+  'kurikulum-onboarding': { title: 'Praktik & Batch Onboarding', group: 'Onboarding & OJT' },
+  'monitoring-training': { title: 'Monitoring OJT Cabang', group: 'Onboarding & OJT' },
+  'efektivitas-training': { title: 'Efektivitas Training', group: 'Onboarding & OJT' },
+  'ojt-30hari': { title: 'Program OJT 30 Hari', group: 'Onboarding & OJT' },
+  'budaya-hara': { title: 'Nilai & Budaya Kerja', group: 'Standar Kerja' },
+  'stasiun-kerja': { title: 'Panduan Stasiun Kerja', group: 'Standar Kerja' },
+  'bank-sop-soal': { title: 'Standar SOP & Bank Soal', group: 'Evaluasi & SOP' },
+  'evaluasi-kompetensi': { title: 'Evaluasi & Ujian Kru', group: 'Evaluasi & SOP' },
+  'tna-rencana': { title: 'Kebutuhan & Jadwal Training', group: 'Evaluasi & SOP' },
+  'laporan-resmi': { title: 'Rapor Kru & Cetak Dokumen', group: 'Laporan' },
+  master: { title: 'Data Outlet & Kru', group: 'Data & Sistem' },
+  users: { title: 'Manajemen Pengguna', group: 'Data & Sistem' },
+  settings: { title: 'Pengaturan Sistem', group: 'Data & Sistem' },
+  bantuan: { title: 'Panduan Penggunaan', group: 'Bantuan' },
 };
 
 interface SidebarProps {
@@ -89,42 +90,42 @@ interface NavGroup {
 
 const GROUPS: NavGroup[] = [
   {
-    label: 'Operasional Utama',
+    label: 'Ringkasan',
     items: [
-      { id: 'dashboard', label: 'Dashboard Utama', icon: LayoutDashboard },
+      { id: 'dashboard', label: 'Dashboard Operasional', icon: LayoutDashboard },
     ],
   },
   {
-    label: 'Program Onboarding & OJT',
+    label: 'Onboarding & OJT',
     items: [
       { id: 'kurikulum-onboarding', label: 'Praktik & Batch Onboarding', icon: GraduationCap },
       { id: 'monitoring-training', label: 'Monitoring OJT Cabang', icon: Users },
-      { id: 'efektivitas-training', label: 'Efektivitas Training v2', icon: BarChart3 },
-      { id: 'budaya-hara', label: 'Nilai & Budaya Hara', icon: Flame },
-      { id: 'stasiun-kerja', label: 'Stasiun Kerja Kitchen & Service', icon: UtensilsCrossed },
+      { id: 'efektivitas-training', label: 'Efektivitas Training', icon: BarChart3 },
     ],
   },
   {
-    label: 'Standar SOP & Evaluasi',
+    label: 'Standar & Evaluasi',
     items: [
+      { id: 'stasiun-kerja', label: 'Panduan Stasiun Kerja', icon: UtensilsCrossed },
+      { id: 'budaya-hara', label: 'Nilai & Budaya Kerja', icon: Flame },
       { id: 'bank-sop-soal', label: 'Standar SOP & Bank Soal', icon: BookOpen },
-      { id: 'evaluasi-kompetensi', label: 'Evaluasi & Ujian Kompetensi', icon: Target },
-      { id: 'tna-rencana', label: 'TNA & Rencana Training', icon: Award },
+      { id: 'evaluasi-kompetensi', label: 'Evaluasi & Ujian Kru', icon: Target },
+      { id: 'tna-rencana', label: 'Kebutuhan & Jadwal Training', icon: Award },
     ],
   },
   {
-    label: 'Laporan & Dokumen',
+    label: 'Laporan',
     items: [
-      { id: 'laporan-resmi', label: 'Rapor Kru & Cetak Laporan', icon: FileCheck },
+      { id: 'laporan-resmi', label: 'Rapor Kru & Cetak Dokumen', icon: FileCheck },
     ],
   },
   {
-    label: 'Master & Pengaturan',
+    label: 'Data & Sistem',
     items: [
-      { id: 'master', label: 'Master Outlet & Kru Cabang', icon: Building2 },
-      { id: 'users', label: 'Manajemen Akun Pengguna', icon: Shield },
+      { id: 'master', label: 'Data Outlet & Kru', icon: Building2 },
+      { id: 'users', label: 'Manajemen Pengguna', icon: Shield },
       { id: 'settings', label: 'Pengaturan Sistem', icon: Settings },
-      { id: 'bantuan', label: 'Pusat Bantuan & Panduan', icon: HelpCircle },
+      { id: 'bantuan', label: 'Panduan Penggunaan', icon: HelpCircle },
     ],
   },
 ];
@@ -139,6 +140,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   currentUser,
   onOpenPublicExam,
 }) => {
+  const { canInstallNative, isInstalled, isPrompting, install } = usePWAInstall();
   const roleConfig = getRolePermission(currentUser?.role);
   const allowedTabs = roleConfig.allowedTabs;
 
@@ -148,28 +150,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   })).filter((group) => group.items.length > 0);
 
   const isNavItemActive = (itemId: NavTab): boolean => {
-    if (currentTab === itemId) return true;
-    if (itemId === 'monitoring-training' && currentTab === 'ojt-30hari') return true;
-    if (
-      itemId === 'bank-sop-soal' &&
-      ['operasional-sop', 'bank-sop', 'bank-soal'].includes(currentTab)
-    ) {
-      return true;
-    }
-    if (
-      itemId === 'evaluasi-kompetensi' &&
-      ['evaluasi-kru', 'penilaian-teori', 'penilaian-praktik', 'penilaian-lisan', 'kompetensi'].includes(currentTab)
-    ) {
-      return true;
-    }
-    if (itemId === 'tna-rencana' && ['tna', 'gap', 'rencana'].includes(currentTab)) return true;
-    if (
-      itemId === 'laporan-resmi' &&
-      ['laporan-eksekutif', 'laporan-diagnostik', 'laporan'].includes(currentTab)
-    ) {
-      return true;
-    }
-    return false;
+    return resolveCanonicalNavTab(currentTab) === itemId;
   };
 
   const initials = currentUser?.nama
@@ -181,61 +162,44 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     return (
       <>
-        {/* Brand Header */}
-        <div className="flex items-center justify-between px-3.5 py-3 border-b border-slate-100 h-16 shrink-0 bg-white/70">
+        {/* Brand Header (Matches Flush 56px Top Bar Height) */}
+        <div className="flex items-center justify-between px-3.5 h-14 border-b border-slate-200 shrink-0 bg-white">
           <div className="flex items-center gap-2.5 overflow-hidden min-w-0">
             <HaraLogo variant="icon" size={isCompact ? 'xs' : 'sm'} />
-            <AnimatePresence initial={false}>
-              {!isCompact && (
-                <motion.div
-                  key="brand-text"
-                  initial={{ opacity: 0, x: -6 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -6 }}
-                  transition={{ duration: 0.16 }}
-                  className="flex flex-col min-w-0"
-                >
-                  <span className="text-[13px] font-black font-['Outfit'] text-[#0F172A] tracking-wide leading-none uppercase whitespace-nowrap">
-                    HARA <span className="text-[#96171B]">TROS</span>
-                  </span>
-                  <span className="text-[11px] text-slate-500 font-medium mt-1 truncate">
-                    Trainer &amp; Operations
-                  </span>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {!isCompact && (
+              <span className="text-sm font-bold font-['Outfit'] text-slate-900 tracking-tight whitespace-nowrap">
+                Hara <span className="text-[#96171B]">TROS</span>
+              </span>
+            )}
           </div>
 
           {isMobileDrawer ? (
-            <motion.button
-              whileTap={{ scale: 0.92 }}
+            <button
               type="button"
               onClick={onCloseMobile}
-              className="w-8 h-8 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="w-8 h-8 hover:bg-slate-100 text-slate-500 rounded-lg flex items-center justify-center transition-colors cursor-pointer shrink-0"
               aria-label="Tutup Menu"
             >
-              <X size={15} />
-            </motion.button>
+              <X size={16} />
+            </button>
           ) : (
-            <motion.button
-              whileHover={{ scale: 1.06 }}
-              whileTap={{ scale: 0.92 }}
+            <button
               type="button"
               onClick={onToggleCollapse}
-              className="hidden md:flex w-7 h-7 bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 rounded-xl items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="hidden md:flex w-7 h-7 hover:bg-slate-100 text-slate-500 hover:text-slate-900 rounded-lg items-center justify-center transition-colors cursor-pointer shrink-0"
               title={collapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
             >
-              {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-            </motion.button>
+              {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+            </button>
           )}
         </div>
 
         {/* Navigation Groups */}
-        <nav className="flex-1 overflow-y-auto px-2.5 py-2.5 space-y-4">
+        <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
           {authorizedGroups.map((group) => (
             <div key={group.label} className="space-y-1">
               {!isCompact && (
-                <div className="text-[10.5px] font-bold text-slate-400 px-2.5 py-0.5 tracking-wider uppercase truncate">
+                <div className="text-[11px] font-semibold text-slate-400 px-2.5 pb-0.5 truncate">
                   {group.label}
                 </div>
               )}
@@ -244,93 +208,90 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   const Icon = item.icon;
                   const active = isNavItemActive(item.id);
                   return (
-                    <motion.button
+                    <button
                       key={item.id}
                       type="button"
-                      whileHover={{ x: isCompact ? 0 : 2 }}
-                      whileTap={{ scale: 0.98 }}
-                      transition={{ type: 'spring', stiffness: 450, damping: 30 }}
                       onClick={() => {
                         onSelectTab(item.id);
                         onCloseMobile();
                       }}
                       title={isCompact ? item.label : undefined}
-                      className={`w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-colors text-left cursor-pointer relative overflow-hidden ${
+                      className={`w-full min-h-[38px] flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] transition-colors text-left cursor-pointer ${
                         active
-                          ? 'text-[#96171B] font-bold'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/75 font-medium'
+                          ? 'bg-red-50 text-[#96171B] font-semibold'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 font-medium'
                       } ${isCompact ? 'justify-center px-2' : ''}`}
                     >
-                      {/* Animated Active Pill Background */}
-                      {active && (
-                        <motion.div
-                          layoutId={isMobileDrawer ? 'sidebarMobileActivePill' : 'sidebarDesktopActivePill'}
-                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                          className="absolute inset-0 bg-red-50/95 border border-red-200/80 rounded-xl shadow-2xs pointer-events-none"
-                        />
-                      )}
-                      {/* Active Left Rail */}
-                      {active && (
-                        <motion.div
-                          layoutId={isMobileDrawer ? 'sidebarMobileActiveRail' : 'sidebarDesktopActiveRail'}
-                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                          className="absolute left-1 top-2 bottom-2 w-1 bg-[#96171B] rounded-full pointer-events-none"
-                        />
-                      )}
                       <Icon
                         size={16}
-                        className={`relative z-10 shrink-0 transition-colors ${
-                          active ? 'text-[#96171B] stroke-[2.2]' : 'text-slate-400'
+                        className={`shrink-0 ${
+                          active ? 'text-[#96171B]' : 'text-slate-400'
                         }`}
                       />
                       {!isCompact && (
-                        <span className="relative z-10 truncate flex-1 min-w-0">
+                        <span className="truncate flex-1 min-w-0">
                           {item.label}
                         </span>
                       )}
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>
             </div>
           ))}
 
-          {/* Quick Portal Ujian Kru Access (role-gated) */}
+          {/* Quick Portal Ujian Kru Access */}
           {onOpenPublicExam && roleConfig.canAccessPublicExam && (
-            <div className="pt-2 border-t border-slate-100">
-              <motion.button
-                whileHover={{ x: isCompact ? 0 : 2 }}
-                whileTap={{ scale: 0.98 }}
+            <div className="pt-3 border-t border-slate-200">
+              <button
                 type="button"
                 onClick={() => {
                   onOpenPublicExam();
                   onCloseMobile();
                 }}
-                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-red-50 hover:text-[#96171B] transition-colors cursor-pointer ${
+                className={`w-full min-h-[38px] flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium text-slate-700 hover:bg-slate-100 hover:text-[#96171B] transition-colors cursor-pointer ${
                   isCompact ? 'justify-center px-2' : ''
                 }`}
-                title="Buka Portal Ujian Kru Mandiri"
+                title="Buka Portal Ujian Kru"
               >
-                <Brain size={15} className="text-[#96171B] shrink-0" />
-                {!isCompact && <span className="truncate">Portal Ujian Kru Mandiri</span>}
-              </motion.button>
+                <Brain size={16} className="text-[#96171B] shrink-0" />
+                {!isCompact && <span className="truncate">Portal Ujian Kru</span>}
+              </button>
             </div>
           )}
         </nav>
 
-        {/* Compact User Card */}
-        <div className="p-3 border-t border-slate-100 bg-white/70 shrink-0">
+        {/* In-App PWA Install Control (Hidden when already installed or unsupported) */}
+        {canInstallNative && !isInstalled && (
+          <div className="px-2.5 pb-2 bg-white shrink-0">
+            <button
+              type="button"
+              disabled={isPrompting}
+              onClick={() => install()}
+              title="Pasang Hara TROS di Perangkat"
+              className={`w-full min-h-[38px] flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer disabled:opacity-60 ${
+                isCompact ? 'justify-center px-2' : 'justify-center'
+              }`}
+            >
+              <Download size={14} className="shrink-0" />
+              {!isCompact && <span className="truncate">Pasang Aplikasi</span>}
+            </button>
+          </div>
+        )}
+
+        {/* Clean Minimal User Footer */}
+        <div className="px-3 py-2.5 border-t border-slate-200 bg-white shrink-0">
           <div
-            className={`p-2 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center ${
+            className={`flex items-center ${
               isCompact ? 'justify-center' : 'gap-2.5'
-            } transition-colors`}
+            }`}
           >
-            <div className="w-8 h-8 rounded-lg bg-[#0F172A] text-white font-bold text-xs flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-slate-900 text-white font-semibold text-xs flex items-center justify-center shrink-0">
               {initials}
             </div>
             {!isCompact && (
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold font-['Outfit'] text-slate-900 truncate">
+                <div className="text-xs font-semibold text-slate-900 truncate">
                   {currentUser.nama || 'Trainer'}
                 </div>
                 <div className="text-[11px] text-slate-500 truncate">
@@ -346,17 +307,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* Desktop Sticky Animated Sidebar */}
-      <motion.aside
-        initial={false}
-        animate={{ width: collapsed ? 76 : 264 }}
-        transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-        className="hidden md:flex sticky top-0 left-0 h-screen bg-white/95 backdrop-blur-md text-slate-800 flex-col z-40 border-r border-slate-200/85 shrink-0 select-none overflow-hidden"
+      {/* Desktop Sticky Sidebar */}
+      <aside
+        style={{ width: collapsed ? 72 : 252 }}
+        className="hidden md:flex sticky top-0 left-0 h-screen bg-white text-slate-800 flex-col z-40 border-r border-slate-200 shrink-0 select-none overflow-hidden transition-[width] duration-200 ease-out"
       >
         {renderSidebarInner(false)}
-      </motion.aside>
+      </aside>
 
-      {/* Mobile Animated Drawer & Backdrop */}
+      {/* Mobile Drawer & Backdrop */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -365,8 +324,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-40 md:hidden"
+              transition={{ duration: 0.16 }}
+              className="fixed inset-0 bg-slate-900/40 z-40 md:hidden"
               onClick={onCloseMobile}
             />
             <motion.aside
@@ -374,8 +333,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
-              transition={{ type: 'spring', stiffness: 340, damping: 34 }}
-              className="fixed top-0 left-0 h-[100dvh] w-[276px] max-w-[85vw] bg-white text-slate-800 flex flex-col z-50 border-r border-slate-200 shadow-2xl md:hidden select-none"
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed top-0 left-0 h-[100dvh] w-[272px] max-w-[85vw] bg-white text-slate-800 flex flex-col z-50 border-r border-slate-200 shadow-xl md:hidden select-none"
             >
               {renderSidebarInner(true)}
             </motion.aside>

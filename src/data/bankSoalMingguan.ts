@@ -90,35 +90,73 @@ export function hitungProfilPsikologis(jawabanKru: Record<string, string>): Prof
     }
   });
 
-  const integritas = dimensiSkor.integritas.maxPoin > 0 ? Math.min(100, Math.round((dimensiSkor.integritas.totalPoin / dimensiSkor.integritas.maxPoin) * 100)) : 88;
-  const ketahanan_stres = dimensiSkor.ketahanan_stres.maxPoin > 0 ? Math.min(100, Math.round((dimensiSkor.ketahanan_stres.totalPoin / dimensiSkor.ketahanan_stres.maxPoin) * 100)) : 84;
-  const fokus_pelanggan = dimensiSkor.fokus_pelanggan.maxPoin > 0 ? Math.min(100, Math.round((dimensiSkor.fokus_pelanggan.totalPoin / dimensiSkor.fokus_pelanggan.maxPoin) * 100)) : 86;
-  const disiplin_sop = dimensiSkor.disiplin_sop.maxPoin > 0 ? Math.min(100, Math.round((dimensiSkor.disiplin_sop.totalPoin / dimensiSkor.disiplin_sop.maxPoin) * 100)) : 90;
-  const kerjasama_tim = dimensiSkor.kerjasama_tim.maxPoin > 0 ? Math.min(100, Math.round((dimensiSkor.kerjasama_tim.totalPoin / dimensiSkor.kerjasama_tim.maxPoin) * 100)) : 85;
-  const inisiatif_kepemimpinan = dimensiSkor.inisiatif_kepemimpinan.maxPoin > 0 ? Math.min(100, Math.round((dimensiSkor.inisiatif_kepemimpinan.totalPoin / dimensiSkor.inisiatif_kepemimpinan.maxPoin) * 100)) : Math.round((integritas + kerjasama_tim) / 2);
+  const hasAnyPsychData = Object.values(dimensiSkor).some((d) => d.maxPoin > 0);
+  if (!hasAnyPsychData) {
+    return {
+      integritas: 0,
+      ketahanan_stres: 0,
+      fokus_pelanggan: 0,
+      disiplin_sop: 0,
+      kerjasama_tim: 0,
+      inisiatif_kepemimpinan: 0,
+      skor_rata_rata: 0,
+      archetype_name: 'Belum Dinilai',
+      red_flag_detected: false,
+      red_flag_notes: '',
+      tipe_kepribadian_kerja: 'Belum Dinilai',
+      kesimpulan_trainer: 'Belum ada jawaban soal situasional/psikologis yang dapat dianalisis.',
+      rekomendasi_pendampingan: 'Minta kru menyelesaikan evaluasi tertulis terlebih dahulu sebelum menetapkan profil kerja.',
+      rekomendasi_stasiun: 'Menunggu Hasil Evaluasi',
+      panduan_bimbingan_sm: 'Lakukan sesi observasi awal saat kru masuk shift.',
+    };
+  }
 
-  const skor_rata_rata = Math.round((integritas + ketahanan_stres + fokus_pelanggan + disiplin_sop + kerjasama_tim + inisiatif_kepemimpinan) / 6);
+  const integritas = dimensiSkor.integritas.maxPoin > 0 ? Math.min(100, Math.round((dimensiSkor.integritas.totalPoin / dimensiSkor.integritas.maxPoin) * 100)) : 0;
+  const ketahanan_stres = dimensiSkor.ketahanan_stres.maxPoin > 0 ? Math.min(100, Math.round((dimensiSkor.ketahanan_stres.totalPoin / dimensiSkor.ketahanan_stres.maxPoin) * 100)) : 0;
+  const fokus_pelanggan = dimensiSkor.fokus_pelanggan.maxPoin > 0 ? Math.min(100, Math.round((dimensiSkor.fokus_pelanggan.totalPoin / dimensiSkor.fokus_pelanggan.maxPoin) * 100)) : 0;
+  const disiplin_sop = dimensiSkor.disiplin_sop.maxPoin > 0 ? Math.min(100, Math.round((dimensiSkor.disiplin_sop.totalPoin / dimensiSkor.disiplin_sop.maxPoin) * 100)) : 0;
+  const kerjasama_tim = dimensiSkor.kerjasama_tim.maxPoin > 0 ? Math.min(100, Math.round((dimensiSkor.kerjasama_tim.totalPoin / dimensiSkor.kerjasama_tim.maxPoin) * 100)) : 0;
+  const inisiatif_kepemimpinan = dimensiSkor.inisiatif_kepemimpinan.maxPoin > 0 ? Math.min(100, Math.round((dimensiSkor.inisiatif_kepemimpinan.totalPoin / dimensiSkor.inisiatif_kepemimpinan.maxPoin) * 100)) : 0;
+
+  const activeDimScores = [
+    dimensiSkor.integritas.maxPoin > 0 ? integritas : null,
+    dimensiSkor.ketahanan_stres.maxPoin > 0 ? ketahanan_stres : null,
+    dimensiSkor.fokus_pelanggan.maxPoin > 0 ? fokus_pelanggan : null,
+    dimensiSkor.disiplin_sop.maxPoin > 0 ? disiplin_sop : null,
+    dimensiSkor.kerjasama_tim.maxPoin > 0 ? kerjasama_tim : null,
+    dimensiSkor.inisiatif_kepemimpinan.maxPoin > 0 ? inisiatif_kepemimpinan : null,
+  ].filter((v): v is number => v !== null);
+  const skor_rata_rata = activeDimScores.length > 0
+    ? Math.round(activeDimScores.reduce((a, b) => a + b, 0) / activeDimScores.length)
+    : 0;
 
   // Red-Flag Evaluation
   let red_flag_detected = false;
   let red_flag_notes = '';
-  if (integritas < 70) {
+  if (dimensiSkor.integritas.maxPoin > 0 && integritas < 70) {
     red_flag_detected = true;
     red_flag_notes = 'Peringatan Integritas: Skor kepatuhan kas/stok di bawah batas toleransi aman. Butuh audit laci kas & pengawasan ganda.';
-  } else if (disiplin_sop < 70) {
+  } else if (dimensiSkor.disiplin_sop.maxPoin > 0 && disiplin_sop < 70) {
     red_flag_detected = true;
     red_flag_notes = 'Peringatan Disiplin SOP: Ditemukan potensi kompromi suhu fryer atau sanitasi tanpa supervisi.';
   }
 
   // Archetype & Station Placement
-  let archetype_name = 'Guardian of Standard (Jujur & Teliti)';
-  let tipe_kepribadian_kerja = 'Guardian of Standard (Jujur & Teliti)';
+  let archetype_name = 'Belum Dinilai';
+  let tipe_kepribadian_kerja = 'Belum Dinilai';
   let kesimpulan_trainer = 'Memiliki etos kerja seimbang, patuh pada arahan dasar SOP outlet.';
   let rekomendasi_pendampingan = 'Lanjutkan pendampingan shift rutin dengan evaluasi berkala.';
   let rekomendasi_stasiun = 'Kitchen & Fryer (Kontrol Mutu & Suhu 160°C/175°C)';
   let panduan_bimbingan_sm = 'Berikan checklist mandiri dan percayakan verifikasi suhu fryer serta pencatatan holding warmer.';
 
-  if (red_flag_detected) {
+  if (skor_rata_rata === 0) {
+    archetype_name = 'Belum Dinilai';
+    tipe_kepribadian_kerja = 'Belum Dinilai';
+    kesimpulan_trainer = 'Skor evaluasi masih 0 — belum dapat diklasifikasikan ke profil kerja.';
+    rekomendasi_pendampingan = 'Lakukan penilaian ulang setelah kru memahami instruksi ujian.';
+    rekomendasi_stasiun = 'Menunggu Hasil Evaluasi';
+    panduan_bimbingan_sm = 'Pastikan kru menyelesaikan seluruh bagian soal sebelum penempatan.';
+  } else if (red_flag_detected) {
     archetype_name = '⚠️ Red Flag: Risiko Kompromi Etika/SOP';
     tipe_kepribadian_kerja = '⚠️ Red Flag: Risiko Kompromi Etika/SOP';
     kesimpulan_trainer = red_flag_notes;
@@ -146,6 +184,9 @@ export function hitungProfilPsikologis(jawabanKru: Record<string, string>): Prof
     rekomendasi_pendampingan = 'Potensial dipersiapkan sebagai calon Shift Leader atau Koordinator Station.';
     rekomendasi_stasiun = 'Geprek & Sambal Bawang (Rush Hour Speed)';
     panduan_bimbingan_sm = 'Arahkan untuk mengorkestrasi kecepatan sambal 30g cobek dan sinkronisasi antrean pesanan.';
+  } else {
+    archetype_name = 'Pelaksana Standar (Berkembang)';
+    tipe_kepribadian_kerja = 'Pelaksana Standar (Berkembang)';
   }
 
   return {

@@ -201,43 +201,43 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
     <div className="space-y-6">
       {/* Top Controls & KPI Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs">
-          <div className="text-[11px] font-bold text-[#645D55] uppercase tracking-wider">Total Penilaian</div>
-          <div className="text-2xl font-black text-[#181411] mt-1">{stats.total}</div>
-          <p className="text-[11px] text-[#645D55] mt-0.5">Sesi Uji Praktik Terekam</p>
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+          <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Penilaian</div>
+          <div className="text-2xl font-black text-slate-900 mt-1">{stats.total}</div>
+          <p className="text-[11px] text-slate-500 mt-0.5">Sesi Uji Praktik Terekam</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs">
-          <div className="text-[11px] font-bold text-[#645D55] uppercase tracking-wider">Kelulusan (≥85)</div>
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+          <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Kelulusan (≥85)</div>
           <div className="text-2xl font-black text-emerald-600 mt-1">{stats.passRate}%</div>
           <p className="text-[11px] text-emerald-700 mt-0.5">{stats.lulus} Kru Memenuhi Standar Baku</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs">
-          <div className="text-[11px] font-bold text-[#645D55] uppercase tracking-wider">Remedial (75-84)</div>
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+          <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Remedial (75-84)</div>
           <div className="text-2xl font-black text-amber-600 mt-1">{stats.remedial}</div>
           <p className="text-[11px] text-amber-700 mt-0.5">Perlu Supervisi & Retraining</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs">
-          <div className="text-[11px] font-bold text-[#645D55] uppercase tracking-wider">Rata-Rata Skor</div>
-          <div className="text-2xl font-black text-[#96171B] mt-1">{stats.avgScore} <span className="text-xs text-[#645D55] font-normal">/ 100</span></div>
-          <p className="text-[11px] text-[#645D55] mt-0.5">Standar Kelulusan: 85.0</p>
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+          <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Rata-Rata Skor</div>
+          <div className="text-2xl font-black text-[#96171B] mt-1">{stats.avgScore} <span className="text-xs text-slate-500 font-normal">/ 100</span></div>
+          <p className="text-[11px] text-slate-500 mt-0.5">Standar Kelulusan: 85.0</p>
         </div>
       </div>
 
       {/* Filter and Action Toolbar */}
-      <div className="p-5 rounded-2xl bg-white border border-[#E6E1DA] shadow-xs space-y-4">
+      <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Search bar */}
           <div className="relative flex-1 min-w-[240px]">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#645D55]" />
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama kru, produk, penilai, atau catatan evaluasi..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#E6E1DA] text-xs text-[#181411] placeholder-[#645D55]/60 focus:outline-none focus:border-[#96171B] focus:ring-1 focus:ring-[#96171B]"
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-900 placeholder-slate-500/60 focus:outline-none focus:border-[#96171B] focus:ring-1 focus:ring-[#96171B]"
             />
             {searchQuery && (
               <button
@@ -255,7 +255,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
             <button
               type="button"
               onClick={refreshData}
-              className="p-2 rounded-xl border border-[#E6E1DA] text-[#645D55] hover:text-[#181411] hover:bg-neutral-50 transition-colors"
+              className="p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-neutral-50 transition-colors"
               title="Perbarui Data"
             >
               <RefreshCw size={15} />
@@ -265,7 +265,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
               type="button"
               onClick={handleExportCSV}
               disabled={filteredData.length === 0}
-              className="px-3.5 py-2 rounded-xl border border-[#E6E1DA] text-[#181411] hover:bg-neutral-50 text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50"
+              className="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-900 hover:bg-neutral-50 text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50"
             >
               <Download size={14} className="text-[#96171B]" />
               <span>Ekspor CSV</span>
@@ -285,10 +285,10 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
         </div>
 
         {/* Filters Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-3 border-t border-[#E6E1DA]">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-3 border-t border-slate-200">
           {/* Day Filter */}
           <div>
-            <label className="block text-[10px] font-bold text-[#645D55] uppercase mb-1">Hari Pelatihan</label>
+            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Hari Pelatihan</label>
             <HaraSelect
               value={filterDay}
               onChange={(val) => setFilterDay((val as any) || 'Semua')}
@@ -303,7 +303,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
 
           {/* Station Filter */}
           <div>
-            <label className="block text-[10px] font-bold text-[#645D55] uppercase mb-1">Stasiun</label>
+            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Stasiun</label>
             <HaraSelect
               value={filterStation}
               onChange={(val) => setFilterStation((val as any) || 'Semua')}
@@ -318,7 +318,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
 
           {/* Outlet Filter */}
           <div>
-            <label className="block text-[10px] font-bold text-[#645D55] uppercase mb-1">Cabang Outlet</label>
+            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Cabang Outlet</label>
             <HaraSelect
               value={filterOutlet}
               onChange={(val) => setFilterOutlet(val || 'ALL')}
@@ -337,7 +337,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
 
           {/* Status Filter */}
           <div>
-            <label className="block text-[10px] font-bold text-[#645D55] uppercase mb-1">Status Kelulusan</label>
+            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Status Kelulusan</label>
             <HaraSelect
               value={filterStatus}
               onChange={(val) => setFilterStatus((val as any) || 'Semua')}
@@ -353,7 +353,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
 
           {/* Sort By */}
           <div>
-            <label className="block text-[10px] font-bold text-[#645D55] uppercase mb-1">Urutkan</label>
+            <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Urutkan</label>
             <HaraSelect
               value={sortBy}
               onChange={(val) => setSortBy((val as any) || 'newest')}
@@ -370,34 +370,34 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
       </div>
 
       {/* Main Full Activity Log Table */}
-      <div className="bg-white rounded-2xl border border-[#E6E1DA] shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-[#E6E1DA] flex items-center justify-between">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <FileText size={18} className="text-[#96171B]" />
-            <h3 className="font-bold text-sm text-[#181411]">
+            <h3 className="font-bold text-sm text-slate-900">
               Audit Trail Log Aktivitas Penilaian Praktik
             </h3>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF8F5] border border-[#E6E1DA] text-[#645D55]">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-50 border border-slate-200 text-slate-500">
               {filteredData.length} Catatan
             </span>
           </div>
 
-          <div className="text-[11px] text-[#645D55]">
+          <div className="text-[11px] text-slate-500">
             Passing Grade: <strong className="text-emerald-700 font-bold">≥ 85 Poin</strong> (Baku HARA)
           </div>
         </div>
 
         {filteredData.length === 0 ? (
-          <div className="py-16 text-center text-xs text-[#645D55] space-y-3">
-            <UtensilsCrossed size={36} className="mx-auto text-stone-300 stroke-[1.5]" />
-            <p className="font-medium text-stone-700">Tidak ada data penilaian yang cocok dengan kriteria filter.</p>
-            <p className="text-[11px] text-stone-500">Ubah filter pencarian atau mulai input penilaian pada tab form penilaian.</p>
+          <div className="py-16 text-center text-xs text-slate-500 space-y-3">
+            <UtensilsCrossed size={36} className="mx-auto text-slate-300 stroke-[1.5]" />
+            <p className="font-medium text-slate-700">Tidak ada data penilaian yang cocok dengan kriteria filter.</p>
+            <p className="text-[11px] text-slate-500">Ubah filter pencarian atau mulai input penilaian pada tab form penilaian.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#E6E1DA] bg-[#FAF8F5] text-[#645D55] font-bold uppercase text-[10.5px]">
+                <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-bold uppercase text-[10.5px]">
                   <th className="py-3 px-4">Waktu & Kru</th>
                   <th className="py-3 px-3">Produk & Stasiun</th>
                   <th className="py-3 px-3">Outlet</th>
@@ -409,7 +409,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
                   <th className="py-3 px-4 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E6E1DA]">
+              <tbody className="divide-y divide-slate-200">
                 {filteredData.map((item, idx) => {
                   const isDay1 = item.station === 'Station 1';
                   const dateStr = item.tanggal || item.created_at || '';
@@ -418,10 +418,10 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
                   const isOvertime = timeDiff > 0;
 
                   return (
-                    <tr key={`${item.id}-${idx}`} className="hover:bg-[#FAF8F5]/60 transition-colors">
+                    <tr key={`${item.id}-${idx}`} className="hover:bg-slate-50/60 transition-colors">
                       {/* Kru Info */}
                       <td className="py-3 px-4">
-                        <div className="font-bold text-[#181411] flex items-center gap-1.5">
+                        <div className="font-bold text-slate-900 flex items-center gap-1.5">
                           <span>{item.nama_kru}</span>
                           {item.kru_id?.startsWith('manual-') && (
                             <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
@@ -429,7 +429,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-[#645D55] flex items-center gap-2 mt-0.5">
+                        <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
                           <span className="flex items-center gap-1 font-mono text-[10px]">
                             <Calendar size={11} /> {formattedDate}
                           </span>
@@ -440,7 +440,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
 
                       {/* Produk & Station */}
                       <td className="py-3 px-3">
-                        <div className="font-semibold text-[#181411]">{item.produk_nama}</div>
+                        <div className="font-semibold text-slate-900">{item.produk_nama}</div>
                         <div className="flex items-center gap-1.5 mt-0.5">
                           <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold border ${
                             isDay1
@@ -449,18 +449,18 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
                           }`}>
                             {isDay1 ? 'Day 1' : 'Day 2'}
                           </span>
-                          <span className="text-[10px] text-[#645D55]">{item.station || 'Station'}</span>
+                          <span className="text-[10px] text-slate-500">{item.station || 'Station'}</span>
                         </div>
                       </td>
 
                       {/* Outlet */}
                       <td className="py-3 px-3">
-                        <span className="font-mono font-bold text-[#181411]">{item.kode_outlet}</span>
+                        <span className="font-mono font-bold text-slate-900">{item.kode_outlet}</span>
                       </td>
 
                       {/* Stopwatch vs Target */}
                       <td className="py-3 px-3 text-center">
-                        <div className="font-mono font-bold text-[#181411]">
+                        <div className="font-mono font-bold text-slate-900">
                           {formatTime(item.waktu_detik)}
                         </div>
                         <div className={`text-[10px] font-mono mt-0.5 ${isOvertime ? 'text-rose-600 font-semibold' : 'text-emerald-700'}`}>
@@ -471,12 +471,12 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
                       {/* Suhu / Gramatur */}
                       <td className="py-3 px-3 text-center text-[11px]">
                         {item.suhu_minyak_aktual ? (
-                          <div className="font-mono font-semibold text-[#181411]">
+                          <div className="font-mono font-semibold text-slate-900">
                             {item.suhu_minyak_aktual}°C
                           </div>
                         ) : null}
                         {item.gramatur_aktual ? (
-                          <div className="font-mono text-[#645D55]">
+                          <div className="font-mono text-slate-500">
                             {item.gramatur_aktual}g
                           </div>
                         ) : null}
@@ -547,7 +547,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
                           <button
                             type="button"
                             onClick={() => setDetailItem(item)}
-                            className="p-1.5 rounded-lg border border-[#E6E1DA] text-[#645D55] hover:text-[#96171B] hover:border-[#96171B] transition-colors"
+                            className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-[#96171B] hover:border-[#96171B] transition-colors"
                             title="Buka Lembar Audit Detail"
                           >
                             <Eye size={13} />
@@ -556,7 +556,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
                           <button
                             type="button"
                             onClick={() => exportPenilaianPraktikProdukPDF(item)}
-                            className="p-1.5 rounded-lg border border-[#E6E1DA] text-[#645D55] hover:text-[#96171B] hover:border-[#96171B] transition-colors"
+                            className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-[#96171B] hover:border-[#96171B] transition-colors"
                             title="Unduh Lembar PDF Resmi"
                           >
                             <Download size={13} />
@@ -565,7 +565,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
                           <button
                             type="button"
                             onClick={() => handleOpenDeleteModal(item.id, item.nama_kru, item.produk_nama)}
-                            className="p-1.5 rounded-lg border border-[#E6E1DA] text-[#645D55] hover:text-rose-600 hover:border-rose-300 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-300 transition-colors cursor-pointer"
                             title="Hapus Catatan"
                           >
                             <Trash2 size={13} />
@@ -584,17 +584,17 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
       {/* DETAIL AUDIT TRAIL MODAL */}
       {detailItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl shadow-xl border border-[#E6E1DA] max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
             {/* Modal Header */}
-            <div className="p-5 border-b border-[#E6E1DA] flex items-center justify-between">
+            <div className="p-5 border-b border-slate-200 flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-[#96171B] border border-red-200">
                     AUDIT TRAIL RESMI HARA
                   </span>
-                  <span className="text-xs text-[#645D55]">ID: {detailItem.id}</span>
+                  <span className="text-xs text-slate-500">ID: {detailItem.id}</span>
                 </div>
-                <h3 className="text-base font-bold text-[#181411] mt-1">
+                <h3 className="text-base font-bold text-slate-900 mt-1">
                   Lembar Penilaian: {detailItem.produk_nama}
                 </h3>
               </div>
@@ -610,66 +610,66 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
             {/* Modal Body */}
             <div className="p-6 space-y-5 overflow-y-auto flex-1 text-xs">
               {/* Kru & Test Meta Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div>
-                  <span className="text-[#645D55] text-[10.5px]">Nama Peserta</span>
-                  <div className="font-bold text-[#181411] mt-0.5">{detailItem.nama_kru}</div>
+                  <span className="text-slate-500 text-[10.5px]">Nama Peserta</span>
+                  <div className="font-bold text-slate-900 mt-0.5">{detailItem.nama_kru}</div>
                 </div>
                 <div>
-                  <span className="text-[#645D55] text-[10.5px]">Outlet</span>
-                  <div className="font-bold text-[#181411] mt-0.5">{detailItem.kode_outlet}</div>
+                  <span className="text-slate-500 text-[10.5px]">Outlet</span>
+                  <div className="font-bold text-slate-900 mt-0.5">{detailItem.kode_outlet}</div>
                 </div>
                 <div>
-                  <span className="text-[#645D55] text-[10.5px]">Stasiun / Hari</span>
-                  <div className="font-bold text-[#181411] mt-0.5">
+                  <span className="text-slate-500 text-[10.5px]">Stasiun / Hari</span>
+                  <div className="font-bold text-slate-900 mt-0.5">
                     {detailItem.station} ({detailItem.station === 'Station 1' ? 'Day 1' : 'Day 2'})
                   </div>
                 </div>
                 <div>
-                  <span className="text-[#645D55] text-[10.5px]">Nama Penilai / Trainer</span>
-                  <div className="font-bold text-[#181411] mt-0.5">{detailItem.penilai_nama || '-'}</div>
+                  <span className="text-slate-500 text-[10.5px]">Nama Penilai / Trainer</span>
+                  <div className="font-bold text-slate-900 mt-0.5">{detailItem.penilai_nama || '-'}</div>
                 </div>
               </div>
 
               {/* Stopwatch & Physical Sensor Checks */}
               <div className="grid grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-xl border border-[#E6E1DA] bg-white">
-                  <span className="text-[#645D55] text-[10.5px]">Stopwatch SOS</span>
-                  <div className="text-lg font-bold font-mono text-[#181411] mt-0.5">
+                <div className="p-3.5 rounded-xl border border-slate-200 bg-white">
+                  <span className="text-slate-500 text-[10.5px]">Stopwatch SOS</span>
+                  <div className="text-lg font-bold font-mono text-slate-900 mt-0.5">
                     {formatTime(detailItem.waktu_detik)}
                   </div>
-                  <div className="text-[10px] text-[#645D55] mt-0.5">
+                  <div className="text-[10px] text-slate-500 mt-0.5">
                     Target: {formatTime(detailItem.target_detik)}
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-xl border border-[#E6E1DA] bg-white">
-                  <span className="text-[#645D55] text-[10.5px]">Suhu Minyak Probe</span>
-                  <div className="text-lg font-bold font-mono text-[#181411] mt-0.5">
+                <div className="p-3.5 rounded-xl border border-slate-200 bg-white">
+                  <span className="text-slate-500 text-[10.5px]">Suhu Minyak Probe</span>
+                  <div className="text-lg font-bold font-mono text-slate-900 mt-0.5">
                     {detailItem.suhu_minyak_aktual ? `${detailItem.suhu_minyak_aktual}°C` : '-'}
                   </div>
-                  <div className="text-[10px] text-[#645D55] mt-0.5">
+                  <div className="text-[10px] text-slate-500 mt-0.5">
                     {detailItem.suhu_minyak_aktual ? 'Sensor Deep Fryer Terverifikasi' : 'Non-Deep Fryer'}
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-xl border border-[#E6E1DA] bg-white">
-                  <span className="text-[#645D55] text-[10.5px]">Timbangan Gramatur</span>
-                  <div className="text-lg font-bold font-mono text-[#181411] mt-0.5">
+                <div className="p-3.5 rounded-xl border border-slate-200 bg-white">
+                  <span className="text-slate-500 text-[10.5px]">Timbangan Gramatur</span>
+                  <div className="text-lg font-bold font-mono text-slate-900 mt-0.5">
                     {detailItem.gramatur_aktual ? `${detailItem.gramatur_aktual}g` : '-'}
                   </div>
-                  <div className="text-[10px] text-[#645D55] mt-0.5">
+                  <div className="text-[10px] text-slate-500 mt-0.5">
                     {detailItem.gramatur_aktual ? 'Timbangan Digital Presisi' : 'Sesuai Porsi Baku'}
                   </div>
                 </div>
               </div>
 
               {/* 5 Official Dimensions Score Card */}
-              <div className="p-4 rounded-xl border border-[#E6E1DA] bg-white space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-[#E6E1DA]">
-                  <h4 className="font-bold text-[#181411]">Breakdown 5 Dimensi Evaluasi Standar PDF</h4>
+              <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                  <h4 className="font-bold text-slate-900">Breakdown 5 Dimensi Evaluasi Standar PDF</h4>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs text-[#645D55]">Skor Akhir:</span>
+                    <span className="text-xs text-slate-500">Skor Akhir:</span>
                     <span className={`text-base font-black font-mono ${
                       detailItem.skor_akhir >= 85 ? 'text-emerald-700' : 'text-amber-700'
                     }`}>
@@ -679,25 +679,25 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
                 </div>
 
                 <div className="grid grid-cols-5 gap-2 text-center text-xs">
-                  <div className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E6E1DA]">
-                    <div className="text-[10px] text-[#645D55]">1. Prosedur (30%)</div>
-                    <div className="text-sm font-bold font-mono text-[#181411] mt-0.5">{detailItem.skor_prosedur}</div>
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                    <div className="text-[10px] text-slate-500">1. Prosedur (30%)</div>
+                    <div className="text-sm font-bold font-mono text-slate-900 mt-0.5">{detailItem.skor_prosedur}</div>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E6E1DA]">
-                    <div className="text-[10px] text-[#645D55]">2. Waktu (20%)</div>
-                    <div className="text-sm font-bold font-mono text-[#181411] mt-0.5">{detailItem.skor_waktu}</div>
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                    <div className="text-[10px] text-slate-500">2. Waktu (20%)</div>
+                    <div className="text-sm font-bold font-mono text-slate-900 mt-0.5">{detailItem.skor_waktu}</div>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E6E1DA]">
-                    <div className="text-[10px] text-[#645D55]">3. K3 & Bersih (15%)</div>
-                    <div className="text-sm font-bold font-mono text-[#181411] mt-0.5">{detailItem.skor_kebersihan}</div>
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                    <div className="text-[10px] text-slate-500">3. K3 & Bersih (15%)</div>
+                    <div className="text-sm font-bold font-mono text-slate-900 mt-0.5">{detailItem.skor_kebersihan}</div>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E6E1DA]">
-                    <div className="text-[10px] text-[#645D55]">4. Kerjasama (15%)</div>
-                    <div className="text-sm font-bold font-mono text-[#181411] mt-0.5">{detailItem.skor_kerjasama}</div>
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                    <div className="text-[10px] text-slate-500">4. Kerjasama (15%)</div>
+                    <div className="text-sm font-bold font-mono text-slate-900 mt-0.5">{detailItem.skor_kerjasama}</div>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-[#FAF8F5] border border-[#E6E1DA]">
-                    <div className="text-[10px] text-[#645D55]">5. Knowledge (20%)</div>
-                    <div className="text-sm font-bold font-mono text-[#181411] mt-0.5">{detailItem.skor_knowledge}</div>
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                    <div className="text-[10px] text-slate-500">5. Knowledge (20%)</div>
+                    <div className="text-sm font-bold font-mono text-slate-900 mt-0.5">{detailItem.skor_knowledge}</div>
                   </div>
                 </div>
               </div>
@@ -712,7 +712,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-[#E6E1DA] bg-[#FAF8F5] flex items-center justify-between">
+            <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => exportPenilaianPraktikProdukPDF(detailItem)}
@@ -725,7 +725,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
               <button
                 type="button"
                 onClick={() => setDetailItem(null)}
-                className="px-4 py-2 rounded-xl border border-[#E6E1DA] text-[#645D55] hover:text-[#181411] text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-900 text-xs font-semibold cursor-pointer"
               >
                 Tutup
               </button>
@@ -749,7 +749,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
 
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#181411] text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-bold animate-in slide-in-from-bottom-3 duration-200 border border-neutral-700">
+        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-bold animate-in slide-in-from-bottom-3 duration-200 border border-slate-700">
           <Check size={16} className="text-emerald-400" />
           <span>{toastMsg}</span>
         </div>

@@ -40,7 +40,7 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
       {/* Control Bar (hidden during print) */}
       <div className="fixed top-4 right-4 z-50 flex items-center gap-2 print:hidden">
         <button
@@ -60,7 +60,7 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
         </button>
         <button
           onClick={onClose}
-          className="w-9 h-9 rounded-xl bg-white hover:bg-stone-100 text-stone-700 font-bold flex items-center justify-center shadow-lg transition-all cursor-pointer"
+          className="w-9 h-9 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-bold flex items-center justify-center shadow-lg transition-all cursor-pointer"
         >
           <X size={18} />
         </button>
@@ -68,7 +68,7 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
 
       {/* CERTIFICATE CONTAINER (A4 Landscape Form Factor) */}
       <div className="bg-white max-w-4xl w-full rounded-2xl shadow-2xl overflow-hidden print:m-0 print:w-full print:max-w-none print:shadow-none print:rounded-none">
-        <div className="p-8 sm:p-12 relative border-8 border-stone-100 min-h-[580px] flex flex-col justify-between bg-radial-[at_top_right] from-amber-50/20 via-white to-stone-50/30">
+        <div className="p-8 sm:p-12 relative border-8 border-slate-100 min-h-[580px] flex flex-col justify-between bg-radial-[at_top_right] from-amber-50/20 via-white to-slate-50/30">
           
           {/* Ornate Gold Border Inner */}
           <div className="absolute inset-4 border border-amber-600/30 rounded-xl pointer-events-none" />
@@ -86,38 +86,38 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight uppercase font-serif">
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight uppercase font-serif">
               Sertifikat Keahlian & Standar Mutu
             </h1>
-            <p className="text-xs text-stone-500 font-mono tracking-wider">
+            <p className="text-xs text-slate-500 font-mono tracking-wider">
               NOMOR REGISTRASI: {certNumber}
             </p>
           </div>
 
           {/* Certificate Body */}
           <div className="relative z-10 text-center my-6 space-y-4">
-            <p className="text-xs text-stone-600 font-medium italic">
+            <p className="text-xs text-slate-600 font-medium italic">
               Dengan bangga diberikan kepada:
             </p>
 
-            <div className="py-2 border-b-2 border-stone-900 max-w-md mx-auto">
-              <h2 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-wide font-serif">
+            <div className="py-2 border-b-2 border-slate-900 max-w-md mx-auto">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-wide font-serif">
                 {kru.nama_kru}
               </h2>
             </div>
 
-            <div className="flex items-center justify-center gap-4 text-xs text-stone-600">
+            <div className="flex items-center justify-center gap-4 text-xs text-slate-600">
               <span className="flex items-center gap-1 font-semibold">
                 <MapPin size={13} className="text-[#96171B]" />
                 Penempatan: {outletName} ({kru.kode_outlet})
               </span>
               <span>&bull;</span>
-              <span className="font-semibold text-stone-900">
+              <span className="font-semibold text-slate-900">
                 Stasiun Divisi: {kru.divisi || division}
               </span>
             </div>
 
-            <p className="text-xs sm:text-sm text-stone-700 max-w-2xl mx-auto leading-relaxed pt-2">
+            <p className="text-xs sm:text-sm text-slate-700 max-w-2xl mx-auto leading-relaxed pt-2">
               Telah berhasil menyelesaikan rangkaian evaluasi <b>Metodologi 4 Pilar Kompetensi</b> meliputi Teori SOP, Praktik Lapangan & Suhu Minyak Fryer, Uji Lisan HACCP, dan Observasi Jam Sibuk dengan hasil:
             </p>
 
@@ -127,7 +127,7 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
                 <div className="text-[10px] uppercase tracking-wider font-extrabold text-amber-800">
                   Predikat Kompetensi
                 </div>
-                <div className="text-base font-black text-stone-900 flex items-center gap-1.5">
+                <div className="text-base font-black text-slate-900 flex items-center gap-1.5">
                   <Award size={18} className="text-amber-600" />
                   <span>MAHIR (CLASS A &bull; OPERATOR UNGGUL)</span>
                 </div>
@@ -138,22 +138,22 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
                   Indeks Skor Akhir
                 </div>
                 <div className="text-xl font-black text-[#96171B]">
-                  {score}<span className="text-xs text-stone-500 font-medium">/100</span>
+                  {score}<span className="text-xs text-slate-500 font-medium">/100</span>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Certificate Signatures & Seals */}
-          <div className="relative z-10 pt-4 border-t border-stone-200 grid grid-cols-3 items-end text-center text-xs">
+          <div className="relative z-10 pt-4 border-t border-slate-200 grid grid-cols-3 items-end text-center text-xs">
             {/* Signature 1: Trainer */}
             <div className="space-y-1">
-              <div className="h-12 flex items-center justify-center font-serif text-sm font-bold text-stone-700 italic">
+              <div className="h-12 flex items-center justify-center font-serif text-sm font-bold text-slate-700 italic">
                 Haikal Abi
               </div>
-              <div className="border-t border-stone-400 w-32 mx-auto pt-1">
-                <b className="block text-stone-900 font-bold">Haikal Abi</b>
-                <span className="text-[10px] text-stone-500 font-semibold">RnD Penilai (Tim Penilai)</span>
+              <div className="border-t border-slate-400 w-32 mx-auto pt-1">
+                <b className="block text-slate-900 font-bold">Haikal Abi</b>
+                <span className="text-[10px] text-slate-500 font-semibold">RnD Penilai (Tim Penilai)</span>
               </div>
             </div>
 
@@ -163,19 +163,19 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
                 <ShieldCheck size={22} className="text-amber-700" />
                 <span className="text-[7.5px] font-black uppercase tracking-tighter">HARA TERVERIFIKASI</span>
               </div>
-              <span className="text-[9.5px] text-stone-400 font-mono">
+              <span className="text-[9.5px] text-slate-400 font-mono">
                 {todayFormatted}
               </span>
             </div>
 
             {/* Signature 2: Head of Operations */}
             <div className="space-y-1">
-              <div className="h-12 flex items-center justify-center font-serif text-sm font-bold text-stone-700 italic">
+              <div className="h-12 flex items-center justify-center font-serif text-sm font-bold text-slate-700 italic">
                 Operations Dept.
               </div>
-              <div className="border-t border-stone-400 w-32 mx-auto pt-1">
-                <b className="block text-stone-900 font-bold">Administrator HQ</b>
-                <span className="text-[10px] text-stone-500">Head of Operations</span>
+              <div className="border-t border-slate-400 w-32 mx-auto pt-1">
+                <b className="block text-slate-900 font-bold">Administrator HQ</b>
+                <span className="text-[10px] text-slate-500">Head of Operations</span>
               </div>
             </div>
           </div>

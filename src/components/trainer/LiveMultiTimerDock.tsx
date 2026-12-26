@@ -176,7 +176,7 @@ export const LiveMultiTimerDock: React.FC<LiveMultiTimerDockProps> = ({
 
       {/* Inline Non-Interruptive Quick Add Crew Bar */}
       {isQuickAddOpen && (
-        <div className="px-4 py-3.5 bg-[#FAF8F5] border-b border-slate-200 space-y-3">
+        <div className="px-4 py-3.5 bg-slate-50 border-b border-slate-200 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
               <UserPlus size={14} className="text-[#96171B]" />

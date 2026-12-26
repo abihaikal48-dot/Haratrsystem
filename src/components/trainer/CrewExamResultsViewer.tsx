@@ -8,6 +8,7 @@ import {
   Target, Compass, HelpCircle, ListChecks, ArrowUpRight, Download
 } from 'lucide-react';
 import { db } from '../../lib/storage';
+import { authFetch } from '../../lib/authSession';
 import {
   HasilUjianKruMingguan, ExamWeek, Division, Outlet,
   TrainerExamConfig, Kru, PilarKompetensi
@@ -64,6 +65,91 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
 
   // Config Form Draft
   const [configDraft, setConfigDraft] = useState<TrainerExamConfig>(examConfig);
+
+  // PIN Sesi Ujian Management State
+  const [isPinModalOpen, setIsPinModalOpen] = useState<boolean>(false);
+  const [examSessions, setExamSessions] = useState<any[]>([]);
+  const [pinLoading, setPinLoading] = useState<boolean>(false);
+  const [pinTitle, setPinTitle] = useState<string>('Sesi Ujian SOP Mingguan');
+  const [pinWeek, setPinWeek] = useState<ExamWeek>('MINGGU_1');
+  const [pinTtlHours, setPinTtlHours] = useState<number>(24);
+  const [issuedPinInfo, setIssuedPinInfo] = useState<{ title: string; pin: string; expires_at: string } | null>(null);
+  const [pinError, setPinError] = useState<string | null>(null);
+
+  const loadExamSessions = async () => {
+    setPinLoading(true);
+    setPinError(null);
+    try {
+      const res = await authFetch('/api/exam/session', { cache: 'no-store' });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success && Array.isArray(data.sessions)) {
+        setExamSessions(data.sessions);
+      } else {
+        setPinError(data.message || 'Gagal memuat daftar sesi PIN.');
+      }
+    } catch {
+      setPinError('Tidak dapat terhubung ke server untuk memuat sesi PIN.');
+    } finally {
+      setPinLoading(false);
+    }
+  };
+
+  const handleIssueSessionPin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPinLoading(true);
+    setPinError(null);
+    setIssuedPinInfo(null);
+    try {
+      const res = await authFetch('/api/exam/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: pinTitle.trim() || 'Sesi Ujian SOP Mingguan',
+          minggu_paket: pinWeek,
+          ttl_hours: pinTtlHours,
+          outlet_id: filterOutlet !== 'ALL' ? filterOutlet : null,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        setPinError(data.message || 'Gagal menerbitkan PIN sesi ujian.');
+        return;
+      }
+      setIssuedPinInfo({
+        title: data.session?.title || pinTitle,
+        pin: data.pin,
+        expires_at: data.session?.expires_at || '',
+      });
+      showToast('PIN Sesi Ujian berhasil diterbitkan.');
+      await loadExamSessions();
+    } catch {
+      setPinError('Gagal menerbitkan PIN sesi ujian.');
+    } finally {
+      setPinLoading(false);
+    }
+  };
+
+  const handleRevokeSessionPin = async (sessionId: string) => {
+    setPinLoading(true);
+    try {
+      const res = await authFetch('/api/exam/session', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: sessionId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        showToast('PIN sesi ujian dinonaktifkan.');
+        await loadExamSessions();
+      } else {
+        setPinError(data.message || 'Gagal menonaktifkan sesi PIN.');
+      }
+    } catch {
+      setPinError('Gagal menghubungi server.');
+    } finally {
+      setPinLoading(false);
+    }
+  };
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -287,9 +373,9 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
               PUSAT EVALUASI KRU MANDIRI
             </span>
             <span className="text-xs text-slate-400">•</span>
-            <span className="text-xs font-mono text-emerald-700 font-semibold flex items-center gap-1">
-              <CheckCircle2 size={13} />
-              Bebas Login & Bebas PIN
+            <span className="text-xs font-mono text-amber-700 font-semibold flex items-center gap-1">
+              <ShieldCheck size={13} />
+              Wajib Roster & PIN Sesi
             </span>
           </div>
           <h2 className="text-lg sm:text-xl font-bold text-slate-900 mt-1.5 tracking-tight">
@@ -317,6 +403,19 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
               </span>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setIsPinModalOpen(true);
+              setIssuedPinInfo(null);
+              void loadExamSessions();
+            }}
+            className="px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+          >
+            <ShieldCheck size={14} className="text-amber-700" />
+            <span>Kelola PIN Sesi</span>
+          </button>
 
           <button
             type="button"
@@ -984,7 +1083,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                     
                     {/* Visual SVG Radar Chart (Left 5 Cols) */}
-                    <div className="md:col-span-5 bg-gradient-to-b from-stone-50 to-white rounded-2xl border border-slate-200 p-4 flex flex-col items-center justify-center text-center">
+                    <div className="md:col-span-5 bg-gradient-to-b from-slate-50 to-white rounded-2xl border border-slate-200 p-4 flex flex-col items-center justify-center text-center">
                       <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider font-mono mb-1 flex items-center gap-1.5">
                         <Target size={14} className="text-[#8B1418]" />
                         <span>Visual Radar 4 Pilar Kompetensi</span>
@@ -1470,6 +1569,158 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
           </div>
         );
       })()}
+
+      {isPinModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setIsPinModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-sm font-black text-slate-900">Kelola PIN Sesi Ujian Kru</h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Terbitkan PIN unik agar hanya kru terdaftar yang dapat membuka dan menyerahkan ujian.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsPinModalOpen(false)}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                aria-label="Tutup"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {pinError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                {pinError}
+              </div>
+            )}
+
+            {issuedPinInfo && (
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+                <div className="text-xs font-bold text-emerald-900">
+                  PIN Baru Diterbitkan (tampil 1x, segera bagikan ke kru):
+                </div>
+                <div className="flex items-center justify-between gap-3 bg-white rounded-lg border border-emerald-300 px-3 py-2">
+                  <span className="font-mono text-xl font-black tracking-widest text-slate-900">
+                    {issuedPinInfo.pin}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(issuedPinInfo.pin).catch(() => {});
+                      showToast(`PIN ${issuedPinInfo.pin} disalin.`);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                  >
+                    <Copy size={12} />
+                    <span>Salin PIN</span>
+                  </button>
+                </div>
+                <div className="text-[11px] text-emerald-800">
+                  Sesi: <span className="font-semibold">{issuedPinInfo.title}</span>
+                  {issuedPinInfo.expires_at
+                    ? ` · Berlaku s.d. ${new Date(issuedPinInfo.expires_at).toLocaleString('id-ID')}`
+                    : ''}
+                </div>
+              </div>
+            )}
+
+            <form onSubmit={(e) => void handleIssueSessionPin(e)} className="space-y-3 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div className="font-bold text-slate-800">Terbitkan PIN Sesi Baru</div>
+              <div>
+                <label className="block font-semibold text-slate-600 mb-1">Nama Sesi / Batch</label>
+                <input
+                  type="text"
+                  required
+                  value={pinTitle}
+                  onChange={(e) => setPinTitle(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-[#8B1418]"
+                  placeholder="Contoh: Batch Onboarding 12 - Minggu 1"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-600 mb-1">Paket Minggu</label>
+                  <select
+                    value={pinWeek}
+                    onChange={(e) => setPinWeek(e.target.value as ExamWeek)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white"
+                  >
+                    <option value="MINGGU_1">Minggu 1</option>
+                    <option value="MINGGU_2">Minggu 2</option>
+                    <option value="MINGGU_3">Minggu 3</option>
+                    <option value="MINGGU_4">Minggu 4</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-600 mb-1">Masa Aktif (Jam)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={168}
+                    value={pinTtlHours}
+                    onChange={(e) => setPinTtlHours(Number(e.target.value) || 24)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white"
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                disabled={pinLoading}
+                className="w-full py-2.5 rounded-xl bg-[#8B1418] hover:bg-[#720e12] text-white font-bold cursor-pointer disabled:opacity-60"
+              >
+                {pinLoading ? 'Memproses...' : 'Terbitkan PIN Sesi Unik'}
+              </button>
+            </form>
+
+            <div className="space-y-2">
+              <div className="text-xs font-bold text-slate-700">Riwayat Sesi Ujian Terbaru</div>
+              {examSessions.length === 0 ? (
+                <div className="text-xs text-slate-500 p-3 rounded-xl border border-dashed border-slate-200 text-center">
+                  Belum ada sesi ujian ber-PIN.
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                  {examSessions.map((s) => {
+                    const expired = s.expires_at ? new Date(s.expires_at).getTime() < Date.now() : false;
+                    const active = Boolean(s.is_active) && !expired;
+                    return (
+                      <div
+                        key={s.id}
+                        className="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-bold text-slate-900 truncate">{s.title}</div>
+                          <div className="text-[11px] text-slate-500 font-mono">
+                            {s.minggu_paket} · PIN: {s.pin_hint || '******'} · {active ? 'Aktif' : 'Nonaktif'}
+                          </div>
+                        </div>
+                        {active && (
+                          <button
+                            type="button"
+                            disabled={pinLoading}
+                            onClick={() => void handleRevokeSessionPin(s.id)}
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 cursor-pointer shrink-0"
+                          >
+                            Cabut PIN
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -205,6 +205,12 @@ export const UjianKruPublicView: React.FC<UjianKruPublicViewProps> = ({
     return list[0]?.id || 'batch-ob-2026-11-24';
   });
   const [namaKru, setNamaKru] = useState<string>(initialNamaKru || '');
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>('');
+  const [sessionPinInput, setSessionPinInput] = useState<string>('');
+  const [activeExamSessionId, setActiveExamSessionId] = useState<string | null>(null);
+  const [verifiedSessionPin, setVerifiedSessionPin] = useState<string>('');
+  const [examStartedAt, setExamStartedAt] = useState<string | null>(null);
+  const [isVerifyingPin, setIsVerifyingPin] = useState<boolean>(false);
   const [startError, setStartError] = useState<string | null>(null);
   const [selectedOutlet, setSelectedOutlet] = useState<string>(() => {
     const outs = db.getTable<Outlet>('outlets');
@@ -413,9 +419,26 @@ export const UjianKruPublicView: React.FC<UjianKruPublicViewProps> = ({
 
   const currentQ = questions[currentIndex] || questions[0];
 
-  const handleStartExam = () => {
+  const handleStartExam = async () => {
     if (!namaKru.trim()) {
-      setStartError('Silakan tuliskan nama lengkap Anda sebelum memulai ujian.');
+      setStartError('Silakan pilih nama lengkap Anda dari daftar roster peserta terlebih dahulu.');
+      return;
+    }
+
+    const matchedRoster =
+      displayedCandidates.find((c) => c.id === selectedEmployeeId) ||
+      displayedCandidates.find((c) => c.nama_kru.toLowerCase() === namaKru.trim().toLowerCase()) ||
+      kruList.find((k) => k.id === selectedEmployeeId) ||
+      kruList.find((k) => k.nama_kru.toLowerCase() === namaKru.trim().toLowerCase());
+
+    if (!matchedRoster) {
+      setStartError('Identitas kru wajib dipilih dari daftar roster aktif (bukan ketikan bebas).');
+      return;
+    }
+
+    const cleanPin = sessionPinInput.trim().toUpperCase();
+    if (!cleanPin || cleanPin.length < 4) {
+      setStartError('Masukkan PIN Sesi Ujian yang diterbitkan Trainer/Admin sebelum memulai ujian.');
       return;
     }
 
@@ -423,7 +446,38 @@ export const UjianKruPublicView: React.FC<UjianKruPublicViewProps> = ({
       setStartError(`Anda sedang dalam Jeda Waktu Belajar Mandiri (${Math.ceil(cooldownRemaining / 60)} menit tersisa) sebelum dapat mengulang ujian.`);
       return;
     }
+
+    setIsVerifyingPin(true);
     setStartError(null);
+    let verifiedSessionId = '';
+    try {
+      const res = await fetch('/api/exam/verify-pin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'HaraTROS' },
+        body: JSON.stringify({
+          pin: cleanPin,
+          employee_id: matchedRoster.id,
+          nama_kru: matchedRoster.nama_kru,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.session?.id) {
+        setStartError(data.message || 'PIN Sesi Ujian tidak valid atau sudah kedaluwarsa.');
+        return;
+      }
+      verifiedSessionId = String(data.session.id);
+    } catch {
+      setStartError('Tidak dapat memverifikasi PIN Sesi Ujian ke server. Periksa koneksi internet.');
+      return;
+    } finally {
+      setIsVerifyingPin(false);
+    }
+
+    setSelectedEmployeeId(matchedRoster.id);
+    setNamaKru(matchedRoster.nama_kru);
+    setActiveExamSessionId(verifiedSessionId);
+    setVerifiedSessionPin(cleanPin);
+    setExamStartedAt(new Date().toISOString());
 
     const pool = getSoalUjianByMinggu(activeExamWeek, selectedDivisi);
     const examQuestions = pool.length > 0 ? pool : BANK_SOAL_MINGGUAN.slice(0, 25);
@@ -546,10 +600,31 @@ export const UjianKruPublicView: React.FC<UjianKruPublicViewProps> = ({
       },
       catatan_trainer: `Ujian mandiri diserahkan oleh ${namaKru}. Status: ${passed ? 'LULUS' : 'REMEDIAL'}.`,
       jumlah_pindah_tab: tabSwitchCount,
+      employee_id: selectedEmployeeId || undefined,
+      kru_id: selectedEmployeeId || undefined,
+      exam_session_id: activeExamSessionId || undefined,
+      started_at: examStartedAt || timestampStr,
+      finished_at: timestampStr,
       created_at: timestampStr,
     };
 
     db.saveHasilUjianMingguan(examRecord);
+
+    if (activeExamSessionId && verifiedSessionPin && selectedEmployeeId) {
+      void fetch('/api/exam/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'HaraTROS' },
+        body: JSON.stringify({
+          session_id: activeExamSessionId,
+          pin: verifiedSessionPin,
+          employee_id: selectedEmployeeId,
+          started_at: examStartedAt || timestampStr,
+          finished_at: timestampStr,
+          tab_switch_count: tabSwitchCount,
+          exam_record: examRecord,
+        }),
+      }).catch(() => {});
+    }
 
     // Remedial Cooldown 30 Menit jika < 75
     if (!passed) {
@@ -679,7 +754,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
             transition={{ duration: 0.25, ease: 'easeOut' }}
             className="w-full max-w-lg mx-auto"
           >
-            <div className="card-enterprise rounded-3xl p-7 sm:p-10 space-y-6 shadow-xl border border-slate-200/80">
+            <div className="card-enterprise rounded-2xl p-7 sm:p-10 space-y-6 shadow-xs border border-slate-200/80">
               
               <div className="text-center pb-2">
                 <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-red-50 text-[#96171B] mb-3.5 border border-red-100 shadow-2xs">
@@ -762,6 +837,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                             key={cand.id}
                             type="button"
                             onClick={() => {
+                              setSelectedEmployeeId(cand.id);
                               setNamaKru(cand.nama_kru);
                               setSelectedOutlet(matchOutletCode(cand.placement, outlets));
                               setSelectedDivisi(cand.divisi || 'Kitchen');
@@ -788,15 +864,36 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Nama Lengkap Kru <span className="text-rose-500">*</span>
+                    Peserta Terpilih dari Roster <span className="text-rose-500">*</span>
                   </label>
                   <input
                     type="text"
-                    value={namaKru}
-                    onChange={(e) => setNamaKru(e.target.value)}
-                    placeholder="Pilih peserta di atas atau ketik nama lengkap..."
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 bg-slate-50/50 hover:bg-white focus:bg-white transition-all shadow-2xs"
+                    readOnly
+                    value={namaKru ? `${namaKru}${selectedEmployeeId ? ` (ID: ${selectedEmployeeId})` : ''}` : ''}
+                    placeholder="Klik nama Anda pada daftar peserta di atas..."
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder-slate-400 bg-slate-100/80 cursor-default"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    PIN Sesi Ujian (dari Trainer / Admin) <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={sessionPinInput}
+                    onChange={(e) => {
+                      setSessionPinInput(e.target.value.toUpperCase());
+                      if (startError) setStartError(null);
+                    }}
+                    maxLength={12}
+                    placeholder="Contoh: AB7K9Q"
+                    autoComplete="off"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-mono uppercase tracking-widest text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 bg-slate-50/50 hover:bg-white focus:bg-white transition-all shadow-2xs"
+                  />
+                  <p className="text-[10.5px] text-slate-500 mt-1">
+                    Ujian wajib menggunakan PIN Sesi unik yang aktif. Mode latihan Flashcard tetap terbuka tanpa PIN.
+                  </p>
                 </div>
 
                 <div>
@@ -871,11 +968,11 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
               <div className="pt-2 space-y-2.5">
                 <button
                   type="button"
-                  onClick={handleStartExam}
-                  disabled={!namaKru.trim() || cooldownRemaining > 0}
+                  onClick={() => void handleStartExam()}
+                  disabled={!namaKru.trim() || !sessionPinInput.trim() || cooldownRemaining > 0 || isVerifyingPin}
                   className="w-full py-3.5 px-6 rounded-xl bg-[#96171B] hover:bg-[#7A1216] active:bg-[#600E12] text-white font-bold text-sm shadow-md shadow-red-950/15 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <span>Mulai Ujian Sekarang</span>
+                  <span>{isVerifyingPin ? 'Memverifikasi PIN Sesi...' : 'Verifikasi PIN & Mulai Ujian'}</span>
                   <ArrowRight size={16} />
                 </button>
 
@@ -941,7 +1038,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
             {/* Interactive 3D Flip Card */}
             <div
               onClick={() => setIsCardFlipped(!isCardFlipped)}
-              className="bg-white border-2 border-slate-200 hover:border-[#96171B]/50 transition-all rounded-3xl p-6 sm:p-8 shadow-sm cursor-pointer min-h-[300px] flex flex-col justify-between"
+              className="bg-white border border-slate-200 hover:border-[#96171B]/50 transition-colors rounded-xl p-6 sm:p-8 shadow-sm cursor-pointer min-h-[300px] flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
@@ -1106,7 +1203,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
             </div>
 
             {/* Main Question Card (Reference 2 Elevated Floating Card) */}
-            <div className="card-enterprise rounded-3xl p-6 sm:p-9 shadow-xl border border-slate-200/80">
+            <div className="card-enterprise rounded-2xl p-6 sm:p-9 shadow-xs border border-slate-200/80">
               
               {/* Question Header */}
               <div className="space-y-4 pb-5 border-b border-slate-100">
@@ -1326,7 +1423,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
             className="w-full max-w-2xl mx-auto space-y-5"
           >
             {/* Header Status Card */}
-            <div className="card-enterprise rounded-3xl p-7 sm:p-10 text-center space-y-5 shadow-xl border border-slate-200/80">
+            <div className="card-enterprise rounded-2xl p-7 sm:p-10 text-center space-y-5 shadow-xs border border-slate-200/80">
               <div className="flex justify-center">
                 <div className={`w-16 h-16 rounded-full flex items-center justify-center border-2 shadow-2xs ${
                   submittedRecord.skor_akhir_komposit >= 75

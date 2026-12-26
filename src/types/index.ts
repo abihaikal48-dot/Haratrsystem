@@ -301,8 +301,11 @@ export interface AppUser {
   id: string;
   nama: string;
   email: string;
+  username?: string;
   role: UserRole;
   kode_outlet?: string;
+  assigned_outlet_ids?: string[];
+  outlet_akses?: string[];
   status_aktif: StatusAktif;
   created_at: string;
 }
@@ -1041,6 +1044,11 @@ export interface HasilUjianKruMingguan {
   sudah_dinilai_trainer?: boolean;
   catatan_trainer?: string;
   jumlah_pindah_tab?: number;
+  employee_id?: string;
+  kru_id?: string;
+  exam_session_id?: string;
+  started_at?: string;
+  finished_at?: string;
   created_at: string;
 }
 
@@ -1086,6 +1094,39 @@ export interface OnboardingParticipant {
   catatan?: string;
 }
 
+export interface OnboardingTaskAllocationParticipantSnapshot {
+  kru_id: string;
+  nama_kru: string;
+  kode_outlet: string;
+  hadir: boolean;
+  sk: 'SK I' | 'SK II';
+  active_minutes_day1: number;
+  active_minutes_day2: number;
+  day1_tasks: string[];
+  day2_tasks: string[];
+  balancer_note?: string;
+}
+
+export interface OnboardingTaskAllocationSnapshot {
+  updated_at: string;
+  day_active: 'Day I' | 'Day II';
+  is_merged_single_sk: boolean;
+  present_count: number;
+  total_count: number;
+  ratio_label: string;
+  full_18_day1_bag2: boolean;
+  manual_overrides: Record<string, number>;
+  equipment_capacity: {
+    deep_fryer: number;
+    kompor_dua_tungku: number;
+    rice_cooker_gas: number;
+    meja_preparasi: number;
+    wastafel: number;
+    blender: number;
+  };
+  participants: OnboardingTaskAllocationParticipantSnapshot[];
+}
+
 export interface OnboardingBatch {
   id: string;
   nomor_batch: string; // e.g. 'OB-HARA/2026/B04'
@@ -1099,6 +1140,7 @@ export interface OnboardingBatch {
   peserta: OnboardingParticipant[];
   lead_trainer: string;
   catatan_batch?: string;
+  task_allocation_snapshot?: OnboardingTaskAllocationSnapshot;
   created_at: string;
 }
 

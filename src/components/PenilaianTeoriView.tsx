@@ -209,7 +209,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                           ? isCorrect
                             ? 'bg-emerald-50/70 border-emerald-300'
                             : 'bg-rose-50/70 border-rose-300'
-                          : 'bg-[#FCFAF7] border-[#E8DFD3]'
+                          : 'bg-[#FCFAF7] border-slate-200'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
@@ -252,7 +252,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                               className={`p-2.5 rounded-xl border text-left flex items-center gap-2 transition-all ${
                                 isSelected
                                     ? 'bg-[#C0392B] text-white border-[#C0392B] font-bold shadow-xs'
-                                    : 'bg-white hover:bg-gray-50 border-[#E8DFD3] text-gray-700'
+                                    : 'bg-white hover:bg-gray-50 border-slate-200 text-gray-700'
                               } ${
                                 submitted && isKey
                                   ? '!bg-emerald-600 !text-white !border-emerald-600 font-bold'
@@ -302,7 +302,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
 
             {/* Submit Action */}
             {!submitted && (
-              <div className="pt-3 border-t border-[#E8DFD3] flex justify-end">
+              <div className="pt-3 border-t border-slate-200 flex justify-end">
                 <button
                   onClick={calculateAndSubmit}
                   className="btn-primary-enterprise !py-2.5 !px-6"
@@ -332,7 +332,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                   Benar {scoreResult.correct} dari {scoreResult.total} Soal
                 </div>
               </div>
-              <div className="p-3 bg-white rounded-xl border border-[#E8DFD3] text-xs space-y-2">
+              <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs space-y-2">
                 <div className="flex items-center justify-between font-bold">
                   <span>Ambang Batas SOP:</span>
                   <span className="font-mono text-slate-800">75 Poin (Passing Grade)</span>
@@ -371,7 +371,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                 history.map((h) => (
                   <div
                     key={h.id}
-                    className="p-3 bg-[#FCFAF7] border border-[#E8DFD3] rounded-xl text-xs space-y-1"
+                    className="p-3 bg-[#FCFAF7] border border-slate-200 rounded-xl text-xs space-y-1"
                   >
                     <div className="flex justify-between font-bold text-[#1F1813]">
                       <span>{h.nama_kru}</span>

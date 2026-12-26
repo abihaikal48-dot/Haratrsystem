@@ -1,0 +1,1761 @@
+/**
+ * HARA TROS — Smart Onboarding Station & Task Allocator Engine
+ * Rule-based constraint engine grounded in SOP HARA Chicken (HC-SOP-11-PKP).
+ */
+
+import type {
+  OnboardingBatch,
+  OnboardingTaskAllocationSnapshot,
+} from '../types';
+
+export type AllocatorDay = 'Day I' | 'Day II';
+export type StationSK = 'SK I' | 'SK II';
+export type ItemCategory = 'wajib_sk' | 'wajib_all_crew' | 'auto_scale';
+export type EquipmentTag =
+  | 'Fryer 160°C'
+  | 'Fryer 150°C'
+  | 'Wajan 500ml'
+  | 'Kompor'
+  | 'Rice Cooker Miyako'
+  | 'Wok'
+  | 'Grill Pan 180°C'
+  | 'Torch'
+  | 'Cobek Batu'
+  | 'Chopper'
+  | 'Blender'
+  | 'Cup Sealer 160°C'
+  | 'Meja Prep';
+
+export interface EquipmentCapacityConfig {
+  deep_fryer: number;
+  kompor_dua_tungku: number;
+  rice_cooker_gas: number;
+  meja_preparasi: number;
+  wastafel: number;
+  blender: number;
+}
+
+export const DEFAULT_EQUIPMENT_CAPACITY: EquipmentCapacityConfig = {
+  deep_fryer: 2,
+  kompor_dua_tungku: 2,
+  rice_cooker_gas: 1,
+  meja_preparasi: 2,
+  wastafel: 4,
+  blender: 1,
+};
+
+export interface SopProductMeta {
+  id: string;
+  name: string;
+  shortName: string;
+  day: AllocatorDay;
+  section: 'Day I Bag. I' | 'Day I Bag. II' | 'Day II All Crew' | 'Day II Utama' | 'Day II Minuman';
+  category: ItemCategory;
+  activeMin: number;
+  passiveMin: number;
+  totalMinLabel: string;
+  equipment: EquipmentTag[];
+  killSwitch: string;
+  sopCode: 'HC-SOP-11-PKP';
+  isDoublePriority?: boolean; // Day I Bag. II menu ganda (skala 2 pada 9-10 orang)
+  isReducedOn16?: boolean; // Menu rakit cepat yang diturunkan 2 -> 1 pada mode default 16 porsi
+  flavorWave?: 'Vanilla' | 'Strawberry' | 'Coklat';
+  isFirstMandatoryDay2?: boolean;
+}
+
+export const SOP_ALLOCATOR_PRODUCTS: ReadonlyArray<SopProductMeta> = [
+  // ===================== DAY I — BAGIAN I =====================
+  {
+    id: 'nasi_putih_d1',
+    name: 'Nasi Putih',
+    shortName: 'Nasi',
+    day: 'Day I',
+    section: 'Day I Bag. I',
+    category: 'wajib_sk',
+    activeMin: 5,
+    passiveMin: 33,
+    totalMinLabel: '37–40 mnt (5 mnt aktif)',
+    equipment: ['Rice Cooker Miyako'],
+    killSwitch: 'Wajib diamkan tanak 15 mnt setelah jegleg sebelum pindah Magicom. Tidak memakai tungku kompor.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'teh_racikan_d1',
+    name: 'Teh Racikan',
+    shortName: 'Teh',
+    day: 'Day I',
+    section: 'Day I Bag. I',
+    category: 'wajib_sk',
+    activeMin: 10,
+    passiveMin: 25,
+    totalMinLabel: '35–38 mnt (20 mnt steeping)',
+    equipment: ['Kompor'],
+    killSwitch: 'Rebus air 4L 10 mnt, wajib steeping tertutup 20 mnt pasif di luar tungku, lalu saring 2×.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'sup_sayur_d1',
+    name: 'Sup Sayur',
+    shortName: 'Sup',
+    day: 'Day I',
+    section: 'Day I Bag. I',
+    category: 'wajib_sk',
+    activeMin: 20,
+    passiveMin: 15,
+    totalMinLabel: '35 mnt',
+    equipment: ['Kompor', 'Cobek Batu'],
+    killSwitch: 'Uleg bawang putih & kapulaga 12 mnt. Rebus wortel 2 mnt → kol 2 mnt → matikan api baru seledri/daun bawang → Slow Cooker.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'sambal_bawang_d1',
+    name: 'Sambal Bawang',
+    shortName: 'Sbl Bawang',
+    day: 'Day I',
+    section: 'Day I Bag. I',
+    category: 'wajib_sk',
+    activeMin: 22,
+    passiveMin: 3,
+    totalMinLabel: '25 mnt',
+    equipment: ['Kompor', 'Cobek Batu'],
+    killSwitch: 'Goreng layu 3–5 mnt. WAJIB uleg manual cobek batu — DILARANG blender/chopper. Siram 60 ml minyak panas.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'ayam_krispi_d1',
+    name: 'Ayam Krispi',
+    shortName: 'Ayam Krispi',
+    day: 'Day I',
+    section: 'Day I Bag. I',
+    category: 'wajib_sk',
+    activeMin: 8,
+    passiveMin: 12,
+    totalMinLabel: '20 mnt',
+    equipment: ['Fryer 160°C'],
+    killSwitch: 'Minyak 160°C (awal 175°C), goreng 12 mnt, double dusting tanpa diremas.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'ayam_utuh_d1',
+    name: 'Ayam Utuh',
+    shortName: 'Ayam Utuh',
+    day: 'Day I',
+    section: 'Day I Bag. I',
+    category: 'wajib_sk',
+    activeMin: 6,
+    passiveMin: 12,
+    totalMinLabel: '18 mnt',
+    equipment: ['Fryer 150°C'],
+    killSwitch: 'Minyak 150°C, goreng 12 mnt, mekarkan dengan 2 jepitan, balik tiap 3 mnt.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'terong_krispi_d1',
+    name: 'Terong Krispi',
+    shortName: 'Terong',
+    day: 'Day I',
+    section: 'Day I Bag. I',
+    category: 'wajib_sk',
+    activeMin: 7,
+    passiveMin: 15,
+    totalMinLabel: '22 mnt (marinasi 10 mnt)',
+    equipment: ['Fryer 150°C'],
+    killSwitch: 'Wajib rendam marinasi 10 mnt sebelum goreng di Deep Fryer 150°C selama 5 mnt.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'spinach_d1',
+    name: 'Spinach (Bayam Krispi)',
+    shortName: 'Spinach',
+    day: 'Day I',
+    section: 'Day I Bag. I',
+    category: 'wajib_sk',
+    activeMin: 18,
+    passiveMin: 2,
+    totalMinLabel: '20 mnt',
+    equipment: ['Wajan 500ml'],
+    killSwitch: 'Prep petik & rajang 15 mnt. Goreng di Wajan Kompor 500 ml minyak api sedang 90 dtk/batch — BUKAN deep fryer.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'scramble_egg_d1',
+    name: 'Scramble Egg',
+    shortName: 'Scramble',
+    day: 'Day I',
+    section: 'Day I Bag. I',
+    category: 'wajib_sk',
+    activeMin: 5,
+    passiveMin: 0,
+    totalMinLabel: '5 mnt',
+    equipment: ['Kompor'],
+    killSwitch: 'Api sedang-kecil 2,5 mnt dengan spatula silikon.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'indomie_d1',
+    name: 'Indomie',
+    shortName: 'Indomie',
+    day: 'Day I',
+    section: 'Day I Bag. I',
+    category: 'wajib_sk',
+    activeMin: 5,
+    passiveMin: 3,
+    totalMinLabel: '8 mnt',
+    equipment: ['Kompor'],
+    killSwitch: 'Rebus tepat 2 menit agar al dente.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+
+  // ===================== DAY I — BAGIAN II (12 VARIAN) =====================
+  {
+    id: 'geprek_ori',
+    name: 'Geprek Ori',
+    shortName: 'Geprek Ori',
+    day: 'Day I',
+    section: 'Day I Bag. II',
+    category: 'auto_scale',
+    activeMin: 2,
+    passiveMin: 0,
+    totalMinLabel: '2 mnt',
+    equipment: ['Cobek Batu'],
+    killSwitch: 'Ulek sambal 30g di cobek batu (tare/zero), 2 slice timun miring 45°.',
+    sopCode: 'HC-SOP-11-PKP',
+    isDoublePriority: true,
+    isReducedOn16: true,
+  },
+  {
+    id: 'hot_nashville',
+    name: 'Hot Nashville',
+    shortName: 'Nashville',
+    day: 'Day I',
+    section: 'Day I Bag. II',
+    category: 'auto_scale',
+    activeMin: 2,
+    passiveMin: 0,
+    totalMinLabel: '2 mnt',
+    equipment: ['Meja Prep'],
+    killSwitch: 'Rendam minyak bumbu Nashville 1 mnt + WAJIB alas 1 lembar plastik khusus Nashville.',
+    sopCode: 'HC-SOP-11-PKP',
+    isDoublePriority: true,
+  },
+  {
+    id: 'krisbar_ori',
+    name: 'Krisbar Ori',
+    shortName: 'Krisbar Ori',
+    day: 'Day I',
+    section: 'Day I Bag. II',
+    category: 'auto_scale',
+    activeMin: 6.5,
+    passiveMin: 0,
+    totalMinLabel: '6,5 mnt',
+    equipment: ['Grill Pan 180°C'],
+    killSwitch: 'WAJIB 2× celup & 2× bakar di grill pan 180°C. Cuci busa kasar setiap 3× pakai.',
+    sopCode: 'HC-SOP-11-PKP',
+    isDoublePriority: true,
+  },
+  {
+    id: 'krisbar_geprek',
+    name: 'Krisbar Geprek',
+    shortName: 'Krisbar Gpr',
+    day: 'Day I',
+    section: 'Day I Bag. II',
+    category: 'auto_scale',
+    activeMin: 6.5,
+    passiveMin: 0,
+    totalMinLabel: '6,5 mnt',
+    equipment: ['Grill Pan 180°C', 'Cobek Batu'],
+    killSwitch: 'WAJIB 2× celup & 2× bakar di grill pan 180°C sebelum digeprek.',
+    sopCode: 'HC-SOP-11-PKP',
+    isDoublePriority: true,
+  },
+  {
+    id: 'geprek_keju_parut',
+    name: 'Geprek Keju Parut',
+    shortName: 'Keju Parut',
+    day: 'Day I',
+    section: 'Day I Bag. II',
+    category: 'auto_scale',
+    activeMin: 3,
+    passiveMin: 0,
+    totalMinLabel: '3 mnt',
+    equipment: ['Cobek Batu'],
+    killSwitch: 'Parut keju langsung di atas piring/box — DILARANG diparut di atas cobek.',
+    sopCode: 'HC-SOP-11-PKP',
+    isDoublePriority: true,
+    isReducedOn16: true,
+  },
+  {
+    id: 'geprek_mozarella',
+    name: 'Geprek Mozarella',
+    shortName: 'Mozarella',
+    day: 'Day I',
+    section: 'Day I Bag. II',
+    category: 'auto_scale',
+    activeMin: 4.5,
+    passiveMin: 0,
+    totalMinLabel: '4,5 mnt',
+    equipment: ['Torch', 'Cobek Batu'],
+    killSwitch: 'Torch jarak 10 cm langsung di atas cobek batu hingga meleleh rata.',
+    sopCode: 'HC-SOP-11-PKP',
+    isDoublePriority: true,
+  },
+  {
+    id: 'mentai_krispi',
+    name: 'Mentai Krispi',
+    shortName: 'Mentai Krp',
+    day: 'Day I',
+    section: 'Day I Bag. II',
+    category: 'auto_scale',
+    activeMin: 5.5,
+    passiveMin: 0,
+    totalMinLabel: '5,5 mnt',
+    equipment: ['Torch'],
+    killSwitch: 'Torch merata, angkat WAJIB pakai 2 solet agar ayam tidak hancur.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'geprek_mentai',
+    name: 'Geprek Mentai',
+    shortName: 'Mentai Gpr',
+    day: 'Day I',
+    section: 'Day I Bag. II',
+    category: 'auto_scale',
+    activeMin: 5.5,
+    passiveMin: 0,
+    totalMinLabel: '5,5 mnt',
+    equipment: ['Torch', 'Cobek Batu'],
+    killSwitch: 'Torch merata, angkat WAJIB pakai 2 solet.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'ayoli_krispi',
+    name: 'Ayoli Krispi',
+    shortName: 'Ayoli Krp',
+    day: 'Day I',
+    section: 'Day I Bag. II',
+    category: 'auto_scale',
+    activeMin: 3.5,
+    passiveMin: 0,
+    totalMinLabel: '3,5 mnt',
+    equipment: ['Meja Prep'],
+    killSwitch: '25g mayo + 10g chili oil WAJIB diaduk pakai garpu (bukan sendok).',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'geprek_ayoli',
+    name: 'Geprek Ayoli',
+    shortName: 'Ayoli Gpr',
+    day: 'Day I',
+    section: 'Day I Bag. II',
+    category: 'auto_scale',
+    activeMin: 3.5,
+    passiveMin: 0,
+    totalMinLabel: '3,5 mnt',
+    equipment: ['Cobek Batu'],
+    killSwitch: '25g mayo + 10g chili oil WAJIB diaduk pakai garpu.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'nasgor_ori',
+    name: 'Nasi Goreng Ori',
+    shortName: 'Nasgor Ori',
+    day: 'Day I',
+    section: 'Day I Bag. II',
+    category: 'auto_scale',
+    activeMin: 15,
+    passiveMin: 0,
+    totalMinLabel: '15 mnt',
+    equipment: ['Wok'],
+    killSwitch: 'Wok api besar (wok hei), 170g nasi dingin + 20g bumbu (tare/zero), TANPA timun.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'nasgor_geprek',
+    name: 'Nasi Goreng Geprek',
+    shortName: 'Nasgor Gpr',
+    day: 'Day I',
+    section: 'Day I Bag. II',
+    category: 'auto_scale',
+    activeMin: 15,
+    passiveMin: 0,
+    totalMinLabel: '15 mnt',
+    equipment: ['Wok', 'Cobek Batu'],
+    killSwitch: 'Wok api besar (wok hei), 170g nasi dingin + 20g bumbu, WAJIB + 2 slice timun.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+
+  // ===================== DAY II — ALL CREW =====================
+  {
+    id: 'jamur_enoki',
+    name: 'Jamur Enoki Krispi',
+    shortName: 'Enoki',
+    day: 'Day II',
+    section: 'Day II All Crew',
+    category: 'wajib_all_crew',
+    activeMin: 5,
+    passiveMin: 3,
+    totalMinLabel: '8 mnt (WAJIB PERTAMA)',
+    equipment: ['Fryer 150°C'],
+    killSwitch: 'WAJIB PERTAMA di Day II! Deep Fryer 150°C selama 3 mnt, pipihkan mekar kipas, double dusting.',
+    sopCode: 'HC-SOP-11-PKP',
+    isFirstMandatoryDay2: true,
+  },
+  {
+    id: 'kentang_goreng',
+    name: 'Kentang Goreng',
+    shortName: 'Kentang',
+    day: 'Day II',
+    section: 'Day II All Crew',
+    category: 'wajib_all_crew',
+    activeMin: 3,
+    passiveMin: 5,
+    totalMinLabel: '8 mnt',
+    equipment: ['Wajan 500ml'],
+    killSwitch: 'Goreng langsung kondisi BEKU (DILARANG thawing!) di Wajan Kompor 500 ml api sedang 5 mnt — BUKAN deep fryer.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+
+  // ===================== DAY II — PRODUK UTAMA =====================
+  {
+    id: 'nasi_putih_d2',
+    name: 'Nasi Putih',
+    shortName: 'Nasi',
+    day: 'Day II',
+    section: 'Day II Utama',
+    category: 'wajib_sk',
+    activeMin: 5,
+    passiveMin: 33,
+    totalMinLabel: '37–40 mnt (5 mnt aktif)',
+    equipment: ['Rice Cooker Miyako'],
+    killSwitch: 'Diamkan tanak 15 mnt setelah jegleg sebelum pindah Magicom.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'teh_racikan_d2',
+    name: 'Teh Racikan',
+    shortName: 'Teh',
+    day: 'Day II',
+    section: 'Day II Utama',
+    category: 'wajib_sk',
+    activeMin: 10,
+    passiveMin: 25,
+    totalMinLabel: '35–38 mnt (20 mnt steeping)',
+    equipment: ['Kompor'],
+    killSwitch: 'Rebus air 4L 10 mnt, wajib steeping tertutup 20 mnt pasif di luar tungku, saring 2×.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'ayam_krispi_d2',
+    name: 'Ayam Krispi',
+    shortName: 'Ayam Krispi',
+    day: 'Day II',
+    section: 'Day II Utama',
+    category: 'wajib_sk',
+    activeMin: 8,
+    passiveMin: 12,
+    totalMinLabel: '20 mnt',
+    equipment: ['Fryer 160°C'],
+    killSwitch: 'Minyak 160°C (awal 175°C), goreng 12 mnt, double dusting tanpa diremas.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'kulit_krispi_d2',
+    name: 'Kulit Krispi',
+    shortName: 'Kulit',
+    day: 'Day II',
+    section: 'Day II Utama',
+    category: 'wajib_sk',
+    activeMin: 13,
+    passiveMin: 12,
+    totalMinLabel: '25 mnt',
+    equipment: ['Fryer 150°C'],
+    killSwitch: 'Minyak 150°C, goreng 12 mnt, masukkan SELEMbar demi selembar agar tidak menggumpal.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'sambal_matah_d2',
+    name: 'Sambal Matah',
+    shortName: 'Sbl Matah',
+    day: 'Day II',
+    section: 'Day II Utama',
+    category: 'wajib_sk',
+    activeMin: 20,
+    passiveMin: 3,
+    totalMinLabel: '20–25 mnt',
+    equipment: ['Meja Prep', 'Kompor'],
+    killSwitch: 'WAJIB iris tipis 1mm seluruh bahan (12–15 mnt), siram 75 ml minyak baru panas.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'sambal_daun_jeruk_d2',
+    name: 'Sambal Daun Jeruk',
+    shortName: 'Sbl Daun Jeruk',
+    day: 'Day II',
+    section: 'Day II Utama',
+    category: 'wajib_sk',
+    activeMin: 15,
+    passiveMin: 2,
+    totalMinLabel: '15–18 mnt',
+    equipment: ['Chopper', 'Kompor'],
+    killSwitch: 'Buang tulang tengah daun jeruk, chopper mode PULSE 3–4× tekan, siram 100 ml minyak baru panas.',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+
+  // ===================== DAY II — MINUMAN =====================
+  {
+    id: 'ms_vanilla',
+    name: 'Milkshake Vanilla',
+    shortName: 'MS Vanilla',
+    day: 'Day II',
+    section: 'Day II Minuman',
+    category: 'auto_scale',
+    activeMin: 4,
+    passiveMin: 0,
+    totalMinLabel: '4 mnt',
+    equipment: ['Blender', 'Cup Sealer 160°C'],
+    killSwitch: 'Larutkan 30g powder dengan 50 ml air hangat dulu sebelum air dingin & es batu. Gelombang 1 Blender.',
+    sopCode: 'HC-SOP-11-PKP',
+    flavorWave: 'Vanilla',
+  },
+  {
+    id: 'ms_strawberry',
+    name: 'Milkshake Strawberry',
+    shortName: 'MS Strawberry',
+    day: 'Day II',
+    section: 'Day II Minuman',
+    category: 'auto_scale',
+    activeMin: 4,
+    passiveMin: 0,
+    totalMinLabel: '4 mnt',
+    equipment: ['Blender', 'Cup Sealer 160°C'],
+    killSwitch: 'Larutkan 30g powder dengan 50 ml air hangat dulu. Gelombang 2 Blender (setelah 1× bilas).',
+    sopCode: 'HC-SOP-11-PKP',
+    flavorWave: 'Strawberry',
+  },
+  {
+    id: 'ms_coklat',
+    name: 'Milkshake Coklat',
+    shortName: 'MS Coklat',
+    day: 'Day II',
+    section: 'Day II Minuman',
+    category: 'auto_scale',
+    activeMin: 4,
+    passiveMin: 0,
+    totalMinLabel: '4 mnt',
+    equipment: ['Blender', 'Cup Sealer 160°C'],
+    killSwitch: 'Larutkan 30g powder dengan 50 ml air hangat dulu. Gelombang 3 Blender (setelah 1× bilas).',
+    sopCode: 'HC-SOP-11-PKP',
+    flavorWave: 'Coklat',
+  },
+  {
+    id: 'susu_coklat',
+    name: 'Susu Coklat',
+    shortName: 'Susu Coklat',
+    day: 'Day II',
+    section: 'Day II Minuman',
+    category: 'auto_scale',
+    activeMin: 3,
+    passiveMin: 0,
+    totalMinLabel: '3 mnt',
+    equipment: ['Cup Sealer 160°C'],
+    killSwitch: '30g powder WAJIB dilarutkan dulu dengan 50 ml air hangat sebelum ditambah air dingin & es batu (non-blender).',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+  {
+    id: 'orange_ice',
+    name: 'Orange',
+    shortName: 'Orange',
+    day: 'Day II',
+    section: 'Day II Minuman',
+    category: 'auto_scale',
+    activeMin: 2.5,
+    passiveMin: 0,
+    totalMinLabel: '2,5 mnt',
+    equipment: ['Cup Sealer 160°C'],
+    killSwitch: 'Buat larutan biang sekaligus, tuang 200 ml + es batu, press Cup Sealer 160°C (non-blender).',
+    sopCode: 'HC-SOP-11-PKP',
+  },
+];
+
+export const PRODUCT_BY_ID: Record<string, SopProductMeta> = Object.fromEntries(
+  SOP_ALLOCATOR_PRODUCTS.map((p) => [p.id, p])
+);
+
+export const DAY1_BAG2_IDS: string[] = SOP_ALLOCATOR_PRODUCTS
+  .filter((p) => p.section === 'Day I Bag. II')
+  .map((p) => p.id);
+
+export const DAY2_DRINK_IDS: string[] = SOP_ALLOCATOR_PRODUCTS
+  .filter((p) => p.section === 'Day II Minuman')
+  .map((p) => p.id);
+
+export const DAY1_SK1_MANDATORY = [
+  'nasi_putih_d1', 'ayam_krispi_d1', 'ayam_utuh_d1', 'sup_sayur_d1',
+  'terong_krispi_d1', 'scramble_egg_d1', 'indomie_d1', 'spinach_d1',
+];
+
+export const DAY1_SK2_MANDATORY = [
+  'teh_racikan_d1', 'ayam_krispi_d1', 'ayam_utuh_d1', 'sambal_bawang_d1',
+  'terong_krispi_d1', 'scramble_egg_d1', 'indomie_d1', 'spinach_d1',
+];
+
+export const DAY2_SK1_MANDATORY = [
+  'nasi_putih_d2', 'ayam_krispi_d2', 'kulit_krispi_d2', 'sambal_matah_d2',
+];
+
+export const DAY2_SK2_MANDATORY = [
+  'teh_racikan_d2', 'ayam_krispi_d2', 'kulit_krispi_d2', 'sambal_daun_jeruk_d2',
+];
+
+export interface AllocatorParticipantState {
+  kru_id: string;
+  nama_kru: string;
+  kode_outlet: string;
+  hadir: boolean;
+  sk: StationSK;
+}
+
+export interface AssignedTaskItem {
+  productId: string;
+  name: string;
+  shortName: string;
+  qty: number;
+  activeMin: number; // per unit or allocated slice
+  equipment: EquipmentTag[];
+  section: SopProductMeta['section'];
+  killSwitch: string;
+  isFirstMandatoryDay2?: boolean;
+  flavorWave?: 'Vanilla' | 'Strawberry' | 'Coklat';
+}
+
+export interface ParticipantAllocationResult {
+  kru_id: string;
+  nama_kru: string;
+  kode_outlet: string;
+  sk: StationSK;
+  effectiveSK: StationSK; // always SK I when merged
+  day1Bag1: AssignedTaskItem[];
+  day1Bag2: AssignedTaskItem[];
+  day2AllCrew: AssignedTaskItem[];
+  day2Main: AssignedTaskItem[];
+  day2Drinks: AssignedTaskItem[];
+  activeMinutesDay1: number;
+  activeMinutesDay2: number;
+  blenderUsesDay2: number;
+  balancerNotes: string[];
+}
+
+export interface BlenderWaveEntry {
+  wave: 1 | 2 | 3;
+  flavor: 'Vanilla' | 'Strawberry' | 'Coklat';
+  rizeAfterLabel: string | null;
+  assignments: { nama_kru: string; sk: StationSK; qty: number }[];
+}
+
+export interface EquipmentTimelineStep {
+  order: number;
+  title: string;
+  tempOrZone: string;
+  duration: string;
+  detail: string;
+  isCritical?: boolean;
+}
+
+export interface AllocationPlanResult {
+  presentCount: number;
+  totalCount: number;
+  isMergedSingleSK: boolean;
+  sk1Count: number;
+  sk2Count: number;
+  ratioLabel: string;
+  quantities: Record<string, number>;
+  day1Bag2Total: number;
+  day2DrinksTotal: number;
+  autoScaleTierLabel: string;
+  participants: ParticipantAllocationResult[];
+  blenderWaves: BlenderWaveEntry[];
+  fryerTimelineDay1: EquipmentTimelineStep[];
+  fryerTimelineDay2: EquipmentTimelineStep[];
+  stoveAndSinkDay1: EquipmentTimelineStep[];
+  stoveAndSinkDay2: EquipmentTimelineStep[];
+  killSwitchesDay1: string[];
+  killSwitchesDay2: string[];
+  forbiddenWarnings: string[];
+}
+
+/**
+ * Derive initial participant list from an OnboardingBatch (restoring snapshot if available).
+ */
+export function buildInitialParticipantStates(batch: OnboardingBatch | null): AllocatorParticipantState[] {
+  if (!batch) return [];
+  const snapMap = new Map(
+    (batch.task_allocation_snapshot?.participants || []).map((p) => [p.kru_id, p])
+  );
+  const raw: AllocatorParticipantState[] = (batch.peserta || []).map((p, idx) => {
+    const snap = snapMap.get(p.kru_id);
+    return {
+      kru_id: p.kru_id,
+      nama_kru: p.nama_kru,
+      kode_outlet: p.kode_outlet || '-',
+      hadir: snap ? snap.hadir : true,
+      sk: snap ? snap.sk : idx % 2 === 0 ? 'SK I' : 'SK II',
+    };
+  });
+  return batch.task_allocation_snapshot ? raw : autoBalanceSK(raw);
+}
+
+/**
+ * Auto-Balance SK: splits present participants between SK I and SK II with max diff 1.
+ * Example: 10=5:5, 9=5:4, 8=4:4, 7=4:3, 6=3:3, 5=3:2.
+ * If <= 4 present, places all present into SK I (Auto-Merge 1 SK).
+ */
+export function autoBalanceSK(participants: AllocatorParticipantState[]): AllocatorParticipantState[] {
+  const presentIndices = participants
+    .map((p, i) => (p.hadir ? i : -1))
+    .filter((i) => i >= 0);
+
+  const presentCount = presentIndices.length;
+  const merge = presentCount <= 4;
+  const sk1Target = merge ? presentCount : Math.ceil(presentCount / 2);
+
+  const next = participants.map((p) => ({ ...p }));
+  presentIndices.forEach((pIdx, rank) => {
+    next[pIdx].sk = rank < sk1Target ? 'SK I' : 'SK II';
+  });
+  return next;
+}
+
+export function toggleParticipantPresence(
+  participants: AllocatorParticipantState[],
+  kruId: string
+): AllocatorParticipantState[] {
+  return participants.map((p) => (p.kru_id === kruId ? { ...p, hadir: !p.hadir } : p));
+}
+
+export function swapParticipantSK(
+  participants: AllocatorParticipantState[],
+  kruId: string
+): AllocatorParticipantState[] {
+  return participants.map((p) =>
+    p.kru_id === kruId ? { ...p, sk: p.sk === 'SK I' ? 'SK II' : 'SK I' } : p
+  );
+}
+
+/**
+ * Auto-scaling matrix (Category 1, 2, 3) with optional Full 18 toggle & manual overrides.
+ */
+export function computeAutoScaledQuantities(
+  presentCount: number,
+  options: { full18Day1Bag2?: boolean; manualOverrides?: Record<string, number> } = {}
+): {
+  quantities: Record<string, number>;
+  day1Bag2Total: number;
+  day2DrinksTotal: number;
+  tierLabel: string;
+} {
+  const n = Math.max(0, presentCount);
+  const quantities: Record<string, number> = {};
+
+  // Category 1 — Wajib per SK
+  const skCount = n <= 4 ? (n > 0 ? 1 : 0) : 2;
+  DAY1_SK1_MANDATORY.forEach((id) => {
+    quantities[id] = (quantities[id] || 0) + (n > 0 ? 1 : 0);
+  });
+  if (skCount === 2) {
+    DAY1_SK2_MANDATORY.forEach((id) => {
+      quantities[id] = (quantities[id] || 0) + 1;
+    });
+  } else if (n > 0) {
+    // Auto-Merge: keep distinct SK II items mandatory
+    quantities['teh_racikan_d1'] = 1;
+    quantities['sambal_bawang_d1'] = 1;
+  }
+
+  DAY2_SK1_MANDATORY.forEach((id) => {
+    quantities[id] = (quantities[id] || 0) + (n > 0 ? 1 : 0);
+  });
+  if (skCount === 2) {
+    DAY2_SK2_MANDATORY.forEach((id) => {
+      quantities[id] = (quantities[id] || 0) + 1;
+    });
+  } else if (n > 0) {
+    quantities['teh_racikan_d2'] = 1;
+    quantities['sambal_daun_jeruk_d2'] = 1;
+  }
+
+  // Category 2 — Wajib All Crew (1:1)
+  quantities['jamur_enoki'] = n;
+  quantities['kentang_goreng'] = n;
+
+  // Category 3 — Auto-Scaling Matrix
+  let tierLabel = '≤ 4 Orang (1 SK Merge)';
+  if (n >= 9) {
+    tierLabel = '9–10 Orang (2 SK · Skala Penuh)';
+    DAY1_BAG2_IDS.forEach((id) => {
+      quantities[id] = PRODUCT_BY_ID[id].isDoublePriority ? 2 : 1;
+    });
+    quantities['ms_vanilla'] = 3;
+    quantities['ms_strawberry'] = 3;
+    quantities['ms_coklat'] = 3;
+    quantities['susu_coklat'] = 3;
+    quantities['orange_ice'] = 6;
+  } else if (n >= 7) {
+    tierLabel = options.full18Day1Bag2
+      ? '7–8 Orang (2 SK · Full 18 Porsi)'
+      : '7–8 Orang (2 SK · Auto-Scale 16)';
+    DAY1_BAG2_IDS.forEach((id) => {
+      const meta = PRODUCT_BY_ID[id];
+      if (!meta.isDoublePriority) {
+        quantities[id] = 1;
+      } else if (!options.full18Day1Bag2 && meta.isReducedOn16) {
+        quantities[id] = 1;
+      } else {
+        quantities[id] = 2;
+      }
+    });
+    quantities['ms_vanilla'] = 2;
+    quantities['ms_strawberry'] = 2;
+    quantities['ms_coklat'] = 2;
+    quantities['susu_coklat'] = 3;
+    quantities['orange_ice'] = 4;
+  } else if (n >= 5) {
+    tierLabel = '5–6 Orang (2 SK · Ringkas 12)';
+    DAY1_BAG2_IDS.forEach((id) => {
+      quantities[id] = 1;
+    });
+    quantities['ms_vanilla'] = 1;
+    quantities['ms_strawberry'] = 1;
+    quantities['ms_coklat'] = 1;
+    quantities['susu_coklat'] = 2;
+    quantities['orange_ice'] = 4;
+  } else {
+    tierLabel = '≤ 4 Orang (1 SK Merge)';
+    DAY1_BAG2_IDS.forEach((id) => {
+      quantities[id] = n > 0 ? 1 : 0;
+    });
+    quantities['ms_vanilla'] = n > 0 ? 1 : 0;
+    quantities['ms_strawberry'] = n > 0 ? 1 : 0;
+    quantities['ms_coklat'] = n > 0 ? 1 : 0;
+    quantities['susu_coklat'] = n > 0 ? 2 : 0;
+    quantities['orange_ice'] = n > 0 ? 2 : 0;
+  }
+
+  // Apply manual overrides for Category 3 items (minimum 0)
+  if (options.manualOverrides) {
+    Object.entries(options.manualOverrides).forEach(([id, val]) => {
+      if (PRODUCT_BY_ID[id]?.category === 'auto_scale' && Number.isFinite(val)) {
+        quantities[id] = Math.max(0, Math.round(val));
+      }
+    });
+  }
+
+  const day1Bag2Total = DAY1_BAG2_IDS.reduce((s, id) => s + (quantities[id] || 0), 0);
+  const day2DrinksTotal = DAY2_DRINK_IDS.reduce((s, id) => s + (quantities[id] || 0), 0);
+
+  return { quantities, day1Bag2Total, day2DrinksTotal, tierLabel };
+}
+
+function makeAssignedItem(productId: string, qty: number): AssignedTaskItem {
+  const m = PRODUCT_BY_ID[productId];
+  return {
+    productId: m.id,
+    name: m.name,
+    shortName: m.shortName,
+    qty,
+    activeMin: m.activeMin * qty,
+    equipment: [...m.equipment],
+    section: m.section,
+    killSwitch: m.killSwitch,
+    isFirstMandatoryDay2: m.isFirstMandatoryDay2,
+    flavorWave: m.flavorWave,
+  };
+}
+
+/**
+ * Constraint-based distributor for Day I Bag. I per SK.
+ * Guarantees passive-window pairings and zero forbidden heavy pairs when team size allows.
+ */
+function assignDay1Bag1ForGroup(
+  group: ParticipantAllocationResult[],
+  sk: StationSK,
+  merged: boolean
+): void {
+  const count = group.length;
+  if (count === 0) return;
+
+  const push = (idx: number, id: string, note?: string) => {
+    if (!group[idx]) return;
+    group[idx].day1Bag1.push(makeAssignedItem(id, 1));
+    if (note && !group[idx].balancerNotes.includes(note)) {
+      group[idx].balancerNotes.push(note);
+    }
+  };
+
+  if (merged) {
+    // 1 SK Merge (<=4): include all mandatory items + Teh & Sambal Bawang
+    const mergedPool = [
+      'nasi_putih_d1', 'teh_racikan_d1', 'terong_krispi_d1',
+      'sup_sayur_d1', 'scramble_egg_d1',
+      'sambal_bawang_d1', 'indomie_d1',
+      'spinach_d1', 'ayam_krispi_d1', 'ayam_utuh_d1',
+    ];
+    if (count === 1) {
+      mergedPool.forEach((id) => push(0, id, 'Mode 1 SK Merge (solo)'));
+      return;
+    }
+    if (count === 2) {
+      ['nasi_putih_d1', 'teh_racikan_d1', 'terong_krispi_d1', 'ayam_krispi_d1', 'ayam_utuh_d1'].forEach((id) =>
+        push(0, id, 'Passive-window + Fryer (1 SK)')
+      );
+      ['sup_sayur_d1', 'sambal_bawang_d1', 'spinach_d1', 'scramble_egg_d1', 'indomie_d1'].forEach((id) =>
+        push(1, id, 'Prep & Kompor (1 SK)')
+      );
+      return;
+    }
+    // 3 or 4 people in merged 1 SK
+    const pFryer = count - 1;
+    push(0, 'nasi_putih_d1', 'Passive-window tanak');
+    push(0, 'teh_racikan_d1', 'Passive-window steeping 20 mnt');
+    push(0, 'terong_krispi_d1', 'Marinasi 10 mnt');
+    push(1, 'sup_sayur_d1', 'Berat + cepat');
+    push(1, 'scramble_egg_d1', 'Cepat (2,5 mnt)');
+    push(pFryer, 'ayam_krispi_d1', 'Spesialis Deep Fryer');
+    push(pFryer, 'ayam_utuh_d1', 'Spesialis Deep Fryer');
+    if (count >= 4) {
+      push(2, 'sambal_bawang_d1', 'Cobek batu manual');
+      push(2, 'indomie_d1', 'Rebus 2 mnt');
+      push(pFryer, 'spinach_d1', 'Wajan 500 ml api sedang');
+    } else {
+      push(1, 'sambal_bawang_d1', 'Cobek batu manual');
+      push(0, 'spinach_d1', 'Wajan 500 ml');
+      push(1, 'indomie_d1', 'Rebus 2 mnt');
+    }
+    return;
+  }
+
+  // Normal 2 SK Active
+  const isSK1 = sk === 'SK I';
+  const anchor = isSK1 ? 'nasi_putih_d1' : 'teh_racikan_d1';
+  const heavy = isSK1 ? 'sup_sayur_d1' : 'sambal_bawang_d1';
+
+  if (count === 3) {
+    if (isSK1) {
+      push(0, 'nasi_putih_d1', 'Passive-window tanak + marinasi');
+      push(0, 'terong_krispi_d1');
+      push(0, 'indomie_d1');
+      push(1, 'sup_sayur_d1', 'Berat + cepat');
+      push(1, 'scramble_egg_d1');
+      push(1, 'spinach_d1');
+      push(2, 'ayam_krispi_d1', 'Spesialis Deep Fryer');
+      push(2, 'ayam_utuh_d1');
+    } else {
+      // Exact Master Prompt SK II 3-person rule: 3 - 3 - 2
+      push(0, 'teh_racikan_d1', 'Passive-window steeping 20 mnt');
+      push(0, 'spinach_d1');
+      push(0, 'scramble_egg_d1');
+      push(1, 'sambal_bawang_d1', 'Cobek batu + marinasi Terong');
+      push(1, 'terong_krispi_d1');
+      push(1, 'indomie_d1');
+      push(2, 'ayam_krispi_d1', 'Spesialis Deep Fryer');
+      push(2, 'ayam_utuh_d1');
+    }
+    return;
+  }
+
+  if (count === 4) {
+    push(0, anchor, isSK1 ? 'Passive-window: Nasi + Terong' : 'Passive-window: Teh + Terong');
+    push(0, 'terong_krispi_d1');
+    push(1, heavy, isSK1 ? 'Berat + cepat: Sup + Scramble' : 'Berat + cepat: Sambal + Scramble');
+    push(1, 'scramble_egg_d1');
+    push(2, 'spinach_d1', 'Prep rajang + rebus cepat');
+    push(2, 'indomie_d1');
+    push(3, 'ayam_krispi_d1', 'Spesialis Deep Fryer');
+    push(3, 'ayam_utuh_d1');
+    return;
+  }
+
+  if (count >= 5) {
+    // 5+ people: separate Ayam Krispi & Ayam Utuh to 2 different participants!
+    push(0, anchor, isSK1 ? 'Passive-window: Nasi + Terong' : 'Passive-window: Teh + Terong');
+    push(0, 'terong_krispi_d1');
+    push(1, heavy, 'Berat + cepat');
+    push(1, 'scramble_egg_d1');
+    push(2, 'spinach_d1', 'Prep rajang + rebus cepat');
+    push(2, 'indomie_d1');
+    push(3, 'ayam_krispi_d1', 'Fryer 160°C (dipisah)');
+    push(4, 'ayam_utuh_d1', 'Fryer 150°C (dipisah)');
+    return;
+  }
+
+  // Fallback for manual asymmetric 1–2 person SK
+  const pool = isSK1 ? DAY1_SK1_MANDATORY : DAY1_SK2_MANDATORY;
+  pool.forEach((id, i) => push(i % count, id, 'Asimetris manual'));
+}
+
+/**
+ * Constraint-based distributor for Day II Main Products per SK.
+ */
+function assignDay2MainForGroup(
+  group: ParticipantAllocationResult[],
+  sk: StationSK,
+  merged: boolean
+): void {
+  const count = group.length;
+  if (count === 0) return;
+
+  const push = (idx: number, id: string, note?: string) => {
+    if (!group[idx]) return;
+    group[idx].day2Main.push(makeAssignedItem(id, 1));
+    if (note && !group[idx].balancerNotes.includes(note)) {
+      group[idx].balancerNotes.push(note);
+    }
+  };
+
+  if (merged) {
+    const items = [
+      'nasi_putih_d2',
+      'teh_racikan_d2',
+      'sambal_daun_jeruk_d2',
+      'sambal_matah_d2',
+      'kulit_krispi_d2',
+      'ayam_krispi_d2',
+    ];
+    items.forEach((id, i) => push(i % count, id, '1 SK Merge Day II'));
+    return;
+  }
+
+  const isSK1 = sk === 'SK I';
+  if (count === 3) {
+    if (isSK1) {
+      push(0, 'nasi_putih_d2', 'Tanam pasif + Fryer');
+      push(0, 'kulit_krispi_d2');
+      push(1, 'sambal_matah_d2', 'Prioritas bebas blender');
+      push(2, 'ayam_krispi_d2', 'Fryer 160°C');
+    } else {
+      // Exact Master Prompt rule: Teh + Sambal Daun Jeruk paired on 1 person!
+      push(0, 'teh_racikan_d2', 'Steeping 20 mnt menutup Daun Jeruk');
+      push(0, 'sambal_daun_jeruk_d2');
+      push(1, 'kulit_krispi_d2', 'Fryer 150°C');
+      push(2, 'ayam_krispi_d2', 'Fryer 160°C');
+    }
+    return;
+  }
+
+  const pool = isSK1 ? DAY2_SK1_MANDATORY : DAY2_SK2_MANDATORY;
+  pool.forEach((id, i) => {
+    const note =
+      id === 'sambal_matah_d2'
+        ? 'Prioritas bebas blender'
+        : id === 'sambal_daun_jeruk_d2'
+        ? 'Chopper PULSE'
+        : undefined;
+    push(i % count, id, note);
+  });
+}
+
+function sumActiveMinutesDay1(p: ParticipantAllocationResult): number {
+  const b1 = p.day1Bag1.reduce((s, t) => s + t.activeMin, 0);
+  const b2 = p.day1Bag2.reduce((s, t) => s + t.activeMin, 0);
+  return Math.round((b1 + b2) * 10) / 10;
+}
+
+function sumActiveMinutesDay2(p: ParticipantAllocationResult): number {
+  const ac = p.day2AllCrew.reduce((s, t) => s + t.activeMin, 0);
+  const mn = p.day2Main.reduce((s, t) => s + t.activeMin, 0);
+  const dr = p.day2Drinks.reduce((s, t) => s + t.activeMin, 0);
+  return Math.round((ac + mn + dr) * 10) / 10;
+}
+
+/**
+ * Main Constraint Engine entrypoint.
+ */
+export function allocateOnboardingTasks(params: {
+  participants: AllocatorParticipantState[];
+  full18Day1Bag2?: boolean;
+  manualOverrides?: Record<string, number>;
+  equipmentCapacity?: EquipmentCapacityConfig;
+}): AllocationPlanResult {
+  const capacity = params.equipmentCapacity || DEFAULT_EQUIPMENT_CAPACITY;
+  const presentStates = params.participants.filter((p) => p.hadir);
+  const presentCount = presentStates.length;
+  const totalCount = params.participants.length;
+  const isMergedSingleSK = presentCount <= 4;
+
+  const { quantities, day1Bag2Total, day2DrinksTotal, tierLabel } = computeAutoScaledQuantities(
+    presentCount,
+    {
+      full18Day1Bag2: params.full18Day1Bag2,
+      manualOverrides: params.manualOverrides,
+    }
+  );
+
+  const results: ParticipantAllocationResult[] = presentStates.map((p) => ({
+    kru_id: p.kru_id,
+    nama_kru: p.nama_kru,
+    kode_outlet: p.kode_outlet,
+    sk: p.sk,
+    effectiveSK: isMergedSingleSK ? 'SK I' : p.sk,
+    day1Bag1: [],
+    day1Bag2: [],
+    day2AllCrew: [],
+    day2Main: [],
+    day2Drinks: [],
+    activeMinutesDay1: 0,
+    activeMinutesDay2: 0,
+    blenderUsesDay2: 0,
+    balancerNotes: [],
+  }));
+
+  const sk1Group = isMergedSingleSK ? results : results.filter((p) => p.sk === 'SK I');
+  const sk2Group = isMergedSingleSK ? [] : results.filter((p) => p.sk === 'SK II');
+  const sk1Count = sk1Group.length;
+  const sk2Count = sk2Group.length;
+  const ratioLabel = isMergedSingleSK
+    ? `1 SK Merge (${presentCount})`
+    : `SK I : SK II (${sk1Count}:${sk2Count})`;
+
+  // 1. Day I Bag. I
+  if (isMergedSingleSK) {
+    assignDay1Bag1ForGroup(sk1Group, 'SK I', true);
+  } else {
+    assignDay1Bag1ForGroup(sk1Group, 'SK I', false);
+    assignDay1Bag1ForGroup(sk2Group, 'SK II', false);
+  }
+
+  // 2. Day I Bag. II — Anti-rebutan Wok & Torch + Load-Balanced Remainder
+  if (results.length > 0) {
+    const wokHolderSK1 =
+      sk1Group.find((p) => p.day1Bag1.some((t) => t.productId === 'nasi_putih_d1')) || sk1Group[0];
+    const wokHolderSK2 =
+      sk2Group.find((p) => p.day1Bag1.some((t) => t.productId === 'teh_racikan_d1')) ||
+      sk2Group[0] ||
+      wokHolderSK1;
+
+    const torchSpecialistSK1 =
+      sk1Group.find((p) => p.day1Bag1.some((t) => t.productId === 'ayam_krispi_d1')) ||
+      sk1Group[sk1Group.length - 1];
+    const torchSpecialistSK2 =
+      sk2Group.find((p) => p.day1Bag1.some((t) => t.productId === 'ayam_krispi_d1')) ||
+      sk2Group[sk2Group.length - 1] ||
+      torchSpecialistSK1;
+
+    // Assign Wok items (cap max 2 portions per wok holder if possible)
+    const nasgorUnits: string[] = [];
+    for (let i = 0; i < (quantities['nasgor_ori'] || 0); i++) nasgorUnits.push('nasgor_ori');
+    for (let i = 0; i < (quantities['nasgor_geprek'] || 0); i++) nasgorUnits.push('nasgor_geprek');
+    nasgorUnits.forEach((id, idx) => {
+      const target = idx % 2 === 0 ? wokHolderSK1 : wokHolderSK2;
+      target.day1Bag2.push(makeAssignedItem(id, 1));
+      if (!target.balancerNotes.includes('Zona Wok (Nasi Goreng)')) {
+        target.balancerNotes.push('Zona Wok (Nasi Goreng)');
+      }
+    });
+
+    // Assign Torch items to 1 specialist per SK (avoid Torch & 2-solet queue)
+    const torchUnits: string[] = [];
+    ['mentai_krispi', 'geprek_mentai', 'geprek_mozarella'].forEach((id) => {
+      for (let i = 0; i < (quantities[id] || 0); i++) torchUnits.push(id);
+    });
+    torchUnits.forEach((id, idx) => {
+      const target = idx % 2 === 0 ? torchSpecialistSK1 : torchSpecialistSK2;
+      target.day1Bag2.push(makeAssignedItem(id, 1));
+      if (!target.balancerNotes.includes('Spesialis Torch')) {
+        target.balancerNotes.push('Spesialis Torch');
+      }
+    });
+
+    // Remaining Bag. II items sorted heaviest-first -> assigned to lowest total active minutes
+    const handledBag2 = new Set([
+      'nasgor_ori', 'nasgor_geprek', 'mentai_krispi', 'geprek_mentai', 'geprek_mozarella',
+    ]);
+    const remainingBag2Units: string[] = [];
+    DAY1_BAG2_IDS.forEach((id) => {
+      if (handledBag2.has(id)) return;
+      for (let i = 0; i < (quantities[id] || 0); i++) remainingBag2Units.push(id);
+    });
+    remainingBag2Units.sort((a, b) => PRODUCT_BY_ID[b].activeMin - PRODUCT_BY_ID[a].activeMin);
+
+    remainingBag2Units.forEach((id) => {
+      const sorted = [...results].sort((a, b) => {
+        const loadDiff = sumActiveMinutesDay1(a) - sumActiveMinutesDay1(b);
+        return loadDiff !== 0 ? loadDiff : a.day1Bag2.length - b.day1Bag2.length;
+      });
+      sorted[0].day1Bag2.push(makeAssignedItem(id, 1));
+    });
+  }
+
+  // Merge duplicate Bag. II product lines within a participant (e.g., 2x Krisbar Ori)
+  results.forEach((p) => {
+    const mergedMap = new Map<string, AssignedTaskItem>();
+    p.day1Bag2.forEach((item) => {
+      const prev = mergedMap.get(item.productId);
+      if (prev) {
+        prev.qty += item.qty;
+        prev.activeMin = Math.round((prev.activeMin + item.activeMin) * 10) / 10;
+      } else {
+        mergedMap.set(item.productId, { ...item });
+      }
+    });
+    p.day1Bag2 = Array.from(mergedMap.values());
+  });
+
+  // 3. Day II All Crew (1:1 Jamur Enoki FIRST + Kentang)
+  results.forEach((p) => {
+    p.day2AllCrew.push(makeAssignedItem('jamur_enoki', 1));
+    p.day2AllCrew.push(makeAssignedItem('kentang_goreng', 1));
+  });
+
+  // 4. Day II Produk Utama
+  if (isMergedSingleSK) {
+    assignDay2MainForGroup(sk1Group, 'SK I', true);
+  } else {
+    assignDay2MainForGroup(sk1Group, 'SK I', false);
+    assignDay2MainForGroup(sk2Group, 'SK II', false);
+  }
+
+  // 5. Day II Minuman — Non-Blender Priority, Coklat Pairing, Max 1x Blender
+  if (results.length > 0) {
+    const hasHeavyKnife = (p: ParticipantAllocationResult) =>
+      p.day2Main.some((t) => t.productId === 'sambal_matah_d2');
+    const hasDaunJeruk = (p: ParticipantAllocationResult) =>
+      p.day2Main.some((t) => t.productId === 'sambal_daun_jeruk_d2');
+
+    // Step A: Pair MS Coklat + Susu Coklat on same participants (efficiency 50 ml warm water)
+    const msCoklatQty = quantities['ms_coklat'] || 0;
+    const susuCoklatQty = quantities['susu_coklat'] || 0;
+    const msVanillaQty = quantities['ms_vanilla'] || 0;
+    const msStrawberryQty = quantities['ms_strawberry'] || 0;
+    const orangeQty = quantities['orange_ice'] || 0;
+
+    const totalMilkshakes = msCoklatQty + msVanillaQty + msStrawberryQty;
+    const maxBlenderPerPerson = totalMilkshakes <= results.length ? 1 : 99;
+
+    const addDrink = (p: ParticipantAllocationResult, id: string, note?: string) => {
+      const existing = p.day2Drinks.find((d) => d.productId === id);
+      if (existing) {
+        existing.qty += 1;
+        existing.activeMin = Math.round((existing.activeMin + PRODUCT_BY_ID[id].activeMin) * 10) / 10;
+      } else {
+        p.day2Drinks.push(makeAssignedItem(id, 1));
+      }
+      if (PRODUCT_BY_ID[id].flavorWave) {
+        p.blenderUsesDay2 += 1;
+      }
+      if (note && !p.balancerNotes.includes(note)) {
+        p.balancerNotes.push(note);
+      }
+    };
+
+    const pickBlenderHolder = (): ParticipantAllocationResult => {
+      const eligible = results.filter((p) => p.blenderUsesDay2 < maxBlenderPerPerson);
+      const pool = eligible.length > 0 ? eligible : results;
+      return [...pool].sort((a, b) => {
+        // Strictly prioritize NOT Sambal Matah first, then NOT Daun Jeruk, then fewest blender uses, then lowest Day 2 load
+        const pDiff =
+          (hasHeavyKnife(a) ? 2 : hasDaunJeruk(a) ? 1 : 0) -
+          (hasHeavyKnife(b) ? 2 : hasDaunJeruk(b) ? 1 : 0);
+        if (pDiff !== 0) return pDiff;
+        const bDiff = a.blenderUsesDay2 - b.blenderUsesDay2;
+        if (bDiff !== 0) return bDiff;
+        return sumActiveMinutesDay2(a) - sumActiveMinutesDay2(b);
+      })[0];
+    };
+
+    let remSusuCoklat = susuCoklatQty;
+    const coklatHolders: ParticipantAllocationResult[] = [];
+    for (let i = 0; i < msCoklatQty; i++) {
+      const target = pickBlenderHolder();
+      addDrink(target, 'ms_coklat');
+      coklatHolders.push(target);
+      if (remSusuCoklat > 0) {
+        addDrink(target, 'susu_coklat', 'Efisiensi bubuk coklat (50 ml air hangat)');
+        remSusuCoklat -= 1;
+      }
+    }
+
+    for (let i = 0; i < msVanillaQty; i++) {
+      addDrink(pickBlenderHolder(), 'ms_vanilla');
+    }
+    for (let i = 0; i < msStrawberryQty; i++) {
+      addDrink(pickBlenderHolder(), 'ms_strawberry');
+    }
+
+    // Step B: Remaining Susu Coklat & Orange (Non-blender) -> prioritize Sambal Matah / Daun Jeruk holders first
+    const pickNonBlenderHolder = (): ParticipantAllocationResult => {
+      return [...results].sort((a, b) => {
+        // Prefer participants without blender use first, especially Sambal Matah holders
+        const aNoBlendHeavy = a.blenderUsesDay2 === 0 && (hasHeavyKnife(a) || hasDaunJeruk(a)) ? 0 : a.blenderUsesDay2 === 0 ? 1 : 2;
+        const bNoBlendHeavy = b.blenderUsesDay2 === 0 && (hasHeavyKnife(b) || hasDaunJeruk(b)) ? 0 : b.blenderUsesDay2 === 0 ? 1 : 2;
+        if (aNoBlendHeavy !== bNoBlendHeavy) return aNoBlendHeavy - bNoBlendHeavy;
+        return sumActiveMinutesDay2(a) - sumActiveMinutesDay2(b);
+      })[0];
+    };
+
+    for (let i = 0; i < remSusuCoklat; i++) {
+      const target = pickNonBlenderHolder();
+      addDrink(target, 'susu_coklat', hasHeavyKnife(target) ? 'Bebas blender (fokus iris Matah)' : undefined);
+    }
+    for (let i = 0; i < orangeQty; i++) {
+      const target = pickNonBlenderHolder();
+      addDrink(target, 'orange_ice', hasHeavyKnife(target) ? 'Bebas blender (fokus iris Matah)' : undefined);
+    }
+  }
+
+  // Finalize active minute totals
+  results.forEach((p) => {
+    p.activeMinutesDay1 = sumActiveMinutesDay1(p);
+    p.activeMinutesDay2 = sumActiveMinutesDay2(p);
+  });
+
+  // 6. Blender Wave Queue (3 waves, 2 rinses total)
+  const buildWave = (
+    wave: 1 | 2 | 3,
+    flavor: 'Vanilla' | 'Strawberry' | 'Coklat',
+    rizeAfterLabel: string | null
+  ): BlenderWaveEntry => {
+    const productId = flavor === 'Vanilla' ? 'ms_vanilla' : flavor === 'Strawberry' ? 'ms_strawberry' : 'ms_coklat';
+    const assignments: { nama_kru: string; sk: StationSK; qty: number }[] = [];
+    results.forEach((p) => {
+      const match = p.day2Drinks.find((d) => d.productId === productId);
+      if (match) {
+        assignments.push({ nama_kru: p.nama_kru, sk: p.effectiveSK, qty: match.qty });
+      }
+    });
+    return { wave, flavor, rizeAfterLabel, assignments };
+  };
+
+  const blenderWaves: BlenderWaveEntry[] = [
+    buildWave(1, 'Vanilla', 'Bilas 1×'),
+    buildWave(2, 'Strawberry', 'Bilas 1×'),
+    buildWave(3, 'Coklat', null),
+  ];
+
+  // 7. Equipment Timelines
+  const enokiBatches = Math.max(1, Math.ceil(presentCount / Math.max(1, capacity.deep_fryer * 3)));
+  const fryerTimelineDay1: EquipmentTimelineStep[] = [
+    {
+      order: 1,
+      title: 'Ayam Krispi (Semua SK)',
+      tempOrZone: 'Deep Fryer 160°C',
+      duration: '12 mnt',
+      detail: 'Setelan awal kompor 175°C, minyak masuk 160°C, double dusting tanpa diremas.',
+      isCritical: true,
+    },
+    {
+      order: 2,
+      title: 'Ayam Utuh',
+      tempOrZone: 'Deep Fryer 150°C',
+      duration: '12 mnt',
+      detail: 'Turunkan suhu ke 150°C. Mekarkan pakai 2 jepitan, balik tiap 3 mnt.',
+    },
+    {
+      order: 3,
+      title: 'Terong Krispi',
+      tempOrZone: 'Deep Fryer 150°C',
+      duration: '5 mnt',
+      detail: 'Pastikan sudah marinasi minimal 10 mnt sebelum digoreng.',
+    },
+  ];
+
+  const fryerTimelineDay2: EquipmentTimelineStep[] = [
+    {
+      order: 1,
+      title: `Jamur Enoki All Crew (${presentCount} porsi · ${enokiBatches} kloter)`,
+      tempOrZone: 'Deep Fryer 150°C',
+      duration: '3 mnt / kloter',
+      detail: 'WAJIB PERTAMA di Day II! Maks 2–3 orang/fryer per kloter agar minyak tetap jernih.',
+      isCritical: true,
+    },
+    {
+      order: 2,
+      title: 'Kulit Krispi',
+      tempOrZone: 'Deep Fryer 150°C',
+      duration: '12 mnt',
+      detail: 'Masukkan selembar demi selembar supaya tidak menggumpal.',
+    },
+    {
+      order: 3,
+      title: 'Ayam Krispi',
+      tempOrZone: 'Deep Fryer 160°C',
+      duration: '12 mnt',
+      detail: 'Naikkan suhu minyak ke 160°C setelah kloter 150°C selesai.',
+    },
+  ];
+
+  const stoveAndSinkDay1: EquipmentTimelineStep[] = [
+    {
+      order: 1,
+      title: 'Rice Cooker Gas Miyako',
+      tempOrZone: `${capacity.rice_cooker_gas} unit mandiri`,
+      duration: '37–40 mnt',
+      detail: 'Nasi Putih tidak memakai tungku kompor; diamkan tanak 15 mnt setelah jegleg.',
+    },
+    {
+      order: 2,
+      title: `Kompor (${capacity.kompor_dua_tungku * 2} tungku aktif)`,
+      tempOrZone: 'Wajan 500 ml + Panci',
+      duration: 'Paralel',
+      detail: 'Jalur Spinach di wajan 500 ml (90 dtk/batch). Teh, Sup, Sambal, Scramble & Indomie berbagi tungku.',
+    },
+    {
+      order: 3,
+      title: `Wastafel (${capacity.wastafel} kotak)`,
+      tempOrZone: '2 Bahan · 2 Alat Kotor',
+      duration: 'Konstan',
+      detail: 'Pisahkan cuci bahan segar dari cobek/grill pan (grill pan cuci busa kasar tiap 3× pakai).',
+    },
+  ];
+
+  const stoveAndSinkDay2: EquipmentTimelineStep[] = [
+    {
+      order: 1,
+      title: 'Rice Cooker Gas Miyako',
+      tempOrZone: `${capacity.rice_cooker_gas} unit mandiri`,
+      duration: '37–40 mnt',
+      detail: 'Nasi Putih berjalan mandiri; tidak berebut tungku kompor.',
+    },
+    {
+      order: 2,
+      title: `Kompor (${capacity.kompor_dua_tungku * 2} tungku aktif)`,
+      tempOrZone: 'Wajan 500 ml + Rebus Teh',
+      duration: 'Paralel',
+      detail: 'Kentang Goreng beku di wajan 500 ml minyak api sedang (5 mnt) — BUKAN deep fryer.',
+    },
+    {
+      order: 3,
+      title: `Blender Bersama (${capacity.blender} unit)`,
+      tempOrZone: '3 Gelombang Rasa',
+      duration: '2× Bilas total',
+      detail: 'Vanilla → bilas → Strawberry → bilas → Coklat. Orange & Susu Coklat bebas blender.',
+    },
+  ];
+
+  const killSwitchesDay1 = [
+    'Spinach (Bayam Krispi) WAJIB di wajan kompor 500 ml (90 dtk/batch) — BUKAN deep fryer.',
+    'Sambal Bawang WAJIB uleg manual cobek batu — DILARANG blender/chopper.',
+    'Mentai Krispi & Geprek Mentai angkat WAJIB pakai 2 solet.',
+    'Hot Nashville WAJIB alas 1 lembar plastik khusus Nashville.',
+    'Krisbar WAJIB 2× celup & 2× bakar di grill pan 180°C (cuci busa kasar tiap 3× pakai).',
+    'Geprek Keju Parut diparut langsung di atas piring/box (DILARANG di cobek).',
+  ];
+
+  const killSwitchesDay2 = [
+    'Jamur Enoki Krispi WAJIB dikerjakan PALING PERTAMA di Day II (150°C · 3 mnt).',
+    'Kentang Goreng DILARANG thawing! Goreng beku di wajan 500 ml (5 mnt) — BUKAN deep fryer.',
+    'Kulit Krispi masukkan selembar demi selembar agar tidak menggumpal.',
+    'Sambal Matah WAJIB iris tipis 1mm; siram 75 ml minyak baru panas.',
+    'Sambal Daun Jeruk buang tulang tengah daun, chopper mode PULSE 3–4×.',
+    'Susu Coklat & Milkshake: larutkan 30g powder dengan 50 ml air hangat dulu.',
+  ];
+
+  // Validate forbidden pairs on 4+ person SKs
+  const forbiddenWarnings: string[] = [];
+  if (!isMergedSingleSK) {
+    results.forEach((p) => {
+      const ids = new Set(p.day1Bag1.map((t) => t.productId));
+      const teamSize = p.effectiveSK === 'SK I' ? sk1Count : sk2Count;
+      if (teamSize >= 4) {
+        if (ids.has('sup_sayur_d1') && ids.has('terong_krispi_d1')) {
+          forbiddenWarnings.push(`${p.nama_kru}: Sup + Terong`);
+        }
+        if (ids.has('sambal_bawang_d1') && ids.has('spinach_d1')) {
+          forbiddenWarnings.push(`${p.nama_kru}: Sambal Bawang + Spinach`);
+        }
+        if (ids.has('indomie_d1') && ids.has('scramble_egg_d1')) {
+          forbiddenWarnings.push(`${p.nama_kru}: Indomie + Scramble`);
+        }
+      }
+    });
+  }
+
+  return {
+    presentCount,
+    totalCount,
+    isMergedSingleSK,
+    sk1Count,
+    sk2Count,
+    ratioLabel,
+    quantities,
+    day1Bag2Total,
+    day2DrinksTotal,
+    autoScaleTierLabel: tierLabel,
+    participants: results,
+    blenderWaves,
+    fryerTimelineDay1,
+    fryerTimelineDay2,
+    stoveAndSinkDay1,
+    stoveAndSinkDay2,
+    killSwitchesDay1,
+    killSwitchesDay2,
+    forbiddenWarnings,
+  };
+}
+
+export function buildAllocationSnapshot(params: {
+  dayActive: AllocatorDay;
+  full18Day1Bag2: boolean;
+  manualOverrides: Record<string, number>;
+  equipmentCapacity: EquipmentCapacityConfig;
+  allStates: AllocatorParticipantState[];
+  plan: AllocationPlanResult;
+}): OnboardingTaskAllocationSnapshot {
+  const byId = new Map(params.plan.participants.map((p) => [p.kru_id, p]));
+  return {
+    updated_at: new Date().toISOString(),
+    day_active: params.dayActive,
+    is_merged_single_sk: params.plan.isMergedSingleSK,
+    present_count: params.plan.presentCount,
+    total_count: params.plan.totalCount,
+    ratio_label: params.plan.ratioLabel,
+    full_18_day1_bag2: params.full18Day1Bag2,
+    manual_overrides: params.manualOverrides,
+    equipment_capacity: params.equipmentCapacity,
+    participants: params.allStates.map((s) => {
+      const alloc = byId.get(s.kru_id);
+      return {
+        kru_id: s.kru_id,
+        nama_kru: s.nama_kru,
+        kode_outlet: s.kode_outlet,
+        hadir: s.hadir,
+        sk: s.sk,
+        active_minutes_day1: alloc?.activeMinutesDay1 || 0,
+        active_minutes_day2: alloc?.activeMinutesDay2 || 0,
+        day1_tasks: alloc
+          ? [...alloc.day1Bag1, ...alloc.day1Bag2].map((t) => (t.qty > 1 ? `${t.name} ×${t.qty}` : t.name))
+          : [],
+        day2_tasks: alloc
+          ? [...alloc.day2AllCrew, ...alloc.day2Main, ...alloc.day2Drinks].map((t) =>
+              t.qty > 1 ? `${t.name} ×${t.qty}` : t.name
+            )
+          : [],
+        balancer_note: alloc?.balancerNotes.join(' · '),
+      };
+    }),
+  };
+}
+
+/**
+ * Generates clean WhatsApp-ready distribution summary text.
+ */
+export function formatAllocationForWhatsApp(params: {
+  batchName: string;
+  batchNumber?: string;
+  day: AllocatorDay;
+  plan: AllocationPlanResult;
+}): string {
+  const { batchName, batchNumber, day, plan } = params;
+  const header = [
+    `*PEMBAGIAN TUGAS PRAKTIK ONBOARDING — ${day.toUpperCase()}*`,
+    batchNumber ? `Batch: ${batchNumber} · ${batchName}` : `Batch: ${batchName}`,
+    `Hadir: ${plan.presentCount}/${plan.totalCount} orang · Formasi: ${plan.ratioLabel}`,
+    day === 'Day I'
+      ? `Total Bag. II: ${plan.day1Bag2Total} porsi (${plan.autoScaleTierLabel})`
+      : `All Crew: Enoki ${plan.presentCount} + Kentang ${plan.presentCount} · Minuman: ${plan.day2DrinksTotal} gelas`,
+    '',
+  ];
+
+  const renderGroup = (label: string, group: ParticipantAllocationResult[]) => {
+    if (group.length === 0) return [];
+    const lines = [`*${label}*`];
+    group.forEach((p, idx) => {
+      if (day === 'Day I') {
+        const b1 = p.day1Bag1.map((t) => t.shortName).join(', ');
+        const b2 = p.day1Bag2.map((t) => (t.qty > 1 ? `${t.shortName} ×${t.qty}` : t.shortName)).join(', ');
+        lines.push(`${idx + 1}. *${p.nama_kru}* (${p.kode_outlet}) — ${p.activeMinutesDay1} mnt`);
+        lines.push(`   Bag I: ${b1 || '-'}`);
+        if (b2) lines.push(`   Bag II: ${b2}`);
+      } else {
+        const mn = p.day2Main.map((t) => t.shortName).join(', ');
+        const dr = p.day2Drinks.map((t) => (t.qty > 1 ? `${t.shortName} ×${t.qty}` : t.shortName)).join(', ');
+        lines.push(`${idx + 1}. *${p.nama_kru}* (${p.kode_outlet}) — ${p.activeMinutesDay2} mnt`);
+        lines.push(`   Utama: Enoki + Kentang${mn ? ` + ${mn}` : ''}`);
+        if (dr) lines.push(`   Minuman: ${dr}`);
+      }
+    });
+    lines.push('');
+    return lines;
+  };
+
+  const sk1 = plan.isMergedSingleSK
+    ? plan.participants
+    : plan.participants.filter((p) => p.sk === 'SK I');
+  const sk2 = plan.isMergedSingleSK
+    ? []
+    : plan.participants.filter((p) => p.sk === 'SK II');
+
+  const body = [
+    ...renderGroup(plan.isMergedSingleSK ? 'SK I (MERGE — 1 SK AKTIF)' : 'STATION KERJA I (SK I)', sk1),
+    ...renderGroup('STATION KERJA II (SK II)', sk2),
+  ];
+
+  if (day === 'Day II') {
+    body.push('*ANTRIAN 1 BLENDER (2× BILAS)*');
+    plan.blenderWaves.forEach((w) => {
+      const names =
+        w.assignments.length > 0
+          ? w.assignments.map((a) => `${a.nama_kru} (${a.qty}×)`).join(', ')
+          : '—';
+      body.push(`• Gel ${w.wave} (${w.flavor}): ${names}${w.rizeAfterLabel ? ` → ${w.rizeAfterLabel}` : ''}`);
+    });
+    body.push('');
+  }
+
+  const ks = day === 'Day I' ? plan.killSwitchesDay1 : plan.killSwitchesDay2;
+  body.push('*KILL-SWITCH SOP (HC-SOP-11-PKP)*');
+  ks.slice(0, 4).forEach((k) => body.push(`- ${k}`));
+
+  return [...header, ...body].join('\n');
+}
+
+/**
+ * Exact 1-to-1 mapping from Smart Task Allocator product IDs to official
+ * `HARA_ONBOARDING_PRODUCTS_MASTER` product names used in Penilaian Praktik.
+ */
+export const ALLOCATOR_TO_SOP_PRODUCT_NAME: Record<string, string> = {
+  // Day I Bag. I
+  nasi_putih_d1: 'Nasi 4 Cup',
+  teh_racikan_d1: 'Teh (10lt)',
+  sup_sayur_d1: 'Sup Sayur',
+  sambal_bawang_d1: 'Sambal Bawang',
+  ayam_krispi_d1: 'Goreng Ayam',
+  ayam_utuh_d1: 'Goreng Ayam Utuh',
+  terong_krispi_d1: 'Goreng Terong',
+  spinach_d1: 'Spinach',
+  scramble_egg_d1: 'Scrembel',
+  indomie_d1: 'Indomie Geprek',
+  // Day I Bag. II
+  geprek_ori: 'Geprek Ori',
+  hot_nashville: 'Nashville',
+  krisbar_ori: 'Krisbar Ori',
+  krisbar_geprek: 'Krisbar Geprek',
+  geprek_keju_parut: 'Geprek Keju Parut',
+  geprek_mozarella: 'Geprek Moza',
+  mentai_krispi: 'Krispi Mentai',
+  geprek_mentai: 'Geprek Mentai',
+  ayoli_krispi: 'Krispi Ayoli',
+  geprek_ayoli: 'Geprek Ayoli',
+  nasgor_ori: 'Nasi Goreng Telur',
+  nasgor_geprek: 'Nasgor Geprek',
+  // Day II All Crew
+  jamur_enoki: 'Goreng Jamur',
+  kentang_goreng: 'Kentang',
+  // Day II Utama
+  nasi_putih_d2: 'Nasi 4 Cup (Day 2)',
+  teh_racikan_d2: 'Teh (8lt)',
+  ayam_krispi_d2: 'Menggoreng Ayam',
+  kulit_krispi_d2: 'Goreng Kulit',
+  sambal_matah_d2: 'Sambal Matah',
+  sambal_daun_jeruk_d2: 'Sambal Daun Jeruk',
+  // Day II Minuman
+  ms_vanilla: 'Milkshake',
+  ms_strawberry: 'Milkshake',
+  ms_coklat: 'Milkshake',
+  susu_coklat: 'Sucok',
+  orange_ice: 'Orange 1 Porsi',
+};
+
+const REVERSE_SOP_NAME_TO_LABEL: Record<string, string> = Object.entries(
+  ALLOCATOR_TO_SOP_PRODUCT_NAME
+).reduce<Record<string, string>>((acc, [allocId, sopName]) => {
+  if (!acc[sopName]) {
+    acc[sopName] = PRODUCT_BY_ID[allocId]?.name || sopName;
+  }
+  return acc;
+}, {});
+
+export function resolveSopProductName(allocatorProductId: string): string | null {
+  return ALLOCATOR_TO_SOP_PRODUCT_NAME[allocatorProductId] || null;
+}
+
+export function resolveSopProductNameFromLabel(taskLabel: string): string | null {
+  const clean = (taskLabel || '').replace(/\s*[×x]\d+$/i, '').trim().toLowerCase();
+  if (!clean) return null;
+  for (const prod of SOP_ALLOCATOR_PRODUCTS) {
+    if (
+      prod.name.toLowerCase() === clean ||
+      prod.shortName.toLowerCase() === clean
+    ) {
+      return ALLOCATOR_TO_SOP_PRODUCT_NAME[prod.id] || null;
+    }
+  }
+  // Already an official SOP product name
+  if (REVERSE_SOP_NAME_TO_LABEL[taskLabel.trim()]) {
+    return taskLabel.trim();
+  }
+  return null;
+}
+
+export function buildSopQueueForParticipant(
+  participant: ParticipantAllocationResult,
+  day: AllocatorDay
+): string[] {
+  const rawItems =
+    day === 'Day I'
+      ? [...participant.day1Bag1, ...participant.day1Bag2]
+      : [...participant.day2AllCrew, ...participant.day2Main, ...participant.day2Drinks];
+
+  const seen = new Set<string>();
+  const queue: string[] = [];
+  rawItems.forEach((item) => {
+    const sopName = resolveSopProductName(item.productId);
+    if (sopName && !seen.has(sopName)) {
+      seen.add(sopName);
+      queue.push(sopName);
+    }
+  });
+  return queue;
+}
+
+/**
+ * Given a saved OnboardingBatch snapshot, return the SK label and deduplicated
+ * official SOP product queue for a specific crew member and day.
+ */
+export function resolveSnapshotTasksForCrew(
+  batch: OnboardingBatch | undefined | null,
+  kruId: string,
+  namaKru: string
+): { skLabel: string; day: AllocatorDay; day1Queue: string[]; day2Queue: string[] } | null {
+  const snap = batch?.task_allocation_snapshot;
+  if (!snap || !Array.isArray(snap.participants)) return null;
+  const normName = (namaKru || '').trim().toLowerCase();
+  const entry = snap.participants.find(
+    (p) =>
+      (kruId && p.kru_id === kruId) ||
+      (normName && (p.nama_kru || '').trim().toLowerCase() === normName)
+  );
+  if (!entry || !entry.hadir) return null;
+
+  const toQueue = (labels: string[]) => {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    (labels || []).forEach((lbl) => {
+      const mapped = resolveSopProductNameFromLabel(lbl);
+      if (mapped && !seen.has(mapped)) {
+        seen.add(mapped);
+        out.push(mapped);
+      }
+    });
+    return out;
+  };
+
+  return {
+    skLabel: snap.is_merged_single_sk ? '1 SK' : entry.sk,
+    day: snap.day_active || 'Day I',
+    day1Queue: toQueue(entry.day1_tasks || []),
+    day2Queue: toQueue(entry.day2_tasks || []),
+  };
+}
+
+export interface PracticeLaunchIntent {
+  key: string;
+  batchId: string;
+  kruId: string;
+  namaKru: string;
+  kodeOutlet: string;
+  day: 'Day 1' | 'Day 2';
+  station: 'Station 1' | 'Station 2';
+  productName: string;
+  productQueue: string[];
+  skLabel: string;
+}
+

@@ -170,7 +170,7 @@ export const WelcomeLandingPage: React.FC<WelcomeLandingPageProps> = ({
               />
               {!mascotFailed ? (
                 <motion.img
-                  src="/assets/mascot/hara_pose_highfive_clean.png"
+                  src="/assets/mascot/hara_pose_highfive_clean.webp"
                   alt="Maskot HARA Chicken berseragam logo resmi melakukan tos semangat"
                   referrerPolicy="no-referrer"
                   onError={() => setMascotFailed(true)}

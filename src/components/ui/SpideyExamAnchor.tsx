@@ -68,7 +68,7 @@ export const SpideyExamAnchor: React.FC<SpideyExamAnchorProps> = ({ onClick }) =
             className="block cursor-pointer focus-visible:outline-2 focus-visible:outline-[#96171B] rounded-lg"
           >
             <img
-              src="/assets/mascot/hara_pose_spidey_dynamic_clean.png"
+              src="/assets/mascot/hara_pose_spidey_dynamic_clean.webp"
               alt="Maskot HARA bertopeng jaring bergelantungan menunjuk ke tombol Portal Ujian Kru"
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}

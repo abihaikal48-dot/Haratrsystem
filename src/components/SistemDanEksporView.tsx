@@ -11,6 +11,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { db } from '../lib/storage';
+import { authFetch } from '../lib/authSession';
 import {
   getSupabaseConfig,
   getSupabaseStatus,
@@ -32,9 +33,17 @@ import {
 } from '../lib/googleSheetSync';
 import { runAutoProvisionBackend, collectLocalManagedTables } from '../lib/serverSync';
 import { getRolePermission, SettingsTabId } from '../lib/rbac';
-import { HARA_ONBOARDING_PRODUCTS_MASTER, OnboardingProductItem } from '../data/haraOnboardingProducts';
 import {
-  SystemSettings, LogAktivitas, Outlet, TNA, CoachingLog, AppUser
+  auditDataIntegrity,
+  runDataIntegrityRepair,
+  getLastDataRepairSummary,
+  DataIntegrityReport,
+  DataRepairSummary,
+} from '../lib/dataIntegrityRepair';
+import { HARA_ONBOARDING_PRODUCTS_MASTER, OnboardingProductItem } from '../data/haraOnboardingProducts';
+import { auditSopCatalogAlignment } from '../lib/sopProductCatalog';
+import {
+  SystemSettings, LogAktivitas, Outlet, TNA, CoachingLog, AppUser, BankSOP
 } from '../types';
 import { PageHeaderBanner } from './PageHeaderBanner';
 import { HaraSelect } from './ui/HaraSelect';
@@ -102,6 +111,12 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
   const [showResetModal, setShowResetModal] = useState(false);
   const [resetConfirmInput, setResetConfirmInput] = useState('');
 
+  // Admin Re-Auth Modal State (for Bobot/KKM & Full Backup JSON)
+  const [reauthPending, setReauthPending] = useState<'UPDATE_STANDARDS' | 'BACKUP_EXPORT' | null>(null);
+  const [reauthPassword, setReauthPassword] = useState('');
+  const [reauthError, setReauthError] = useState<string | null>(null);
+  const [reauthLoading, setReauthLoading] = useState(false);
+
   // System Settings State
   const [settings, setSettings] = useState<SystemSettings>({
     email_penerima: 'management@harachicken.com',
@@ -148,8 +163,13 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
     targetGramatur: 100,
   });
 
-  // Diagnostics & Logs
+  // Diagnostics, Data Integrity & Logs
   const [diagnostics, setDiagnostics] = useState<any>(null);
+  const [integrityReport, setIntegrityReport] = useState<DataIntegrityReport | null>(null);
+  const [lastRepairSummary, setLastRepairSummary] = useState<DataRepairSummary | null>(() =>
+    getLastDataRepairSummary()
+  );
+  const [isRepairingIntegrity, setIsRepairingIntegrity] = useState(false);
   const [logs, setLogs] = useState<LogAktivitas[]>([]);
   const [logSearch, setLogSearch] = useState('');
   const [logActionFilter, setLogActionFilter] = useState<'ALL' | 'TAMBAH' | 'UBAH' | 'HAPUS'>('ALL');
@@ -208,6 +228,36 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
     setCustomProducts(db.getTable<OnboardingProductItem>('bank_sop_products') || []);
     setLogs(db.getLogs());
     setDiagnostics(db.getStorageDiagnostics());
+    setIntegrityReport(auditDataIntegrity());
+    setLastRepairSummary(getLastDataRepairSummary());
+  };
+
+  const handleRunIntegrityRepair = async () => {
+    setIsRepairingIntegrity(true);
+    try {
+      const summary = await runDataIntegrityRepair({ force: true, pushToCloud: true });
+      setLastRepairSummary(summary);
+      loadData();
+      const totalFixed =
+        summary.normalizedKruOutletCount +
+        summary.backfilledKruIdCount +
+        summary.recoveredBatchIdCount +
+        summary.removedDuplicatePracticeCount +
+        summary.recalculatedPracticeCount +
+        summary.removedEmptyBatchCount +
+        summary.mergedDuplicateBatchCount;
+      if (totalFixed > 0) {
+        showToast(
+          `Perbaikan selesai: ${summary.normalizedKruOutletCount} outlet kru dibakukan, ${summary.backfilledKruIdCount} kru_id ditautkan, ${summary.removedDuplicatePracticeCount} duplikat dibersihkan.`
+        );
+      } else {
+        showToast('Seluruh data sudah konsisten — tidak ada anomali yang perlu diperbaiki.');
+      }
+    } catch (err: any) {
+      showToast(err?.message || 'Gagal menjalankan perbaikan integritas data.');
+    } finally {
+      setIsRepairingIntegrity(false);
+    }
   };
 
   useEffect(() => {
@@ -320,7 +370,33 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
     showToast(`"${prodNama}" dikembalikan ke standar baku HARA.`);
   };
 
-  // Save System Settings (Bobot & Metadata)
+  const executeSaveSettings = () => {
+    const list = db.getTable<SystemSettings>('settings');
+    if (list.length) {
+      db.updateRow('settings', (list[0] as any).id || 'settings-1', settings);
+    } else {
+      db.insertRow('settings', settings);
+    }
+    void authFetch('/api/audit/event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'UPDATE_STANDARDS',
+        target_label: 'Bobot & KKM Nasional',
+        metadata: {
+          bobot_praktik: settings.bobot_praktik,
+          bobot_lisan: settings.bobot_lisan,
+          bobot_teori: settings.bobot_teori,
+          passing_grade_lulus: settings.passing_grade_lulus,
+          passing_grade_mahir: settings.passing_grade_mahir,
+        },
+      }),
+    }).catch(() => {});
+    confetti({ particleCount: 35, spread: 55, origin: { y: 0.8 } });
+    showToast('Konfigurasi bobot evaluasi & KKM nasional berhasil disimpan dan dicatat di Audit Log!');
+  };
+
+  // Save System Settings (Bobot & Metadata) — wajib konfirmasi ulang sandi Admin
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
     const totalBobot =
@@ -331,14 +407,9 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
       return;
     }
 
-    const list = db.getTable<SystemSettings>('settings');
-    if (list.length) {
-      db.updateRow('settings', (list[0] as any).id || 'settings-1', settings);
-    } else {
-      db.insertRow('settings', settings);
-    }
-    confetti({ particleCount: 35, spread: 55, origin: { y: 0.8 } });
-    showToast('Konfigurasi bobot evaluasi & identitas organisasi berhasil disimpan!');
+    setReauthPassword('');
+    setReauthError(null);
+    setReauthPending('UPDATE_STANDARDS');
   };
 
   // Supabase handlers
@@ -477,7 +548,7 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
     setSheetsSyncResult(null);
     try {
       saveGoogleSheetWebhook(url);
-      await fetch('/api/db/config', {
+      await authFetch('/api/db/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ googleSheetsWebhookUrl: url }),
@@ -532,7 +603,7 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
     showToast(`File CSV ${filename} berhasil diunduh!`);
   };
 
-  const handleExportFullJSON = () => {
+  const executeExportFullJSON = () => {
     const jsonStr = db.exportFullBackupJSON();
     const blob = new Blob([jsonStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -543,7 +614,56 @@ export const SistemDanEksporView: React.FC<SistemDanEksporViewProps> = ({
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    showToast('Cadangan Database Lengkap (JSON) berhasil diekspor!');
+    void authFetch('/api/audit/event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'BACKUP_EXPORT',
+        target_label: 'Cadangan Database Lengkap (JSON)',
+      }),
+    }).catch(() => {});
+    showToast('Cadangan Database Lengkap (JSON) berhasil diekspor dan dicatat di Audit Log!');
+  };
+
+  const handleExportFullJSON = () => {
+    setReauthPassword('');
+    setReauthError(null);
+    setReauthPending('BACKUP_EXPORT');
+  };
+
+  const handleConfirmReauth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reauthPending) return;
+    if (!reauthPassword.trim()) {
+      setReauthError('Masukkan kata sandi Admin untuk melanjutkan.');
+      return;
+    }
+    setReauthLoading(true);
+    setReauthError(null);
+    try {
+      const res = await authFetch('/api/auth/reauth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: reauthPassword.trim(), purpose: reauthPending }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        setReauthError(data.message || 'Verifikasi sandi Admin gagal.');
+        return;
+      }
+      const action = reauthPending;
+      setReauthPending(null);
+      setReauthPassword('');
+      if (action === 'UPDATE_STANDARDS') {
+        executeSaveSettings();
+      } else if (action === 'BACKUP_EXPORT') {
+        executeExportFullJSON();
+      }
+    } catch {
+      setReauthError('Gagal menghubungi server untuk verifikasi ulang Admin.');
+    } finally {
+      setReauthLoading(false);
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -644,7 +764,7 @@ Total Kru Terdaftar: ${totalKru} Personil
 Kru Lulus KKM (>=${settings.passing_grade_lulus || 70}): ${lulusCount} Kru (${totalKru > 0 ? Math.round((lulusCount / totalKru) * 100) : 0}%)
 Rata-rata Skor Komposit: ${avgScore} / 100
 Gap TNA Aktif: ${openTna} Isu | Sesi Coaching GROW: ${coachingCount}
-Standar Bobot: Praktik ${settings.bobot_praktik}% | Lisan ${settings.bobot_lisan}% | Teori ${settings.bobot_teori}%
+Standar Bobot TC: Prosedur SOP ${settings.bobot_praktik}% | Waktu SOS ${settings.bobot_lisan}% | Knowledge SOP ${settings.bobot_teori}%
 Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.role || 'Trainer'})`;
   }, [waSelectedOutlet, settings, outlets, isOutletLocked, activeUser]);
 
@@ -733,10 +853,10 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
       )}
 
       <PageHeaderBanner
-        category="PENGATURAN SISTEM"
-        title="Pengaturan Hara TROS Sesuai Otoritas"
-        description={`Akses langsung tanpa PIN tambahan — modul pengaturan otomatis menyesuaikan jobdesk peran ${activeUser?.role || 'Pengguna'}.`}
-        icon={<Settings size={22} />}
+        category="Pengaturan Sistem"
+        title="Pengaturan Sistem & Standar Penilaian"
+        description={`Pengaturan otomatis menyesuaikan wewenang peran ${activeUser?.role || 'Pengguna'}.`}
+        icon={<Settings size={20} />}
         rightElement={
           <div className="flex items-center gap-2 flex-wrap">
             {rolePerm.canManageUsers && onNavigateToTab && (
@@ -830,8 +950,8 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-slate-200/80 text-xs text-slate-600 leading-relaxed">
-                  <div className="font-bold text-slate-900 mb-1">Ringkasan Jobdesk Sistem</div>
+                <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+                  <div className="font-semibold text-slate-900 mb-1">Ringkasan Wewenang</div>
                   {rolePerm.jobdeskSummary}
                 </div>
               </div>
@@ -1147,7 +1267,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
 
                 <div className="grid sm:grid-cols-3 gap-3 text-xs">
                   <label className="space-y-1">
-                    <span className="font-bold text-slate-700 block">Bobot Praktik (%)</span>
+                    <span className="font-bold text-slate-700 block">Prosedur SOP (%)</span>
                     <input
                       type="number"
                       min={0}
@@ -1158,7 +1278,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="font-bold text-slate-700 block">Bobot Uji Lisan (%)</span>
+                    <span className="font-bold text-slate-700 block">Waktu Stopwatch SOS (%)</span>
                     <input
                       type="number"
                       min={0}
@@ -1169,7 +1289,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="font-bold text-slate-700 block">Bobot Teori (%)</span>
+                    <span className="font-bold text-slate-700 block">Knowledge SOP (%)</span>
                     <input
                       type="number"
                       min={0}
@@ -1784,29 +1904,213 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                     <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                       <div className="text-[11px] text-slate-500">Pemakaian Memori</div>
-                      <div className="text-lg font-black text-slate-900 tabular-nums mt-0.5">
+                      <div className="text-lg font-bold font-mono text-slate-900 tabular-nums mt-0.5">
                         {diagnostics.usedKb} KB
                       </div>
                     </div>
                     <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                       <div className="text-[11px] text-slate-500">Total Tabel Aktif</div>
-                      <div className="text-lg font-black text-slate-900 tabular-nums mt-0.5">
+                      <div className="text-lg font-bold font-mono text-slate-900 tabular-nums mt-0.5">
                         {Object.keys(diagnostics.tableCounts || {}).length} Tabel
                       </div>
                     </div>
                     <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                       <div className="text-[11px] text-slate-500">Total Rekaman</div>
-                      <div className="text-lg font-black text-slate-900 tabular-nums mt-0.5">
+                      <div className="text-lg font-bold font-mono text-slate-900 tabular-nums mt-0.5">
                         {diagnostics.totalRecords || 0} Baris
                       </div>
                     </div>
-                    <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                      <div className="text-[11px] text-emerald-700">Status Integritas</div>
-                      <div className="text-sm font-black text-emerald-800 mt-1">Sehat & Siap</div>
+                    <div
+                      className={`p-3.5 rounded-xl border ${
+                        integrityReport && integrityReport.totalFixableIssues > 0
+                          ? 'bg-amber-50 border-amber-200'
+                          : 'bg-emerald-50 border-emerald-200'
+                      }`}
+                    >
+                      <div
+                        className={`text-[11px] ${
+                          integrityReport && integrityReport.totalFixableIssues > 0
+                            ? 'text-amber-800'
+                            : 'text-emerald-700'
+                        }`}
+                      >
+                        Status Integritas
+                      </div>
+                      <div
+                        className={`text-sm font-bold mt-1 tabular-nums ${
+                          integrityReport && integrityReport.totalFixableIssues > 0
+                            ? 'text-amber-900'
+                            : 'text-emerald-800'
+                        }`}
+                      >
+                        {integrityReport && integrityReport.totalFixableIssues > 0
+                          ? `${integrityReport.totalFixableIssues} Perlu Dirapikan`
+                          : 'Konsisten & Siap'}
+                      </div>
                     </div>
                   </div>
                 )}
+
+                {/* Audit & Perbaikan Integritas Data */}
+                {integrityReport && (
+                  <div className="pt-4 border-t border-slate-100 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <h4 className="text-xs font-bold text-slate-900">
+                          Pemeriksaan Relasi &amp; Normalisasi Database
+                        </h4>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Pembakuan kode outlet cabang (HC-XXX), tautan relasi kru, pemulihan batch kosong, dan pembersihan duplikat historis.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isRepairingIntegrity}
+                        onClick={handleRunIntegrityRepair}
+                        className="px-4 py-2 rounded-xl bg-[#96171B] hover:bg-[#7A1216] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                      >
+                        <RefreshCw size={13} className={isRepairingIntegrity ? 'animate-spin' : ''} />
+                        <span>
+                          {isRepairingIntegrity ? 'Memperbaiki Data...' : 'Perbaiki & Sinkronkan Data'}
+                        </span>
+                      </button>
+                    </div>
+
+                    <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl bg-slate-50/50 text-xs">
+                      <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                        <span className="text-slate-700">Kode outlet kru belum baku (teks bebas → HC-XXX)</span>
+                        <span
+                          className={`font-mono font-bold tabular-nums ${
+                            integrityReport.nonCanonicalKruOutlets > 0 ? 'text-amber-700' : 'text-emerald-700'
+                          }`}
+                        >
+                          {integrityReport.nonCanonicalKruOutlets} / {integrityReport.totalKru} kru
+                        </span>
+                      </div>
+                      <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                        <span className="text-slate-700">Penilaian praktik tanpa tautan kru_id (dapat ditautkan)</span>
+                        <span
+                          className={`font-mono font-bold tabular-nums ${
+                            integrityReport.autoLinkablePracticeKruIds > 0 ? 'text-amber-700' : 'text-slate-700'
+                          }`}
+                        >
+                          {integrityReport.autoLinkablePracticeKruIds} siap taut · {integrityReport.unlinkedPracticeKruIds} kosong
+                        </span>
+                      </div>
+                      <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                        <span className="text-slate-700">Rekaman penilaian praktik duplikat (batch + kru + produk + tanggal)</span>
+                        <span
+                          className={`font-mono font-bold tabular-nums ${
+                            integrityReport.duplicatePracticeRecords > 0 ? 'text-rose-700' : 'text-emerald-700'
+                          }`}
+                        >
+                          {integrityReport.duplicatePracticeRecords} duplikat
+                        </span>
+                      </div>
+                      <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                        <span className="text-slate-700">Penilaian praktik tanpa batch_id (dapat dipulihkan)</span>
+                        <span
+                          className={`font-mono font-bold tabular-nums ${
+                            integrityReport.recoverablePracticeBatchIds > 0 ? 'text-amber-700' : 'text-slate-700'
+                          }`}
+                        >
+                          {integrityReport.recoverablePracticeBatchIds} siap pulih · {integrityReport.missingPracticeBatchIds} kosong
+                        </span>
+                      </div>
+                      <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                        <span className="text-slate-700">Kode outlet kru tidak cocok ke master (perlu peninjauan manual)</span>
+                        <span
+                          className={`font-mono font-bold tabular-nums ${
+                            integrityReport.unmatchedKruOutlets > 0 ? 'text-rose-700' : 'text-emerald-700'
+                          }`}
+                        >
+                          {integrityReport.unmatchedKruOutlets} kru
+                        </span>
+                      </div>
+                      <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                        <span className="text-slate-700">Outlet master belum memiliki nama Kepala Outlet</span>
+                        <span className="font-mono font-semibold text-slate-600 tabular-nums">
+                          {integrityReport.outletsMissingKepala} / {integrityReport.totalOutlets} outlet
+                        </span>
+                      </div>
+                    </div>
+
+                    {lastRepairSummary && (
+                      <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
+                        <span>Perbaikan terakhir: {new Date(lastRepairSummary.ranAt).toLocaleString('id-ID')}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{lastRepairSummary.normalizedKruOutletCount ?? 0} outlet kru</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{lastRepairSummary.backfilledKruIdCount ?? 0} kru_id</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{lastRepairSummary.removedDuplicatePracticeCount ?? 0} duplikat dibersihkan</span>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
+
+              {/* Keselarasan Katalog SOP Produk */}
+              {(() => {
+                const sopReport = auditSopCatalogAlignment(db.getTable<BankSOP>('bank_sop'));
+                return (
+                  <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                      <div>
+                        <h3 className="text-sm font-bold text-slate-900">
+                          Keselarasan Bank SOP &amp; Master Produk
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          <span className="tabular-nums">{sopReport.totalBankSop} SOP aktif</span>
+                          <span aria-hidden="true"> · </span>
+                          <span className="tabular-nums">{sopReport.totalMasterProducts} menu onboarding</span>
+                          <span aria-hidden="true"> · </span>
+                          <span className="tabular-nums">{sopReport.detectedCodeGaps.length} celah nomor kode</span>
+                        </p>
+                      </div>
+                      {sopReport.detectedCodeGaps.length > 0 && (
+                        <div className="text-xs font-mono text-amber-800 tabular-nums">
+                          Celah: {sopReport.detectedCodeGaps.join(', ')}
+                        </div>
+                      )}
+                    </div>
+
+                    {sopReport.latestRevisions.length > 0 && (
+                      <div className="space-y-1.5">
+                        <div className="text-xs font-semibold text-slate-700">Revisi SOP Produk Terbaru</div>
+                        <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg bg-slate-50/40 text-xs">
+                          {sopReport.latestRevisions.slice(0, 5).map((rev) => (
+                            <div key={rev.kode_sop} className="px-3.5 py-2 flex items-center justify-between gap-3">
+                              <span className="text-slate-800 truncate">{rev.judul_sop}</span>
+                              <span className="text-[11px] font-mono text-slate-500 whitespace-nowrap shrink-0 tabular-nums">
+                                {rev.kode_sop} · {rev.effectiveDate}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {sopReport.unmappedProductSops.length > 0 && (
+                      <div className="space-y-1.5">
+                        <div className="text-xs font-semibold text-slate-700">
+                          SOP Produk di Bank SOP Belum Masuk Checklist Onboarding ({sopReport.unmappedProductSops.length})
+                        </div>
+                        <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg text-xs">
+                          {sopReport.unmappedProductSops.map((item) => (
+                            <div key={item.kode_sop} className="px-3.5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
+                              <span className="font-medium text-slate-800">{item.judul_sop}</span>
+                              <span className="text-[11px] font-mono text-slate-500 whitespace-nowrap shrink-0 tabular-nums">
+                                {item.kode_sop}{item.effectiveDate ? ` · ${item.effectiveDate}` : ''}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Audit Log Aktivitas */}
               <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4 shadow-2xs">
@@ -1955,6 +2259,64 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                 Eksekusi Reset
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {reauthPending && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => !reauthLoading && setReauthPending(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                <ShieldCheck size={20} />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Konfirmasi Ulang Kata Sandi Admin</h3>
+                <p className="text-xs text-slate-500 mt-1">
+                  {reauthPending === 'UPDATE_STANDARDS'
+                    ? 'Perubahan Bobot Skor atau KKM Nasional adalah aksi kritis. Masukkan ulang kata sandi Admin Anda untuk menyimpan.'
+                    : 'Unduhan Backup JSON penuh berisi seluruh data operasional. Masukkan ulang kata sandi Admin Anda untuk melanjutkan.'}
+                </p>
+              </div>
+            </div>
+            <form onSubmit={handleConfirmReauth} className="space-y-3">
+              {reauthError && (
+                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                  {reauthError}
+                </div>
+              )}
+              <input
+                type="password"
+                required
+                autoFocus
+                value={reauthPassword}
+                onChange={(e) => setReauthPassword(e.target.value)}
+                placeholder="Masukkan kata sandi Admin..."
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-base sm:text-xs focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15"
+              />
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={reauthLoading}
+                  onClick={() => setReauthPending(null)}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={reauthLoading}
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#96171B] hover:bg-[#7A1216] text-white cursor-pointer disabled:opacity-60"
+                >
+                  {reauthLoading ? 'Memverifikasi...' : 'Verifikasi & Lanjutkan'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

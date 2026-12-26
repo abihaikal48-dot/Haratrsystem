@@ -106,15 +106,15 @@ export const BantuanView: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeaderBanner
-        category="PUSAT BANTUAN"
+        category="Pusat Bantuan"
         title="Panduan Penggunaan Hara TROS"
-        description="Dokumentasi operasional resmi untuk alur Onboarding, Penilaian Praktik 50/30/20, Ujian Kru Mandiri, Sinkronisasi Multi-Perangkat, dan Manajemen Akun."
+        description="Dokumentasi singkat alur onboarding, penilaian praktik 50/30/20, ujian kru mandiri, sinkronisasi perangkat, dan pengaturan akun."
         icon={<HelpCircle size={20} />}
         tabs={[
           { id: 'panduan', label: 'Panduan Cepat', icon: BookOpen },
           { id: 'onboarding', label: 'Onboarding & Praktik', icon: GraduationCap },
           { id: 'training', label: 'Ujian Kru & OJT', icon: Target },
-          { id: 'akun_sync', label: 'Akun, Sync & Install', icon: Smartphone },
+          { id: 'akun_sync', label: 'Akun & Sinkronisasi', icon: Smartphone },
           { id: 'faq', label: 'Tanya Jawab (FAQ)', icon: HelpCircle, count: FAQ_ITEMS.length },
         ]}
         activeTab={activeTab}
@@ -122,7 +122,7 @@ export const BantuanView: React.FC = () => {
       />
 
       {/* Global Search Bar for Help & FAQ */}
-      <div className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+      <div className="rounded-xl bg-white border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="relative flex-1">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
@@ -135,14 +135,14 @@ export const BantuanView: React.FC = () => {
               }
             }}
             placeholder="Cari panduan atau kendala... (contoh: KKM 70, batch, install app, sinkron, ganti sandi)"
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#96171B] outline-none"
+            className="w-full pl-10 pr-4 py-2 rounded-lg bg-white border border-slate-200 text-base sm:text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/10 outline-none"
           />
         </div>
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer shrink-0"
+            className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer shrink-0"
           >
             Bersihkan
           </button>
@@ -159,7 +159,7 @@ export const BantuanView: React.FC = () => {
               {
                 step: '01',
                 title: 'Pilih Cakupan Outlet',
-                desc: 'Gunakan pemilih Outlet di bar atas (dilengkapi pencarian) untuk melihat data seluruh jaringan atau fokus ke satu cabang.',
+                desc: 'Gunakan pemilih Outlet di bar atas untuk melihat data seluruh jaringan atau fokus ke satu cabang.',
                 icon: Store,
               },
               {
@@ -176,8 +176,8 @@ export const BantuanView: React.FC = () => {
               },
               {
                 step: '04',
-                title: 'Analitik & Cetak Rapor',
-                desc: 'Pantau seluruh outlet di Dashboard & Analitik Onboarding, ekspor CSV/Google Sheet, atau cetak PDF rapor kru.',
+                title: 'Analitik & Unduh Rapor',
+                desc: 'Pantau seluruh outlet di Dashboard & Analitik Onboarding, ekspor CSV, atau unduh PDF rapor kru & sertifikat.',
                 icon: FileSpreadsheet,
               },
             ].map((card) => {
@@ -185,13 +185,13 @@ export const BantuanView: React.FC = () => {
               return (
                 <div
                   key={card.step}
-                  className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3"
+                  className="p-5 rounded-xl bg-white border border-slate-200 space-y-3"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="w-9 h-9 rounded-xl bg-red-50 text-[#96171B] border border-red-100 flex items-center justify-center">
-                      <Icon size={17} />
+                    <span className="w-8 h-8 rounded-lg bg-slate-50 text-[#96171B] border border-slate-200 flex items-center justify-center">
+                      <Icon size={16} />
                     </span>
-                    <span className="font-mono text-xs font-black text-slate-300">LANGKAH {card.step}</span>
+                    <span className="font-mono text-xs font-semibold text-slate-400 tabular-nums">Langkah {card.step}</span>
                   </div>
                   <h3 className="font-['Outfit'] font-bold text-sm text-slate-900">{card.title}</h3>
                   <p className="text-xs text-slate-600 leading-relaxed">{card.desc}</p>
@@ -201,45 +201,39 @@ export const BantuanView: React.FC = () => {
           </div>
 
           {/* Standard Scoring Reference Card */}
-          <div className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-5 sm:p-6 space-y-4">
+          <div className="rounded-xl bg-white border border-slate-200 p-5 space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-              <CheckCircle2 size={17} className="text-[#96171B]" />
-              <h3 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+              <CheckCircle2 size={16} className="text-[#96171B]" />
+              <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
                 Standar Penilaian Baku HARA Chicken (KKM 70)
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-              <div className="p-4 rounded-xl bg-red-50/60 border border-red-100 space-y-1.5">
-                <div className="font-bold text-[#96171B]">1. Prosedur Kerja SOP · Bobot 50%</div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
+              <div className="space-y-1">
+                <div className="font-semibold text-[#96171B]">1. Prosedur Kerja SOP · Bobot 50%</div>
                 <p className="text-slate-600 leading-relaxed">
                   Kepatuhan urutan langkah kerja, takaran/gramatur, suhu penggorengan, dan kebersihan penyajian.
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-amber-50/60 border border-amber-100 space-y-1.5">
-                <div className="font-bold text-amber-900">2. Waktu Stopwatch SOS · Bobot 30%</div>
+              <div className="space-y-1 md:border-l md:border-slate-100 md:pl-5">
+                <div className="font-semibold text-amber-700">2. Waktu Stopwatch · Bobot 30%</div>
                 <p className="text-slate-600 leading-relaxed">
                   Kecepatan eksekusi dibanding target durasi baku SOP masing-masing menu/produk.
                 </p>
               </div>
-              <div className="p-4 rounded-xl bg-blue-50/60 border border-blue-100 space-y-1.5">
-                <div className="font-bold text-blue-900">3. Knowledge SOP · Bobot 20%</div>
+              <div className="space-y-1 md:border-l md:border-slate-100 md:pl-5">
+                <div className="font-semibold text-blue-700">3. Pengetahuan SOP · Bobot 20%</div>
                 <p className="text-slate-600 leading-relaxed">
-                  Pemahaman standar bahan, masa simpan FIFO, dan troubleshooting dasar produk.
+                  Pemahaman standar bahan, masa simpan FIFO, dan penanganan masalah dasar produk.
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
-              <span className="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
-                Grade A (Mahir): ≥ 85
-              </span>
-              <span className="px-3 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold">
-                Grade B (Lulus KKM): 70 – 84.9
-              </span>
-              <span className="px-3 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 font-bold">
-                Remedial: &lt; 70 atau Gagal Titik Kritis
-              </span>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t border-slate-100 text-xs">
+              <span className="font-semibold text-emerald-700">Grade A (Mahir): ≥ 85</span>
+              <span className="font-semibold text-amber-700">Grade B (Lulus KKM): 70 – 84,9</span>
+              <span className="font-semibold text-rose-700">Remedial: &lt; 70 atau Gagal Titik Kritis</span>
             </div>
           </div>
         </div>

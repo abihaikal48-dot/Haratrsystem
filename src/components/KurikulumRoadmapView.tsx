@@ -7,7 +7,7 @@ import {
   Brain, TrendingUp, AlertCircle, RefreshCw, BarChart2, BarChart3,
   Users, Store, Info, Edit3, MessageSquare, Star, Zap,
   Compass, Eye, CheckSquare, Layers, Download, Search,
-  Scale, Thermometer, UtensilsCrossed, GraduationCap, Trash2
+  Scale, Thermometer, UtensilsCrossed, GraduationCap, Trash2, LayoutGrid
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { db } from '../lib/storage';
@@ -25,6 +25,8 @@ import { generateOnboardingBatchPDF } from '../lib/pdfGenerator';
 import { OnboardingAnalyticsDashboard } from './OnboardingAnalyticsDashboard';
 import { OnboardingProductPracticeView } from './trainer/OnboardingProductPracticeView';
 import { OnboardingActivityLogView } from './trainer/OnboardingActivityLogView';
+import { SmartTaskAllocatorView } from './trainer/SmartTaskAllocatorView';
+import type { PracticeLaunchIntent } from '../lib/smartTaskAllocator';
 import { BatchSearchDropdown } from './ui/BatchSearchDropdown';
 import { OutletNameCombobox } from './ui/OutletNameCombobox';
 import { HaraSelect } from './ui/HaraSelect';
@@ -38,6 +40,7 @@ type OnboardingViewSubTab =
   | 'silabus'
   | 'batches'
   | 'penilaian'
+  | 'allocator'
   | 'analyst'
   | 'radar_kru'
   | 'absensi_nilai';
@@ -45,12 +48,13 @@ type OnboardingViewSubTab =
 export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
   selectedOutletCode,
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<OnboardingViewSubTab>('silabus');
+  const [activeSubTab, setActiveSubTab] = useState<OnboardingViewSubTab>('penilaian');
   const [penilaianMode, setPenilaianMode] = useState<'produk' | 'log'>('produk');
   const [batches, setBatches] = useState<OnboardingBatch[]>([]);
   const [kruList, setKruList] = useState<Kru[]>([]);
   const [outlets, setOutlets] = useState<Outlet[]>([]);
   const [selectedBatchId, setSelectedBatchId] = useState<string>('');
+  const [practiceLaunchIntent, setPracticeLaunchIntent] = useState<PracticeLaunchIntent | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Modals
@@ -404,15 +408,16 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* Header Banner */}
       <PageHeaderBanner
-        category="ONBOARDING RESMI"
-        title="Pusat Onboarding Terpadu HARA Chicken"
-        description="Master Kurikulum Baku 10 Materi (Total 25 Jam), Database Peserta Batch (11–17 Kru), Form Penilaian Praktik Produk SOP, dan Dashboard Analitik Diagnostik Kelulusan."
+        category="Program Onboarding"
+        title="Praktik & Batch Onboarding"
+        description="Penilaian praktik produk SOP (50/30/20 · KKM 70), pengelolaan batch peserta 3 hari, analitik kelulusan, dan silabus kurikulum."
         icon={<GraduationCap size={20} />}
         tabs={[
-          { id: 'silabus', label: 'Silabus (3 Hari)', icon: BookOpen },
-          { id: 'batches', label: 'Batch Kru & Peserta', icon: Users, count: batches.length },
           { id: 'penilaian', label: 'Penilaian Praktik', icon: UtensilsCrossed },
+          { id: 'allocator', label: 'Pembagi Tugas & SK', icon: LayoutGrid },
+          { id: 'batches', label: 'Batch & Peserta', icon: Users, count: batches.length },
           { id: 'analyst', label: 'Analitik Onboarding', icon: BarChart3 },
+          { id: 'silabus', label: 'Silabus 3 Hari', icon: BookOpen },
         ]}
         activeTab={
           activeSubTab === 'radar_kru' || activeSubTab === 'absensi_nilai'
@@ -428,9 +433,9 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
       {activeSubTab === 'batches' && (
         <div className="space-y-6">
           {/* Top Actions: Searchable Batch Dropdown & Add Batch Button */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-[#E6E1DA] shadow-[0_1px_3px_rgba(24,20,17,0.04)]">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-200 shadow-none">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 min-w-0">
-              <span className="text-[11px] font-bold text-[#645D55] uppercase tracking-wider shrink-0 whitespace-nowrap">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider shrink-0 whitespace-nowrap">
                 Batch Pelatihan:
               </span>
               <BatchSearchDropdown
@@ -470,12 +475,12 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               
               {/* Batch Info Card */}
-              <div className="lg:col-span-2 p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-[0_1px_3px_rgba(24,20,17,0.04)] space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E6E1DA]">
+              <div className="lg:col-span-2 p-6 rounded-2xl bg-white border border-slate-200 shadow-none space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200">
                   <div>
                     <div className="inline-flex items-center gap-2 text-xs font-bold text-[#96171B]">
                       <span>{activeBatch.nomor_batch}</span>
-                      <span className="text-[#645D55]">•</span>
+                      <span className="text-slate-500">•</span>
                       <span>Lokasi Outlet: {activeBatch.kode_outlet_lokasi}</span>
                     </div>
                     <h3 className="font-['Outfit'] text-base sm:text-lg font-bold text-slate-900 tracking-tight mt-0.5">{activeBatch.nama_batch}</h3>
@@ -495,7 +500,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                     <button
                       type="button"
                       onClick={handleOpenEditBatchModal}
-                      className="p-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold border border-stone-300 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300 transition-colors cursor-pointer"
                       title="Edit Detail Batch"
                     >
                       <Edit3 size={13} />
@@ -512,43 +517,43 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
-                    <span className="text-[#645D55] text-[11px]">Tanggal Mulai</span>
-                    <div className="font-bold text-[#181411] mt-0.5">{activeBatch.tanggal_mulai}</div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span className="text-slate-500 text-[11px]">Tanggal Mulai</span>
+                    <div className="font-bold text-slate-900 mt-0.5">{activeBatch.tanggal_mulai}</div>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
-                    <span className="text-[#645D55] text-[11px]">Tanggal Selesai</span>
-                    <div className="font-bold text-[#181411] mt-0.5">{activeBatch.tanggal_selesai}</div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span className="text-slate-500 text-[11px]">Tanggal Selesai</span>
+                    <div className="font-bold text-slate-900 mt-0.5">{activeBatch.tanggal_selesai}</div>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
-                    <span className="text-[#645D55] text-[11px]">Durasi Kurikulum</span>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span className="text-slate-500 text-[11px]">Durasi Kurikulum</span>
                     <div className="font-bold text-[#96171B] mt-0.5">3 Hari (25 Jam)</div>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
-                    <span className="text-[#645D55] text-[11px]">Tim Penilai Evaluasi</span>
-                    <div className="font-bold text-[#181411] mt-0.5 truncate">Onboarding Team</div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span className="text-slate-500 text-[11px]">Tim Penilai Evaluasi</span>
+                    <div className="font-bold text-slate-900 mt-0.5 truncate">Onboarding Team</div>
                   </div>
                 </div>
 
                 {activeBatch.catatan_batch && (
-                  <p className="text-xs text-[#645D55] bg-[#FAF8F5] p-3 rounded-xl border border-[#E6E1DA] leading-relaxed">
+                  <p className="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200 leading-relaxed">
                     <strong>Catatan Trainer:</strong> {activeBatch.catatan_batch}
                   </p>
                 )}
               </div>
 
               {/* Quota Gauge Card (11 - 17 Kru) */}
-              <div className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-[0_1px_3px_rgba(24,20,17,0.04)] flex flex-col justify-between space-y-4">
+              <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-none flex flex-col justify-between space-y-4">
                 <div>
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="font-bold text-[#645D55] uppercase tracking-wider">Kapasitas Kelas Resmi</span>
-                    <span className="font-mono font-bold text-[#181411]">
+                    <span className="font-bold text-slate-500 uppercase tracking-wider">Kapasitas Kelas Resmi</span>
+                    <span className="font-mono font-bold text-slate-900">
                       {activeBatch.peserta.length} / 17 Kru
                     </span>
                   </div>
 
                   {/* Progress Bar with Min (11) and Max (17) Markers */}
-                  <div className="w-full h-3 bg-[#FAF8F5] rounded-full border border-[#E6E1DA] overflow-hidden relative my-2">
+                  <div className="w-full h-3 bg-slate-50 rounded-full border border-slate-200 overflow-hidden relative my-2">
                     <div
                       className={`h-full transition-all duration-300 rounded-full ${
                         activeBatch.peserta.length < 11
@@ -562,7 +567,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                   </div>
 
                   {/* Range indicator */}
-                  <div className="flex justify-between text-[10px] text-[#645D55] font-mono px-0.5">
+                  <div className="flex justify-between text-[10px] text-slate-500 font-mono px-0.5">
                     <span>Min: 11 Kru</span>
                     <span>Ideal: 11-17 Kru</span>
                     <span>Maks: 17 Kru</span>
@@ -612,7 +617,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
           {/* Table: Daftar Peserta Terdaftar di Batch */}
           {activeBatch && (
             <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6E1DA]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
                 <div>
                   <h3 className="font-['Outfit'] text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                     Daftar Peserta Batch ({activeBatch.peserta.length} Personil)
@@ -635,14 +640,14 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
               </div>
 
               {activeBatch.peserta.length === 0 ? (
-                <div className="py-12 text-center text-xs text-[#645D55]">
+                <div className="py-12 text-center text-xs text-slate-500">
                   Belum ada peserta yang dimasukkan ke dalam batch ini. Silakan klik tombol "Tambah Peserta dari Master Kru" di atas.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-[#E6E1DA] bg-[#FAF8F5] text-[#645D55] font-bold uppercase text-[11px]">
+                      <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-bold uppercase text-[11px]">
                         <th className="py-3 px-3">Nama Kru & Divisi</th>
                         <th className="py-3 px-3">Kategori Pelatihan</th>
                         <th className="py-3 px-3">Masa Kerja</th>
@@ -653,14 +658,14 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                         <th className="py-3 px-3 text-right">Aksi</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E6E1DA]">
+                    <tbody className="divide-y divide-slate-200">
                       {activeBatch.peserta.map((p, pIdx) => {
                         const hadirCount = Object.values(p.absensi).filter(Boolean).length;
                         return (
-                          <tr key={`${p.kru_id}-${pIdx}`} className="hover:bg-[#FAF8F5]/60 transition-colors">
+                          <tr key={`${p.kru_id}-${pIdx}`} className="hover:bg-slate-50/60 transition-colors">
                             <td className="py-3 px-3">
-                              <div className="font-bold text-[#181411]">{p.nama_kru}</div>
-                              <div className="text-[11px] text-[#645D55]">{p.divisi} • {p.kode_outlet}</div>
+                              <div className="font-bold text-slate-900">{p.nama_kru}</div>
+                              <div className="text-[11px] text-slate-500">{p.divisi} • {p.kode_outlet}</div>
                             </td>
                             <td className="py-3 px-3">
                               <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
@@ -671,7 +676,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                                 {p.tipe}
                               </span>
                             </td>
-                            <td className="py-3 px-3 font-mono text-[#645D55]">
+                            <td className="py-3 px-3 font-mono text-slate-500">
                               {p.hari_kerja} Hari Kerja
                             </td>
                             <td className="py-3 px-3 text-center font-bold">
@@ -715,7 +720,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveParticipant(p.kru_id)}
-                                  className="p-1.5 rounded-lg border border-[#E6E1DA] text-[#645D55] hover:text-rose-600 hover:border-rose-300"
+                                  className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-300"
                                   title="Keluarkan dari Batch"
                                 >
                                   <X size={13} />
@@ -760,6 +765,8 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
             <OnboardingProductPracticeView
               selectedOutletCode={selectedOutletCode}
               onOpenFullAuditLog={() => setPenilaianMode('log')}
+              launchIntent={practiceLaunchIntent}
+              onLaunchIntentHandled={() => setPracticeLaunchIntent(null)}
             />
           ) : (
             <OnboardingActivityLogView
@@ -771,6 +778,24 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
       )}
 
       {/* ===================================================================
+          SUB-TAB: SMART ONBOARDING STATION & TASK ALLOCATOR
+          =================================================================== */}
+      {activeSubTab === 'allocator' && (
+        <SmartTaskAllocatorView
+          batches={batches}
+          selectedBatchId={selectedBatchId}
+          onSelectBatch={setSelectedBatchId}
+          onBatchSaved={() => setBatches(db.getOnboardingBatches())}
+          onLaunchPractice={(intent) => {
+            setPracticeLaunchIntent(intent);
+            setActiveSubTab('penilaian');
+            setPenilaianMode('produk');
+          }}
+          onOpenBatchesTab={() => setActiveSubTab('batches')}
+        />
+      )}
+
+      {/* ===================================================================
           SUB-TAB: RADAR KELAYAKAN KRU (DETEKSI KARYAWAN BARU 1-45 HARI)
           =================================================================== */}
       {activeSubTab === 'radar_kru' && (
@@ -779,16 +804,16 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
             <button
               type="button"
               onClick={() => setActiveSubTab('batches')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E6E1DA] bg-white text-xs font-bold text-[#181411] hover:bg-[#FAF8F5] transition-all cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-900 hover:bg-slate-50 transition-all cursor-pointer shadow-xs"
             >
               <ArrowLeft size={14} className="text-[#96171B]" />
               <span>Kembali ke Manajemen Batch</span>
             </button>
-            <span className="text-xs text-[#645D55]">/</span>
+            <span className="text-xs text-slate-500">/</span>
             <span className="text-xs font-bold text-[#96171B]">Radar Kelayakan Kru (1-45 Hari)</span>
           </div>
-          <div className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-[0_1px_3px_rgba(24,20,17,0.04)] space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6E1DA]">
+          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-none space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
               <div>
                 <h3 className="font-['Outfit'] text-base sm:text-lg font-bold text-slate-900 tracking-tight">Radar Otomatis Masa Kerja Kru (1 s.d. 45 Hari)</h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -798,13 +823,13 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
 
               {/* Search Bar */}
               <div className="relative w-full sm:w-64">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#645D55]" />
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari nama kru atau outlet..."
-                  className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#E6E1DA] text-xs text-[#181411] placeholder-[#645D55]/60 focus:outline-none focus:border-[#96171B]"
+                  className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B]"
                 />
               </div>
             </div>
@@ -820,8 +845,8 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                       k.isAlreadyInBatch
                         ? 'bg-emerald-50/40 border-emerald-200'
                         : k.wajibOnboarding
-                        ? 'bg-white border-[#E6E1DA] hover:border-[#96171B]/50'
-                        : 'bg-[#FAF8F5] border-[#E6E1DA]'
+                        ? 'bg-white border-slate-200 hover:border-[#96171B]/50'
+                        : 'bg-slate-50 border-slate-200'
                     }`}
                   >
                     <div>
@@ -833,21 +858,21 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                         }`}>
                           {k.statusBadge}
                         </span>
-                        <span className="font-mono text-xs font-bold text-[#645D55]">
+                        <span className="font-mono text-xs font-bold text-slate-500">
                           {k.hariKerja} Hari Kerja
                         </span>
                       </div>
 
-                      <div className="font-bold text-[#181411] text-sm">{k.nama_kru}</div>
-                      <div className="text-xs text-[#645D55] mt-0.5">
+                      <div className="font-bold text-slate-900 text-sm">{k.nama_kru}</div>
+                      <div className="text-xs text-slate-500 mt-0.5">
                         {k.divisi} • Outlet {k.kode_outlet}
                       </div>
-                      <div className="text-[11px] text-[#645D55] mt-1">
+                      <div className="text-[11px] text-slate-500 mt-1">
                         Tgl Masuk: {k.tanggal_masuk || '-'}
                       </div>
                     </div>
 
-                    <div className="pt-3 mt-3 border-t border-[#E6E1DA]">
+                    <div className="pt-3 mt-3 border-t border-slate-200">
                       {k.isAlreadyInBatch ? (
                         <div className="text-xs font-bold text-emerald-700 flex items-center gap-1">
                           <CheckCircle2 size={13} />
@@ -857,7 +882,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                         <button
                           type="button"
                           onClick={() => handleAddKruToBatch(k)}
-                          className="w-full py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-red-50 text-[#96171B] border border-[#E6E1DA] hover:border-[#96171B] text-xs font-bold transition-all flex items-center justify-center gap-1"
+                          className="w-full py-1.5 rounded-xl bg-slate-50 hover:bg-red-50 text-[#96171B] border border-slate-200 hover:border-[#96171B] text-xs font-bold transition-all flex items-center justify-center gap-1"
                         >
                           <Plus size={13} />
                           <span>+ Daftarkan ke {activeBatch?.nomor_batch || 'Batch'}</span>
@@ -880,16 +905,16 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
             <button
               type="button"
               onClick={() => setActiveSubTab('batches')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E6E1DA] bg-white text-xs font-bold text-[#181411] hover:bg-[#FAF8F5] transition-all cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-900 hover:bg-slate-50 transition-all cursor-pointer shadow-xs"
             >
               <ArrowLeft size={14} className="text-[#96171B]" />
               <span>Kembali ke Manajemen Batch</span>
             </button>
-            <span className="text-xs text-[#645D55]">/</span>
+            <span className="text-xs text-slate-500">/</span>
             <span className="text-xs font-bold text-[#96171B]">Matriks Absensi 10 Sesi & Uji Praktik</span>
           </div>
-          <div className="p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-[0_1px_3px_rgba(24,20,17,0.04)] space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6E1DA]">
+          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-none space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
               <div>
                 <h3 className="font-['Outfit'] text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                   Matriks Absensi 10 Sesi & Penilaian Uji Praktik RnD 16 Jam
@@ -905,14 +930,14 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
             </div>
 
             {(!activeBatch || (activeBatch?.peserta?.length || 0) === 0) ? (
-              <div className="py-12 text-center text-xs text-[#645D55]">
+              <div className="py-12 text-center text-xs text-slate-500">
                 Belum ada peserta di batch ini. Tambahkan peserta dari tab "Radar Kelayakan Kru".
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#E6E1DA] bg-[#FAF8F5] text-[#645D55] font-bold text-[10.5px]">
+                    <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-bold text-[10.5px]">
                       <th className="py-2.5 px-2">Nama Kru</th>
                       <th className="py-2.5 px-1 text-center" title="Sesi 1: Budaya & Pest Control (2 Jam)">H1-S1</th>
                       <th className="py-2.5 px-1 text-center" title="Sesi 2: SOP Kebersihan & K3 (1 Jam)">H1-S2</th>
@@ -928,12 +953,12 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                       <th className="py-2.5 px-2 text-center">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E6E1DA]">
+                  <tbody className="divide-y divide-slate-200">
                     {(activeBatch?.peserta || []).map((p, pIdx) => (
-                      <tr key={`${p.kru_id}-${pIdx}`} className="hover:bg-[#FAF8F5]/60 transition-colors">
+                      <tr key={`${p.kru_id}-${pIdx}`} className="hover:bg-slate-50/60 transition-colors">
                         <td className="py-2 px-2">
-                          <div className="font-bold text-[#181411] truncate">{p.nama_kru}</div>
-                          <div className="text-[10px] text-[#645D55]">{p.divisi}</div>
+                          <div className="font-bold text-slate-900 truncate">{p.nama_kru}</div>
+                          <div className="text-[10px] text-slate-500">{p.divisi}</div>
                         </td>
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((sNo) => {
                           const isChecked = !!p.absensi[sNo];
@@ -945,7 +970,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                                 className={`w-6 h-6 rounded-md border flex items-center justify-center transition-all ${
                                   isChecked
                                     ? 'bg-emerald-600 text-white border-emerald-600'
-                                    : 'bg-white border-[#E6E1DA] text-transparent hover:border-[#96171B]'
+                                    : 'bg-white border-slate-200 text-transparent hover:border-[#96171B]'
                                 }`}
                                 title={`Toggle Absensi Sesi ${sNo}`}
                               >
@@ -985,8 +1010,8 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
           =================================================================== */}
       {activeSubTab === 'silabus' && (
         <div className="space-y-6">
-          <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E6E1DA] shadow-[0_1px_3px_rgba(24,20,17,0.04)] space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[#E6E1DA]">
+          <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-none space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-200">
               <div>
                 <h3 className="font-['Outfit'] text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                   Silabus Resmi Onboarding &amp; Retraining Kru HARA Chicken
@@ -1028,16 +1053,16 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                 const totalJam = daySessions.reduce((acc, curr) => acc + curr.durasi_jam, 0);
                 return (
                   <div key={hariNo} className="space-y-3">
-                    <div className="flex items-center justify-between pb-2 border-b border-[#E6E1DA]">
+                    <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                       <div className="flex items-center gap-2">
                         <span className="w-6 h-6 rounded-full bg-[#96171B] text-white flex items-center justify-center text-xs font-bold">
                           {hariNo}
                         </span>
-                        <h4 className="font-black text-sm text-[#181411]">
+                        <h4 className="font-black text-sm text-slate-900">
                           HARI KE-{hariNo} ({daySessions.length} Materi • Total {totalJam} Jam)
                         </h4>
                       </div>
-                      <span className="text-xs text-[#645D55] font-semibold">
+                      <span className="text-xs text-slate-500 font-semibold">
                         {hariNo === 1 ? 'Budaya, K3 & Operasional Dasar' : hariNo === 2 ? 'RnD Produk Bagian I (Hands-on)' : 'RnD Produk Bagian II & Komitmen'}
                       </span>
                     </div>
@@ -1046,19 +1071,19 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                       {daySessions.map((s) => (
                         <div
                           key={s.no}
-                          className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E6E1DA] flex flex-col justify-between space-y-2 hover:bg-white hover:border-[#96171B]/30 transition-all cursor-pointer"
+                          className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-2 hover:bg-white hover:border-[#96171B]/30 transition-all cursor-pointer"
                           onClick={() => setSelectedSessionDetail(s)}
                         >
                           <div>
                             <div className="flex items-center justify-between text-xs mb-1">
                               <span className="font-bold text-[#96171B]">Sesi #{s.no} • {s.durasi_jam} Jam</span>
-                              <span className="text-[11px] font-semibold text-[#645D55]">{s.trainer_role}</span>
+                              <span className="text-[11px] font-semibold text-slate-500">{s.trainer_role}</span>
                             </div>
-                            <h5 className="font-bold text-[#181411] text-sm leading-snug">{s.judul}</h5>
-                            <p className="text-xs text-[#645D55] mt-1 leading-relaxed">{s.tujuan}</p>
+                            <h5 className="font-bold text-slate-900 text-sm leading-snug">{s.judul}</h5>
+                            <p className="text-xs text-slate-500 mt-1 leading-relaxed">{s.tujuan}</p>
                           </div>
 
-                          <div className="pt-2 border-t border-[#E6E1DA]/80 flex items-center justify-between text-[11px] text-[#645D55]">
+                          <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-slate-500">
                             <span>Metode: {s.metode}</span>
                             <span className="font-semibold text-[#96171B]">Detail SOP →</span>
                           </div>
@@ -1098,14 +1123,14 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-2xl border border-[#E6E1DA] shadow-xl max-w-md w-full p-6 space-y-4"
+              className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 space-y-4"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-[#E6E1DA]">
-                <h3 className="font-bold text-[#181411]">Buka Batch Pelatihan Onboarding Baru</h3>
+              <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+                <h3 className="font-bold text-slate-900">Buka Batch Pelatihan Onboarding Baru</h3>
                 <button
                   type="button"
                   onClick={() => setNewBatchModalOpen(false)}
-                  className="text-[#645D55] hover:text-[#181411]"
+                  className="text-slate-500 hover:text-slate-900"
                 >
                   <X size={18} />
                 </button>
@@ -1113,41 +1138,41 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
 
               <form onSubmit={handleCreateBatch} className="space-y-3 text-xs">
                 <div>
-                  <label className="block font-semibold text-[#181411] mb-1">Nama Batch Pelatihan</label>
+                  <label className="block font-semibold text-slate-900 mb-1">Nama Batch Pelatihan</label>
                   <input
                     type="text"
                     value={batchForm.nama_batch}
                     onChange={(e) => setBatchForm({ ...batchForm, nama_batch: e.target.value })}
                     required
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] text-xs text-[#181411]"
+                    className="w-full p-2.5 rounded-xl border border-slate-200 text-xs text-slate-900"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block font-semibold text-[#181411] mb-1">Tanggal Mulai</label>
+                    <label className="block font-semibold text-slate-900 mb-1">Tanggal Mulai</label>
                     <input
                       type="date"
                       value={batchForm.tanggal_mulai}
                       onChange={(e) => setBatchForm({ ...batchForm, tanggal_mulai: e.target.value })}
                       required
-                      className="w-full p-2.5 rounded-xl border border-[#E6E1DA] text-xs text-[#181411]"
+                      className="w-full p-2.5 rounded-xl border border-slate-200 text-xs text-slate-900"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-[#181411] mb-1">Tanggal Selesai</label>
+                    <label className="block font-semibold text-slate-900 mb-1">Tanggal Selesai</label>
                     <input
                       type="date"
                       value={batchForm.tanggal_selesai}
                       onChange={(e) => setBatchForm({ ...batchForm, tanggal_selesai: e.target.value })}
                       required
-                      className="w-full p-2.5 rounded-xl border border-[#E6E1DA] text-xs text-[#181411]"
+                      className="w-full p-2.5 rounded-xl border border-slate-200 text-xs text-slate-900"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#181411] mb-1">Lokasi Outlet Pelatihan</label>
+                  <label className="block font-semibold text-slate-900 mb-1">Lokasi Outlet Pelatihan</label>
                   <HaraSelect
                     value={batchForm.kode_outlet_lokasi}
                     onChange={(val) => setBatchForm({ ...batchForm, kode_outlet_lokasi: val })}
@@ -1162,12 +1187,12 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-[#181411] mb-1">Catatan Batch</label>
+                  <label className="block font-semibold text-slate-900 mb-1">Catatan Batch</label>
                   <textarea
                     rows={2}
                     value={batchForm.catatan_batch}
                     onChange={(e) => setBatchForm({ ...batchForm, catatan_batch: e.target.value })}
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] text-xs text-[#181411]"
+                    className="w-full p-2.5 rounded-xl border border-slate-200 text-xs text-slate-900"
                   />
                 </div>
 
@@ -1175,7 +1200,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setNewBatchModalOpen(false)}
-                    className="px-4 py-2 rounded-xl border border-[#E6E1DA] text-[#645D55] text-xs font-semibold"
+                    className="px-4 py-2 rounded-xl border border-slate-200 text-slate-500 text-xs font-semibold"
                   >
                     Batal
                   </button>
@@ -1226,45 +1251,45 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-2xl border border-[#E6E1DA] shadow-xl max-w-md w-full p-6 space-y-4 text-xs"
+              className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 space-y-4 text-xs"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-[#E6E1DA]">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                 <div>
                   <span className="text-[10px] font-bold text-[#96171B] uppercase tracking-wider">
                     Sesi #{selectedSessionDetail.no} • Hari Ke-{selectedSessionDetail.hari}
                   </span>
-                  <h3 className="font-bold text-[#181411] text-sm mt-0.5">{selectedSessionDetail.judul}</h3>
+                  <h3 className="font-bold text-slate-900 text-sm mt-0.5">{selectedSessionDetail.judul}</h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedSessionDetail(null)}
-                  className="text-[#645D55] hover:text-[#181411]"
+                  className="text-slate-500 hover:text-slate-900"
                 >
                   <X size={18} />
                 </button>
               </div>
 
               <div className="space-y-2.5">
-                <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA]">
-                  <span className="font-bold text-[#181411]">Tujuan Pembelajaran:</span>
-                  <p className="mt-1 text-[#645D55] leading-relaxed">{selectedSessionDetail.tujuan}</p>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <span className="font-bold text-slate-900">Tujuan Pembelajaran:</span>
+                  <p className="mt-1 text-slate-500 leading-relaxed">{selectedSessionDetail.tujuan}</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="p-2.5 rounded-xl border border-[#E6E1DA]">
-                    <span className="text-[#645D55] text-[10px]">Alokasi Waktu</span>
-                    <div className="font-bold text-[#181411] mt-0.5">{selectedSessionDetail.durasi_jam} Jam</div>
+                  <div className="p-2.5 rounded-xl border border-slate-200">
+                    <span className="text-slate-500 text-[10px]">Alokasi Waktu</span>
+                    <div className="font-bold text-slate-900 mt-0.5">{selectedSessionDetail.durasi_jam} Jam</div>
                   </div>
-                  <div className="p-2.5 rounded-xl border border-[#E6E1DA]">
-                    <span className="text-[#645D55] text-[10px]">Pemateri / Trainer</span>
-                    <div className="font-bold text-[#181411] mt-0.5 truncate">{selectedSessionDetail.trainer_role}</div>
+                  <div className="p-2.5 rounded-xl border border-slate-200">
+                    <span className="text-slate-500 text-[10px]">Pemateri / Trainer</span>
+                    <div className="font-bold text-slate-900 mt-0.5 truncate">{selectedSessionDetail.trainer_role}</div>
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl border border-[#E6E1DA]">
-                  <span className="font-bold text-[#181411]">Metode & Evaluasi:</span>
-                  <p className="mt-1 text-[#645D55]"><strong>Metode:</strong> {selectedSessionDetail.metode}</p>
-                  <p className="mt-0.5 text-[#645D55]"><strong>Bentuk Evaluasi:</strong> {selectedSessionDetail.evaluasi}</p>
+                <div className="p-3 rounded-xl border border-slate-200">
+                  <span className="font-bold text-slate-900">Metode & Evaluasi:</span>
+                  <p className="mt-1 text-slate-500"><strong>Metode:</strong> {selectedSessionDetail.metode}</p>
+                  <p className="mt-0.5 text-slate-500"><strong>Bentuk Evaluasi:</strong> {selectedSessionDetail.evaluasi}</p>
                 </div>
               </div>
 
@@ -1272,7 +1297,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedSessionDetail(null)}
-                  className="px-4 py-2 rounded-xl bg-[#FAF8F5] border border-[#E6E1DA] hover:bg-slate-100 text-[#181411] text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-900 text-xs font-semibold"
                 >
                   Tutup
                 </button>
@@ -1287,33 +1312,33 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
           =================================================================== */}
       {manualParticipantModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-[#E6E1DA] shadow-2xl max-w-md w-full text-[#181411]">
-            <div className="p-4 border-b border-[#E6E1DA] flex items-center justify-between bg-stone-50 rounded-t-2xl">
-              <h3 className="font-bold text-sm text-[#181411]">Tambah Peserta Manual (Pengganti)</h3>
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full text-slate-900">
+            <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 rounded-t-2xl">
+              <h3 className="font-bold text-sm text-slate-900">Tambah Peserta Manual (Pengganti)</h3>
               <button
                 type="button"
                 onClick={() => setManualParticipantModalOpen(false)}
-                className="p-1 rounded text-stone-400 hover:text-stone-700"
+                className="p-1 rounded text-slate-400 hover:text-slate-700"
               >
                 <X size={16} />
               </button>
             </div>
             <form onSubmit={handleSaveManualParticipant} className="p-4 space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-[#645D55] mb-1">Nama Lengkap Kru Peserta:</label>
+                <label className="block font-bold text-slate-500 mb-1">Nama Lengkap Kru Peserta:</label>
                 <input
                   type="text"
                   required
                   value={manualNama}
                   onChange={(e) => setManualNama(e.target.value)}
                   placeholder="Ketik nama lengkap..."
-                  className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-semibold text-[#181411]"
+                  className="w-full p-2.5 rounded-xl border border-slate-200 font-semibold text-slate-900"
                   autoFocus
                 />
               </div>
               <div className="space-y-3">
                 <div>
-                  <label className="block font-bold text-[#645D55] mb-1">Nama Outlet Tujuan:</label>
+                  <label className="block font-bold text-slate-500 mb-1">Nama Outlet Tujuan:</label>
                   <OutletNameCombobox
                     value={manualOutlet}
                     valueMode="name"
@@ -1330,7 +1355,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-[#645D55] mb-1">Divisi:</label>
+                  <label className="block font-bold text-slate-500 mb-1">Divisi:</label>
                   <HaraSelect
                     value={manualDivisi}
                     onChange={(val) => setManualDivisi(val as Division)}
@@ -1345,7 +1370,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                 </div>
               </div>
               <div>
-                <label className="block font-bold text-[#645D55] mb-1">Tipe Status:</label>
+                <label className="block font-bold text-slate-500 mb-1">Tipe Status:</label>
                 <HaraSelect
                   value={manualTipe}
                   onChange={(val) => setManualTipe(val as any)}
@@ -1356,11 +1381,11 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                   size="sm"
                 />
               </div>
-              <div className="pt-3 border-t border-[#E6E1DA] flex justify-end gap-2">
+              <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setManualParticipantModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#E6E1DA] text-stone-600 font-bold"
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold"
                 >
                   Batal
                 </button>
@@ -1381,13 +1406,13 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
           =================================================================== */}
       {editBatchModalOpen && editingBatchObj && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-[#E6E1DA] shadow-2xl max-w-lg w-full overflow-hidden text-[#181411]">
-            <div className="p-4 border-b border-[#E6E1DA] flex items-center justify-between bg-stone-50">
-              <h3 className="font-bold text-sm text-[#181411]">Edit Batch Onboarding</h3>
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden text-slate-900">
+            <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+              <h3 className="font-bold text-sm text-slate-900">Edit Batch Onboarding</h3>
               <button
                 type="button"
                 onClick={() => setEditBatchModalOpen(false)}
-                className="p-1 rounded text-stone-400 hover:text-stone-700"
+                className="p-1 rounded text-slate-400 hover:text-slate-700"
               >
                 <X size={16} />
               </button>
@@ -1395,16 +1420,16 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
             <form onSubmit={handleSaveEditedBatch} className="p-4 space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block font-bold text-[#645D55] mb-1">Nomor Batch:</label>
+                  <label className="block font-bold text-slate-500 mb-1">Nomor Batch:</label>
                   <input
                     type="text"
                     value={editingBatchObj.nomor_batch || ''}
                     onChange={(e) => setEditingBatchObj({ ...editingBatchObj, nomor_batch: e.target.value })}
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-bold"
+                    className="w-full p-2.5 rounded-xl border border-slate-200 font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-[#645D55] mb-1">Status Batch:</label>
+                  <label className="block font-bold text-slate-500 mb-1">Status Batch:</label>
                   <HaraSelect
                     value={editingBatchObj.status || 'Berjalan'}
                     onChange={(val) => setEditingBatchObj({ ...editingBatchObj, status: val as any })}
@@ -1418,48 +1443,48 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                 </div>
               </div>
               <div>
-                <label className="block font-bold text-[#645D55] mb-1">Nama Batch:</label>
+                <label className="block font-bold text-slate-500 mb-1">Nama Batch:</label>
                 <input
                   type="text"
                   value={editingBatchObj.nama_batch || ''}
                   onChange={(e) => setEditingBatchObj({ ...editingBatchObj, nama_batch: e.target.value })}
-                  className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-bold"
+                  className="w-full p-2.5 rounded-xl border border-slate-200 font-bold"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block font-bold text-[#645D55] mb-1">Tanggal Mulai:</label>
+                  <label className="block font-bold text-slate-500 mb-1">Tanggal Mulai:</label>
                   <input
                     type="date"
                     value={editingBatchObj.tanggal_mulai || ''}
                     onChange={(e) => setEditingBatchObj({ ...editingBatchObj, tanggal_mulai: e.target.value })}
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-semibold"
+                    className="w-full p-2.5 rounded-xl border border-slate-200 font-semibold"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-[#645D55] mb-1">Tanggal Selesai:</label>
+                  <label className="block font-bold text-slate-500 mb-1">Tanggal Selesai:</label>
                   <input
                     type="date"
                     value={editingBatchObj.tanggal_selesai || ''}
                     onChange={(e) => setEditingBatchObj({ ...editingBatchObj, tanggal_selesai: e.target.value })}
-                    className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-semibold"
+                    className="w-full p-2.5 rounded-xl border border-slate-200 font-semibold"
                   />
                 </div>
               </div>
               <div>
-                <label className="block font-bold text-[#645D55] mb-1">Lokasi Training TC:</label>
+                <label className="block font-bold text-slate-500 mb-1">Lokasi Training TC:</label>
                 <input
                   type="text"
                   value={editingBatchObj.kode_outlet_lokasi || 'Kantor Lempongsari'}
                   onChange={(e) => setEditingBatchObj({ ...editingBatchObj, kode_outlet_lokasi: e.target.value })}
-                  className="w-full p-2.5 rounded-xl border border-[#E6E1DA] font-bold bg-stone-50"
+                  className="w-full p-2.5 rounded-xl border border-slate-200 font-bold bg-slate-50"
                 />
               </div>
-              <div className="pt-3 border-t border-[#E6E1DA] flex justify-end gap-2">
+              <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setEditBatchModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#E6E1DA] text-stone-600 font-bold"
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold"
                 >
                   Batal
                 </button>
@@ -1485,9 +1510,9 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-2xl border border-[#E6E1DA] shadow-2xl max-w-sm w-full p-5 space-y-4 text-xs text-[#181411]"
+              className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-sm w-full p-5 space-y-4 text-xs text-slate-900"
             >
-              <div className="flex items-center justify-between pb-2 border-b border-[#E6E1DA]">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                 <h3 className="font-bold text-sm text-[#96171B] flex items-center gap-1.5">
                   <Trash2 size={16} />
                   <span>Hapus Batch Pelatihan?</span>
@@ -1495,16 +1520,16 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setDeleteBatchTarget(null)}
-                  className="text-[#645D55] hover:text-[#181411]"
+                  className="text-slate-500 hover:text-slate-900"
                 >
                   <X size={16} />
                 </button>
               </div>
 
-              <p className="text-[#645D55] leading-relaxed">
+              <p className="text-slate-500 leading-relaxed">
                 Apakah Anda yakin ingin menghapus kelas <strong>"{deleteBatchTarget.nama_batch}"</strong> ({deleteBatchTarget.nomor_batch})?
               </p>
-              <div className="p-3 bg-stone-50 rounded-xl border border-stone-200 text-[11px] text-stone-600 space-y-1">
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-[11px] text-slate-600 space-y-1">
                 <div>• Data peserta tetap aman dan tersimpan di Master Kru.</div>
                 <div>• Tindakan ini akan menghapus batch dari daftar lokal dan cloud.</div>
               </div>
@@ -1513,7 +1538,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setDeleteBatchTarget(null)}
-                  className="px-4 py-2 rounded-xl border border-[#E6E1DA] text-stone-600 font-bold hover:bg-stone-50 transition-colors"
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition-colors"
                 >
                   Batal
                 </button>
@@ -1538,9 +1563,9 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-2xl border border-[#E6E1DA] shadow-2xl max-w-sm w-full p-5 space-y-4 text-xs text-[#181411]"
+              className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-sm w-full p-5 space-y-4 text-xs text-slate-900"
             >
-              <div className="flex items-center justify-between pb-2 border-b border-[#E6E1DA]">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                 <h3 className="font-bold text-sm text-[#96171B] flex items-center gap-1.5">
                   <Trash2 size={16} />
                   <span>Keluarkan Peserta dari Batch?</span>
@@ -1548,19 +1573,19 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setRemoveParticipantTarget(null)}
-                  className="text-[#645D55] hover:text-[#181411] cursor-pointer"
+                  className="text-slate-500 hover:text-slate-900 cursor-pointer"
                 >
                   <X size={16} />
                 </button>
               </div>
-              <p className="text-[#645D55] leading-relaxed">
+              <p className="text-slate-500 leading-relaxed">
                 Keluarkan <strong>{removeParticipantTarget.nama_kru}</strong> dari daftar peserta batch ini? Data profil kru di Master Kru tetap tersimpan aman.
               </p>
               <div className="pt-2 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setRemoveParticipantTarget(null)}
-                  className="px-4 py-2 rounded-xl border border-[#E6E1DA] text-stone-600 font-bold hover:bg-stone-50 cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-50 cursor-pointer"
                 >
                   Batal
                 </button>
@@ -1655,47 +1680,48 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.96 }}
-        className="bg-white rounded-3xl border border-[#E6E1DA] shadow-2xl max-w-2xl w-full my-6 overflow-hidden flex flex-col max-h-[90vh]"
+        className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full my-6 overflow-hidden flex flex-col max-h-[90vh]"
       >
         {/* Modal Header */}
-        <div className="p-5 bg-gradient-to-r from-stone-900 to-[#181411] text-white flex items-start justify-between gap-4">
+        <div className="p-5 bg-slate-900 text-white flex items-start justify-between gap-4 border-b border-slate-800">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-full bg-[#96171B] text-white text-[10px] font-bold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-xs">
+              <span className="font-semibold text-red-300">
                 {batch.nomor_batch}
               </span>
-              <span className="text-stone-300 text-[11px]">
-                {participant.tipe} • {participant.hari_kerja} Hari Kerja
+              <span className="text-slate-500" aria-hidden="true">·</span>
+              <span className="text-slate-300">
+                {participant.tipe} · {participant.hari_kerja} Hari Kerja
               </span>
             </div>
-            <h3 className="text-lg font-black tracking-tight flex items-center gap-2">
+            <h3 className="text-lg font-bold font-['Outfit'] tracking-tight flex items-center gap-2">
               <span>{participant.nama_kru}</span>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-lg bg-white/10 text-stone-200">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-lg bg-white/10 text-slate-200">
                 Divisi {participant.divisi}
               </span>
             </h3>
-            <p className="text-xs text-stone-300">
+            <p className="text-xs text-slate-300">
               Form Penilaian Komprehensif: Uji Praktik RnD 16 Jam, Parameter Suhu & Timer Adaptif, serta 10 Sesi Baku.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-stone-300 hover:text-white transition-all cursor-pointer"
+            className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-all cursor-pointer"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Modal Navigation Tabs */}
-        <div className="flex border-b border-[#E6E1DA] bg-[#FAF8F5] px-4 pt-2 gap-2 text-xs font-bold">
+        <div className="flex border-b border-slate-200 bg-slate-50 px-4 pt-2 gap-2 text-xs font-bold">
           <button
             type="button"
             onClick={() => setActiveTab('praktik_rnd')}
             className={`py-2 px-3 border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === 'praktik_rnd'
                 ? 'border-[#96171B] text-[#96171B] font-black'
-                : 'border-transparent text-[#645D55] hover:text-[#181411]'
+                : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
           >
             <Wrench size={14} />
@@ -1707,7 +1733,7 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
             className={`py-2 px-3 border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === 'checklist_sesi'
                 ? 'border-[#96171B] text-[#96171B] font-black'
-                : 'border-transparent text-[#645D55] hover:text-[#181411]'
+                : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
           >
             <BookOpen size={14} />
@@ -1719,7 +1745,7 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
             className={`py-2 px-3 border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === 'rekap'
                 ? 'border-[#96171B] text-[#96171B] font-black'
-                : 'border-transparent text-[#645D55] hover:text-[#181411]'
+                : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
           >
             <Award size={14} />
@@ -1756,7 +1782,7 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
                       onChange={(e) => setNasiMiyakoCupOk(e.target.checked)}
                       className="mt-0.5 accent-[#96171B]"
                     />
-                    <span className="text-stone-800">
+                    <span className="text-slate-800">
                       <strong>Rasio Air & Beras Miyako Tepat:</strong> 3:4, 4:5, 5:6, max 6:8 cup air.
                     </span>
                   </label>
@@ -1767,7 +1793,7 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
                       onChange={(e) => setTimerToleransiOk(e.target.checked)}
                       className="mt-0.5 accent-[#96171B]"
                     />
-                    <span className="text-stone-800">
+                    <span className="text-slate-800">
                       <strong>Timer Tanak 15 Menit & Centong Standar:</strong> Didiamkan 15 mnt, saji 1 centong bulat rapi.
                     </span>
                   </label>
@@ -1783,7 +1809,7 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Thermometer size={16} className={isKitchen ? 'text-[#96171B]' : 'text-slate-500'} />
-                    <span className="font-bold text-[#181411] text-xs">
+                    <span className="font-bold text-slate-900 text-xs">
                       {isKitchen
                         ? 'Pengukuran Suhu Termal (Deep Fryer 160°C ± 5°C)'
                         : 'Pengukuran Suhu: Non-Termal / N/A (Bebas Probe)'}
@@ -1798,7 +1824,7 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
                   </span>
                 </div>
                 {isKitchen ? (
-                  <div className="space-y-1.5 text-[11px] text-stone-700">
+                  <div className="space-y-1.5 text-[11px] text-slate-700">
                     <p>
                       Khusus station Kitchen (Deep Fryer), setelan kompor 175°C, minyak masuk ayam 160°C (toleransi 155°C–165°C), dan suhu inti ayam matang ≥ 74°C.
                     </p>
@@ -1835,22 +1861,22 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
                 <p className="text-[11px] text-emerald-800 leading-relaxed">
                   Timer tidak kaku di angka mati detik, melainkan disesuaikan dengan <strong>Agenda Resmi Training Center HARA Chicken</strong>:
                 </p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-stone-700">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-700">
                   <div className="p-2 bg-white rounded-xl border border-emerald-200">
-                    <div className="font-bold text-stone-900">Nasi 4 Cup (Miyako)</div>
-                    <div className="text-[10px] text-stone-500 font-mono">35–45 Mnt (Toleransi ±5m)</div>
+                    <div className="font-bold text-slate-900">Nasi 4 Cup (Miyako)</div>
+                    <div className="text-[10px] text-slate-500 font-mono">35–45 Mnt (Toleransi ±5m)</div>
                   </div>
                   <div className="p-2 bg-white rounded-xl border border-emerald-200">
-                    <div className="font-bold text-stone-900">Goreng Ayam (Fryer)</div>
-                    <div className="text-[10px] text-stone-500 font-mono">20 Mnt (Toleransi 18–22m)</div>
+                    <div className="font-bold text-slate-900">Goreng Ayam (Fryer)</div>
+                    <div className="text-[10px] text-slate-500 font-mono">20 Mnt (Toleransi 18–22m)</div>
                   </div>
                   <div className="p-2 bg-white rounded-xl border border-emerald-200">
-                    <div className="font-bold text-stone-900">Geprek Ori Cobek</div>
-                    <div className="text-[10px] text-stone-500 font-mono">2 Mnt (Toleransi 90–150s)</div>
+                    <div className="font-bold text-slate-900">Geprek Ori Cobek</div>
+                    <div className="text-[10px] text-slate-500 font-mono">2 Mnt (Toleransi 90–150s)</div>
                   </div>
                   <div className="p-2 bg-white rounded-xl border border-emerald-200">
-                    <div className="font-bold text-stone-900">Goreng Kulit / Terong</div>
-                    <div className="text-[10px] text-stone-500 font-mono">45 Mnt / 25 Mnt</div>
+                    <div className="font-bold text-slate-900">Goreng Kulit / Terong</div>
+                    <div className="text-[10px] text-slate-500 font-mono">45 Mnt / 25 Mnt</div>
                   </div>
                 </div>
                 <div className="text-[10.5px] text-emerald-900 font-medium bg-white/80 p-2 rounded-xl border border-emerald-200">
@@ -1859,33 +1885,33 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
               </div>
 
               {/* Rubrik Kriteria Spesifik Divisi */}
-              <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E6E1DA] space-y-2.5">
-                <div className="font-bold text-[#181411]">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div className="font-bold text-slate-900">
                   Parameter Kritis Divisi {participant.divisi}:
                 </div>
                 {isKitchen && (
-                  <div className="space-y-1 text-[11px] text-[#645D55]">
+                  <div className="space-y-1 text-[11px] text-slate-500">
                     <div>• 2x penepungan (dusting cubit ringan agar keriting mekar).</div>
                     <div>• Goyangkan keranjang deep fryer setiap 3 menit sekali.</div>
                     <div>• Tiriskan minyak dengan jepitan ke warmer (dilarang menuang langsung).</div>
                   </div>
                 )}
                 {isKasir && (
-                  <div className="space-y-1 text-[11px] text-[#645D55]">
+                  <div className="space-y-1 text-[11px] text-slate-500">
                     <div>• Standar greeting 3S (Senyum, Salam, Sapa) ramah &lt; 3 detik.</div>
                     <div>• Penanganan komplain customer dengan metode L.A.S.T (Listen, Apologize, Solve, Thank).</div>
                     <div>• Rekonsiliasi kas shift zero minus pada mesin POS ESB.</div>
                   </div>
                 )}
                 {isGeprek && (
-                  <div className="space-y-1 text-[11px] text-[#645D55]">
+                  <div className="space-y-1 text-[11px] text-slate-500">
                     <div>• Takaran sambal bawang cobek batu 30 gram konsisten.</div>
                     <div>• Siraman minyak bawang panas wangi merata pada cabai rawit merah.</div>
                     <div>• Tekstur ulek kasar alami & garnish 2 slice timun miring 45 derajat rapi.</div>
                   </div>
                 )}
                 {isHelper && (
-                  <div className="space-y-1 text-[11px] text-[#645D55]">
+                  <div className="space-y-1 text-[11px] text-slate-500">
                     <div>• Disiplin pemisahan 4 warna lap resmi (Kanebo, Oranye, Microfiber, Serbet).</div>
                     <div>• Sanitasi area cuci piring & pembersihan rutin saringan grease trap.</div>
                     <div>• Pemahaman APAR P.A.S.S dan keselamatan kerja K3.</div>
@@ -1898,10 +1924,10 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
           {/* TAB 2: CHECKLIST 10 SESI BAKU */}
           {activeTab === 'checklist_sesi' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-[#E6E1DA]">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                 <div>
-                  <h4 className="font-bold text-[#181411]">Kehadiran & Nilai 10 Sesi Materi (Total 25 Jam)</h4>
-                  <p className="text-[11px] text-[#645D55]">Klik checklist untuk mencatat kehadiran per sesi kurikulum resmi.</p>
+                  <h4 className="font-bold text-slate-900">Kehadiran & Nilai 10 Sesi Materi (Total 25 Jam)</h4>
+                  <p className="text-[11px] text-slate-500">Klik checklist untuk mencatat kehadiran per sesi kurikulum resmi.</p>
                 </div>
                 <button
                   type="button"
@@ -1921,7 +1947,7 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
                     <div
                       key={sesi.no}
                       className={`p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
-                        isPresent ? 'bg-white border-[#E6E1DA]' : 'bg-[#FAF8F5] border-dashed border-[#E6E1DA] opacity-60'
+                        isPresent ? 'bg-white border-slate-200' : 'bg-slate-50 border-dashed border-slate-200 opacity-60'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -1931,24 +1957,24 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
                           className={`w-7 h-7 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                             isPresent
                               ? 'bg-emerald-600 text-white'
-                              : 'bg-white border border-[#E6E1DA] text-transparent hover:border-[#96171B]'
+                              : 'bg-white border border-slate-200 text-transparent hover:border-[#96171B]'
                           }`}
                         >
                           <Check size={14} strokeWidth={3} />
                         </button>
                         <div>
-                          <div className="font-bold text-[#181411] flex items-center gap-1.5">
+                          <div className="font-bold text-slate-900 flex items-center gap-1.5">
                             <span>Sesi #{sesi.no}: {sesi.judul}</span>
-                            <span className="text-[10px] text-[#645D55]">({sesi.durasi_jam} Jam)</span>
+                            <span className="text-[10px] text-slate-500">({sesi.durasi_jam} Jam)</span>
                           </div>
-                          <div className="text-[10px] text-[#645D55] mt-0.5">
+                          <div className="text-[10px] text-slate-500 mt-0.5">
                             Hari Ke-{sesi.hari} • Trainer: {sesi.trainer_role} • Evaluasi: {sesi.evaluasi}
                           </div>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="text-[10px] text-[#645D55]">Nilai:</span>
+                        <span className="text-[10px] text-slate-500">Nilai:</span>
                         <input
                           type="number"
                           min="0"
@@ -1956,7 +1982,7 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
                           value={currentScore}
                           onChange={(e) => setNilaiSesiMap({ ...nilaiSesiMap, [sesi.no]: Number(e.target.value) })}
                           disabled={!isPresent}
-                          className="w-14 p-1 text-center font-mono font-bold rounded-lg border border-[#E6E1DA] text-xs"
+                          className="w-14 p-1 text-center font-mono font-bold rounded-lg border border-slate-200 text-xs"
                         />
                       </div>
                     </div>
@@ -1970,13 +1996,13 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
           {activeTab === 'rekap' && (
             <div className="space-y-4">
               {/* Nilai Praktik RnD 16 Jam */}
-              <div className="p-4 rounded-2xl bg-white border border-[#E6E1DA] space-y-2">
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
                 <div className="flex items-center justify-between">
                   <div>
-                    <label className="font-bold text-[#181411] block">
+                    <label className="font-bold text-slate-900 block">
                       Skor Uji Praktik RnD 16 Jam (Skala 0 - 100)
                     </label>
-                    <p className="text-[11px] text-[#645D55]">
+                    <p className="text-[11px] text-slate-500">
                       Mencakup pengujian praktik Hari 2 (8 Jam) & Hari 3 (8 Jam).
                     </p>
                   </div>
@@ -1992,7 +2018,7 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
                   onChange={(e) => setRndScore(Number(e.target.value))}
                   className="w-full accent-[#96171B] cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-[#645D55] font-mono">
+                <div className="flex justify-between text-[10px] text-slate-500 font-mono">
                   <span>50 (Remedial)</span>
                   <span className="font-bold text-[#96171B]">75 (Batas KKM)</span>
                   <span>90 (Mahir)</span>
@@ -2007,7 +2033,7 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
                       className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold ${
                         rndScore === preset
                           ? 'bg-[#96171B] text-white border-[#96171B]'
-                          : 'bg-[#FAF8F5] text-[#181411] border-[#E6E1DA] hover:bg-slate-100'
+                          : 'bg-slate-50 text-slate-900 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
                       Preset {preset} pt
@@ -2018,8 +2044,8 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
 
               {/* Survey Kepuasan & Kelulusan */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-2xl bg-white border border-[#E6E1DA] space-y-1.5">
-                  <label className="font-bold text-[#181411] block">
+                <div className="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1.5">
+                  <label className="font-bold text-slate-900 block">
                     Survey Kepuasan Karyawan (1-5 Bintang)
                   </label>
                   <HaraSelect
@@ -2036,8 +2062,8 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
                   />
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-white border border-[#E6E1DA] space-y-1.5">
-                  <label className="font-bold text-[#181411] block">
+                <div className="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1.5">
+                  <label className="font-bold text-slate-900 block">
                     Status Kelulusan Akhir
                   </label>
                   <HaraSelect
@@ -2054,8 +2080,8 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
               </div>
 
               {/* Catatan Trainer */}
-              <div className="p-3.5 rounded-2xl bg-white border border-[#E6E1DA] space-y-1.5">
-                <label className="font-bold text-[#181411] block">
+              <div className="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1.5">
+                <label className="font-bold text-slate-900 block">
                   Catatan Evaluasi Resmi Lead Trainer
                 </label>
                 <textarea
@@ -2063,7 +2089,7 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
                   value={catatanVal}
                   onChange={(e) => setCatatanVal(e.target.value)}
                   placeholder="Catatan perkembangan khusus kompetensi kru..."
-                  className="w-full p-2.5 rounded-xl border border-[#E6E1DA] text-xs text-[#181411]"
+                  className="w-full p-2.5 rounded-xl border border-slate-200 text-xs text-slate-900"
                 />
               </div>
             </div>
@@ -2071,15 +2097,15 @@ const OnboardingEvaluationComprehensiveModal: React.FC<OnboardingEvaluationModal
         </div>
 
         {/* Modal Footer Actions */}
-        <div className="p-4 bg-[#FAF8F5] border-t border-[#E6E1DA] flex items-center justify-between gap-3">
-          <div className="text-[11px] text-[#645D55]">
+        <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+          <div className="text-[11px] text-slate-500">
             Penilaian akan otomatis disinkronkan ke Rekap Nilai Batch dan Log Praktik Resmi.
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-[#E6E1DA] text-[#645D55] text-xs font-semibold hover:bg-slate-100 transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-slate-200 text-slate-500 text-xs font-semibold hover:bg-slate-100 transition-all cursor-pointer"
             >
               Batal
             </button>
