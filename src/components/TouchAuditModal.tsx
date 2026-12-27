@@ -222,7 +222,7 @@ export const TouchAuditModal: React.FC<TouchAuditModalProps> = ({
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <div>
-                    <span className="text-[10px] font-black uppercase text-[#7a2426] tracking-wider block">
+                    <span className="text-[11px] font-black uppercase text-[#7a2426] tracking-wider block">
                       {item.category}
                     </span>
                     <h4 className="text-xs font-black text-[#1f1a17]">

@@ -272,7 +272,7 @@ export const OutletNameCombobox: React.FC<OutletNameComboboxProps> = ({
                         Gunakan &amp; daftarkan &ldquo;{formatCanonicalOutletName(trimmedQuery)}&rdquo;
                       </div>
                       <div
-                        className={`text-[10.5px] font-mono tabular-nums ${
+                        className={`text-[11px] font-mono tabular-nums ${
                           activeIndex === filteredOutlets.length ? 'text-white/80' : 'text-[#5c534c]'
                         }`}
                       >

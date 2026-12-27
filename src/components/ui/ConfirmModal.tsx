@@ -41,7 +41,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             <div
               className={`p-3 rounded-xl shrink-0 border ${
                 isDestructive
-                  ? 'bg-[#fee2e2]/70 text-[#b91c1c] border-[#dc2626]/15'
+                  ? 'bg-[#faeeee] text-[#a63232] border-[#a63232]/15'
                   : 'bg-[#fef3c7]/80 text-[#b45309] border-[#b45309]/15'
               }`}
             >
@@ -87,7 +87,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             onClick={onConfirm}
             className={`min-h-[40px] px-4 py-2 text-xs font-bold text-white rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 ${
               isDestructive
-                ? 'bg-[#dc2626] hover:bg-[#b91c1c]'
+                ? 'bg-[#a63232] hover:bg-[#8c2727]'
                 : 'bg-[#7a2426] hover:bg-[#631c1e]'
             }`}
           >

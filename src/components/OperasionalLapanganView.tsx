@@ -628,12 +628,12 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5">
                           <span className="font-black text-[#1f1a17] text-xs">{obs.nama_kru}</span>
-                          <span className="text-[10px] font-bold text-[#5c534c] bg-white px-1.5 py-0.5 rounded-md border border-black/8">
+                          <span className="text-[11px] font-bold text-[#5c534c] bg-white px-1.5 py-0.5 rounded-md border border-black/8">
                             {obs.divisi}
                           </span>
                         </div>
                         <span
-                          className={`badge-enterprise text-[9.5px] ${
+                          className={`badge-enterprise text-[11px] ${
                             obs.hasil === 'Sesuai Standar'
                               ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
                               : obs.hasil === 'Perlu Perbaikan'
@@ -655,7 +655,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                       </p>
 
                       {obs.rencana_follow_up && (
-                        <div className="text-[10.5px] text-[#5c534c] flex items-start gap-1">
+                        <div className="text-[11px] text-[#5c534c] flex items-start gap-1">
                           <CornerDownRight size={12} className="text-[#837971] shrink-0 mt-0.5" />
                           <span className="italic">Follow up: {obs.rencana_follow_up}</span>
                         </div>
@@ -666,7 +666,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                           <button
                             type="button"
                             onClick={() => handleEscalateObservasiToTNAAndCoaching(obs)}
-                            className="w-full py-1.5 px-2 bg-amber-50 hover:bg-amber-100 text-[#7a2426] border border-amber-300 rounded-lg text-[10.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-98 shadow-xs"
+                            className="w-full py-1.5 px-2 bg-amber-50 hover:bg-amber-100 text-[#7a2426] border border-amber-300 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-98 shadow-xs"
                           >
                             <TrendingUp size={12} className="text-[#7a2426]" />
                             <span>Eskalasi ke TNA & Coaching</span>
@@ -675,7 +675,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                       )}
                     </div>
 
-                    <div className="pt-2 border-t border-black/8 flex items-center justify-between text-[10.5px]">
+                    <div className="pt-2 border-t border-black/8 flex items-center justify-between text-[11px]">
                       <div className="text-[#837971]">
                         {obs.kode_outlet} • {obs.tanggal_shift}
                       </div>
@@ -747,7 +747,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                       </div>
                       <div>
                         <h4 className="font-black text-[#1f1a17] text-xs">{log.nama_kru}</h4>
-                        <div className="text-[10px] text-[#837971]">
+                        <div className="text-[11px] text-[#837971]">
                           {log.kode_outlet} • {log.tanggal}
                         </div>
                       </div>
@@ -772,28 +772,28 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                   {/* 4 Pillars Grid */}
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="p-2 rounded-lg bg-[#faf6f1] border border-black/6 space-y-0.5">
-                      <div className="text-[10px] font-extrabold text-blue-700 flex items-center gap-1">
+                      <div className="text-[11px] font-extrabold text-blue-700 flex items-center gap-1">
                         <Target size={11} /> Goal (Sasaran)
                       </div>
                       <p className="text-[11px] text-[#3d3d3d] leading-snug line-clamp-2">{log.goal}</p>
                     </div>
 
                     <div className="p-2 rounded-lg bg-[#faf6f1] border border-black/6 space-y-0.5">
-                      <div className="text-[10px] font-extrabold text-amber-700 flex items-center gap-1">
+                      <div className="text-[11px] font-extrabold text-amber-700 flex items-center gap-1">
                         <Search size={11} /> Reality (Realita)
                       </div>
                       <p className="text-[11px] text-[#3d3d3d] leading-snug line-clamp-2">{log.reality}</p>
                     </div>
 
                     <div className="p-2 rounded-lg bg-[#faf6f1] border border-black/6 space-y-0.5">
-                      <div className="text-[10px] font-extrabold text-emerald-700 flex items-center gap-1">
+                      <div className="text-[11px] font-extrabold text-emerald-700 flex items-center gap-1">
                         <Lightbulb size={11} /> Options (Solusi)
                       </div>
                       <p className="text-[11px] text-[#3d3d3d] leading-snug line-clamp-2">{log.options}</p>
                     </div>
 
                     <div className="p-2 rounded-lg bg-[#faf6f1] border border-black/6 space-y-0.5">
-                      <div className="text-[10px] font-extrabold text-purple-700 flex items-center gap-1">
+                      <div className="text-[11px] font-extrabold text-purple-700 flex items-center gap-1">
                         <HeartHandshake size={11} /> Will (Komitmen)
                       </div>
                       <p className="text-[11px] text-[#3d3d3d] leading-snug line-clamp-2">{log.will}</p>
@@ -854,7 +854,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`badge-enterprise text-[10px] ${
+                        className={`badge-enterprise text-[11px] ${
                           tna.prioritas === 'Tinggi'
                             ? 'bg-rose-100 text-rose-800 border-rose-300 font-black'
                             : tna.prioritas === 'Sedang'
@@ -876,7 +876,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
 
                     <div className="flex items-center gap-2">
                       <span
-                        className={`badge-enterprise text-[10px] ${
+                        className={`badge-enterprise text-[11px] ${
                           tna.status === 'Selesai'
                             ? 'bg-emerald-100 text-emerald-800'
                             : tna.status === 'Proses'
@@ -914,14 +914,14 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
 
                   <div className="grid md:grid-cols-2 gap-3 text-xs pt-1">
                     <div className="p-2.5 bg-[#faf6f1] rounded-xl border border-black/8">
-                      <div className="text-[10.5px] font-bold text-[#5c534c] mb-0.5">
+                      <div className="text-[11px] font-bold text-[#5c534c] mb-0.5">
                         Temuan Masalah / Gap:
                       </div>
                       <p className="text-[#1f1a17] font-medium leading-relaxed">{tna.deskripsi_gap}</p>
                     </div>
 
                     <div className="p-2.5 bg-purple-50/50 rounded-xl border border-purple-200">
-                      <div className="text-[10.5px] font-bold text-purple-800 mb-0.5">
+                      <div className="text-[11px] font-bold text-purple-800 mb-0.5">
                         Rencana Tindak Lanjut Pelatihan:
                       </div>
                       <p className="text-purple-950 font-medium leading-relaxed">
@@ -979,7 +979,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                         <span>{item.tanggal_pelaksanaan} ({item.durasi})</span>
                       </span>
                       <span
-                        className={`badge-enterprise text-[9.5px] ${
+                        className={`badge-enterprise text-[11px] ${
                           item.status === 'Selesai'
                             ? 'bg-emerald-100 text-emerald-800'
                             : item.status === 'Berjalan'
@@ -1103,7 +1103,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                       <div className="font-black text-[#1f1a17] text-[11px]">
                         Outlet {alert.outlet} • {alert.tipe} ({alert.count}x Kejadian)
                       </div>
-                      <div className="text-[10.5px] text-[#5c534c] font-medium">
+                      <div className="text-[11px] text-[#5c534c] font-medium">
                         Kategori ini terulang berkali-kali. Segera bedah akar masalah (RCA 5M).
                       </div>
                     </div>
@@ -1112,7 +1112,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                         setSelectedFishboneComplaint(alert.items[0]);
                         setShowFishboneModal(true);
                       }}
-                      className="px-2.5 py-1.5 bg-[#7a2426] hover:bg-[#631c1e] text-white rounded-lg font-bold text-[10.5px] shrink-0 flex items-center gap-1 cursor-pointer transition-all active:scale-[0.98]"
+                      className="px-2.5 py-1.5 bg-[#7a2426] hover:bg-[#631c1e] text-white rounded-lg font-bold text-[11px] shrink-0 flex items-center gap-1 cursor-pointer transition-all active:scale-[0.98]"
                     >
                       <Lightbulb size={12} className="text-amber-300" />
                       <span>Bedah RCA</span>
@@ -1133,7 +1133,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-black/6">
                     <div className="flex items-center gap-2">
-                      <span className="badge-enterprise text-[10px] bg-amber-100 text-amber-900 border-amber-200 font-bold">
+                      <span className="badge-enterprise text-[11px] bg-amber-100 text-amber-900 border-amber-200 font-bold">
                         Kategori: {kel.tipe}
                       </span>
                       <span className="text-xs font-bold text-[#1f1f1f]">{kel.kode_outlet}</span>
@@ -1154,7 +1154,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                       </button>
 
                       <span
-                        className={`badge-enterprise text-[10px] ${
+                        className={`badge-enterprise text-[11px] ${
                           kel.status === 'Selesai'
                             ? 'bg-emerald-100 text-emerald-800'
                             : kel.status === 'Eskalasi'
@@ -1182,24 +1182,24 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
 
                   <div className="grid md:grid-cols-3 gap-3 text-xs">
                     <div className="p-2.5 bg-[#7a2426]/5 rounded-xl border border-[#7a2426]/12 space-y-1">
-                      <div className="text-[10.5px] font-bold text-rose-900">Deskripsi Keluhan:</div>
+                      <div className="text-[11px] font-bold text-rose-900">Deskripsi Keluhan:</div>
                       <p className="text-[#1f1f1f] leading-relaxed">{kel.deskripsi_keluhan}</p>
                       {kel.nama_kru_terkait && (
-                        <div className="text-[10px] text-[#5c534c] pt-1">
+                        <div className="text-[11px] text-[#5c534c] pt-1">
                           Kru Terkait: <b>{kel.nama_kru_terkait}</b>
                         </div>
                       )}
                     </div>
 
                     <div className="p-2.5 bg-emerald-50/50 rounded-xl border border-emerald-100 space-y-1">
-                      <div className="text-[10.5px] font-bold text-emerald-900">
+                      <div className="text-[11px] font-bold text-emerald-900">
                         Tindakan Cepat Dilakukan:
                       </div>
                       <p className="text-[#1f1f1f] leading-relaxed">{kel.tindakan_diambil}</p>
                     </div>
 
                     <div className="p-2.5 bg-blue-50/50 rounded-xl border border-blue-100 space-y-1">
-                      <div className="text-[10.5px] font-bold text-blue-900">
+                      <div className="text-[11px] font-bold text-blue-900">
                         Tindak Lanjut Pelatihan SOP:
                       </div>
                       <p className="text-[#1f1f1f] leading-relaxed">
@@ -1273,19 +1273,19 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                         </div>
                         <div>
                           <h4 className="font-black text-[#1f1a17] text-xs">{talent.nama_kandidat}</h4>
-                          <div className="text-[10px] text-[#837971]">
+                          <div className="text-[11px] text-[#837971]">
                             {talent.divisi} • {talent.kode_outlet}
                           </div>
                         </div>
                       </div>
 
-                      <span className="badge-enterprise text-[9.5px] bg-indigo-50 text-indigo-800 border-indigo-200 font-bold">
+                      <span className="badge-enterprise text-[11px] bg-indigo-50 text-indigo-800 border-indigo-200 font-bold">
                         Target: {talent.target_waktu_siap}
                       </span>
                     </div>
 
                     <div className="p-2.5 bg-indigo-50/50 rounded-xl border border-indigo-100 space-y-1">
-                      <div className="text-[10.5px] font-bold text-indigo-900">
+                      <div className="text-[11px] font-bold text-indigo-900">
                         Target Posisi: {talent.target_posisi}
                       </div>
                       <div className="text-[11px] text-[#3d3d3d]">
@@ -1294,7 +1294,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                     </div>
 
                     <div className="text-xs bg-[#faf6f1] p-2.5 rounded-xl border border-black/6">
-                      <div className="text-[10.5px] font-bold text-[#5c534c] mb-0.5">
+                      <div className="text-[11px] font-bold text-[#5c534c] mb-0.5">
                         Progres Kesiapan:
                       </div>
                       <p className="text-[#1f1f1f] font-medium">{talent.progres_terkini}</p>
@@ -1392,7 +1392,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                           </td>
                           <td className="p-3 text-center">
                             <span
-                              className={`badge-enterprise text-[10px] ${
+                              className={`badge-enterprise text-[11px] ${
                                 delta >= 0
                                   ? 'bg-emerald-100 text-emerald-800'
                                   : 'bg-rose-100 text-rose-800 font-black'

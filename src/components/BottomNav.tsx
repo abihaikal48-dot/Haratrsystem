@@ -71,7 +71,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               key={item.id}
               type="button"
               onClick={() => onSelectTab(item.id)}
-              className={`relative min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 text-[10.5px] transition-colors cursor-pointer ${
+              className={`relative min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 text-[11px] transition-colors cursor-pointer ${
                 isActive
                   ? 'text-[#7a2426] font-semibold bg-[#7a2426]/8'
                   : 'text-[#5c534c] font-medium hover:text-[#7a2426] hover:bg-white/60'
@@ -93,7 +93,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         <button
           type="button"
           onClick={onOpenMenu}
-          className="min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 text-[10.5px] font-medium text-[#5c534c] hover:text-[#7a2426] hover:bg-white/60 transition-colors cursor-pointer"
+          className="min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 text-[11px] font-medium text-[#5c534c] hover:text-[#7a2426] hover:bg-white/60 transition-colors cursor-pointer"
           title="Buka Menu Lengkap"
         >
           <Menu size={19} className="mb-0.5 stroke-[1.75]" />

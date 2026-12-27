@@ -526,7 +526,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
             <Layers size={14} className="text-[#7a2426]" />
           </div>
           <div className="text-xs font-bold text-[#1f1a17] pt-1 font-mono tabular-nums">20% · 40% · 15% · 25%</div>
-          <div className="text-[10px] text-[#5c534c] font-medium truncate">Teori · Praktik · Lisan · Sikap HARA</div>
+          <div className="text-[11px] text-[#5c534c] font-medium truncate">Teori · Praktik · Lisan · Sikap HARA</div>
         </div>
       </div>
 
@@ -631,7 +631,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                      className={`px-1.5 py-0.5 rounded-full text-[11px] font-mono font-bold ${
                         isActive ? 'bg-white/20 text-white' : 'bg-white text-[#3d3d3d] border border-black/8'
                       }`}
                     >
@@ -651,7 +651,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
                 <div>
                   <div className="font-black text-[#1f1a17] flex items-center gap-1.5">
                     <span>Dokumen Induk Baku: SOP/HC/09 & HC-SOP-11-PKP</span>
-                    <span className="badge-enterprise text-[9px] bg-emerald-100 text-emerald-800 border-emerald-300">
+                    <span className="badge-enterprise text-[11px] bg-emerald-100 text-emerald-800 border-emerald-300">
                       CV. Ultima Rasa Indonesia
                     </span>
                   </div>
@@ -661,7 +661,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
                 </div>
               </div>
 
-              <span className="text-[10px] font-bold text-[#5c534c] bg-white px-2.5 py-1 rounded-lg border border-amber-200 shrink-0 self-start md:self-auto">
+              <span className="text-[11px] font-bold text-[#5c534c] bg-white px-2.5 py-1 rounded-lg border border-amber-200 shrink-0 self-start md:self-auto">
                 Edisi Revisi 2024 / 2025
               </span>
             </div>
@@ -688,11 +688,11 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
                     {/* Header Pill */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-[10px] font-black text-[#5c534c] bg-[#f4eee6] px-2 py-0.5 rounded-md border border-black/8">
+                        <span className="font-mono text-[11px] font-black text-[#5c534c] bg-[#f4eee6] px-2 py-0.5 rounded-md border border-black/8">
                           {sop.kode_sop}
                         </span>
                         <span
-                          className={`badge-enterprise text-[9.5px] ${
+                          className={`badge-enterprise text-[11px] ${
                             sop.divisi === 'Kitchen'
                               ? 'bg-red-50 text-[#7a2426] border-red-200'
                               : sop.divisi === 'Kasir'
@@ -706,7 +706,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
                         </span>
                       </div>
 
-                      <span className="text-[10px] font-bold text-[#5c534c] bg-[#faf6f1] px-2 py-0.5 rounded-md">
+                      <span className="text-[11px] font-bold text-[#5c534c] bg-[#faf6f1] px-2 py-0.5 rounded-md">
                         ⏱️ {sop.standar_waktu || '10-15 Min'}
                       </span>
                     </div>
@@ -723,21 +723,21 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
 
                     {/* Steps Preview */}
                     <div className="space-y-1 text-xs">
-                      <div className="text-[10.5px] font-extrabold text-[#5c534c] flex items-center justify-between">
+                      <div className="text-[11px] font-extrabold text-[#5c534c] flex items-center justify-between">
                         <span>Langkah Kerja ({Array.isArray(sop.langkah) ? sop.langkah.length : 0} Butir):</span>
                       </div>
                       <div className="space-y-1">
                         {Array.isArray(sop.langkah) &&
                           sop.langkah.slice(0, 2).map((step, idx) => (
                             <div key={idx} className="flex items-start gap-1.5 text-[11px] text-[#3d3d3d]">
-                              <span className="w-4 h-4 rounded-full bg-red-100 text-[#7a2426] font-bold text-[9px] flex items-center justify-center shrink-0 mt-0.5">
+                              <span className="w-4 h-4 rounded-full bg-red-100 text-[#7a2426] font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                                 {idx + 1}
                               </span>
                               <span className="line-clamp-1">{step}</span>
                             </div>
                           ))}
                         {Array.isArray(sop.langkah) && sop.langkah.length > 2 && (
-                          <div className="text-[10px] font-bold text-[#837971] pl-5">
+                          <div className="text-[11px] font-bold text-[#837971] pl-5">
                             + {sop.langkah.length - 2} langkah kerja lainnya...
                           </div>
                         )}
@@ -746,7 +746,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
 
                     {/* Critical Point Badge */}
                     {sop.poin_kritis && (
-                      <div className="p-2 rounded-xl bg-amber-50 border border-amber-200/80 text-[10.5px] text-amber-900 flex items-start gap-1.5">
+                      <div className="p-2 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-900 flex items-start gap-1.5">
                         <AlertTriangle size={13} className="text-amber-600 shrink-0 mt-0.5" />
                         <span className="line-clamp-2">
                           <b>Poin Kritis HACCP:</b> {sop.poin_kritis}
@@ -848,7 +848,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
                         {idx + 1}
                       </span>
                       {soal.kode_sop && (
-                        <span className="text-[10px] font-mono font-bold text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md flex items-center gap-1">
+                        <span className="text-[11px] font-mono font-bold text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md flex items-center gap-1">
                           <BookOpen size={10} className="text-amber-800" />
                           <span>{soal.kode_sop}</span>
                         </span>
@@ -857,11 +857,11 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
                         {soal.divisi} • {soal.topik}
                       </span>
                       {soal.referensi_sop && (
-                        <span className="text-[10px] text-[#5c534c] font-medium hidden sm:inline-block">
+                        <span className="text-[11px] text-[#5c534c] font-medium hidden sm:inline-block">
                           ({soal.referensi_sop})
                         </span>
                       )}
-                      <span className="badge-enterprise text-[9.5px] bg-emerald-50 text-emerald-800 border-emerald-200 font-bold">
+                      <span className="badge-enterprise text-[11px] bg-emerald-50 text-emerald-800 border-emerald-200 font-bold">
                         Kunci Jawaban: {soal.jawaban_benar}
                       </span>
                     </div>
@@ -910,7 +910,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
                           }`}
                         >
                           <span
-                            className={`w-5 h-5 rounded-md text-[10px] font-black flex items-center justify-center shrink-0 ${
+                            className={`w-5 h-5 rounded-md text-[11px] font-black flex items-center justify-center shrink-0 ${
                               isCorrect ? 'bg-emerald-600 text-white' : 'bg-[#eae2d6] text-[#5c534c]'
                             }`}
                           >
@@ -929,7 +929,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
                         <BookOpen size={12} className="text-amber-700" />
                         <span>Pembahasan Standar Operasional Baku (SOP):</span>
                         {soal.kode_sop && (
-                          <span className="font-mono text-amber-800 text-[10px]">
+                          <span className="font-mono text-amber-800 text-[11px]">
                             • Ref {soal.kode_sop}
                           </span>
                         )}
@@ -1004,7 +1004,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
             {/* Header */}
             <div className="bg-[#7a2426] text-white p-5 flex items-start justify-between gap-3">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/20 text-[#FBD66A] text-[10px] font-bold mb-1.5">
+                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/20 text-[#FBD66A] text-[11px] font-bold mb-1.5">
                   <BookOpen size={12} />
                   <span>DOKUMEN RESMI HARA CHICKEN INDONESIA</span>
                 </div>
@@ -1309,7 +1309,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="block font-bold text-[#3d3d3d]">Pilihan Jawaban (A, B, C, D):</label>
-                  <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  <span className="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                     Klik huruf (A/B/C/D) untuk kunci jawaban benar
                   </span>
                 </div>

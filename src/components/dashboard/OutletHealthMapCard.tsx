@@ -142,13 +142,25 @@ export const OutletHealthMapCard: React.FC<OutletHealthMapCardProps> = ({
     });
   }, [nodes, selectedOutletCode, statusFilter, areaFilter, search]);
 
+  // Helper to ensure a Leaflet map still has an active DOM pane before calling view/layout APIs
+  const isMapAlive = (map: L.Map | null): map is L.Map => {
+    if (!map) return false;
+    const container = map.getContainer?.();
+    const mapPane = (map as any)._mapPane;
+    return Boolean(container && container.isConnected && mapPane);
+  };
+
   // Initialize Leaflet map once
   useEffect(() => {
-    if (!mapContainerRef.current || mapRef.current) return;
-    const map = L.map(mapContainerRef.current, {
+    const container = mapContainerRef.current;
+    if (!container || mapRef.current) return;
+    const map = L.map(container, {
       center: [-7.72, 110.36],
       zoom: 10,
       scrollWheelZoom: false,
+      zoomAnimation: false,
+      fadeAnimation: false,
+      markerZoomAnimation: false,
     });
     L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
@@ -160,12 +172,23 @@ export const OutletHealthMapCard: React.FC<OutletHealthMapCardProps> = ({
     layerGroupRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
-    const timer = setTimeout(() => map.invalidateSize(), 150);
+    const timer = window.setTimeout(() => {
+      if (mapRef.current === map && isMapAlive(map)) {
+        map.invalidateSize({ animate: false });
+      }
+    }, 150);
+
     return () => {
-      clearTimeout(timer);
-      map.remove();
+      window.clearTimeout(timer);
       mapRef.current = null;
       layerGroupRef.current = null;
+      try {
+        map.stop();
+        map.off();
+        map.remove();
+      } catch {
+        // Ignore teardown errors if DOM node was already detached
+      }
     };
   }, []);
 
@@ -173,7 +196,7 @@ export const OutletHealthMapCard: React.FC<OutletHealthMapCardProps> = ({
   useEffect(() => {
     const map = mapRef.current;
     const group = layerGroupRef.current;
-    if (!map || !group) return;
+    if (!map || !group || !isMapAlive(map)) return;
 
     group.clearLayers();
     const bounds: [number, number][] = [];
@@ -207,17 +230,27 @@ export const OutletHealthMapCard: React.FC<OutletHealthMapCardProps> = ({
     });
 
     if (bounds.length === 1) {
-      map.setView(bounds[0], 13);
+      map.setView(bounds[0], 13, { animate: false });
     } else if (bounds.length > 1) {
-      map.fitBounds(bounds, { padding: [28, 28], maxZoom: 12 });
+      map.fitBounds(bounds, { padding: [28, 28], maxZoom: 12, animate: false });
     }
-    setTimeout(() => map.invalidateSize(), 120);
+
+    const timer = window.setTimeout(() => {
+      if (mapRef.current === map && isMapAlive(map)) {
+        map.invalidateSize({ animate: false });
+      }
+    }, 120);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
   }, [filteredNodes, focusedCode, onInspectOutlet]);
 
   const handleRowClick = (node: MappedOutletNode) => {
     setFocusedCode(node.code);
-    if (mapRef.current && node.lat !== null && node.lng !== null) {
-      mapRef.current.setView([node.lat, node.lng], Math.max(mapRef.current.getZoom(), 12));
+    const map = mapRef.current;
+    if (map && isMapAlive(map) && node.lat !== null && node.lng !== null) {
+      map.setView([node.lat, node.lng], Math.max(map.getZoom(), 12), { animate: false });
     }
     onInspectOutlet(node);
   };

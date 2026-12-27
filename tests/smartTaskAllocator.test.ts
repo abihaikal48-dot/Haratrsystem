@@ -225,4 +225,39 @@ describe('Smart Onboarding Station & Task Allocator', () => {
     day1Queue.forEach((name) => expect(validNames.has(name)).toBe(true));
     day2Queue.forEach((name) => expect(validNames.has(name)).toBe(true));
   });
+
+  it('guarantees zero duplicate products per person and fair Bagian I & II allocation for 4-10 participants', () => {
+    [4, 5, 6, 7, 8, 9, 10].forEach((count) => {
+      const plan = allocateOnboardingTasks({
+        participants: autoBalanceSK(makeParticipants(count)),
+      });
+
+      const bag1Counts = plan.participants.map((p) => p.day1Bag1.length);
+      const bag2Counts = plan.participants.map((p) => p.day1Bag2.length);
+
+      // Every participant must get tasks in BOTH Bagian I (sesi 1) and Bagian II (sesi 2)
+      bag1Counts.forEach((c) => expect(c, `Bag I empty for count=${count}`).toBeGreaterThanOrEqual(1));
+      bag2Counts.forEach((c) => expect(c, `Bag II empty for count=${count}`).toBeGreaterThanOrEqual(1));
+
+      // Bagian II distribution must be fair (max - min <= 1)
+      expect(Math.max(...bag2Counts) - Math.min(...bag2Counts), `Bag II unfair for count=${count}: ${bag2Counts}`).toBeLessThanOrEqual(1);
+
+      // Zero duplicate product IDs within each person's Day I (Bag I + Bag II) and Day II (All Crew + Main + Drinks)
+      plan.participants.forEach((p) => {
+        const d1Ids = [...p.day1Bag1, ...p.day1Bag2].map((t) => t.productId);
+        expect(new Set(d1Ids).size, `Duplicate Day I product for ${p.nama_kru} (n=${count})`).toBe(d1Ids.length);
+        p.day1Bag2.forEach((t) => {
+          expect(t.qty, `Duplicate qty for ${t.productId} on ${p.nama_kru} (n=${count})`).toBe(1);
+        });
+
+        const d2Ids = [...p.day2AllCrew, ...p.day2Main, ...p.day2Drinks].map((t) => t.productId);
+        expect(new Set(d2Ids).size, `Duplicate Day II product for ${p.nama_kru} (n=${count})`).toBe(d2Ids.length);
+        p.day2Drinks.forEach((t) => {
+          if ((plan.quantities[t.productId] || 0) <= count) {
+            expect(t.qty, `Duplicate drink qty for ${t.productId} on ${p.nama_kru} (n=${count})`).toBe(1);
+          }
+        });
+      });
+    });
+  });
 });

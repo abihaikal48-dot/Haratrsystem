@@ -285,7 +285,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <div className="text-sm font-black tracking-tight text-[#1f1a17] leading-none whitespace-nowrap">
                   Hara <span className="text-[#7a2426]">TROS</span>
                 </div>
-                <div className="text-[10.5px] font-medium text-[#837971] mt-1 truncate">
+                <div className="text-[11px] font-medium text-[#837971] mt-1 truncate">
                   Trainer &amp; Operations System
                 </div>
               </div>
@@ -346,7 +346,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {authorizedGroups.map((group) => (
             <div key={group.label} className="space-y-1">
               {!isCompact && (
-                <div className="px-3 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#837971] truncate">
+                <div className="px-3 mb-1.5 text-[11px] font-semibold text-[#837971] truncate">
                   {group.label}
                 </div>
               )}
@@ -364,18 +364,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       }}
                       title={isCompact ? item.label : undefined}
                       aria-current={active ? 'page' : undefined}
-                      className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs sm:text-[13px] transition-colors cursor-pointer ${
+                      className={`relative w-full min-h-[40px] flex items-center gap-3 px-3 py-2 rounded-xl text-left text-[13px] transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#7a2426]/8 text-[#7a2426] font-semibold'
-                          : 'text-[#3c342f] font-medium hover:bg-[#f4eee6]/75 hover:text-[#1f1a17]'
+                          ? 'bg-[#7a2426]/9 text-[#7a2426] font-semibold'
+                          : 'text-[#3c342f] font-medium hover:bg-[#f4eee6]/80 hover:text-[#1f1a17]'
                       } ${isCompact ? 'justify-center px-2' : ''}`}
                     >
-                      {active && !isCompact && (
-                        <span
-                          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-[#7a2426]"
-                          aria-hidden="true"
-                        />
-                      )}
                       <Icon
                         size={16}
                         className={`shrink-0 ${active ? 'text-[#7a2426]' : 'text-[#837971]'}`}
@@ -417,7 +411,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               disabled={isPrompting}
               onClick={() => install()}
               title="Pasang Hara TROS di Perangkat"
-              className={`w-full min-h-[38px] flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-[#7a2426] hover:bg-[#631c1e] text-white transition-colors cursor-pointer disabled:opacity-60 ${
+              className={`w-full min-h-[40px] flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-[#7a2426] hover:bg-[#631c1e] text-white transition-colors cursor-pointer disabled:opacity-60 ${
                 isCompact ? 'justify-center px-2' : 'justify-center'
               }`}
             >
@@ -436,9 +430,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           ) : (
             <>
               <div className="flex items-center justify-between text-xs">
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#1e6b52]">
-                  <span className="w-2 h-2 rounded-full bg-[#1e6b52]" />
-                  Data Tersinkron
+                <span className="font-medium text-[#1e6b52]">
+                  Tersinkron
                 </span>
                 <span className="font-mono-num text-[#837971] text-[11px]">{networkCounts.syncTime}</span>
               </div>

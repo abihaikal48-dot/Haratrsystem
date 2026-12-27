@@ -384,7 +384,7 @@ export const BantuanView: React.FC = () => {
                         {faq.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="px-2 py-0.5 rounded-md bg-[#f4eee6] text-[#5c534c] text-[10px] font-medium"
+                            className="px-2 py-0.5 rounded-md bg-[#f4eee6] text-[#5c534c] text-[11px] font-medium"
                           >
                             #{tag}
                           </span>

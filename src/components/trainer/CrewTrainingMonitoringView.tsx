@@ -250,7 +250,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
       <div className="bg-white border border-black/8 rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-bold uppercase tracking-wider">
               <CalendarCheck className="w-3 h-3" />
               <span>SOP STANDARISASI OJT 30 HARI & EVALUASI GATE</span>
             </div>
@@ -316,25 +316,25 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
         <div className="bg-white border border-black/8 rounded-xl p-3.5 shadow-sm">
           <span className="text-[11px] font-medium text-[#5c534c] block">Total Kru OJT</span>
           <span className="text-xl font-bold text-[#1f1a17] mt-1 block">{stats.total} Kru</span>
-          <span className="text-[10px] text-[#837971] mt-0.5 block">Batch Aktif Outlet</span>
+          <span className="text-[11px] text-[#837971] mt-0.5 block">Batch Aktif Outlet</span>
         </div>
 
         <div className="bg-white border border-black/8 rounded-xl p-3.5 shadow-sm">
           <span className="text-[11px] font-medium text-emerald-700 block">On-Track</span>
           <span className="text-xl font-bold text-emerald-700 mt-1 block">{stats.onTrack} Kru</span>
-          <span className="text-[10px] text-emerald-600 mt-0.5 block">Sesuai Milestone Target</span>
+          <span className="text-[11px] text-emerald-600 mt-0.5 block">Sesuai Milestone Target</span>
         </div>
 
         <div className="bg-white border border-black/8 rounded-xl p-3.5 shadow-sm">
           <span className="text-[11px] font-medium text-[#7a2426] block">Kritis / Remedial</span>
           <span className="text-xl font-bold text-[#7a2426] mt-1 block">{stats.remedial} Kru</span>
-          <span className="text-[10px] text-red-500 mt-0.5 block">Deviasi Kritis / Nilai &lt;75</span>
+          <span className="text-[11px] text-red-500 mt-0.5 block">Deviasi Kritis / Nilai &lt;75</span>
         </div>
 
         <div className="bg-white border border-black/8 rounded-xl p-3.5 shadow-sm">
           <span className="text-[11px] font-medium text-blue-700 block">Lulus Bersertifikat</span>
           <span className="text-xl font-bold text-blue-700 mt-1 block">{stats.lulus} Kru</span>
-          <span className="text-[10px] text-blue-600 mt-0.5 block">Gate 4 Lulus Mandiri</span>
+          <span className="text-[11px] text-blue-600 mt-0.5 block">Gate 4 Lulus Mandiri</span>
         </div>
 
         <div className="bg-white border border-black/8 rounded-xl p-3.5 col-span-2 sm:col-span-1">
@@ -487,7 +487,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                       <span className="font-medium text-[#1f1f1f] block text-[11px]">
                         {item.nama_outlet}
                       </span>
-                      <span className="text-[10px] text-[#837971] block">
+                      <span className="text-[11px] text-[#837971] block">
                         Mentor: {item.mentor_nama}
                       </span>
                     </td>
@@ -505,7 +505,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                           label={`Progres hari OJT ${item.nama_kru}`}
                         />
                       </div>
-                      <span className="text-[10px] text-[#837971] block mt-0.5">
+                      <span className="text-[11px] text-[#837971] block mt-0.5">
                         Minggu ke-{item.minggu_aktif}
                       </span>
                     </td>
@@ -524,7 +524,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                         title="Klik untuk melihat rantai nilai lengkap"
                       >
                         <span className="text-xs font-black">{compositeScore}</span>
-                        <span className="text-[8px] text-[#5c534c] underline uppercase tracking-wider">
+                        <span className="text-[11px] text-[#5c534c] underline uppercase tracking-wider">
                           Rantai Nilai
                         </span>
                       </button>
@@ -535,19 +535,19 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                       {g1 ? (
                         <button
                           onClick={() => handleOpenGateEval(item, 'GATE_1_DAY_7')}
-                          className={`inline-flex flex-col items-center px-2 py-0.5 rounded text-[10px] font-mono border ${
+                          className={`inline-flex flex-col items-center px-2 py-0.5 rounded text-[11px] font-mono border ${
                             g1.status === 'REMEDIAL_TERBIMBING'
                               ? 'bg-red-50 text-red-700 border-red-300 font-bold'
                               : 'bg-[#faf6f1] text-[#1f1f1f] border-black/8'
                           }`}
                         >
                           <span>{g1.skor_akhir}</span>
-                          <span className="text-[8px] uppercase">{g1.status === 'REMEDIAL_TERBIMBING' ? 'FAIL' : 'PASS'}</span>
+                          <span className="text-[11px] uppercase">{g1.status === 'REMEDIAL_TERBIMBING' ? 'FAIL' : 'PASS'}</span>
                         </button>
                       ) : (
                         <button
                           onClick={() => handleOpenGateEval(item, 'GATE_1_DAY_7')}
-                          className="px-2 py-1 rounded border border-dashed border-black/10 text-[#837971] hover:text-[#3d3d3d] hover:border-black/25 text-[10px]"
+                          className="px-2 py-1 rounded border border-dashed border-black/10 text-[#837971] hover:text-[#3d3d3d] hover:border-black/25 text-[11px]"
                         >
                           + G1
                         </button>
@@ -559,19 +559,19 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                       {g2 ? (
                         <button
                           onClick={() => handleOpenGateEval(item, 'GATE_2_DAY_14')}
-                          className={`inline-flex flex-col items-center px-2 py-0.5 rounded text-[10px] font-mono border ${
+                          className={`inline-flex flex-col items-center px-2 py-0.5 rounded text-[11px] font-mono border ${
                             g2.status === 'REMEDIAL_TERBIMBING'
                               ? 'bg-red-50 text-red-700 border-red-300 font-bold'
                               : 'bg-[#faf6f1] text-[#1f1f1f] border-black/8'
                           }`}
                         >
                           <span>{g2.skor_akhir}</span>
-                          <span className="text-[8px] uppercase">{g2.status === 'REMEDIAL_TERBIMBING' ? 'FAIL' : 'PASS'}</span>
+                          <span className="text-[11px] uppercase">{g2.status === 'REMEDIAL_TERBIMBING' ? 'FAIL' : 'PASS'}</span>
                         </button>
                       ) : (
                         <button
                           onClick={() => handleOpenGateEval(item, 'GATE_2_DAY_14')}
-                          className="px-2 py-1 rounded border border-dashed border-black/10 text-[#837971] hover:text-[#3d3d3d] hover:border-black/25 text-[10px]"
+                          className="px-2 py-1 rounded border border-dashed border-black/10 text-[#837971] hover:text-[#3d3d3d] hover:border-black/25 text-[11px]"
                         >
                           + G2
                         </button>
@@ -583,21 +583,21 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                       {g3 ? (
                         <button
                           onClick={() => handleOpenGateEval(item, 'GATE_3_DAY_21')}
-                          className={`inline-flex flex-col items-center px-2 py-0.5 rounded text-[10px] font-mono border ${
+                          className={`inline-flex flex-col items-center px-2 py-0.5 rounded text-[11px] font-mono border ${
                             g3.status === 'REMEDIAL_TERBIMBING'
                               ? 'bg-red-50 text-red-700 border-red-300 font-bold ring-1 ring-red-400'
                               : 'bg-[#faf6f1] text-[#1f1f1f] border-black/8'
                           }`}
                         >
                           <span>{g3.skor_akhir}</span>
-                          <span className="text-[8px] uppercase font-bold text-[#7a2426]">
+                          <span className="text-[11px] uppercase font-bold text-[#7a2426]">
                             {g3.status === 'REMEDIAL_TERBIMBING' ? 'REMEDIAL' : 'PASS'}
                           </span>
                         </button>
                       ) : (
                         <button
                           onClick={() => handleOpenGateEval(item, 'GATE_3_DAY_21')}
-                          className="px-2 py-1 rounded border border-dashed border-black/10 text-[#837971] hover:text-[#3d3d3d] hover:border-black/25 text-[10px]"
+                          className="px-2 py-1 rounded border border-dashed border-black/10 text-[#837971] hover:text-[#3d3d3d] hover:border-black/25 text-[11px]"
                         >
                           + G3
                         </button>
@@ -609,15 +609,15 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                       {g4 ? (
                         <button
                           onClick={() => handleOpenGateEval(item, 'GATE_4_DAY_30')}
-                          className="inline-flex flex-col items-center px-2 py-0.5 rounded text-[10px] font-mono bg-blue-50 text-blue-700 border border-blue-200 font-bold"
+                          className="inline-flex flex-col items-center px-2 py-0.5 rounded text-[11px] font-mono bg-blue-50 text-blue-700 border border-blue-200 font-bold"
                         >
                           <span>{g4.skor_akhir}</span>
-                          <span className="text-[8px] uppercase">LULUS</span>
+                          <span className="text-[11px] uppercase">LULUS</span>
                         </button>
                       ) : (
                         <button
                           onClick={() => handleOpenGateEval(item, 'GATE_4_DAY_30')}
-                          className="px-2 py-1 rounded border border-dashed border-black/10 text-[#837971] hover:text-[#3d3d3d] hover:border-black/25 text-[10px]"
+                          className="px-2 py-1 rounded border border-dashed border-black/10 text-[#837971] hover:text-[#3d3d3d] hover:border-black/25 text-[11px]"
                         >
                           + G4
                         </button>
@@ -638,7 +638,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                         {item.status_keseluruhan}
                       </span>
                       {isRemedial && (
-                        <p className="text-[10px] text-[#7a2426] mt-1 font-medium">
+                        <p className="text-[11px] text-[#7a2426] mt-1 font-medium">
                           Dilarang Promosi / Solo Shift
                         </p>
                       )}
@@ -759,7 +759,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="text-[10px] text-[#837971] block uppercase font-bold">Total Poin Maksimal</span>
+                  <span className="text-[11px] text-[#837971] block uppercase font-bold">Total Poin Maksimal</span>
                   <span className="font-mono font-bold text-sm text-[#1f1a17]">
                     {OFFICIAL_OJT_GATE_RUBRICS[activeGateStage].totalPoinMaksimal} Poin
                   </span>
@@ -805,18 +805,18 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
 
                             <div className="space-y-1">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-bold text-[10px] px-1.5 py-0.5 rounded bg-[#f4eee6] text-[#3d3d3d] border border-black/8">
+                                <span className="font-bold text-[11px] px-1.5 py-0.5 rounded bg-[#f4eee6] text-[#3d3d3d] border border-black/8">
                                   {item.sop_code}
                                 </span>
                                 <span className="font-bold text-xs text-[#1f1a17]">
                                   {item.sop_title}
                                 </span>
                                 {item.is_kritis && (
-                                  <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[9px] font-bold border border-red-200 uppercase">
+                                  <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[11px] font-bold border border-red-200 uppercase">
                                     Titik Kritis HACCP / Food Safety
                                   </span>
                                 )}
-                                <span className="px-1.5 py-0.5 rounded bg-[#f4eee6] text-[#5c534c] text-[9px] font-mono font-medium">
+                                <span className="px-1.5 py-0.5 rounded bg-[#f4eee6] text-[#5c534c] text-[11px] font-mono font-medium">
                                   {item.metode_uji}
                                 </span>
                               </div>
@@ -825,7 +825,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                                 {item.rubrik_pernyataan}
                               </p>
 
-                              <div className="text-[10px] text-[#5c534c] flex flex-wrap items-center gap-2 pt-0.5">
+                              <div className="text-[11px] text-[#5c534c] flex flex-wrap items-center gap-2 pt-0.5">
                                 <span><strong>Standar Baku:</strong> {item.standar_baku}</span>
                                 <span>•</span>
                                 <span className="text-[#837971]">{item.penjelasan_objektif}</span>
@@ -859,7 +859,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                       </li>
                     ))}
                   </ul>
-                  <p className="text-[10px] text-[#7a2426] mt-1">
+                  <p className="text-[11px] text-[#7a2426] mt-1">
                     Sesuai SOP Manajemen Mutu HARA Chicken, kegagalan pada titik kontrol kritis membatalkan kelulusan mandiri secara otomatis untuk mencegah risiko food safety dan kerugian operasional.
                   </p>
                 </div>
@@ -910,7 +910,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                   <p className="text-[11px] mt-0.5">
                     <strong>Status:</strong> {currentGateCalculation.statusLabel}
                   </p>
-                  <p className="text-[10px] text-[#5c534c] mt-0.5">
+                  <p className="text-[11px] text-[#5c534c] mt-0.5">
                     {currentGateCalculation.formulaExplanation}
                   </p>
                 </div>
@@ -1021,7 +1021,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                     <p className="text-[11px] text-[#5c534c]">
                       <strong>Asal Data:</strong> Checklist harian 30 hari OJT stasiun kerja yang diverifikasi paraf mentor/trainer.
                     </p>
-                    <p className="text-[10px] text-[#837971] font-mono">
+                    <p className="text-[11px] text-[#837971] font-mono">
                       Rumus: (Jumlah Tugas Selesai / Total Tugas Berjalan) × 100
                     </p>
                   </div>
@@ -1035,7 +1035,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                     <p className="text-[11px] text-[#5c534c]">
                       <strong>Asal Data:</strong> Uji lapangan berkala Gate 1 (H-7), Gate 2 (H-14), Gate 3 (H-21), dan Gate 4 (H-30).
                     </p>
-                    <p className="text-[10px] text-[#837971] font-mono">
+                    <p className="text-[11px] text-[#837971] font-mono">
                       Instrumen: Termometer 160°C, Stopwatch SOS, Timbangan 30g, Tes Lisan
                     </p>
                   </div>
@@ -1049,7 +1049,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                     <p className="text-[11px] text-[#5c534c]">
                       <strong>Asal Data:</strong> Hasil ujian bank soal resmi HARA 25 butir soal (Modul Uji Teori SOP).
                     </p>
-                    <p className="text-[10px] text-[#837971] font-mono">
+                    <p className="text-[11px] text-[#837971] font-mono">
                       Ambang Batas Kelulusan (Passing Grade): ≥ 75 Poin
                     </p>
                   </div>
@@ -1063,7 +1063,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                     <p className="text-[11px] text-[#5c534c]">
                       <strong>Asal Data:</strong> Kedisiplinan absensi (on-time ≥95%), kelengkapan seragam/grooming, dan integritas zero fraud.
                     </p>
-                    <p className="text-[10px] text-[#837971] font-mono">
+                    <p className="text-[11px] text-[#837971] font-mono">
                       Nilai: Halal, Amanah, Responsif, Adaptif
                     </p>
                   </div>
@@ -1077,7 +1077,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                     <span className="font-bold text-[#1f1a17] text-xs">
                       Rantai Nilai Riil: {auditSelectedKru.nama_kru} ({auditSelectedKru.divisi})
                     </span>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                    <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                       auditSelectedKru.status_keseluruhan === 'Kritis / Remedial'
                         ? 'bg-red-100 text-red-800'
                         : 'bg-emerald-100 text-emerald-800'
@@ -1089,7 +1089,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                   {/* Real Breakdown Scores */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
                     <div className="p-2 bg-white rounded-lg border border-black/8">
-                      <span className="text-[10px] text-[#837971] block">
+                      <span className="text-[11px] text-[#837971] block">
                         Checklist Harian ({Math.round(EVALUATION_STANDARDS.ojtCompositeWeights.harian * 100)}%)
                       </span>
                       <span className="font-mono font-bold text-[#1f1f1f] text-sm">
@@ -1098,7 +1098,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                     </div>
 
                     <div className="p-2 bg-white rounded-lg border border-black/8">
-                      <span className="text-[10px] text-[#837971] block">
+                      <span className="text-[11px] text-[#837971] block">
                         Rata-rata Gate ({Math.round(EVALUATION_STANDARDS.ojtCompositeWeights.gates * 100)}%)
                       </span>
                       <span className="font-mono font-bold text-[#1f1f1f] text-sm">
@@ -1107,7 +1107,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                     </div>
 
                     <div className="p-2 bg-white rounded-lg border border-black/8">
-                      <span className="text-[10px] text-[#837971] block">
+                      <span className="text-[11px] text-[#837971] block">
                         Ujian Teori ({Math.round(EVALUATION_STANDARDS.ojtCompositeWeights.teori * 100)}%)
                       </span>
                       <span className="font-mono font-bold text-[#1f1f1f] text-sm">
@@ -1116,7 +1116,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                     </div>
 
                     <div className="p-2 bg-white rounded-lg border border-black/8">
-                      <span className="text-[10px] text-[#837971] block">
+                      <span className="text-[11px] text-[#837971] block">
                         Budaya H.A.R.A ({Math.round(EVALUATION_STANDARDS.ojtCompositeWeights.budayaHara * 100)}%)
                       </span>
                       <span className="font-mono font-bold text-[#1f1f1f] text-sm">

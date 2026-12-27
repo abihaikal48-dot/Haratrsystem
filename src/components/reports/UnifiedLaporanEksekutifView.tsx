@@ -625,7 +625,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                 </div>
                 <div className="overflow-x-auto max-h-[300px] overflow-y-auto">
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-white text-[#5c534c] uppercase text-[10.5px] font-bold border-b border-black/6 sticky top-0">
+                    <thead className="bg-white text-[#5c534c] uppercase text-[11px] font-bold border-b border-black/6 sticky top-0">
                       <tr>
                         <th className="py-2 px-3">Tanggal</th>
                         <th className="py-2 px-3">Produk SOP</th>
@@ -768,7 +768,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
 
               <div className="overflow-x-auto rounded-xl border border-black/8 max-h-[360px] overflow-y-auto">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[10.5px] font-bold sticky top-0 border-b border-black/8">
+                  <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[11px] font-bold sticky top-0 border-b border-black/8">
                     <tr>
                       <th className="py-2.5 px-3">#</th>
                       <th className="py-2.5 px-3">Nama Kru</th>
@@ -792,7 +792,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                         <td className="py-2.5 px-3 text-center font-mono tabular-nums">{r.sesi > 0 ? `${r.sosPct}%` : '—'}</td>
                         <td className="py-2.5 px-3 text-center">
                           <span
-                            className={`inline-flex px-2 py-0.5 rounded-lg text-[10.5px] font-bold border ${
+                            className={`inline-flex px-2 py-0.5 rounded-lg text-[11px] font-bold border ${
                               r.status === 'Grade A'
                                 ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                                 : r.status === 'Lulus'
@@ -892,7 +892,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
 
           <div className="overflow-x-auto rounded-xl border border-black/8 max-h-[420px] overflow-y-auto">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[10.5px] font-bold sticky top-0 border-b border-black/8">
+              <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[11px] font-bold sticky top-0 border-b border-black/8">
                 <tr>
                   <th className="py-2.5 px-3">#</th>
                   <th className="py-2.5 px-3">Nama Outlet</th>
@@ -909,7 +909,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                     <td className="py-2.5 px-3 font-mono text-[#837971] tabular-nums">{i + 1}</td>
                     <td className="py-2.5 px-3">
                       <div className="font-bold text-[#1f1a17]">{r.nama}</div>
-                      <div className="text-[10px] font-mono text-[#837971]">{r.kode}</div>
+                      <div className="text-[11px] font-mono text-[#837971]">{r.kode}</div>
                     </td>
                     <td className="py-2.5 px-3 text-center font-mono tabular-nums">
                       {r.tcSessions > 0 ? `${r.tcAvg} (${r.tcSessions}x)` : '—'}
@@ -925,7 +925,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                     </td>
                     <td className="py-2.5 px-3 text-center">
                       <span
-                        className={`inline-flex px-2 py-0.5 rounded-lg text-[10.5px] font-bold border ${
+                        className={`inline-flex px-2 py-0.5 rounded-lg text-[11px] font-bold border ${
                           r.status === 'Unggul'
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                             : r.status === 'Lulus KKM'
@@ -1010,7 +1010,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
             <div className="space-y-4">
               {/* Compact Certificate Visual Card */}
               <div className="rounded-2xl border-2 border-[#7a2426] bg-[#FCFAF6] p-6 sm:p-8 text-center space-y-3 relative">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#7a2426] text-white text-[10.5px] font-bold tracking-widest uppercase">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#7a2426] text-white text-[11px] font-semibold tracking-wide">
                   <GraduationCap size={13} />
                   <span>HARA CHICKEN · TRAINING CENTER</span>
                 </div>

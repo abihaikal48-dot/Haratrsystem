@@ -521,7 +521,7 @@ export const ProgramOJT30HariView: React.FC<ProgramOJT30HariViewProps> = ({
           {/* Quick Kru Switcher & Progress Radial */}
           <div className="bg-black/30 backdrop-blur-md p-4 rounded-2xl border border-white/15 flex items-center gap-5 shrink-0">
             <div>
-              <div className="text-[10px] uppercase font-bold text-red-200 mb-1">GANTI KRU OJT:</div>
+              <div className="text-[11px] uppercase font-bold text-red-200 mb-1">GANTI KRU OJT:</div>
               <div className="min-w-[210px]">
                 <HaraSelect
                   value={currentCrewName}
@@ -539,7 +539,7 @@ export const ProgramOJT30HariView: React.FC<ProgramOJT30HariViewProps> = ({
 
             <div className="text-center pl-4 border-l border-white/15">
               <div className="text-3xl font-black text-white">{progressPercent}%</div>
-              <div className="text-[10px] font-bold text-red-200">
+              <div className="text-[11px] font-bold text-red-200">
                 {verifiedCount} / {totalCount} Materi Lolos
               </div>
             </div>
@@ -628,7 +628,7 @@ export const ProgramOJT30HariView: React.FC<ProgramOJT30HariViewProps> = ({
 
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.2 rounded ${
+                      <span className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
                         m.category === 'Ujian Kelulusan' ? 'bg-amber-100 text-amber-800' :
                         m.category === 'Visi & Budaya' ? 'bg-red-100 text-red-800' :
                         m.category === 'Resep & Cooking' ? 'bg-orange-100 text-orange-800' :
@@ -637,7 +637,7 @@ export const ProgramOJT30HariView: React.FC<ProgramOJT30HariViewProps> = ({
                         {m.category} • Minggu {m.week}
                       </span>
                       {isVerified && (
-                        <span className="text-[10px] font-bold text-emerald-700 flex items-center gap-1">
+                        <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
                           <CheckCircle2 size={12} />
                           Terverifikasi Lolos
                         </span>

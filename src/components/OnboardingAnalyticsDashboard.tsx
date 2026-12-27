@@ -981,7 +981,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                 <Icon size={14} />
                 <span>{tab.label}</span>
                 <span
-                  className={`px-1.5 py-0.5 rounded text-[10px] font-mono tabular-nums ${
+                  className={`px-1.5 py-0.5 rounded text-[11px] font-mono tabular-nums ${
                     active ? 'bg-white/20 text-white' : 'bg-[#eae2d6] text-[#5c534c]'
                   }`}
                 >
@@ -1223,7 +1223,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
 
           <div className="overflow-x-auto max-h-[540px] overflow-y-auto rounded-xl border border-black/8">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#faf6f1] text-[#5c534c] text-[10.5px] font-bold sticky top-0 z-10 border-b border-black/8">
+              <thead className="bg-[#faf6f1] text-[#5c534c] text-[11px] font-bold sticky top-0 z-10 border-b border-black/8">
                 <tr>
                   <th className="py-2.5 px-3 sticky left-0 bg-[#faf6f1] z-20 border-r border-black/8 min-w-[175px]">
                     Nama Kru &amp; Outlet
@@ -1241,7 +1241,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                       className="py-2 px-1.5 text-center border-r border-black/6 min-w-[66px] max-w-[76px]"
                     >
                       <div className="truncate font-bold text-[#1f1f1f]">{col.shortName}</div>
-                      <div className="text-[9px] text-[#837971] font-normal">{col.station === 'Station 1' ? 'S1' : 'S2'}</div>
+                      <div className="text-[11px] text-[#837971] font-normal">{col.station === 'Station 1' ? 'S1' : 'S2'}</div>
                     </th>
                   ))}
                 </tr>
@@ -1258,13 +1258,13 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                     <tr key={row.nama} className="hover:bg-[#faf6f1] transition-colors">
                       <td className="py-2 px-3 sticky left-0 bg-white z-10 border-r border-black/8">
                         <div className="font-bold text-[#1f1a17] truncate max-w-[165px]">{row.nama}</div>
-                        <div className="text-[10px] text-[#5c534c] truncate max-w-[165px]">{row.outlet}</div>
+                        <div className="text-[11px] text-[#5c534c] truncate max-w-[165px]">{row.outlet}</div>
                       </td>
                       <td className="py-2 px-2.5 text-center font-mono border-r border-black/8 tabular-nums">
                         <div className="font-bold text-[#1f1a17]">
                           {row.completedCount}/{row.totalMasterProducts}
                         </div>
-                        <div className="text-[10px] text-[#5c534c]">{row.coveragePct}%</div>
+                        <div className="text-[11px] text-[#5c534c]">{row.coveragePct}%</div>
                       </td>
                       <td className="py-2 px-2.5 text-center font-mono font-black border-r border-black/8 tabular-nums">
                         {row.completedCount > 0 ? (
@@ -1370,9 +1370,9 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-[11px] font-bold text-[#7a2426]">{item.produk}</span>
-                          <span className="text-[10.5px] font-mono text-[#5c534c]">Langkah #{item.nomor}</span>
+                          <span className="text-[11px] font-mono text-[#5c534c]">Langkah #{item.nomor}</span>
                           {item.isKritis && (
-                            <span className="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[11px] font-bold">
                               Titik Kritis
                             </span>
                           )}
@@ -1381,7 +1381,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                       </div>
                       <div className="text-right shrink-0 font-mono tabular-nums">
                         <div className="text-sm font-black text-rose-700">{item.failCount}x Gagal</div>
-                        <div className="text-[10.5px] text-[#5c534c]">
+                        <div className="text-[11px] text-[#5c534c]">
                           {item.failPct}% dari {item.totalTested} uji
                         </div>
                       </div>
@@ -1424,7 +1424,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                       </div>
                       <div className="text-right shrink-0 font-mono tabular-nums">
                         <div className="text-sm font-black text-amber-700">{q.failCount}x Salah</div>
-                        <div className="text-[10.5px] text-[#5c534c]">{q.failPct}% gagal</div>
+                        <div className="text-[11px] text-[#5c534c]">{q.failPct}% gagal</div>
                       </div>
                     </div>
                   ))}
@@ -1451,7 +1451,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
 
             <div className="overflow-x-auto rounded-xl border border-black/8">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[10.5px] font-bold border-b border-black/8">
+                <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[11px] font-bold border-b border-black/8">
                   <tr>
                     <th className="py-2.5 px-3">Produk SOP</th>
                     <th className="py-2.5 px-3 text-center">Total Uji</th>
@@ -1522,7 +1522,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
 
             <div className="overflow-x-auto rounded-xl border border-black/8">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[10.5px] font-bold border-b border-black/8">
+                <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[11px] font-bold border-b border-black/8">
                   <tr>
                     <th className="py-2.5 px-3">Nama Batch</th>
                     <th className="py-2.5 px-3 text-center">Peserta</th>
@@ -1546,7 +1546,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                     >
                       <td className="py-2.5 px-3">
                         <div className="font-bold text-[#1f1a17]">{b.nama}</div>
-                        <div className="text-[10.5px] text-[#5c534c] font-mono">
+                        <div className="text-[11px] text-[#5c534c] font-mono">
                           {b.nomor} {b.tanggalMulai ? `· ${b.tanggalMulai}` : ''}
                         </div>
                       </td>
@@ -1605,7 +1605,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                     Produk Skor Terendah &amp; Waktu Masak
                   </h4>
                 </div>
-                <span className="text-[10.5px] font-mono text-[#837971]">Perlu Latihan</span>
+                <span className="text-[11px] font-mono text-[#837971]">Perlu Latihan</span>
               </div>
               {bottleneckProducts.length === 0 ? (
                 <div className="py-6 text-center text-xs text-[#837971]">Belum ada sesi praktik.</div>
@@ -1620,7 +1620,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-[#1f1a17] truncate">{p.name}</div>
-                        <div className="text-[10.5px] text-[#5c534c] font-mono tabular-nums">
+                        <div className="text-[11px] text-[#5c534c] font-mono tabular-nums">
                           {p.avgDurasi}s / target {p.avgTarget}s · {p.sesi}x uji
                         </div>
                       </div>
@@ -1632,7 +1632,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                         >
                           {p.avg}
                         </div>
-                        <div className="text-[10px] text-[#837971] font-mono tabular-nums">{p.passPct}% lulus</div>
+                        <div className="text-[11px] text-[#837971] font-mono tabular-nums">{p.passPct}% lulus</div>
                       </div>
                     </button>
                   ))}
@@ -1671,7 +1671,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                   >
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-[#1f1a17] truncate">{b.nama}</div>
-                      <div className="text-[10.5px] text-[#5c534c] font-mono tabular-nums">
+                      <div className="text-[11px] text-[#5c534c] font-mono tabular-nums">
                         {b.pesertaCount} kru · {b.sesi} sesi · SOS {b.sosPct}%
                       </div>
                     </div>
@@ -1679,7 +1679,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                       <div className="text-sm font-black font-mono text-[#7a2426] tabular-nums">
                         {b.sesi > 0 ? b.avg : '—'}
                       </div>
-                      <div className="text-[10px] text-[#5c534c] font-mono tabular-nums">
+                      <div className="text-[11px] text-[#5c534c] font-mono tabular-nums">
                         {b.sesi > 0 ? `${b.passPct}% lulus` : 'Belum uji'}
                       </div>
                     </div>
@@ -1697,7 +1697,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                     Kru Prioritas Pendampingan
                   </h4>
                 </div>
-                <span className="text-[10.5px] font-mono text-[#a63232] font-bold tabular-nums">
+                <span className="text-[11px] font-mono text-[#a63232] font-bold tabular-nums">
                   {remedialPriorityCrew.length} kru
                 </span>
               </div>
@@ -1716,13 +1716,13 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-[#1f1a17] truncate">{c.nama}</div>
-                        <div className="text-[10.5px] text-[#5c534c] truncate">
+                        <div className="text-[11px] text-[#5c534c] truncate">
                           {c.outlet} · {c.sesi}x uji{c.criticalFails > 0 ? ` · ${c.criticalFails} kritis` : ''}
                         </div>
                       </div>
                       <div className="text-right shrink-0">
                         <div className="text-sm font-black font-mono text-rose-700 tabular-nums">{c.avgScore}</div>
-                        <div className="text-[10px] text-[#a63232] font-semibold">
+                        <div className="text-[11px] text-[#a63232] font-semibold">
                           {c.avgScore < 70 || c.criticalFails > 0 ? 'Remedial' : 'Pantau'}
                         </div>
                       </div>
@@ -2044,7 +2044,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
 
             <div className="overflow-x-auto max-h-[420px] overflow-y-auto rounded-xl border border-black/6">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[10.5px] font-bold sticky top-0 z-10 border-b border-black/8">
+                <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[11px] font-bold sticky top-0 z-10 border-b border-black/8">
                   <tr>
                     <th className="py-2.5 px-3">#</th>
                     <th className="py-2.5 px-3">Nama Kru</th>
@@ -2080,7 +2080,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                           <td className="py-2.5 px-3 font-mono text-[#837971] tabular-nums">{idx + 1}</td>
                           <td className="py-2.5 px-3">
                             <div className="font-bold text-[#1f1a17]">{c.nama}</div>
-                            <div className="text-[10px] text-[#837971] truncate max-w-[180px]">{c.batch}</div>
+                            <div className="text-[11px] text-[#837971] truncate max-w-[180px]">{c.batch}</div>
                           </td>
                           <td className="py-2.5 px-3 text-[#3d3d3d] font-medium">{c.outlet}</td>
                           <td className="py-2.5 px-3 text-center font-mono font-semibold tabular-nums">{c.sesi} produk</td>
@@ -2095,7 +2095,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                           </td>
                           <td className="py-2.5 px-3 text-center">
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10.5px] font-bold border ${
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${
                                 isGradeA
                                   ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                                   : isPass

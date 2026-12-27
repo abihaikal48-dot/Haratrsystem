@@ -52,7 +52,7 @@ export const EfektivitasTrainingPage: React.FC<EfektivitasTrainingPageProps> = (
       <PageHeaderBanner
         category="Evaluasi OJT Cabang"
         title="Efektivitas Training & Evaluasi OJT"
-        description="Bandingkan hasil Praktik Onboarding (TC) dengan Uji Lisan SOP dan Penilaian Praktik langsung di outlet."
+        description="Pantau perkembangan banyak kru dalam berbagai sesi berkala — dari Praktik Onboarding (TC) hingga Uji Lisan dan Ceklis Praktik langsung di outlet."
         icon={<BarChart3 size={20} />}
         tabs={[
           {

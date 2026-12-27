@@ -81,7 +81,7 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
             <h4 className="font-bold text-[#1f1a17] text-xs uppercase tracking-wider">
               Time line Pelatihan Crew (Gantt Chart 31 Hari Kalender)
             </h4>
-            <div className="flex items-center gap-3 text-[10px] text-[#5c534c] font-medium">
+            <div className="flex items-center gap-3 text-[11px] text-[#5c534c] font-medium">
               <div className="flex items-center gap-1">
                 <div className="w-3 h-3 rounded bg-amber-600" />
                 <span>Off Job Trainee / In Class</span>
@@ -98,18 +98,18 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
           </div>
 
           <div className="overflow-x-auto border border-black/8 rounded-xl">
-            <table className="w-full text-[10.5px] border-collapse">
+            <table className="w-full text-[11px] border-collapse">
               <thead>
                 <tr className="bg-[#f4eee6] text-[#3d3d3d] font-bold border-b border-black/8">
                   <th className="p-2 text-left border-r border-black/8 min-w-[28px]">No</th>
                   <th className="p-2 text-left border-r border-black/8 min-w-[200px]">Kegiatan Pelatihan</th>
                   <th className="p-2 text-left border-r border-black/8 min-w-[140px]">PIC Penanggung Jawab</th>
                   <th className="p-2 text-left border-r border-black/8 min-w-[130px]">Departemen</th>
-                  <th colSpan={31} className="p-1 text-center bg-[#eae2d6] text-[#1f1f1f] font-mono text-[10px]">
+                  <th colSpan={31} className="p-1 text-center bg-[#eae2d6] text-[#1f1f1f] font-mono text-[11px]">
                     Hari Kalender (1 - 31)
                   </th>
                 </tr>
-                <tr className="bg-[#faf6f1] text-[#5c534c] font-mono text-[9px] border-b border-black/8">
+                <tr className="bg-[#faf6f1] text-[#5c534c] font-mono text-[11px] border-b border-black/8">
                   <th colSpan={4} className="border-r border-black/8"></th>
                   {days31.map(d => (
                     <th key={d} className="p-0.5 w-[20px] text-center border-r border-black/8 min-w-[19px]">
@@ -224,7 +224,7 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
                   <span className="font-mono font-bold text-xs px-2 py-0.5 rounded bg-[#f4eee6] text-[#1f1f1f] border border-black/8">
                     {item.hari_range} ({item.durasi_hari} Hari)
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
                     Dept: {item.departemen}
                   </span>
                 </div>
@@ -235,7 +235,7 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
                 </div>
 
                 <div className="bg-[#faf6f1] p-2.5 rounded-lg border border-black/6 text-[11px] text-[#3d3d3d] space-y-1">
-                  <span className="font-bold text-[#1f1f1f] block text-[10px] uppercase">Fokus Pokok Bahasan:</span>
+                  <span className="font-bold text-[#1f1f1f] block text-[11px] uppercase">Fokus Pokok Bahasan:</span>
                   <ul className="list-disc list-inside space-y-0.5 text-[#5c534c]">
                     {item.detail_poin.map((dp, dIdx) => (
                       <li key={dIdx}>{dp}</li>
@@ -243,7 +243,7 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
                   </ul>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-[10.5px] pt-1 text-[#5c534c] border-t border-black/6">
+                <div className="grid grid-cols-2 gap-2 text-[11px] pt-1 text-[#5c534c] border-t border-black/6">
                   <div>
                     <span className="font-bold text-[#3d3d3d] block">Penanggung Jawab:</span>
                     <span>{item.pic_trainer}</span>

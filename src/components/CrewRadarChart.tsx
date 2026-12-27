@@ -175,7 +175,7 @@ export const CrewRadarChart: React.FC<CrewRadarChartProps> = ({
                 x={x}
                 y={y}
                 textAnchor={textAnchor}
-                className="text-[10px] font-bold fill-slate-700"
+                className="text-[11px] font-bold fill-slate-700"
                 dominantBaseline="central"
               >
                 {p.name} ({p.score}%)
@@ -185,7 +185,7 @@ export const CrewRadarChart: React.FC<CrewRadarChartProps> = ({
       </svg>
 
       {/* Legend */}
-      <div className="flex items-center gap-4 mt-2 text-[10px] font-semibold text-[#5c534c]">
+      <div className="flex items-center gap-4 mt-2 text-[11px] font-semibold text-[#5c534c]">
         <span className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#7a2426]" />
           <span>Skor Aktual Kru</span>

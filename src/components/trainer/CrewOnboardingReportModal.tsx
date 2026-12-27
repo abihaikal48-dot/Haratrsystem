@@ -121,7 +121,7 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
           {/* Executive Header Box */}
           <div className="p-4 sm:p-5 rounded-xl bg-[#faf6f1] border border-black/8 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
             <div className="space-y-1">
-              <span className="text-[10px] font-bold text-[#5c534c] uppercase tracking-wider">Identitas Peserta</span>
+              <span className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider">Identitas Peserta</span>
               <h2 className="text-lg font-extrabold text-[#7a2426]">{kruNama}</h2>
               <div className="text-[11px] text-[#5c534c] flex items-center gap-2 flex-wrap">
                 <Store size={13} />
@@ -133,17 +133,17 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
 
             <div className="grid grid-cols-2 gap-2 text-center">
               <div className="p-2.5 rounded-lg bg-white border border-black/8">
-                <span className="block text-[10px] text-[#5c534c] uppercase font-bold">Total Sesi Uji</span>
+                <span className="block text-[11px] text-[#5c534c] uppercase font-bold">Total Sesi Uji</span>
                 <span className="text-base font-black font-mono tabular-nums text-[#1f1a17]">{totalSesi} Produk</span>
               </div>
               <div className="p-2.5 rounded-lg bg-white border border-black/8">
-                <span className="block text-[10px] text-[#5c534c] uppercase font-bold">Rata-Rata Skor</span>
+                <span className="block text-[11px] text-[#5c534c] uppercase font-bold">Rata-Rata Skor</span>
                 <span className="text-base font-black font-mono tabular-nums text-[#1f1a17]">{avgSkor.toFixed(1)}</span>
               </div>
             </div>
 
             <div className="sm:text-right sm:border-l sm:border-black/8 sm:pl-4">
-              <span className="block text-[10px] text-[#5c534c] uppercase font-bold">Status Kelulusan</span>
+              <span className="block text-[11px] text-[#5c534c] uppercase font-bold">Status Kelulusan</span>
               <span
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold mt-1 ${
                   statusLulus === 'KOMPETEN MANDIRI'
@@ -157,7 +157,7 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
                 {statusLulus}
               </span>
               {hasCriticalFail && (
-                <p className="text-[10px] text-[#a63232] font-semibold mt-1">
+                <p className="text-[11px] text-[#a63232] font-semibold mt-1">
                   Terdapat kegagalan pada titik kritis SOP
                 </p>
               )}
@@ -171,21 +171,21 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center">
               <div className="p-3 rounded-xl bg-white border border-black/8">
-                <span className="text-[10px] text-[#5c534c] block">Prosedur Keterampilan Kerja (50%)</span>
+                <span className="text-[11px] text-[#5c534c] block">Prosedur Keterampilan Kerja (50%)</span>
                 <span className="text-base font-bold font-mono tabular-nums text-[#1f1a17] mt-0.5 block">{avgProsedur}</span>
                 <div className="w-full bg-[#f4eee6] h-1.5 rounded-full mt-1.5 overflow-hidden">
                   <div className="bg-[#7a2426] h-full" style={{ width: `${Math.min(100, avgProsedur)}%` }} />
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-white border border-black/8">
-                <span className="text-[10px] text-[#5c534c] block">Kecepatan Waktu SOS (30%)</span>
+                <span className="text-[11px] text-[#5c534c] block">Kecepatan Waktu SOS (30%)</span>
                 <span className="text-base font-bold font-mono tabular-nums text-[#1f1a17] mt-0.5 block">{avgWaktu}</span>
                 <div className="w-full bg-[#f4eee6] h-1.5 rounded-full mt-1.5 overflow-hidden">
                   <div className="bg-amber-600 h-full" style={{ width: `${Math.min(100, avgWaktu)}%` }} />
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-white border border-black/8">
-                <span className="text-[10px] text-[#5c534c] block">Knowledge SOP (20%)</span>
+                <span className="text-[11px] text-[#5c534c] block">Knowledge SOP (20%)</span>
                 <span className="text-base font-bold font-mono tabular-nums text-[#1f1a17] mt-0.5 block">{avgKnowledge}</span>
                 <div className="w-full bg-[#f4eee6] h-1.5 rounded-full mt-1.5 overflow-hidden">
                   <div className="bg-purple-600 h-full" style={{ width: `${Math.min(100, avgKnowledge)}%` }} />
@@ -215,7 +215,7 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
             ) : (
               <div className="overflow-x-auto border border-black/8 rounded-xl">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead className="bg-[#faf6f1] border-b border-black/8 text-[#5c534c] text-[10px] uppercase font-bold">
+                  <thead className="bg-[#faf6f1] border-b border-black/8 text-[#5c534c] text-[11px] uppercase font-bold">
                     <tr>
                       <th className="py-2.5 px-3">Produk</th>
                       <th className="py-2.5 px-3">Station</th>
@@ -231,13 +231,13 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
                         <td className="py-2.5 px-3 font-semibold text-[#1f1a17]">
                           {r.produk_nama}
                           {r.tipe_produk === 'gabungan' && (
-                            <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold">Gabungan</span>
+                            <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">Gabungan</span>
                           )}
                         </td>
                         <td className="py-2.5 px-3 text-[#5c534c]">{(r.station_label || r.station || '-').replace(/Station\s*3/gi, 'Station 2')}</td>
                         <td className="py-2.5 px-3 font-mono">
                           {r.waktu_detik || r.durasi_detik || 0}s{' '}
-                          <span className="text-[#5c534c] text-[10px]">/ {r.target_detik || r.standar_durasi_detik || 0}s</span>
+                          <span className="text-[#5c534c] text-[11px]">/ {r.target_detik || r.standar_durasi_detik || 0}s</span>
                         </td>
                         <td className="py-2.5 px-3">
                           {r.gramatur_aktual ? `${r.gramatur_aktual}g` : r.tipe_produk === 'gabungan' ? 'Produk Gabungan' : 'Satuan'}
@@ -285,7 +285,7 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
             ) : (
               <div className="overflow-x-auto border border-black/8 rounded-xl">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead className="bg-[#faf6f1] border-b border-black/8 text-[#5c534c] text-[10px] uppercase font-bold">
+                  <thead className="bg-[#faf6f1] border-b border-black/8 text-[#5c534c] text-[11px] uppercase font-bold">
                     <tr>
                       <th className="py-2.5 px-3">Produk</th>
                       <th className="py-2.5 px-3">Station</th>
@@ -301,13 +301,13 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
                         <td className="py-2.5 px-3 font-semibold text-[#1f1a17]">
                           {r.produk_nama}
                           {r.tipe_produk === 'gabungan' && (
-                            <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold">Gabungan</span>
+                            <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">Gabungan</span>
                           )}
                         </td>
                         <td className="py-2.5 px-3 text-[#5c534c]">{(r.station_label || r.station || '-').replace(/Station\s*3/gi, 'Station 2')}</td>
                         <td className="py-2.5 px-3 font-mono">
                           {r.waktu_detik || r.durasi_detik || 0}s{' '}
-                          <span className="text-[#5c534c] text-[10px]">/ {r.target_detik || r.standar_durasi_detik || 0}s</span>
+                          <span className="text-[#5c534c] text-[11px]">/ {r.target_detik || r.standar_durasi_detik || 0}s</span>
                         </td>
                         <td className="py-2.5 px-3">
                           {r.gramatur_aktual ? `${r.gramatur_aktual}g` : r.tipe_produk === 'gabungan' ? 'Produk Gabungan' : 'Satuan'}
@@ -338,12 +338,12 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
           <div className="p-4 rounded-xl border border-black/8 bg-[#faf6f1] space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h4 className="font-bold text-xs text-[#1f1a17]">Catatan Trainer: Kebersihan &amp; Kerjasama Tim</h4>
-              <span className="text-[10px] font-semibold text-[#5c534c]">Catatan Observasi (Non-Bobot)</span>
+              <span className="text-[11px] font-semibold text-[#5c534c]">Catatan Observasi (Non-Bobot)</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="p-3 rounded-lg bg-white border border-black/8 space-y-1">
-                <span className="text-[10.5px] font-bold text-emerald-800 uppercase block">Catatan Kebersihan</span>
+                <span className="text-[11px] font-bold text-emerald-800 uppercase block">Catatan Kebersihan</span>
                 {catatanKebersihanList.length > 0 ? (
                   <ul className="space-y-1 text-xs text-[#3d3d3d]">
                     {catatanKebersihanList.map((item, i) => (
@@ -358,7 +358,7 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
               </div>
 
               <div className="p-3 rounded-lg bg-white border border-black/8 space-y-1">
-                <span className="text-[10.5px] font-bold text-blue-800 uppercase block">Catatan Kerjasama Tim</span>
+                <span className="text-[11px] font-bold text-blue-800 uppercase block">Catatan Kerjasama Tim</span>
                 {catatanKerjasamaList.length > 0 ? (
                   <ul className="space-y-1 text-xs text-[#3d3d3d]">
                     {catatanKerjasamaList.map((item, i) => (

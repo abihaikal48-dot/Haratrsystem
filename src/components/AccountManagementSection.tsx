@@ -469,7 +469,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                 <h3 className="text-sm font-bold tracking-tight">
                   Manajemen Akun & RBAC Terenkripsi (7 Peran)
                 </h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   {syncSource === 'local_cache' ? 'Cache Lokal' : 'Audit Log Aktif'}
                 </span>
               </div>
@@ -622,7 +622,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <h4 className="font-bold text-sm text-[#1f1a17] truncate">{u.nama}</h4>
                           {isCurrent && (
-                            <span className="text-[9px] bg-[#7a2426] text-white font-extrabold px-2 py-0.5 rounded-md">
+                            <span className="text-[11px] bg-[#7a2426] text-white font-extrabold px-2 py-0.5 rounded-md">
                               SESI AKTIF
                             </span>
                           )}
@@ -632,7 +632,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                           <span className="truncate">{u.email}</span>
                         </div>
                         {u.username && (
-                          <div className="text-[10.5px] text-[#837971] font-mono truncate">
+                          <div className="text-[11px] text-[#837971] font-mono truncate">
                             @{u.username}
                           </div>
                         )}
@@ -642,12 +642,12 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
 
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span
-                      className={`text-[10px] font-bold uppercase px-2.5 py-1 rounded-lg border ${roleBadgeClass}`}
+                      className={`text-[11px] font-bold uppercase px-2.5 py-1 rounded-lg border ${roleBadgeClass}`}
                     >
                       {u.role}
                     </span>
                     <span
-                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-lg border ${
+                      className={`text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ${
                         isActive
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : 'bg-[#f4eee6] text-[#5c534c] border-black/8'
@@ -843,13 +843,13 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                       <button
                         type="button"
                         onClick={() => setForm({ ...form, assigned_outlet_ids: [] })}
-                        className="text-[10.5px] font-semibold text-blue-700 hover:underline cursor-pointer"
+                        className="text-[11px] font-semibold text-blue-700 hover:underline cursor-pointer"
                       >
                         Kosongkan
                       </button>
                     )}
                   </div>
-                  <p className="text-[10.5px] text-blue-800/80 leading-relaxed">
+                  <p className="text-[11px] text-blue-800/80 leading-relaxed">
                     Area Supervisor hanya dapat melihat dan menilai data untuk outlet yang dicentang di bawah ini.
                   </p>
                   <div className="max-h-40 overflow-y-auto grid sm:grid-cols-2 gap-1.5 pr-1">

@@ -369,7 +369,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
       <div className="bg-white rounded-2xl border border-black/8 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-red-50 text-[#7a2426] border border-red-200 text-[10.5px] font-bold font-mono">
+            <span className="px-2.5 py-0.5 rounded-full bg-red-50 text-[#7a2426] border border-red-200 text-[11px] font-bold font-mono">
               PUSAT EVALUASI KRU MANDIRI
             </span>
             <span className="text-xs text-[#837971]">•</span>
@@ -390,7 +390,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
           {/* Status Mode Ujian Saat Ini */}
           <div className="bg-[#faf6f1] border border-black/8 rounded-xl px-3 py-1.5 text-left">
-            <div className="text-[9.5px] font-bold text-[#5c534c] uppercase tracking-wider font-mono">
+            <div className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider font-mono">
               STATUS PAKET AKTIF
             </div>
             <div className="text-xs font-bold text-[#7a2426] flex items-center gap-1">
@@ -455,7 +455,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
           ========================================================================= */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         <div className="bg-white p-4 rounded-xl border border-black/8 shadow-xs">
-          <div className="text-[10px] font-bold text-[#5c534c] uppercase tracking-wider font-mono">
+          <div className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider font-mono">
             TOTAL KRU DIUJI
           </div>
           <div className="text-2xl font-bold font-mono text-[#1f1a17] mt-1">
@@ -465,7 +465,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-black/8 shadow-xs">
-          <div className="text-[10px] font-bold text-[#5c534c] uppercase tracking-wider font-mono">
+          <div className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider font-mono">
             TINGKAT KELULUSAN
           </div>
           <div className="text-2xl font-bold font-mono text-emerald-700 mt-1">
@@ -477,7 +477,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-black/8 shadow-xs">
-          <div className="text-[10px] font-bold text-[#5c534c] uppercase tracking-wider font-mono">
+          <div className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider font-mono">
             RATA-RATA KOMPOSIT
           </div>
           <div className="text-2xl font-bold font-mono text-[#1f1a17] mt-1">
@@ -487,7 +487,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-black/8 shadow-xs">
-          <div className="text-[10px] font-bold text-[#5c534c] uppercase tracking-wider font-mono">
+          <div className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider font-mono">
             KARAKTER DOMINAN
           </div>
           <div className="text-xs font-bold text-purple-900 truncate mt-2">
@@ -587,7 +587,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-black/8 bg-[#faf6f1] text-[#5c534c] font-bold uppercase tracking-wider text-[10px]">
+              <tr className="border-b border-black/8 bg-[#faf6f1] text-[#5c534c] font-bold uppercase tracking-wider text-[11px]">
                 <th className="py-3 px-4">Nama Kru & Outlet</th>
                 <th className="py-3 px-3">Stasiun</th>
                 <th className="py-3 px-3">Paket Ujian</th>
@@ -624,12 +624,12 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                         <div className="font-bold text-[#1f1a17] text-xs flex items-center gap-1.5">
                           <span>{r.nama_kru}</span>
                           {r.jumlah_pindah_tab !== undefined && r.jumlah_pindah_tab > 0 && (
-                            <span className="text-[9.5px] font-bold text-amber-900 bg-amber-100 border border-amber-300 px-1.5 py-0.2 rounded font-mono" title={`${r.jumlah_pindah_tab}x berpindah tab/layar saat ujian`}>
+                            <span className="text-[11px] font-bold text-amber-900 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded font-mono" title={`${r.jumlah_pindah_tab}x berpindah tab/layar saat ujian`}>
                               ⚠️ {r.jumlah_pindah_tab}x Tab
                             </span>
                           )}
                         </div>
-                        <div className="text-[10.5px] text-[#5c534c] font-mono">
+                        <div className="text-[11px] text-[#5c534c] font-mono">
                           {r.nama_outlet || r.kode_outlet} • {new Date(r.tanggal).toLocaleDateString('id-ID')}
                         </div>
                       </td>
@@ -667,7 +667,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
 
                       {/* Status Kelulusan */}
                       <td className="py-3 px-3">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 ${
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1 ${
                           isPassed
                             ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                             : 'bg-red-50 text-red-800 border border-red-200'
@@ -691,12 +691,12 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                                     {prof.tipe_kepribadian_kerja}
                                   </span>
                                 )}
-                                <span className="text-[10px] font-bold text-amber-900 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md inline-flex items-center gap-1 font-mono">
+                                <span className="text-[11px] font-bold text-amber-900 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md inline-flex items-center gap-1 font-mono">
                                   <Target size={11} className="text-amber-700" />
                                   Pilar Kritis: {pilar.pilar_terendah.split(' ')[0]}
                                 </span>
                               </div>
-                              <div className="flex items-center gap-2 text-[10px] font-mono text-[#5c534c]">
+                              <div className="flex items-center gap-2 text-[11px] font-mono text-[#5c534c]">
                                 <span title="SOP Jobdesk & Teknis">SOP: <b className="text-[#7a2426]">{pilar.sop_jobdesk}%</b></span>
                                 <span>•</span>
                                 <span title="Peraturan Perusahaan & Kas">Reg: <b className="text-blue-700">{pilar.peraturan_perusahaan}%</b></span>
@@ -843,7 +843,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                     className="w-full px-3 py-2 rounded-lg border border-black/8 bg-white text-xs font-semibold"
                     placeholder="90 detik"
                   />
-                  <span className="text-[10px] text-[#5c534c]">Hitung mundur tiap butir</span>
+                  <span className="text-[11px] text-[#5c534c]">Hitung mundur tiap butir</span>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#3d3d3d] mb-1">
@@ -859,7 +859,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                     }
                     className="w-full px-3 py-2 rounded-lg border border-black/8 bg-white text-xs font-semibold"
                   />
-                  <span className="text-[10px] text-[#5c534c]">Batas total ujian</span>
+                  <span className="text-[11px] text-[#5c534c]">Batas total ujian</span>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#3d3d3d] mb-1">
@@ -875,7 +875,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                     }
                     className="w-full px-3 py-2 rounded-lg border border-black/8 bg-white text-xs font-semibold"
                   />
-                  <span className="text-[10px] text-[#5c534c]">Ambang batas lulus</span>
+                  <span className="text-[11px] text-[#5c534c]">Ambang batas lulus</span>
                 </div>
               </div>
 
@@ -944,7 +944,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
               <div className="flex items-start justify-between border-b border-black/6 pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-rose-800 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded font-mono">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-rose-800 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded font-mono">
                       AUDIT KOMPETENSI KRU RESMI
                     </span>
                     <span className="text-xs text-[#837971]">•</span>
@@ -958,12 +958,12 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                       {selectedRecord.nama_outlet || selectedRecord.kode_outlet} • Tanggal: {new Date(selectedRecord.tanggal).toLocaleString('id-ID')}
                     </p>
                     {selectedRecord.jumlah_pindah_tab !== undefined && selectedRecord.jumlah_pindah_tab > 0 ? (
-                      <span className="text-[10px] font-bold text-red-800 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md font-mono flex items-center gap-1">
+                      <span className="text-[11px] font-bold text-red-800 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md font-mono flex items-center gap-1">
                         <AlertTriangle size={11} className="text-red-700" />
                         Terdeteksi {selectedRecord.jumlah_pindah_tab}x Pindah Tab/Layar
                       </span>
                     ) : (
-                      <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md font-mono flex items-center gap-1">
+                      <span className="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md font-mono flex items-center gap-1">
                         <ShieldCheck size={11} className="text-emerald-700" />
                         Integritas Layar 100% Bersih
                       </span>
@@ -1033,7 +1033,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
               {/* Score Metric Row */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="p-3 bg-[#faf6f1] rounded-xl border border-black/8">
-                  <div className="text-[10px] font-bold text-[#5c534c] uppercase font-mono">
+                  <div className="text-[11px] font-bold text-[#5c534c] uppercase font-mono">
                     PILIHAN GANDA (60%)
                   </div>
                   <div className="text-xl font-bold font-mono text-[#1f1a17] mt-0.5">
@@ -1042,10 +1042,10 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                 </div>
 
                 <div className="p-3 bg-[#faf6f1] rounded-xl border border-black/8">
-                  <div className="text-[10px] font-bold text-[#5c534c] uppercase font-mono flex items-center justify-between">
+                  <div className="text-[11px] font-bold text-[#5c534c] uppercase font-mono flex items-center justify-between">
                     <span>ESSAY HOTS (40%)</span>
                     {selectedRecord.sudah_dinilai_trainer && (
-                      <span className="text-[9px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">Dinilai Trainer</span>
+                      <span className="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Dinilai Trainer</span>
                     )}
                   </div>
                   <div className="text-xl font-bold font-mono text-[#1f1a17] mt-0.5">
@@ -1058,7 +1058,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                     ? 'bg-emerald-50/50 border-emerald-200'
                     : 'bg-[#7a2426]/5 border-red-200'
                 }`}>
-                  <div className="text-[10px] font-bold text-[#5c534c] uppercase font-mono">
+                  <div className="text-[11px] font-bold text-[#5c534c] uppercase font-mono">
                     KOMPOSIT AKHIR
                   </div>
                   <div className={`text-xl font-bold font-mono mt-0.5 ${
@@ -1067,7 +1067,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                       : 'text-red-700'
                   }`}>
                     {selectedRecord.skor_akhir_komposit} <span className="text-xs text-[#837971]">/ 100</span>
-                    <span className="text-[10.5px] font-sans font-bold ml-2">
+                    <span className="text-[11px] font-sans font-bold ml-2">
                       ({selectedRecord.status_kelulusan})
                     </span>
                   </div>
@@ -1088,7 +1088,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                         <Target size={14} className="text-[#7a2426]" />
                         <span>Visual Radar 4 Pilar Kompetensi</span>
                       </div>
-                      <p className="text-[10px] text-[#5c534c] mb-2">Evaluasi menyeluruh SOP, Peraturan, Karakter & Visi</p>
+                      <p className="text-[11px] text-[#5c534c] mb-2">Evaluasi menyeluruh SOP, Peraturan, Karakter & Visi</p>
                       
                       <svg viewBox="0 0 300 300" className="w-full max-w-[240px] h-auto select-none overflow-visible">
                         <defs>
@@ -1127,22 +1127,22 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
 
                         {/* Top: SOP */}
                         <circle cx={pTop.x} cy={pTop.y} r="5" fill="#7a2426" stroke="#ffffff" strokeWidth="2" />
-                        <text x={cx} y={cy - R - 14} textAnchor="middle" className="text-[10px] font-bold fill-slate-800">SOP Jobdesk</text>
+                        <text x={cx} y={cy - R - 14} textAnchor="middle" className="text-[11px] font-bold fill-slate-800">SOP Jobdesk</text>
                         <text x={cx} y={cy - R - 2} textAnchor="middle" className="text-[11px] font-mono font-bold fill-[#7a2426]">{pilar.sop_jobdesk}%</text>
 
                         {/* Right: Peraturan */}
                         <circle cx={pRight.x} cy={pRight.y} r="5" fill="#7a2426" stroke="#ffffff" strokeWidth="2" />
-                        <text x={cx + R + 10} y={cy - 4} textAnchor="start" className="text-[10px] font-bold fill-slate-800">Regulasi Kas</text>
+                        <text x={cx + R + 10} y={cy - 4} textAnchor="start" className="text-[11px] font-bold fill-slate-800">Regulasi Kas</text>
                         <text x={cx + R + 10} y={cy + 10} textAnchor="start" className="text-[11px] font-mono font-bold fill-blue-700">{pilar.peraturan_perusahaan}%</text>
 
                         {/* Bottom: Visi Misi */}
                         <circle cx={pBottom.x} cy={pBottom.y} r="5" fill="#7a2426" stroke="#ffffff" strokeWidth="2" />
-                        <text x={cx} y={cy + R + 14} textAnchor="middle" className="text-[10px] font-bold fill-slate-800">Visi Misi HARA</text>
+                        <text x={cx} y={cy + R + 14} textAnchor="middle" className="text-[11px] font-bold fill-slate-800">Visi Misi HARA</text>
                         <text x={cx} y={cy + R + 26} textAnchor="middle" className="text-[11px] font-mono font-bold fill-emerald-700">{pilar.visi_misi_hara}%</text>
 
                         {/* Left: Karakter */}
                         <circle cx={pLeft.x} cy={pLeft.y} r="5" fill="#7a2426" stroke="#ffffff" strokeWidth="2" />
-                        <text x={cx - R - 10} y={cy - 4} textAnchor="end" className="text-[10px] font-bold fill-slate-800">Karakter Kerja</text>
+                        <text x={cx - R - 10} y={cy - 4} textAnchor="end" className="text-[11px] font-bold fill-slate-800">Karakter Kerja</text>
                         <text x={cx - R - 10} y={cy + 10} textAnchor="end" className="text-[11px] font-mono font-bold fill-purple-700">{pilar.karakter_integritas}%</text>
                       </svg>
                     </div>
@@ -1161,7 +1161,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                         <div className="w-full bg-[#f4eee6] h-2 rounded-full overflow-hidden">
                           <div className="bg-[#7a2426] h-full" style={{ width: `${pilar.sop_jobdesk}%` }} />
                         </div>
-                        <div className="text-[10.5px] text-[#5c534c]">
+                        <div className="text-[11px] text-[#5c534c]">
                           Suhu fryer 160°C, gramatur sambal 30g, teknik penepungan, dan kebersihan stasiun kerja.
                         </div>
                       </div>
@@ -1178,7 +1178,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                         <div className="w-full bg-[#f4eee6] h-2 rounded-full overflow-hidden">
                           <div className="bg-blue-600 h-full" style={{ width: `${pilar.peraturan_perusahaan}%` }} />
                         </div>
-                        <div className="text-[10.5px] text-[#5c534c]">
+                        <div className="text-[11px] text-[#5c534c]">
                           Kepatuhan kasir POS ESB SOP/FAT/44, larangan gadget, grooming, dan keselamatan tabung gas LPG.
                         </div>
                       </div>
@@ -1195,7 +1195,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                         <div className="w-full bg-[#f4eee6] h-2 rounded-full overflow-hidden">
                           <div className="bg-purple-600 h-full" style={{ width: `${pilar.karakter_integritas}%` }} />
                         </div>
-                        <div className="text-[10.5px] text-[#5c534c]">
+                        <div className="text-[11px] text-[#5c534c]">
                           Kejujuran selisih uang kasir, ketahanan komplain jam sibuk, zero jalan pintas mutu, dan empati tim.
                         </div>
                       </div>
@@ -1212,7 +1212,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                         <div className="w-full bg-[#f4eee6] h-2 rounded-full overflow-hidden">
                           <div className="bg-emerald-600 h-full" style={{ width: `${pilar.visi_misi_hara}%` }} />
                         </div>
-                        <div className="text-[10.5px] text-[#5c534c]">
+                        <div className="text-[11px] text-[#5c534c]">
                           Komitmen Halal & Higienis (SJPH), Amanah akurasi porsi, Responsif Speed of Service 5S, dan Adaptif.
                         </div>
                       </div>
@@ -1254,7 +1254,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                             key={i}
                             className="p-2 rounded-lg bg-white border border-amber-200 text-xs font-medium text-[#1f1f1f] flex items-center gap-2"
                           >
-                            <span className="w-5 h-5 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-[10px] shrink-0 font-mono">
+                            <span className="w-5 h-5 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-[11px] shrink-0 font-mono">
                               {i + 1}
                             </span>
                             <span className="truncate">{mod}</span>
@@ -1302,19 +1302,19 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                         >
                           <div className="flex items-start justify-between gap-2 mb-2">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="px-2 py-0.5 rounded bg-[#2c2521] text-white font-mono font-bold text-[10px]">
+                              <span className="px-2 py-0.5 rounded bg-[#2c2521] text-white font-mono font-bold text-[11px]">
                                 #{idx + 1}
                               </span>
-                              <span className="px-2 py-0.5 rounded bg-[#f4eee6] text-[#3d3d3d] font-bold text-[10px]">
+                              <span className="px-2 py-0.5 rounded bg-[#f4eee6] text-[#3d3d3d] font-bold text-[11px]">
                                 {q.topik}
                               </span>
-                              <span className="px-2 py-0.5 rounded bg-rose-50 text-[#7a2426] font-bold text-[10px]">
+                              <span className="px-2 py-0.5 rounded bg-rose-50 text-[#7a2426] font-bold text-[11px]">
                                 {q.pilar_kompetensi || 'sop_jobdesk'}
                               </span>
                             </div>
 
                             {isPG && (
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                                 isCorrect
                                   ? 'bg-emerald-100 text-emerald-800'
                                   : 'bg-red-100 text-red-800'
@@ -1324,7 +1324,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                             )}
 
                             {isEssay && (
-                              <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 text-[10px] font-bold">
+                              <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 text-[11px] font-bold">
                                 Essay HOTS ({q.bobot} Poin)
                               </span>
                             )}
@@ -1352,7 +1352,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                                 </div>
                               </div>
                               {q.pembahasan_sop && (
-                                <div className="mt-1.5 pt-1.5 border-t border-black/6 text-[10.5px] text-[#5c534c]">
+                                <div className="mt-1.5 pt-1.5 border-t border-black/6 text-[11px] text-[#5c534c]">
                                   <b>Pembahasan SOP:</b> {q.pembahasan_sop}
                                 </div>
                               )}
@@ -1363,7 +1363,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                           {isEssay && (
                             <div className="space-y-2 bg-white p-3 rounded-xl border border-purple-100">
                               <div>
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-purple-900 font-mono">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-purple-900 font-mono">
                                   Jawaban Kru:
                                 </span>
                                 <div className="p-2.5 rounded-lg bg-[#faf6f1] border border-black/8 text-[#1f1a17] text-xs italic mt-0.5">
@@ -1372,13 +1372,13 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                               </div>
 
                               {q.kata_kunci_essay && (
-                                <div className="text-[10.5px] text-[#5c534c]">
+                                <div className="text-[11px] text-[#5c534c]">
                                   <b>Kata Kunci Standar:</b> {q.kata_kunci_essay.join(', ')}
                                 </div>
                               )}
 
                               {q.pembahasan_sop && (
-                                <div className="text-[10.5px] text-[#5c534c] bg-purple-50/50 p-2 rounded-lg">
+                                <div className="text-[11px] text-[#5c534c] bg-purple-50/50 p-2 rounded-lg">
                                   <b>Kunci Penjelasan SOP:</b> {q.pembahasan_sop}
                                 </div>
                               )}

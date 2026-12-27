@@ -579,7 +579,7 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
                       {o.praktikAvg > 0 ? ` → OJT ${o.praktikAvg}%` : ''}
                     </div>
                     <div
-                      className={`text-[10.5px] font-semibold ${
+                      className={`text-[11px] font-semibold ${
                         o.pendingCount === 0 ? 'text-emerald-700' : 'text-amber-700'
                       }`}
                     >
@@ -657,7 +657,7 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
 
         <div className="overflow-x-auto rounded-xl border border-black/8 max-h-[540px] overflow-y-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[10.5px] font-bold sticky top-0 z-10 border-b border-black/8">
+            <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[11px] font-bold sticky top-0 z-10 border-b border-black/8">
               <tr>
                 <th className="py-2.5 px-3">Nama Kru &amp; Cabang</th>
                 <th className="py-2.5 px-3 text-right">1. Praktik TC</th>
@@ -698,7 +698,7 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
                           >
                             {r.tcAvg}
                           </span>
-                          <div className="text-[10px] text-[#837971]">{r.tcSessions} produk</div>
+                          <div className="text-[11px] text-[#837971]">{r.tcSessions} produk</div>
                         </div>
                       ) : (
                         <span className="text-[#837971]">Belum ada</span>
@@ -711,7 +711,7 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
                           <span className={`font-bold ${r.lisanPersen >= 75 ? 'text-blue-700' : 'text-rose-700'}`}>
                             {r.lisanPersen}%
                           </span>
-                          <div className="text-[10px] text-[#5c534c]">
+                          <div className="text-[11px] text-[#5c534c]">
                             {r.lisanKeputusan}
                             {r.lisanPenilai ? ` · ${r.lisanPenilai}` : ''}
                           </div>
@@ -727,7 +727,7 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
                           <span className={`font-bold ${r.praktikPersen >= 80 ? 'text-emerald-700' : 'text-amber-700'}`}>
                             {r.praktikPersen}%
                           </span>
-                          <div className="text-[10px] text-[#5c534c]">
+                          <div className="text-[11px] text-[#5c534c]">
                             {r.praktikKeputusan}
                             {r.praktikVerified ? ' · Terverifikasi' : ''}
                           </div>
@@ -753,7 +753,7 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
                           {r.readiness === 'Menunggu Evaluasi Outlet' && <Clock size={13} />}
                           <span>{r.readiness}</span>
                         </span>
-                        <span className="text-[10.5px] text-[#5c534c]">{r.missingItemLabel}</span>
+                        <span className="text-[11px] text-[#5c534c]">{r.missingItemLabel}</span>
                       </div>
                     </td>
 

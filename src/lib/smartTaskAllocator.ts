@@ -1122,7 +1122,7 @@ export function allocateOnboardingTasks(params: {
     assignDay1Bag1ForGroup(sk2Group, 'SK II', false);
   }
 
-  // 2. Day I Bag. II — Anti-rebutan Wok & Torch + Load-Balanced Remainder
+  // 2. Day I Bag. II — Sesi terpisah: WAJIB semua orang dapat, dibagi adil (selisih maks 1), dan 1 orang TIDAK BOLEH dapat produk yang sama
   if (results.length > 0) {
     const wokHolderSK1 =
       sk1Group.find((p) => p.day1Bag1.some((t) => t.productId === 'nasi_putih_d1')) || sk1Group[0];
@@ -1139,32 +1139,93 @@ export function allocateOnboardingTasks(params: {
       sk2Group[sk2Group.length - 1] ||
       torchSpecialistSK1;
 
-    // Assign Wok items (cap max 2 portions per wok holder if possible)
+    const totalBag2Items = DAY1_BAG2_IDS.reduce((s, id) => s + (quantities[id] || 0), 0);
+    const maxBag2PerPerson = Math.max(1, Math.ceil(totalBag2Items / results.length));
+
+    const hasBag2Product = (p: ParticipantAllocationResult, productId: string) =>
+      p.day1Bag2.some((t) => t.productId === productId);
+
+    const sumBag2ActiveMin = (p: ParticipantAllocationResult) =>
+      p.day1Bag2.reduce((s, t) => s + t.activeMin, 0);
+
+    const pickFairBag2Target = (
+      productId: string,
+      preferredIds: string[],
+      preferNote?: string
+    ): ParticipantAllocationResult => {
+      // 1. Utamakan peserta yang BELUM memegang produk ini (anti-duplikat per orang)
+      const noDupPool = results.filter((p) => !hasBag2Product(p, productId));
+      const basePool = noDupPool.length > 0 ? noDupPool : results;
+
+      // 2. Jaga keadilan jumlah tugas Bag. II per orang (selisih maksimal 1)
+      const minCount = Math.min(...basePool.map((p) => p.day1Bag2.length));
+      const underCap = basePool.filter((p) => p.day1Bag2.length < maxBag2PerPerson);
+      const fairPool = underCap.length > 0 ? underCap : basePool;
+
+      // 3. Jika spesialis alat masih di bawah batas adil, utamakan spesialis
+      if (preferredIds.length > 0) {
+        const prefEligible = fairPool.filter(
+          (p) => preferredIds.includes(p.kru_id) && p.day1Bag2.length <= minCount + 1
+        );
+        if (prefEligible.length > 0) {
+          const picked = [...prefEligible].sort((a, b) => {
+            const cntDiff = a.day1Bag2.length - b.day1Bag2.length;
+            if (cntDiff !== 0) return cntDiff;
+            const b2Diff = sumBag2ActiveMin(a) - sumBag2ActiveMin(b);
+            if (b2Diff !== 0) return b2Diff;
+            return sumActiveMinutesDay1(a) - sumActiveMinutesDay1(b);
+          })[0];
+          if (preferNote && !picked.balancerNotes.includes(preferNote)) {
+            picked.balancerNotes.push(preferNote);
+          }
+          return picked;
+        }
+      }
+
+      // 4. Pilih peserta dengan jumlah item Bag. II paling sedikit -> beban menit Bag. II terendah -> total Day I terendah
+      return [...fairPool].sort((a, b) => {
+        const cntDiff = a.day1Bag2.length - b.day1Bag2.length;
+        if (cntDiff !== 0) return cntDiff;
+        const b2Diff = sumBag2ActiveMin(a) - sumBag2ActiveMin(b);
+        if (b2Diff !== 0) return b2Diff;
+        return sumActiveMinutesDay1(a) - sumActiveMinutesDay1(b);
+      })[0];
+    };
+
+    const assignBag2Unit = (productId: string, preferredIds: string[] = [], note?: string) => {
+      const target = pickFairBag2Target(productId, preferredIds, note);
+      const existing = target.day1Bag2.find((t) => t.productId === productId);
+      if (existing) {
+        existing.qty += 1;
+        existing.activeMin = Math.round((existing.activeMin + PRODUCT_BY_ID[productId].activeMin) * 10) / 10;
+      } else {
+        target.day1Bag2.push(makeAssignedItem(productId, 1));
+      }
+    };
+
+    // Assign Wok items (tetap anti-duplikat & adil jumlah Bag. II)
     const nasgorUnits: string[] = [];
     for (let i = 0; i < (quantities['nasgor_ori'] || 0); i++) nasgorUnits.push('nasgor_ori');
     for (let i = 0; i < (quantities['nasgor_geprek'] || 0); i++) nasgorUnits.push('nasgor_geprek');
     nasgorUnits.forEach((id, idx) => {
-      const target = idx % 2 === 0 ? wokHolderSK1 : wokHolderSK2;
-      target.day1Bag2.push(makeAssignedItem(id, 1));
-      if (!target.balancerNotes.includes('Zona Wok (Nasi Goreng)')) {
-        target.balancerNotes.push('Zona Wok (Nasi Goreng)');
-      }
+      const preferred = idx % 2 === 0 ? [wokHolderSK1.kru_id, wokHolderSK2.kru_id] : [wokHolderSK2.kru_id, wokHolderSK1.kru_id];
+      assignBag2Unit(id, preferred, 'Zona Wok (Nasi Goreng)');
     });
 
-    // Assign Torch items to 1 specialist per SK (avoid Torch & 2-solet queue)
+    // Assign Torch items (spesialis diprioritaskan selama tidak dobel & masih adil)
     const torchUnits: string[] = [];
     ['mentai_krispi', 'geprek_mentai', 'geprek_mozarella'].forEach((id) => {
       for (let i = 0; i < (quantities[id] || 0); i++) torchUnits.push(id);
     });
     torchUnits.forEach((id, idx) => {
-      const target = idx % 2 === 0 ? torchSpecialistSK1 : torchSpecialistSK2;
-      target.day1Bag2.push(makeAssignedItem(id, 1));
-      if (!target.balancerNotes.includes('Spesialis Torch')) {
-        target.balancerNotes.push('Spesialis Torch');
-      }
+      const preferred =
+        idx % 2 === 0
+          ? [torchSpecialistSK1.kru_id, torchSpecialistSK2.kru_id]
+          : [torchSpecialistSK2.kru_id, torchSpecialistSK1.kru_id];
+      assignBag2Unit(id, preferred, 'Spesialis Torch');
     });
 
-    // Remaining Bag. II items sorted heaviest-first -> assigned to lowest total active minutes
+    // Remaining Bag. II items sorted heaviest-first -> strictly unique per person & fair count
     const handledBag2 = new Set([
       'nasgor_ori', 'nasgor_geprek', 'mentai_krispi', 'geprek_mentai', 'geprek_mozarella',
     ]);
@@ -1176,28 +1237,9 @@ export function allocateOnboardingTasks(params: {
     remainingBag2Units.sort((a, b) => PRODUCT_BY_ID[b].activeMin - PRODUCT_BY_ID[a].activeMin);
 
     remainingBag2Units.forEach((id) => {
-      const sorted = [...results].sort((a, b) => {
-        const loadDiff = sumActiveMinutesDay1(a) - sumActiveMinutesDay1(b);
-        return loadDiff !== 0 ? loadDiff : a.day1Bag2.length - b.day1Bag2.length;
-      });
-      sorted[0].day1Bag2.push(makeAssignedItem(id, 1));
+      assignBag2Unit(id);
     });
   }
-
-  // Merge duplicate Bag. II product lines within a participant (e.g., 2x Krisbar Ori)
-  results.forEach((p) => {
-    const mergedMap = new Map<string, AssignedTaskItem>();
-    p.day1Bag2.forEach((item) => {
-      const prev = mergedMap.get(item.productId);
-      if (prev) {
-        prev.qty += item.qty;
-        prev.activeMin = Math.round((prev.activeMin + item.activeMin) * 10) / 10;
-      } else {
-        mergedMap.set(item.productId, { ...item });
-      }
-    });
-    p.day1Bag2 = Array.from(mergedMap.values());
-  });
 
   // 3. Day II All Crew (1:1 Jamur Enoki FIRST + Kentang)
   results.forEach((p) => {
@@ -1213,12 +1255,14 @@ export function allocateOnboardingTasks(params: {
     assignDay2MainForGroup(sk2Group, 'SK II', false);
   }
 
-  // 5. Day II Minuman — Non-Blender Priority, Coklat Pairing, Max 1x Blender
+  // 5. Day II Minuman — Non-Blender Priority, Coklat Pairing, Anti-Duplikat & Pembagian Adil
   if (results.length > 0) {
     const hasHeavyKnife = (p: ParticipantAllocationResult) =>
       p.day2Main.some((t) => t.productId === 'sambal_matah_d2');
     const hasDaunJeruk = (p: ParticipantAllocationResult) =>
       p.day2Main.some((t) => t.productId === 'sambal_daun_jeruk_d2');
+    const hasDrinkProduct = (p: ParticipantAllocationResult, productId: string) =>
+      p.day2Drinks.some((d) => d.productId === productId);
 
     // Step A: Pair MS Coklat + Susu Coklat on same participants (efficiency 50 ml warm water)
     const msCoklatQty = quantities['ms_coklat'] || 0;
@@ -1246,57 +1290,63 @@ export function allocateOnboardingTasks(params: {
       }
     };
 
-    const pickBlenderHolder = (): ParticipantAllocationResult => {
-      const eligible = results.filter((p) => p.blenderUsesDay2 < maxBlenderPerPerson);
-      const pool = eligible.length > 0 ? eligible : results;
+    const pickBlenderHolder = (productId: string): ParticipantAllocationResult => {
+      const noDup = results.filter((p) => !hasDrinkProduct(p, productId));
+      const dupSafe = noDup.length > 0 ? noDup : results;
+      const eligible = dupSafe.filter((p) => p.blenderUsesDay2 < maxBlenderPerPerson);
+      const pool = eligible.length > 0 ? eligible : dupSafe;
       return [...pool].sort((a, b) => {
-        // Strictly prioritize NOT Sambal Matah first, then NOT Daun Jeruk, then fewest blender uses, then lowest Day 2 load
+        // Strictly prioritize NOT Sambal Matah first, then NOT Daun Jeruk, then fewest blender uses, then fewest drinks, then lowest Day 2 load
         const pDiff =
           (hasHeavyKnife(a) ? 2 : hasDaunJeruk(a) ? 1 : 0) -
           (hasHeavyKnife(b) ? 2 : hasDaunJeruk(b) ? 1 : 0);
         if (pDiff !== 0) return pDiff;
         const bDiff = a.blenderUsesDay2 - b.blenderUsesDay2;
         if (bDiff !== 0) return bDiff;
+        const dDiff = a.day2Drinks.length - b.day2Drinks.length;
+        if (dDiff !== 0) return dDiff;
         return sumActiveMinutesDay2(a) - sumActiveMinutesDay2(b);
       })[0];
     };
 
     let remSusuCoklat = susuCoklatQty;
-    const coklatHolders: ParticipantAllocationResult[] = [];
     for (let i = 0; i < msCoklatQty; i++) {
-      const target = pickBlenderHolder();
+      const target = pickBlenderHolder('ms_coklat');
       addDrink(target, 'ms_coklat');
-      coklatHolders.push(target);
-      if (remSusuCoklat > 0) {
+      if (remSusuCoklat > 0 && !hasDrinkProduct(target, 'susu_coklat')) {
         addDrink(target, 'susu_coklat', 'Efisiensi bubuk coklat (50 ml air hangat)');
         remSusuCoklat -= 1;
       }
     }
 
     for (let i = 0; i < msVanillaQty; i++) {
-      addDrink(pickBlenderHolder(), 'ms_vanilla');
+      addDrink(pickBlenderHolder('ms_vanilla'), 'ms_vanilla');
     }
     for (let i = 0; i < msStrawberryQty; i++) {
-      addDrink(pickBlenderHolder(), 'ms_strawberry');
+      addDrink(pickBlenderHolder('ms_strawberry'), 'ms_strawberry');
     }
 
-    // Step B: Remaining Susu Coklat & Orange (Non-blender) -> prioritize Sambal Matah / Daun Jeruk holders first
-    const pickNonBlenderHolder = (): ParticipantAllocationResult => {
-      return [...results].sort((a, b) => {
-        // Prefer participants without blender use first, especially Sambal Matah holders
+    // Step B: Remaining Susu Coklat & Orange (Non-blender) -> anti-duplicate & fair count
+    const pickNonBlenderHolder = (productId: string): ParticipantAllocationResult => {
+      const noDup = results.filter((p) => !hasDrinkProduct(p, productId));
+      const pool = noDup.length > 0 ? noDup : results;
+      return [...pool].sort((a, b) => {
+        // Prioritize participants without blender use first, especially Sambal Matah holders
         const aNoBlendHeavy = a.blenderUsesDay2 === 0 && (hasHeavyKnife(a) || hasDaunJeruk(a)) ? 0 : a.blenderUsesDay2 === 0 ? 1 : 2;
         const bNoBlendHeavy = b.blenderUsesDay2 === 0 && (hasHeavyKnife(b) || hasDaunJeruk(b)) ? 0 : b.blenderUsesDay2 === 0 ? 1 : 2;
         if (aNoBlendHeavy !== bNoBlendHeavy) return aNoBlendHeavy - bNoBlendHeavy;
+        const dDiff = a.day2Drinks.length - b.day2Drinks.length;
+        if (dDiff !== 0) return dDiff;
         return sumActiveMinutesDay2(a) - sumActiveMinutesDay2(b);
       })[0];
     };
 
     for (let i = 0; i < remSusuCoklat; i++) {
-      const target = pickNonBlenderHolder();
+      const target = pickNonBlenderHolder('susu_coklat');
       addDrink(target, 'susu_coklat', hasHeavyKnife(target) ? 'Bebas blender (fokus iris Matah)' : undefined);
     }
     for (let i = 0; i < orangeQty; i++) {
-      const target = pickNonBlenderHolder();
+      const target = pickNonBlenderHolder('orange_ice');
       addDrink(target, 'orange_ice', hasHeavyKnife(target) ? 'Bebas blender (fokus iris Matah)' : undefined);
     }
   }

@@ -311,7 +311,7 @@ export const BatchSearchDropdown: React.FC<BatchSearchDropdownProps> = ({
                           </span>
                         </div>
                         {matchedPeserta && (
-                          <div className="text-[10.5px] text-[#7a2426] font-medium truncate">
+                          <div className="text-[11px] text-[#7a2426] font-medium truncate">
                             Peserta cocok: {matchedPeserta.nama_kru} ({matchedPeserta.kode_outlet})
                           </div>
                         )}

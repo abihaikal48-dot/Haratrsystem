@@ -12,6 +12,7 @@ import {
   Save,
   Search,
   Trash2,
+  Users,
 } from 'lucide-react';
 import {
   getDefaultTopicNosForPaket,
@@ -78,6 +79,8 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
   );
   const [spvMengetahui, setSpvMengetahui] = useState(UJI_LISAN_V2_META.spvMengetahuiDefault);
   const [tanggalUji, setTanggalUji] = useState(todayIso());
+  const [sesiKe, setSesiKe] = useState<number>(1);
+  const [labelSesi, setLabelSesi] = useState<string>('Sesi 1 (Evaluasi Awal)');
   const [paketSoal, setPaketSoal] = useState<UjiLisanPaket>('A');
   const [selectedTopicNos, setSelectedTopicNos] = useState<number[]>(() =>
     getDefaultTopicNosForPaket('A')
@@ -148,6 +151,8 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
     setPenguji(currentUser.role === 'Trainer' ? currentUser.nama : UJI_LISAN_V2_META.pengujiDefault);
     setSpvMengetahui(UJI_LISAN_V2_META.spvMengetahuiDefault);
     setTanggalUji(todayIso());
+    setSesiKe(1);
+    setLabelSesi('Sesi 1 (Evaluasi Awal)');
     setPaketSoal('A');
     setSelectedTopicNos(getDefaultTopicNosForPaket('A'));
     setItems({});
@@ -166,6 +171,8 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
     setPenguji(rec.penguji || UJI_LISAN_V2_META.pengujiDefault);
     setSpvMengetahui(rec.spv_mengetahui || UJI_LISAN_V2_META.spvMengetahuiDefault);
     setTanggalUji(rec.tanggal_uji || todayIso());
+    setSesiKe(rec.sesi_ke || 1);
+    setLabelSesi(rec.label_sesi || `Sesi ${rec.sesi_ke || 1}`);
     setPaketSoal(rec.paket_soal || 'A');
     setSelectedTopicNos(
       rec.selected_topic_nos?.length === 15
@@ -176,6 +183,31 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
     setCatatanPenguji(rec.catatan_penguji || '');
     setJadwalUjiUlang(rec.jadwal_uji_ulang || '');
     setSwapCategory(null);
+  };
+
+  const handleStartRetestSession = () => {
+    if (!canEdit || !namaKru.trim()) return;
+    const sameCrewRecs = records.filter(
+      (r) => r.nama_kru.trim().toLowerCase() === namaKru.trim().toLowerCase()
+    );
+    const maxSesi = sameCrewRecs.reduce((acc, r, idx) => Math.max(acc, r.sesi_ke || idx + 1), 0);
+    const nextSesi = Math.max(maxSesi, sesiKe) + 1;
+    const nextPaket: UjiLisanPaket =
+      paketSoal === 'A' ? 'B' : paketSoal === 'B' ? 'C' : 'A';
+    setEditingId(null);
+    setSesiKe(nextSesi);
+    setLabelSesi(`Uji Ulang Sesi ${nextSesi}`);
+    setTanggalUji(todayIso());
+    setPaketSoal(nextPaket);
+    setSelectedTopicNos(getDefaultTopicNosForPaket(nextPaket));
+    setItems({});
+    setCatatanPenguji('');
+    setJadwalUjiUlang('');
+    setSwapCategory(null);
+    showToast(
+      'ok',
+      `Mode Uji Ulang Sesi ${nextSesi} dibuka untuk ${namaKru.trim()} (Paket ${nextPaket}). Skor sesi sebelumnya tetap tersimpan.`
+    );
   };
 
   const handlePaketChange = (nextPaket: UjiLisanPaket) => {
@@ -318,6 +350,8 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
       penguji: penguji.trim() || UJI_LISAN_V2_META.pengujiDefault,
       spv_mengetahui: spvMengetahui.trim() || UJI_LISAN_V2_META.spvMengetahuiDefault,
       tanggal_uji: tanggalUji || todayIso(),
+      sesi_ke: sesiKe || 1,
+      label_sesi: labelSesi.trim() || `Sesi ${sesiKe || 1}`,
       paket_soal: paketSoal,
       selected_topic_nos: [...selectedTopicNos].sort((a, b) => a - b),
       items: activeItems,
@@ -385,6 +419,62 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
     exportUjiLisanV2Pdf(target);
   };
 
+  const crewGroups = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        key: string;
+        nama: string;
+        outlet: string;
+        records: UjiLisanV2Record[];
+        latest: UjiLisanV2Record;
+        first: UjiLisanV2Record;
+        delta: number | null;
+      }
+    >();
+    const asc = [...records].sort((a, b) =>
+      (a.tanggal_uji || a.created_at || '').localeCompare(b.tanggal_uji || b.created_at || '')
+    );
+    for (const r of asc) {
+      const key = r.nama_kru.trim().toLowerCase();
+      if (!key) continue;
+      const existing = map.get(key);
+      if (!existing) {
+        map.set(key, {
+          key,
+          nama: r.nama_kru,
+          outlet: r.nama_outlet || r.kode_outlet,
+          records: [r],
+          latest: r,
+          first: r,
+          delta: null,
+        });
+      } else {
+        existing.records.push(r);
+        existing.latest = r;
+        existing.outlet = r.nama_outlet || r.kode_outlet;
+        existing.delta = r.total_skor - existing.first.total_skor;
+      }
+    }
+    return Array.from(map.values()).sort((a, b) =>
+      (b.latest.tanggal_uji || '').localeCompare(a.latest.tanggal_uji || '')
+    );
+  }, [records]);
+
+  const recordSessionMetaMap = useMemo(() => {
+    const map = new Map<string, { sesiNo: number; totalSesi: number; deltaFromFirst: number | null }>();
+    for (const grp of crewGroups) {
+      grp.records.forEach((rec, idx) => {
+        map.set(rec.id, {
+          sesiNo: rec.sesi_ke || idx + 1,
+          totalSesi: grp.records.length,
+          deltaFromFirst: idx === 0 ? null : rec.total_skor - grp.first.total_skor,
+        });
+      });
+    }
+    return map;
+  }, [crewGroups]);
+
   const filteredHistory = useMemo(() => {
     const q = searchHistory.trim().toLowerCase();
     return records.filter((r) => {
@@ -394,7 +484,8 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
         r.nama_kru.toLowerCase().includes(q) ||
         r.kode_outlet.toLowerCase().includes(q) ||
         (r.nama_outlet || '').toLowerCase().includes(q) ||
-        r.penguji.toLowerCase().includes(q)
+        r.penguji.toLowerCase().includes(q) ||
+        (r.label_sesi || '').toLowerCase().includes(q)
       );
     });
   }, [records, searchHistory, filterKeputusan]);
@@ -510,25 +601,35 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                 <button
                   type="button"
                   onClick={() => resetForm()}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-black/8 bg-white px-3 text-xs font-semibold text-[#3d3d3d] hover:bg-[#faf6f1] whitespace-nowrap"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-black/8 bg-white px-3 text-xs font-semibold text-[#3d3d3d] hover:bg-[#faf6f1] whitespace-nowrap cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  Uji Baru
+                  Kru Baru
                 </button>
+                {editingId && (
+                  <button
+                    type="button"
+                    onClick={handleStartRetestSession}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#7a2426]/30 bg-[#faeeee]/70 px-3 text-xs font-semibold text-[#7a2426] hover:bg-[#faeeee] whitespace-nowrap cursor-pointer"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    + Uji Ulang (Sesi Baru)
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#7a2426] px-4 text-xs font-semibold text-white hover:bg-[#7d1317] whitespace-nowrap"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#7a2426] px-4 text-xs font-semibold text-white hover:bg-[#631c1e] whitespace-nowrap cursor-pointer"
                 >
                   <Save className="h-3.5 w-3.5" />
-                  {editingId ? 'Simpan Perubahan' : 'Simpan Hasil Uji'}
+                  {editingId ? `Perbarui Sesi ${sesiKe}` : `Simpan Sesi ${sesiKe}`}
                 </button>
               </>
             )}
             <button
               type="button"
               onClick={() => handleExportPdf()}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-black/10 bg-white px-3.5 text-xs font-semibold text-[#1f1f1f] hover:bg-[#faf6f1] whitespace-nowrap"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-black/10 bg-white px-3.5 text-xs font-semibold text-[#1f1f1f] hover:bg-[#faf6f1] whitespace-nowrap cursor-pointer"
             >
               <FileDown className="h-3.5 w-3.5 text-[#7a2426]" />
               Cetak PDF Resmi v2
@@ -536,6 +637,64 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Multi-Kru Roster Strip (shows all evaluated crew + attempt count & progress delta) */}
+      {crewGroups.length > 0 && (
+        <div className="rounded-xl border border-black/8 bg-white px-4 py-3 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="inline-flex items-center gap-1.5 font-bold text-[#1f1a17]">
+              <Users className="h-3.5 w-3.5 text-[#7a2426]" />
+              <span>Daftar Kru Dinilai ({crewGroups.length} kru · {records.length} total sesi)</span>
+            </div>
+            <span className="text-[11px] text-[#5c534c]">
+              Klik kru untuk membuka sesi terakhir atau mulai uji ulang berkala.
+            </span>
+          </div>
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            {crewGroups.map((grp) => {
+              const isSelected = namaKru.trim().toLowerCase() === grp.key;
+              return (
+                <button
+                  key={grp.key}
+                  type="button"
+                  onClick={() => loadRecordIntoForm(grp.latest)}
+                  className={`shrink-0 inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'border-[#7a2426] bg-[#7a2426] text-white'
+                      : 'border-black/8 bg-[#faf6f1] text-[#1f1a17] hover:bg-[#f4eee6]'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="font-semibold truncate max-w-[140px]">{grp.nama}</div>
+                    <div
+                      className={`text-[11px] font-mono tabular-nums ${
+                        isSelected ? 'text-white/85' : 'text-[#5c534c]'
+                      }`}
+                    >
+                      {grp.latest.total_skor}/75 · {grp.records.length}×
+                      {grp.delta !== null && (
+                        <span
+                          className={`ml-1 font-bold ${
+                            isSelected
+                              ? 'text-white'
+                              : grp.delta > 0
+                              ? 'text-emerald-700'
+                              : grp.delta < 0
+                              ? 'text-[#a63232]'
+                              : 'text-[#5c534c]'
+                          }`}
+                        >
+                          ({grp.delta > 0 ? `+${grp.delta}` : grp.delta})
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Form Identitas & Paket Soal */}
       <div className="rounded-xl border border-black/8 bg-white p-5">
@@ -706,6 +865,35 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
               disabled={!canEdit}
               onChange={(e) => setSpvMengetahui(e.target.value)}
               className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm text-[#1f1a17] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
+            />
+          </div>
+        </div>
+
+        {/* Multi-Session Meta Strip */}
+        <div className="mt-4 pt-3.5 border-t border-black/6 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+          <div>
+            <label className="block text-[11px] font-semibold text-[#5c534c] mb-1">
+              Sesi Ke-
+            </label>
+            <input
+              type="number"
+              min={1}
+              value={sesiKe}
+              disabled={!canEdit}
+              onChange={(e) => setSesiKe(Math.max(1, Number(e.target.value) || 1))}
+              className="h-9 w-full rounded-lg border border-black/10 bg-[#faf6f1] px-3 font-mono text-xs font-bold text-[#1f1a17] focus:border-[#7a2426] focus:bg-white focus:outline-none"
+            />
+          </div>
+          <div className="sm:col-span-3">
+            <label className="block text-[11px] font-semibold text-[#5c534c] mb-1">
+              Label / Tahap Sesi Evaluasi
+            </label>
+            <input
+              value={labelSesi}
+              disabled={!canEdit}
+              onChange={(e) => setLabelSesi(e.target.value)}
+              placeholder="Mis. Sesi 1 (Pra-Outlet), Uji Ulang H+14, Evaluasi H+30..."
+              className="h-9 w-full rounded-lg border border-black/10 bg-[#faf6f1] px-3 text-xs text-[#1f1a17] focus:border-[#7a2426] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
@@ -1035,18 +1223,42 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/6">
-                {filteredHistory.map((rec) => (
+                {filteredHistory.map((rec) => {
+                  const meta = recordSessionMetaMap.get(rec.id);
+                  return (
                   <tr
                     key={rec.id}
-                    className={`hover:bg-[#faf6f1] ${editingId === rec.id ? 'bg-rose-50/40' : ''}`}
+                    className={`hover:bg-[#faf6f1] ${editingId === rec.id ? 'bg-[#faeeee]/60' : ''}`}
                   >
                     <td className="px-3 py-2.5 font-mono tabular-nums text-[#5c534c] whitespace-nowrap">
-                      {rec.tanggal_uji}
+                      <div>{rec.tanggal_uji}</div>
+                      {meta && (
+                        <div className="text-[11px] font-semibold text-[#7a2426]">
+                          Sesi {meta.sesiNo}
+                          {meta.totalSesi > 1 ? `/${meta.totalSesi}` : ''}
+                          {meta.deltaFromFirst !== null && (
+                            <span
+                              className={`ml-1 ${
+                                meta.deltaFromFirst > 0
+                                  ? 'text-emerald-700'
+                                  : meta.deltaFromFirst < 0
+                                  ? 'text-[#a63232]'
+                                  : 'text-[#5c534c]'
+                              }`}
+                            >
+                              {meta.deltaFromFirst > 0
+                                ? `+${meta.deltaFromFirst}`
+                                : meta.deltaFromFirst}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="font-semibold text-[#1f1a17]">{rec.nama_kru}</div>
                       <div className="text-[11px] text-[#5c534c]">
                         {rec.nama_outlet || rec.kode_outlet} · {rec.tipe_outlet} · Penguji: {rec.penguji}
+                        {rec.label_sesi ? ` · ${rec.label_sesi}` : ''}
                       </div>
                     </td>
                     <td className="px-3 py-2.5 font-mono font-semibold text-[#3d3d3d]">
@@ -1105,7 +1317,8 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

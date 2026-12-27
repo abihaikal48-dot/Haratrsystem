@@ -718,6 +718,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
   const [formCatatanSikap, setFormCatatanSikap] = useState<string>('');
   const [showExtraObsNotes, setShowExtraObsNotes] = useState<boolean>(false);
   const [showSessionSettings, setShowSessionSettings] = useState<boolean>(false);
+  const [showMultiTimerDock, setShowMultiTimerDock] = useState<boolean>(false);
+  const [batchQueueFilter, setBatchQueueFilter] = useState<'all' | 'todo' | 'done'>('all');
   const [lastSavedBanner, setLastSavedBanner] = useState<{
     namaKru: string;
     produkNama: string;
@@ -2933,10 +2935,26 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               />
             </div>
 
+            {activeSubTab === 'produk' && (
+              <button
+                type="button"
+                onClick={() => setShowMultiTimerDock((v) => !v)}
+                className={`min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                  showMultiTimerDock || sessions.length > 1
+                    ? 'bg-[#faeeee] text-[#7a2426] border-[#7a2426]/30'
+                    : 'bg-white hover:bg-[#faf6f1] text-[#3d3d3d] border-black/10'
+                }`}
+                title="Buka mode multi-timer untuk menilai beberapa kru sekaligus"
+              >
+                <Users size={13} className={showMultiTimerDock || sessions.length > 1 ? 'text-[#7a2426]' : 'text-[#5c534c]'} />
+                <span>{showMultiTimerDock || sessions.length > 1 ? `Multi-Timer (${sessions.length})` : 'Multi-Timer'}</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setShowSessionSettings((prev) => !prev)}
-              className={`min-h-[36px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-[38px] px-2.5 py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                 showSessionSettings
                   ? 'bg-[#1f1a17] text-white border-[#1f1a17]'
                   : 'bg-[#faf6f1] hover:bg-[#f4eee6] text-[#3d3d3d] border-black/8'
@@ -2955,7 +2973,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             <button
               type="button"
               onClick={handleSyncCohort}
-              className="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#faf6f1] text-[#5c534c] hover:text-[#1f1a17] border border-black/8 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#faf6f1] text-[#5c534c] hover:text-[#1f1a17] border border-black/8 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               title="Sinkronkan Data Terbaru dari Cloud"
             >
               <RefreshCw size={13} />
@@ -3194,311 +3212,31 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
             )}
 
-            {/* REAL-TIME MULTI-TIMER KITCHEN DOCK */}
-            <LiveMultiTimerDock
-              sessions={sessions}
-              activeTabId={activeTabId}
-              allProducts={allAvailableProducts}
-              candidateKrus={candidateKrus}
-              getProductTargetSeconds={(prodName) => findProductDefinition(prodName)?.stdDetik || 300}
-              getPlacementLabel={(crewName) => getCandidatePlacement(crewName)}
-              onSelectSession={(sid) => {
-                setLastSavedBanner(null);
-                setActiveTabId(sid);
-              }}
-              onToggleSessionTimer={applySpecificSessionTimerAction}
-              onFinishAndGradeSession={handleFinishAndGradeSession}
-              onToggleAllTimers={applyAllTimersAction}
-              onQuickAddCrewSession={handleQuickAddNewCrewInKitchen}
-              onOpenBatchMultiPicker={() => setBatchCrewModalOpen(true)}
-              onCloseSession={(sid) => handleCloseSession(sid)}
-            />
+            {/* COLLAPSIBLE MULTI-TIMER KITCHEN DOCK (compact 1-line strip in focus mode; full parallel grid when active or >1 crew) */}
+            {(showMultiTimerDock || sessions.length > 1) && (
+              <LiveMultiTimerDock
+                sessions={sessions}
+                activeTabId={activeTabId}
+                allProducts={allAvailableProducts}
+                candidateKrus={candidateKrus}
+                getProductTargetSeconds={(prodName) => findProductDefinition(prodName)?.stdDetik || 300}
+                getPlacementLabel={(crewName) => getCandidatePlacement(crewName)}
+                onSelectSession={(sid) => {
+                  setLastSavedBanner(null);
+                  setActiveTabId(sid);
+                }}
+                onToggleSessionTimer={applySpecificSessionTimerAction}
+                onFinishAndGradeSession={handleFinishAndGradeSession}
+                onToggleAllTimers={applyAllTimersAction}
+                onQuickAddCrewSession={handleQuickAddNewCrewInKitchen}
+                onOpenBatchMultiPicker={() => setBatchCrewModalOpen(true)}
+                onCloseSession={(sid) => handleCloseSession(sid)}
+              />
+            )}
 
-            {/* ===============================================================
-                ERGONOMIC CREW ROSTER + PRODUCT SELECTOR PANEL
-                =============================================================== */}
-            <div id="hara-active-grading-cockpit" className="bg-white rounded-2xl border border-black/8 shadow-2xs overflow-hidden divide-y divide-black/6">
-              {/* Row 1: 1-Click Batch Participant Roster Strip */}
-              <div className="px-4 py-2.5 bg-[#faf6f1] space-y-2">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-1.5 font-bold text-[#3d3d3d]">
-                    <Users size={13} className="text-[#7a2426]" />
-                    <span>
-                      Peserta Batch ({candidateKrus.length} Kru) — Ketuk Nama untuk Menilai:
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCrewPickerMode('replace');
-                        setCrewPickerSearch('');
-                        setCrewPickerFilter('ALL');
-                        setIsCrewPickerOpen(true);
-                      }}
-                      className="text-[11px] font-semibold text-[#5c534c] hover:text-[#7a2426] inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <Search size={11} />
-                      <span>Cari / Semua Kru</span>
-                    </button>
-                    <span className="text-[#b5aba2]">·</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setBatchCrewSearch('');
-                        setBatchCrewFilter('ALL');
-                        setBatchCrewModalOpen(true);
-                      }}
-                      className="text-[11px] font-semibold text-[#7a2426] hover:underline cursor-pointer"
-                    >
-                      + Multi-Timer Paralel
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                  {candidateKrus.map((k) => {
-                    const isSelectedCrew =
-                      !activeSession.isManualName &&
-                      (activeSession.kruId === k.id ||
-                        activeSession.namaKru.trim().toLowerCase() === k.nama_kru.trim().toLowerCase());
-                    const openSess = sessions.find(
-                      (s) =>
-                        !s.isManualName &&
-                        (s.kruId === k.id || s.namaKru.trim().toLowerCase() === k.nama_kru.trim().toLowerCase())
-                    );
-                    const doneProdCount = crewProgressMap.get(k.nama_kru.trim().toLowerCase()) || 0;
-
-                    return (
-                      <button
-                        key={k.id}
-                        type="button"
-                        onClick={() => {
-                          setLastSavedBanner(null);
-                          if (openSess) {
-                            setActiveTabId(openSess.id);
-                          } else {
-                            handleSelectCrewFromPicker(k, 'replace');
-                          }
-                        }}
-                        className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors shrink-0 inline-flex items-center gap-2 cursor-pointer ${
-                          isSelectedCrew
-                            ? 'bg-[#7a2426] text-white border-[#7a2426] shadow-2xs'
-                            : openSess?.isTimerRunning
-                            ? 'bg-amber-50 text-amber-900 border-amber-300'
-                            : doneProdCount > 0
-                            ? 'bg-emerald-50/70 text-[#1f1f1f] border-emerald-200 hover:bg-emerald-50'
-                            : 'bg-white text-[#3d3d3d] border-black/8 hover:border-black/10'
-                        }`}
-                      >
-                        <span className="truncate max-w-[145px]">{k.nama_kru}</span>
-                        {openSess?.isTimerRunning && (
-                          <span className={`text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded ${isSelectedCrew ? 'bg-white/20 text-white' : 'bg-amber-200/80 text-amber-950'}`}>
-                            ⏱ {formatTime(openSess.timerSeconds)}
-                          </span>
-                        )}
-                        {doneProdCount > 0 && (
-                          <span
-                            className={`text-[10px] font-mono tabular-nums font-bold px-1.5 py-0.2 rounded ${
-                              isSelectedCrew
-                                ? 'bg-white/20 text-white'
-                                : 'bg-emerald-100 text-emerald-800'
-                            }`}
-                            title={`${doneProdCount} produk sudah dinilai`}
-                          >
-                            {doneProdCount}✓
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Row 2: Active Crew Info + Active Product Selector + Quick Station Product Chips */}
-              <div className="px-4 py-3 space-y-2.5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  {/* Active Crew Summary & Manual Name Switch */}
-                  <div className="flex items-center gap-2 min-w-0 flex-1">
-                    {!activeSession.isManualName ? (
-                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        <div className="w-9 h-9 rounded-xl bg-[#7a2426] text-white flex items-center justify-center font-bold text-sm shrink-0">
-                          {(activeDisplayName || 'K')[0].toUpperCase()}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-sm text-[#1f1a17] truncate">
-                              {activeDisplayName}
-                            </span>
-                            <span className="text-[11px] font-semibold text-[#5c534c]">
-                              ({activePlacement})
-                            </span>
-                            {crewAllocation && (
-                              <span className="text-[11px] font-bold text-[#7a2426]">
-                                · {crewAllocation.skLabel}
-                              </span>
-                            )}
-                            {savedByProductMap.size > 0 && (
-                              <span className="text-[11px] font-semibold text-emerald-700 font-mono tabular-nums">
-                                · {savedByProductMap.size} produk selesai
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-[11px] text-[#5c534c]">
-                            Pilih produk di kanan atau ketuk chip produk di bawah untuk mulai menilai.
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <input
-                        type="text"
-                        value={activeSession.manualNameInput}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          updateActiveSession({
-                            manualNameInput: val,
-                            namaKru: val.trim() || 'Peserta Mandiri',
-                            outletCode: 'Kantor Lempongsari',
-                          });
-                        }}
-                        placeholder="Ketik nama lengkap kru..."
-                        className="min-h-[42px] flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-red-300 text-base sm:text-xs font-bold text-[#1f1a17] bg-red-50/20 focus:border-[#7a2426] outline-none"
-                      />
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        updateActiveSession({
-                          isManualName: !activeSession.isManualName,
-                          manualNameInput: activeSession.isManualName ? '' : activeSession.namaKru,
-                        });
-                      }}
-                      className="min-h-[34px] px-2.5 rounded-lg border border-black/8 text-[11px] text-[#5c534c] hover:text-[#7a2426] hover:bg-red-50 font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
-                    >
-                      {activeSession.isManualName ? 'Pilih dari Daftar' : 'Ketik Nama Manual'}
-                    </button>
-                  </div>
-
-                  {/* Product Modal Trigger */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProductSearchQuery('');
-                      setIsProductPickerOpen(true);
-                    }}
-                    className="min-h-[42px] px-3.5 py-1.5 rounded-xl border border-black/8 bg-[#faf6f1] hover:bg-white hover:border-[#7a2426]/50 flex items-center gap-2.5 text-left transition-colors cursor-pointer shrink-0"
-                    title="Cari produk SOP atau susun antrean beberapa produk"
-                  >
-                    <UtensilsCrossed size={14} className="text-[#7a2426] shrink-0" />
-                    <div className="min-w-0">
-                      <div className="font-bold text-xs text-[#1f1a17] flex items-center gap-1">
-                        <span className="truncate max-w-[180px]">{currentProductDef.nama}</span>
-                        <ChevronDown size={13} className="text-[#837971] shrink-0" />
-                      </div>
-                      <div className="text-[10.5px] text-[#5c534c] font-mono tabular-nums">
-                        {currentProductDef.station} · Target {(currentProductDef.stdDetik / 60).toFixed(1)} mnt
-                      </div>
-                    </div>
-                  </button>
-                </div>
-
-                {/* 1-Click Quick Product Strip with Live SK Assignment Filter & Saved Score Badges */}
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-                  {assignedProductsList.length > 0 ? (
-                    <div className="inline-flex rounded-lg border border-black/8 bg-[#faf6f1] p-0.5 shrink-0 mr-1">
-                      <button
-                        type="button"
-                        onClick={() => setMenuStripFilter('sk')}
-                        className={`px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
-                          showAssignedOnly
-                            ? 'bg-white text-[#7a2426] shadow-2xs border border-black/8'
-                            : 'text-[#5c534c] hover:text-[#1f1f1f] border border-transparent'
-                        }`}
-                      >
-                        Tugas {crewAllocation?.skLabel} ({assignedProductsList.length})
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setMenuStripFilter('all')}
-                        className={`px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
-                          !showAssignedOnly
-                            ? 'bg-white text-[#1f1a17] shadow-2xs border border-black/8'
-                            : 'text-[#5c534c] hover:text-[#1f1f1f] border border-transparent'
-                        }`}
-                      >
-                        Semua ({allAvailableProducts.length})
-                      </button>
-                    </div>
-                  ) : (
-                    <span className="text-[11px] font-bold text-[#837971] shrink-0 mr-1">
-                      Menu SOP:
-                    </span>
-                  )}
-                  {displayedStripProducts.map((prod) => {
-                    const isCurrentProd = prod.nama === currentProductDef.nama;
-                    const savedRec = savedByProductMap.get(prod.nama);
-                    return (
-                      <button
-                        key={prod.id}
-                        type="button"
-                        onClick={() => {
-                          setLastSavedBanner(null);
-                          switchSessionProduct(prod.nama);
-                        }}
-                        className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-colors shrink-0 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                          isCurrentProd
-                            ? 'bg-[#1f1a17] text-white border-[#1f1a17]'
-                            : savedRec
-                            ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100/70'
-                            : 'bg-white text-[#5c534c] border-black/8 hover:bg-[#faf6f1]'
-                        }`}
-                      >
-                        <span>{prod.nama}</span>
-                        {savedRec && (
-                          <span
-                            className={`font-mono tabular-nums font-bold text-[10px] px-1 rounded ${
-                              isCurrentProd ? 'bg-emerald-500 text-white' : 'bg-emerald-200/80 text-emerald-950'
-                            }`}
-                          >
-                            ✓ {savedRec.skor_akhir}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Anti-Dobel Input Notice Banner when current crew + product already has a saved score */}
-              {existingSavedForActiveProduct && (
-                <div className="px-4 py-2 bg-amber-50/90 text-amber-950 text-xs flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 size={14} className="text-amber-700 shrink-0" />
-                    <span>
-                      <strong>{activeDisplayName}</strong> sudah memiliki nilai tersimpan untuk{' '}
-                      <strong>{currentProductDef.nama}</strong> (Skor{' '}
-                      <strong className="font-mono tabular-nums">{existingSavedForActiveProduct.skor_akhir}</strong> ·{' '}
-                      {existingSavedForActiveProduct.status}). Menyimpan ulang akan{' '}
-                      <strong>memperbarui nilai ini tanpa membuat data dobel</strong>.
-                    </span>
-                  </div>
-                  {nextUnevaluatedProduct && (
-                    <button
-                      type="button"
-                      onClick={() => switchSessionProduct(nextUnevaluatedProduct.nama)}
-                      className="px-2.5 py-1 rounded-lg bg-amber-800 hover:bg-amber-900 text-white text-[11px] font-bold cursor-pointer shrink-0"
-                    >
-                      Pindah ke {nextUnevaluatedProduct.nama} →
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* MAIN ASSESSMENT WORKSPACE: STICKY LEFT (4) + CALM RIGHT (8) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              {/* LEFT STICKY COLUMN: SINGLE STOPWATCH + CLEAN LIGHT SCORE SUMMARY */}
+            {/* MAIN ASSESSMENT WORKSPACE: UNIFIED STICKY LEFT (4) + DIRECT RIGHT COCKPIT (8) */}
+            <div id="hara-active-grading-cockpit" className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              {/* LEFT STICKY COLUMN: TIMER + SCORE + AUTHORITATIVE BATCH ROSTER */}
               <div className="lg:col-span-4 lg:sticky lg:top-20">
                 <div className="p-5 rounded-xl bg-white border border-black/8 space-y-5">
                   {/* 1. SINGLE STOPWATCH (SOS) */}
@@ -3676,19 +3414,19 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     {/* Crisp 3-Column Breakdown */}
                     <div className="grid grid-cols-3 gap-2 text-center">
                       <div className="p-2 rounded-xl bg-[#faf6f1] border border-black/6">
-                        <div className="text-[10px] text-[#5c534c] font-medium">SOP 50%</div>
+                        <div className="text-[11px] text-[#5c534c] font-medium">SOP 50%</div>
                         <div className="text-sm font-bold font-mono tabular-nums text-[#1f1a17] mt-0.5">
                           {calculatedScores.skorProsedur}
                         </div>
                       </div>
                       <div className="p-2 rounded-xl bg-[#faf6f1] border border-black/6">
-                        <div className="text-[10px] text-[#5c534c] font-medium">Waktu 30%</div>
+                        <div className="text-[11px] text-[#5c534c] font-medium">Waktu 30%</div>
                         <div className="text-sm font-bold font-mono tabular-nums text-[#1f1a17] mt-0.5">
                           {calculatedScores.skorWaktu}
                         </div>
                       </div>
                       <div className="p-2 rounded-xl bg-[#faf6f1] border border-black/6">
-                        <div className="text-[10px] text-[#5c534c] font-medium">Lisan 20%</div>
+                        <div className="text-[11px] text-[#5c534c] font-medium">Lisan 20%</div>
                         <div className="text-sm font-bold font-mono tabular-nums text-[#1f1a17] mt-0.5">
                           {calculatedScores.skorKnowledge}
                         </div>
@@ -3705,13 +3443,366 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       </div>
                     )}
                   </div>
+
+                  {/* 3. AUTHORITATIVE MULTI-PESERTA BATCH ROSTER (single source of truth on desktop) */}
+                  {candidateKrus.length > 0 && (() => {
+                    const assessedCrewCount = candidateKrus.filter(
+                      (k) => (crewProgressMap.get(k.nama_kru.trim().toLowerCase()) || 0) > 0
+                    ).length;
+                    const visibleBatchKrus = candidateKrus.filter((k) => {
+                      const cnt = crewProgressMap.get(k.nama_kru.trim().toLowerCase()) || 0;
+                      if (batchQueueFilter === 'todo') return cnt === 0;
+                      if (batchQueueFilter === 'done') return cnt > 0;
+                      return true;
+                    });
+                    const activeCrewIdx = candidateKrus.findIndex(
+                      (k) =>
+                        !activeSession.isManualName &&
+                        (activeSession.kruId === k.id ||
+                          activeSession.namaKru.trim().toLowerCase() === k.nama_kru.trim().toLowerCase())
+                    );
+                    const nextCrew =
+                      candidateKrus.length > 1
+                        ? candidateKrus[(activeCrewIdx + 1) % candidateKrus.length]
+                        : null;
+                    return (
+                      <div className="pt-4 border-t border-black/6 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-[#1f1a17] inline-flex items-center gap-1.5">
+                            <Users size={13} className="text-[#7a2426]" />
+                            <span>Peserta Batch</span>
+                            <span className="font-mono tabular-nums font-semibold text-[#5c534c]">
+                              · {assessedCrewCount}/{candidateKrus.length}
+                            </span>
+                          </span>
+                          <div className="inline-flex items-center gap-2 text-[11px]">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCrewPickerMode('replace');
+                                setCrewPickerSearch('');
+                                setCrewPickerFilter('ALL');
+                                setIsCrewPickerOpen(true);
+                              }}
+                              className="font-semibold text-[#5c534c] hover:text-[#7a2426] cursor-pointer"
+                            >
+                              Cari
+                            </button>
+                            <span className="text-[#b5aba2]">·</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setBatchCrewSearch('');
+                                setBatchCrewFilter('ALL');
+                                setBatchCrewModalOpen(true);
+                                setShowMultiTimerDock(true);
+                              }}
+                              className="font-semibold text-[#7a2426] hover:underline cursor-pointer"
+                            >
+                              + Paralel
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Filter segmented control */}
+                        <div className="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-[#f4eee6] text-[11px] font-semibold">
+                          {[
+                            { id: 'all' as const, label: `Semua (${candidateKrus.length})` },
+                            { id: 'todo' as const, label: `Belum (${candidateKrus.length - assessedCrewCount})` },
+                            { id: 'done' as const, label: `Dinilai (${assessedCrewCount})` },
+                          ].map((f) => (
+                            <button
+                              key={f.id}
+                              type="button"
+                              onClick={() => setBatchQueueFilter(f.id)}
+                              className={`py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                                batchQueueFilter === f.id
+                                  ? 'bg-white text-[#1f1a17] shadow-2xs'
+                                  : 'text-[#5c534c] hover:text-[#1f1a17]'
+                              }`}
+                            >
+                              {f.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="max-h-[216px] overflow-y-auto pr-0.5 space-y-1">
+                          {visibleBatchKrus.length === 0 ? (
+                            <div className="py-4 text-center text-[11px] text-[#837971]">
+                              Tidak ada kru pada filter ini.
+                            </div>
+                          ) : (
+                            visibleBatchKrus.map((k) => {
+                              const isSelected =
+                                !activeSession.isManualName &&
+                                (activeSession.kruId === k.id ||
+                                  activeSession.namaKru.trim().toLowerCase() === k.nama_kru.trim().toLowerCase());
+                              const openSess = sessions.find(
+                                (s) =>
+                                  !s.isManualName &&
+                                  (s.kruId === k.id ||
+                                    s.namaKru.trim().toLowerCase() === k.nama_kru.trim().toLowerCase())
+                              );
+                              const doneProdCount =
+                                crewProgressMap.get(k.nama_kru.trim().toLowerCase()) || 0;
+                              return (
+                                <button
+                                  key={`queue-${k.id}`}
+                                  type="button"
+                                  onClick={() => {
+                                    setLastSavedBanner(null);
+                                    if (openSess) {
+                                      setActiveTabId(openSess.id);
+                                    } else {
+                                      handleSelectCrewFromPicker(k, 'replace');
+                                    }
+                                  }}
+                                  className={`w-full px-2.5 py-2 rounded-lg border text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                                    isSelected
+                                      ? 'bg-[#7a2426] text-white border-[#7a2426]'
+                                      : openSess?.isTimerRunning
+                                      ? 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100/70'
+                                      : 'bg-[#faf6f1] text-[#1f1a17] border-black/6 hover:bg-[#f4eee6]'
+                                  }`}
+                                >
+                                  <span className="truncate font-semibold">{k.nama_kru}</span>
+                                  <span className="shrink-0 inline-flex items-center gap-1.5 font-mono tabular-nums text-[11px]">
+                                    {openSess?.isTimerRunning && (
+                                      <span className={isSelected ? 'text-white/90' : 'text-amber-700'}>
+                                        {formatTime(openSess.timerSeconds)}
+                                      </span>
+                                    )}
+                                    {doneProdCount > 0 ? (
+                                      <span
+                                        className={`font-bold ${
+                                          isSelected ? 'text-white' : 'text-emerald-700'
+                                        }`}
+                                      >
+                                        {doneProdCount}✓
+                                      </span>
+                                    ) : (
+                                      <span className={isSelected ? 'text-white/75' : 'text-[#837971]'}>
+                                        —
+                                      </span>
+                                    )}
+                                  </span>
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+
+                        {nextCrew && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLastSavedBanner(null);
+                              const openNext = sessions.find(
+                                (s) =>
+                                  !s.isManualName &&
+                                  (s.kruId === nextCrew.id ||
+                                    s.namaKru.trim().toLowerCase() === nextCrew.nama_kru.trim().toLowerCase())
+                              );
+                              if (openNext) {
+                                setActiveTabId(openNext.id);
+                              } else {
+                                handleSelectCrewFromPicker(nextCrew, 'replace');
+                              }
+                            }}
+                            className="w-full min-h-[38px] px-3 py-1.5 rounded-lg border border-black/10 bg-white hover:bg-[#faf6f1] text-xs font-semibold text-[#1f1a17] transition-colors cursor-pointer truncate"
+                          >
+                            Lanjut Kru: {nextCrew.nama_kru} →
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
 
-              {/* RIGHT ASSESSMENT COLUMN: 3 DIRECT, CALM SECTIONS */}
+              {/* RIGHT ASSESSMENT COLUMN: ACTIVE CREW + PRODUCT BAR, THEN 3 CALM SECTIONS ABOVE THE FOLD */}
               <div className="lg:col-span-8 space-y-4">
+                {/* Active Crew & Product Selector Card */}
+                <div className="bg-white rounded-xl border border-black/8 overflow-hidden divide-y divide-black/6">
+                  <div className="px-4 py-3 space-y-2.5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
+                        {!activeSession.isManualName ? (
+                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                            <div className="w-9 h-9 rounded-lg bg-[#7a2426] text-white flex items-center justify-center font-bold text-sm shrink-0">
+                              {(activeDisplayName || 'K')[0].toUpperCase()}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-bold text-sm text-[#1f1a17] truncate">
+                                  {activeDisplayName}
+                                </span>
+                                <span className="text-[11px] font-medium text-[#5c534c]">
+                                  · {activePlacement}
+                                </span>
+                                {crewAllocation && (
+                                  <span className="text-[11px] font-semibold text-[#7a2426]">
+                                    · {crewAllocation.skLabel}
+                                  </span>
+                                )}
+                                {savedByProductMap.size > 0 && (
+                                  <span className="text-[11px] font-semibold text-emerald-700 font-mono tabular-nums">
+                                    · {savedByProductMap.size} selesai
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[11px] text-[#5c534c]">
+                                Pilih produk di kanan atau ketuk menu di bawah.
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <input
+                            type="text"
+                            value={activeSession.manualNameInput}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              updateActiveSession({
+                                manualNameInput: val,
+                                namaKru: val.trim() || 'Peserta Mandiri',
+                                outletCode: 'Kantor Lempongsari',
+                              });
+                            }}
+                            placeholder="Ketik nama lengkap kru..."
+                            className="min-h-[42px] flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-[#7a2426]/40 text-base sm:text-xs font-bold text-[#1f1a17] bg-[#faeeee]/40 focus:border-[#7a2426] outline-none"
+                          />
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateActiveSession({
+                              isManualName: !activeSession.isManualName,
+                              manualNameInput: activeSession.isManualName ? '' : activeSession.namaKru,
+                            });
+                          }}
+                          className="min-h-[34px] px-2.5 rounded-lg border border-black/8 text-[11px] text-[#5c534c] hover:text-[#7a2426] hover:bg-[#faeeee] font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                        >
+                          {activeSession.isManualName ? 'Pilih Daftar' : 'Nama Manual'}
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProductSearchQuery('');
+                          setIsProductPickerOpen(true);
+                        }}
+                        className="min-h-[42px] px-3.5 py-1.5 rounded-lg border border-black/10 bg-[#faf6f1] hover:bg-white hover:border-[#7a2426]/45 flex items-center gap-2.5 text-left transition-colors cursor-pointer shrink-0"
+                        title="Cari produk SOP atau susun antrean beberapa produk"
+                      >
+                        <UtensilsCrossed size={14} className="text-[#7a2426] shrink-0" />
+                        <div className="min-w-0">
+                          <div className="font-bold text-xs text-[#1f1a17] flex items-center gap-1">
+                            <span className="truncate max-w-[180px]">{currentProductDef.nama}</span>
+                            <ChevronDown size={13} className="text-[#837971] shrink-0" />
+                          </div>
+                          <div className="text-[11px] text-[#5c534c] font-mono tabular-nums">
+                            {currentProductDef.station} · Target {(currentProductDef.stdDetik / 60).toFixed(1)} mnt
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+
+                    {/* Quick Product Strip */}
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                      {assignedProductsList.length > 0 ? (
+                        <div className="inline-flex rounded-lg border border-black/8 bg-[#faf6f1] p-0.5 shrink-0 mr-1">
+                          <button
+                            type="button"
+                            onClick={() => setMenuStripFilter('sk')}
+                            className={`px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                              showAssignedOnly
+                                ? 'bg-white text-[#7a2426] shadow-2xs border border-black/8'
+                                : 'text-[#5c534c] hover:text-[#1f1a17] border border-transparent'
+                            }`}
+                          >
+                            Tugas {crewAllocation?.skLabel} ({assignedProductsList.length})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setMenuStripFilter('all')}
+                            className={`px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                              !showAssignedOnly
+                                ? 'bg-white text-[#1f1a17] shadow-2xs border border-black/8'
+                                : 'text-[#5c534c] hover:text-[#1f1a17] border border-transparent'
+                            }`}
+                          >
+                            Semua ({allAvailableProducts.length})
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-[11px] font-semibold text-[#837971] shrink-0 mr-1">
+                          Menu SOP:
+                        </span>
+                      )}
+                      {displayedStripProducts.map((prod) => {
+                        const isCurrentProd = prod.nama === currentProductDef.nama;
+                        const savedRec = savedByProductMap.get(prod.nama);
+                        return (
+                          <button
+                            key={prod.id}
+                            type="button"
+                            onClick={() => {
+                              setLastSavedBanner(null);
+                              switchSessionProduct(prod.nama);
+                            }}
+                            className={`min-h-[34px] px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-colors shrink-0 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                              isCurrentProd
+                                ? 'bg-[#1f1a17] text-white border-[#1f1a17]'
+                                : savedRec
+                                ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100/70'
+                                : 'bg-white text-[#5c534c] border-black/8 hover:bg-[#faf6f1]'
+                            }`}
+                          >
+                            <span>{prod.nama}</span>
+                            {savedRec && (
+                              <span
+                                className={`font-mono tabular-nums font-bold text-[11px] ${
+                                  isCurrentProd ? 'text-emerald-300' : 'text-emerald-700'
+                                }`}
+                              >
+                                ✓ {savedRec.skor_akhir}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Anti-Dobel Input Notice Banner */}
+                  {existingSavedForActiveProduct && (
+                    <div className="px-4 py-2 bg-amber-50/90 text-amber-950 text-xs flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 size={14} className="text-amber-700 shrink-0" />
+                        <span>
+                          <strong>{activeDisplayName}</strong> sudah dinilai untuk{' '}
+                          <strong>{currentProductDef.nama}</strong> (Skor{' '}
+                          <strong className="font-mono tabular-nums">{existingSavedForActiveProduct.skor_akhir}</strong> ·{' '}
+                          {existingSavedForActiveProduct.status}). Menyimpan ulang akan memperbarui nilai tanpa duplikasi.
+                        </span>
+                      </div>
+                      {nextUnevaluatedProduct && (
+                        <button
+                          type="button"
+                          onClick={() => switchSessionProduct(nextUnevaluatedProduct.nama)}
+                          className="px-2.5 py-1 rounded-lg bg-amber-800 hover:bg-amber-900 text-white text-[11px] font-bold cursor-pointer shrink-0"
+                        >
+                          Pindah ke {nextUnevaluatedProduct.nama} →
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
                 {/* SECTION 1: CHECKLIST LANGKAH SOP (50%) */}
-                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-black/8 shadow-2xs space-y-4">
+                <div className="p-5 rounded-xl bg-white border border-black/8 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-black/6">
                     <div>
                       <h3 className="font-bold text-base text-[#1f1a17]">
@@ -3740,7 +3831,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     )}
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
                     {activeChecklist.map((step) => (
                       <button
                         key={step.nomor}
@@ -4196,29 +4287,29 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               return (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                   <div className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8">
-                    <span className="text-[10px] font-bold text-[#5c534c] uppercase block">Total Sesi Ujian</span>
-                    <span className="text-2xl font-black text-[#1f1a17] font-mono mt-0.5 block">{total}</span>
-                    <span className="text-[10px] text-[#5c534c]">Observasi Lapangan</span>
+                    <span className="text-[11px] font-semibold text-[#5c534c] block">Total Sesi Ujian</span>
+                    <span className="text-2xl font-bold text-[#1f1a17] font-mono tabular-nums mt-0.5 block">{total}</span>
+                    <span className="text-[11px] text-[#5c534c]">Observasi lapangan</span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
-                    <span className="text-[10px] font-bold text-amber-900 uppercase block">Rata-rata Komposit</span>
-                    <span className="text-2xl font-black text-[#7a2426] font-mono mt-0.5 block">{avgScore}</span>
-                    <span className="text-[10px] text-amber-800">Skor 50/30/20 (KKM 70)</span>
+                  <div className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                    <span className="text-[11px] font-semibold text-[#5c534c] block">Rata-rata Komposit</span>
+                    <span className="text-2xl font-bold text-[#7a2426] font-mono tabular-nums mt-0.5 block">{avgScore}</span>
+                    <span className="text-[11px] text-[#5c534c]">Bobot 50/30/20 · KKM 70</span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
-                    <span className="text-[10px] font-bold text-emerald-800 uppercase block">Kelulusan (≥70)</span>
-                    <span className="text-2xl font-black text-emerald-900 font-mono mt-0.5 block">
+                  <div className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                    <span className="text-[11px] font-semibold text-[#5c534c] block">Kelulusan (≥70)</span>
+                    <span className="text-2xl font-bold text-emerald-700 font-mono tabular-nums mt-0.5 block">
                       {passPct}%
                     </span>
-                    <span className="text-[10px] text-emerald-700">{passedCount} lulus ({gradeACount} Grade A)</span>
+                    <span className="text-[11px] text-[#5c534c]">{passedCount} lulus · {gradeACount} Grade A</span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200">
-                    <span className="text-[10px] font-bold text-rose-800 uppercase block">Remedial Kritis</span>
-                    <span className="text-2xl font-black text-rose-900 font-mono mt-0.5 block">{remedialCount}</span>
-                    <span className="text-[10px] text-rose-700">&lt; 70 atau titik kritis</span>
+                  <div className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                    <span className="text-[11px] font-semibold text-[#5c534c] block">Remedial Kritis</span>
+                    <span className={`text-2xl font-bold font-mono tabular-nums mt-0.5 block ${remedialCount > 0 ? 'text-[#a63232]' : 'text-[#1f1a17]'}`}>{remedialCount}</span>
+                    <span className="text-[11px] text-[#5c534c]">&lt; 70 atau titik kritis</span>
                   </div>
                 </div>
               );
@@ -4241,7 +4332,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       setHistoryBatchFilter('ALL');
                       setSelectedBatchId('ALL');
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#7a2426] border border-red-200 text-[11px] font-bold transition-colors cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-[#faeeee] hover:bg-[#f2dede] text-[#7a2426] border border-[#7a2426]/20 text-[11px] font-bold transition-colors cursor-pointer"
                   >
                     Tampilkan Semua Batch ({historyList.length})
                   </button>
@@ -4331,7 +4422,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                             {comp.skorAkhir}
                           </span>
                           <span
-                            className={`text-[10px] font-bold ${
+                            className={`text-[11px] font-bold ${
                               isGradeA ? 'text-emerald-700' : isPass ? 'text-sky-700' : 'text-rose-700'
                             }`}
                           >
@@ -4343,7 +4434,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       <div className="text-xs text-[#3d3d3d] font-semibold flex items-center flex-wrap gap-1.5">
                         <span>{item.produk_nama}</span>
                         {item.tipe_produk === 'gabungan' && (
-                          <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold">Gabungan</span>
+                          <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">Gabungan</span>
                         )}
                         <span className="font-normal text-[#5c534c] font-mono tabular-nums">
                           ({formatDecimalMinutes(item.waktu_detik)} / {formatDecimalMinutes(item.target_detik)})
@@ -4362,15 +4453,15 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
                       <div className="grid grid-cols-3 gap-2 text-center bg-[#faf6f1] p-2 rounded-lg border border-black/6 text-[11px] font-mono tabular-nums">
                         <div>
-                          <span className="text-[9.5px] text-[#5c534c] block font-sans">Prosedur 50%</span>
+                          <span className="text-[11px] text-[#5c534c] block font-sans">Prosedur 50%</span>
                           <strong className="text-[#1f1a17]">{comp.skorProsedur}</strong>
                         </div>
                         <div>
-                          <span className="text-[9.5px] text-[#5c534c] block font-sans">Waktu 30%</span>
+                          <span className="text-[11px] text-[#5c534c] block font-sans">Waktu 30%</span>
                           <strong className="text-[#1f1a17]">{comp.skorWaktu}</strong>
                         </div>
                         <div>
-                          <span className="text-[9.5px] text-[#5c534c] block font-sans">Know 20%</span>
+                          <span className="text-[11px] text-[#5c534c] block font-sans">Know 20%</span>
                           <strong className="text-[#1f1a17]">{comp.skorKnowledge}</strong>
                         </div>
                       </div>
@@ -4405,7 +4496,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             {/* Desktop Dense Data Table (>= md) */}
             <div className="hidden md:block overflow-x-auto border border-black/8 rounded-xl">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#faf6f1] font-bold text-[#5c534c] uppercase text-[10px] border-b border-black/8">
+                <thead className="bg-[#faf6f1] font-bold text-[#5c534c] uppercase text-[11px] border-b border-black/8">
                   <tr>
                     <th className="p-3">Tanggal &amp; Penilai</th>
                     <th className="p-3">Peserta Kru &amp; Batch</th>
@@ -4440,50 +4531,50 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         <tr key={item.id} className="hover:bg-[#faf6f1] transition-colors">
                           <td className="p-3">
                             <span className="font-bold text-[#1f1a17] font-mono tabular-nums block">{item.tanggal}</span>
-                            <span className="text-[10.5px] text-[#5c534c]">{item.penilai_nama}</span>
+                            <span className="text-[11px] text-[#5c534c]">{item.penilai_nama}</span>
                           </td>
                           <td className="p-3">
                             <span className="font-bold text-[#1f1a17] block">{item.nama_kru}</span>
-                            <span className="text-[10.5px] text-[#5c534c]">{item.nama_batch || 'Onboarding'}</span>
+                            <span className="text-[11px] text-[#5c534c]">{item.nama_batch || 'Onboarding'}</span>
                           </td>
                           <td className="p-3">
                             <span className="font-semibold text-[#1f1a17] block">{getFullOutletName(item.outlet_penempatan || item.nama_outlet || item.kode_outlet)}</span>
-                            <span className="text-[10.5px] text-[#5c534c]">{item.station_label || item.station}</span>
+                            <span className="text-[11px] text-[#5c534c]">{item.station_label || item.station}</span>
                           </td>
                           <td className="p-3">
                             <span className="font-semibold text-[#1f1a17] flex items-center gap-1.5 flex-wrap">
                               <span>{item.produk_nama}</span>
                               {item.tipe_produk === 'gabungan' && (
-                                <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold">Gabungan</span>
+                                <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">Gabungan</span>
                               )}
                             </span>
-                            <span className="text-[10.5px] font-mono tabular-nums text-[#5c534c] block">
+                            <span className="text-[11px] font-mono tabular-nums text-[#5c534c] block">
                               {formatDecimalMinutes(item.waktu_detik)} / {formatDecimalMinutes(item.target_detik)}
                             </span>
                             {(item.catatan_kebersihan || item.catatan_kerjasama) && (
-                              <span className="text-[10px] text-[#5c534c] block mt-0.5 truncate max-w-[240px]" title={[item.catatan_kebersihan && `Kebersihan: ${item.catatan_kebersihan}`, item.catatan_kerjasama && `Kerjasama: ${item.catatan_kerjasama}`].filter(Boolean).join(' | ')}>
+                              <span className="text-[11px] text-[#5c534c] block mt-0.5 truncate max-w-[240px]" title={[item.catatan_kebersihan && `Kebersihan: ${item.catatan_kebersihan}`, item.catatan_kerjasama && `Kerjasama: ${item.catatan_kerjasama}`].filter(Boolean).join(' | ')}>
                                 {[item.catatan_kebersihan && `Kebersihan: ${item.catatan_kebersihan}`, item.catatan_kerjasama && `Tim: ${item.catatan_kerjasama}`].filter(Boolean).join(' · ')}
                               </span>
                             )}
                           </td>
                           <td className="p-3 text-center font-mono tabular-nums">
                             <span className="font-bold text-[#1f1a17] block">{comp.skorProsedur}</span>
-                            <span className="text-[10px] text-[#5c534c]">×50%</span>
+                            <span className="text-[11px] text-[#5c534c]">×50%</span>
                           </td>
                           <td className="p-3 text-center font-mono tabular-nums">
                             <span className="font-bold text-[#1f1a17] block">
                               W {comp.skorWaktu} · K {comp.skorKnowledge}
                             </span>
-                            <span className="text-[10px] text-[#5c534c]">30% · 20%</span>
+                            <span className="text-[11px] text-[#5c534c]">30% · 20%</span>
                           </td>
                           <td className="p-3 text-center font-mono tabular-nums bg-red-50/30">
                             <span className="font-black text-sm text-[#7a2426] block">{comp.skorAkhir}</span>
                             {item.gagal_titik_kritis && (
-                              <span className="text-[9.5px] font-bold text-rose-700 block">Titik Kritis</span>
+                              <span className="text-[11px] font-bold text-rose-700 block">Titik Kritis</span>
                             )}
                           </td>
                           <td className="p-3 text-center">
-                            <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                            <span className={`inline-block px-2 py-0.5 rounded text-[11px] font-bold ${
                               isGradeA
                                 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                                 : isPass
@@ -4745,10 +4836,10 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-black/8 pb-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 text-[#7a2426] border border-rose-200">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-50 text-[#7a2426] border border-rose-200">
                       Training Center (TC): Kantor Lempongsari
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
                       Bobot 50/30/20 · KKM 70
                     </span>
                   </div>
@@ -4906,7 +4997,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                           <span className="px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wide bg-[#1f1a17] text-white">
                             {row.outlet}
                           </span>
-                          <span className="text-[10px] text-[#5c534c] font-mono">
+                          <span className="text-[11px] text-[#5c534c] font-mono">
                             {row.totalUji} menu dinilai
                           </span>
                         </div>
@@ -4941,7 +5032,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                             {row.totalUji === 0 ? 'BELUM DIUJI' : row.isOke ? 'OKE / SIAP' : 'KURANG / SUPERVISI'}
                           </span>
                         </span>
-                        <div className="text-[10px] text-[#5c534c] font-mono mt-1">
+                        <div className="text-[11px] text-[#5c534c] font-mono mt-1">
                           Skor: <strong className="text-[#1f1a17] text-xs font-black">{row.totalUji > 0 ? row.skorKomposit : '—'}</strong> / 100
                         </div>
                       </div>
@@ -4950,33 +5041,33 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     {/* Breakdown Score 50 / 30 / 20 */}
                     <div className="grid grid-cols-3 gap-2 pt-2 border-t border-black/8">
                       <div className="p-2.5 rounded-xl bg-[#faf6f1] border border-black/8">
-                        <span className="text-[10px] font-bold text-[#5c534c] uppercase block">Prosedur (50%)</span>
+                        <span className="text-[11px] font-bold text-[#5c534c] uppercase block">Prosedur (50%)</span>
                         <div className="flex items-baseline justify-between mt-1">
                           <span className="text-base font-black text-[#1f1a17] font-mono">{row.avgTeknis}</span>
-                          <span className="text-[10px] text-[#5c534c]">{row.totalUji} uji</span>
+                          <span className="text-[11px] text-[#5c534c]">{row.totalUji} uji</span>
                         </div>
                       </div>
 
                       <div className="p-2.5 rounded-xl bg-[#faf6f1] border border-black/8">
-                        <span className="text-[10px] font-bold text-[#5c534c] uppercase block">Waktu (30%)</span>
+                        <span className="text-[11px] font-bold text-[#5c534c] uppercase block">Waktu (30%)</span>
                         <div className="flex items-baseline justify-between mt-1">
                           <span className="text-base font-black text-[#1f1a17] font-mono">{row.avg5S}</span>
-                          <span className="text-[10px] text-emerald-700 font-semibold">{row.sosPct}% SOS</span>
+                          <span className="text-[11px] text-emerald-700 font-semibold">{row.sosPct}% SOS</span>
                         </div>
                       </div>
 
                       <div className="p-2.5 rounded-xl bg-[#faf6f1] border border-black/8">
-                        <span className="text-[10px] font-bold text-[#5c534c] uppercase block">Knowledge (20%)</span>
+                        <span className="text-[11px] font-bold text-[#5c534c] uppercase block">Knowledge (20%)</span>
                         <div className="flex items-baseline justify-between mt-1">
                           <span className="text-base font-black text-[#1f1a17] font-mono">{row.avgTim}</span>
-                          <span className="text-[10px] text-blue-700 font-semibold">SOP</span>
+                          <span className="text-[11px] text-blue-700 font-semibold">SOP</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Catatan Trainer (Kebersihan & Kerjasama) */}
                     <div className="p-3 rounded-xl bg-[#faf6f1] border border-black/8 text-xs">
-                      <span className="text-[10px] font-bold text-[#7a2426] uppercase tracking-wider block mb-0.5">
+                      <span className="text-[11px] font-bold text-[#7a2426] uppercase tracking-wider block mb-0.5">
                         Catatan Trainer (Kebersihan &amp; Kerjasama):
                       </span>
                       <p className="text-[#1f1a17] leading-relaxed text-[11px]">
@@ -4987,14 +5078,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
                   {/* Action Button: Jump to Practice Assessment */}
                   <div className="pt-2 border-t border-black/8 flex items-center justify-between">
-                    <span className="text-[10px] text-[#5c534c] font-mono">
+                    <span className="text-[11px] text-[#5c534c] font-mono">
                       SOS Compliance: <strong>{row.sosPct}%</strong>
                     </span>
 
                     <button
                       type="button"
                       onClick={() => handleStartAssessmentForCandidate(row)}
-                      className="px-3.5 py-2 rounded-xl bg-[#7a2426] hover:bg-[#7D1216] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer"
                     >
                       <UtensilsCrossed size={13} />
                       <span>Buka Form Penilaian Kru</span>
@@ -5085,7 +5176,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                           className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
                         >
                           <span
-                            className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 ${
+                            className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-mono font-bold shrink-0 ${
                               isCurrent
                                 ? 'bg-[#7a2426] text-white'
                                 : isDone
@@ -5097,7 +5188,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                           </span>
                           <span className="font-bold truncate">{item}</span>
                           {isCurrent && (
-                            <span className="text-[10px] text-[#b5aba2] font-normal shrink-0">· Aktif</span>
+                            <span className="text-[11px] text-[#b5aba2] font-normal shrink-0">· Aktif</span>
                           )}
                         </button>
 
@@ -5156,7 +5247,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
                 {/* 1-Tap Preset Packs (Station 1 & Station 2) */}
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
-                  <span className="text-[10.5px] font-bold text-[#5c534c] shrink-0">Paket Cepat:</span>
+                  <span className="text-[11px] font-bold text-[#5c534c] shrink-0">Paket Cepat:</span>
                   {[
                     { key: 'DAY1' as const, label: '+ Menu Day 1' },
                     { key: 'DAY2' as const, label: '+ Menu Day 2' },
@@ -5167,7 +5258,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       key={preset.key}
                       type="button"
                       onClick={() => handleApplyProductPreset(preset.key)}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white hover:bg-red-50 border border-black/8 hover:border-[#7a2426]/40 text-[11px] font-semibold text-[#3d3d3d] hover:text-[#7a2426] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white hover:bg-[#faeeee] border border-black/8 hover:border-[#7a2426]/40 text-[11px] font-semibold text-[#3d3d3d] hover:text-[#7a2426] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                     >
                       {preset.label}
                     </button>
@@ -5301,7 +5392,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                             className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                               isSelected
                                 ? 'bg-emerald-600 text-white'
-                                : 'bg-[#7a2426] hover:bg-[#7D1216] text-white'
+                                : 'bg-[#7a2426] hover:bg-[#631c1e] text-white'
                             }`}
                           >
                             {isSelected ? 'Sedang Aktif' : 'Pilih & Uji'}
@@ -5484,7 +5575,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                           <button
                             type="button"
                             onClick={() => handleSelectCrewFromPicker(k, crewPickerMode)}
-                            className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#7a2426] hover:bg-[#7D1216] text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+                            className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-bold cursor-pointer whitespace-nowrap"
                           >
                             {crewPickerMode === 'new_tab'
                               ? isOpen ? 'Buka Tabnya' : 'Buka Tab'
@@ -5703,7 +5794,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   disabled={selectedBatchCrewIds.length === 0}
                   className={`min-h-[42px] px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
                     selectedBatchCrewIds.length > 0
-                      ? 'bg-[#7a2426] hover:bg-[#7D1216] text-white cursor-pointer'
+                      ? 'bg-[#7a2426] hover:bg-[#631c1e] text-white cursor-pointer'
                       : 'bg-[#d9cfc4] text-[#5c534c] cursor-not-allowed'
                   }`}
                 >
@@ -5766,7 +5857,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             <div className="p-5 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-[#5c534c] uppercase text-[11px] mb-1">
                     Nomor Batch:
                   </label>
                   <input
@@ -5779,7 +5870,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-[#5c534c] uppercase text-[11px] mb-1">
                     Status Kelas:
                   </label>
                   <HaraSelect
@@ -5795,7 +5886,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
 
               <div>
-                <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
+                <label className="block font-bold text-[#5c534c] uppercase text-[11px] mb-1">
                   Nama Batch Onboarding:
                 </label>
                 <input
@@ -5810,7 +5901,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-[#5c534c] uppercase text-[11px] mb-1">
                     Tanggal Mulai:
                   </label>
                   <input
@@ -5822,7 +5913,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-[#5c534c] uppercase text-[11px] mb-1">
                     Tanggal Selesai:
                   </label>
                   <input
@@ -5836,7 +5927,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-[#5c534c] uppercase text-[11px] mb-1">
                     Lokasi Pelaksanaan TC:
                   </label>
                   <input
@@ -5849,7 +5940,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-[#5c534c] uppercase text-[11px] mb-1">
                     Lead Trainer:
                   </label>
                   <input
@@ -5865,13 +5956,13 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               {/* DAFTAR PESERTA BATCH MANAGEMENT */}
               <div className="pt-2 border-t border-black/8 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#1f1a17] uppercase text-[10.5px]">
+                  <span className="font-bold text-[#1f1a17] uppercase text-[11px]">
                     Peserta Kelas Batch ({editingBatch.peserta?.length || 0} Peserta)
                   </span>
                   <button
                     type="button"
                     onClick={() => setIsAddingManualParticipant(!isAddingManualParticipant)}
-                    className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#7a2426] border border-red-200 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                    className="px-2.5 py-1 rounded-lg bg-[#faeeee] hover:bg-[#f2dede] text-[#7a2426] border border-[#7a2426]/20 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <Plus size={12} />
                     <span>{isAddingManualParticipant ? 'Batal Tambah' : 'Tambah Peserta Manual'}</span>
@@ -5884,7 +5975,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     <span className="font-bold text-xs text-[#7a2426] block">Form Tambah Peserta Manual (Pengganti)</span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block text-[10px] font-bold text-[#5c534c] mb-1">Nama Lengkap Kru:</label>
+                        <label className="block text-[11px] font-bold text-[#5c534c] mb-1">Nama Lengkap Kru:</label>
                         <input
                           type="text"
                           value={manualNamaInput}
@@ -5894,7 +5985,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold text-[#5c534c] mb-1">Nama Outlet Tujuan (Kode Otomatis):</label>
+                        <label className="block text-[11px] font-bold text-[#5c534c] mb-1">Nama Outlet Tujuan (Kode Otomatis):</label>
                         <OutletNameCombobox
                           value={manualOutletInput}
                           valueMode="name"
@@ -5914,7 +6005,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[10px] font-bold text-[#5c534c] mb-0.5">Divisi / Posisi:</label>
+                        <label className="block text-[11px] font-bold text-[#5c534c] mb-0.5">Divisi / Posisi:</label>
                         <HaraSelect
                           value={manualDivisiInput}
                           onChange={(val) => setManualDivisiInput(val as Division)}
@@ -5928,7 +6019,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold text-[#5c534c] mb-0.5">Tipe Status:</label>
+                        <label className="block text-[11px] font-bold text-[#5c534c] mb-0.5">Tipe Status:</label>
                         <HaraSelect
                           value={manualTipeInput}
                           onChange={(val) => setManualTipeInput(val as any)}
@@ -5944,7 +6035,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     <button
                       type="button"
                       onClick={handleAddManualParticipantToBatch}
-                      className="w-full py-2 rounded-lg bg-[#7a2426] hover:bg-[#7D1216] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
+                      className="w-full py-2 rounded-lg bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
                     >
                       + Masukkan Peserta ke Batch (Otomatis Simpan ke Master Kru)
                     </button>
@@ -5962,7 +6053,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-white border border-black/8 text-xs">
                         <div>
                           <span className="font-bold text-[#1f1a17] block">{idx + 1}. {p.nama_kru}</span>
-                          <span className="text-[10px] text-[#5c534c]">
+                          <span className="text-[11px] text-[#5c534c]">
                             {getFullOutletName(p.kode_outlet)} • {p.divisi} • {p.tipe}
                           </span>
                         </div>
@@ -5992,7 +6083,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               <button
                 type="button"
                 onClick={handleSaveBatchForm}
-                className="px-5 py-2.5 rounded-xl bg-[#7a2426] hover:bg-[#7D1216] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
               >
                 <Save size={14} />
                 <span>Simpan Batch</span>
@@ -6039,7 +6130,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               <div className="space-y-3">
                 <div className="grid grid-cols-3 gap-3">
                   <div>
-                    <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
+                    <label className="block font-bold text-[#5c534c] uppercase text-[11px] mb-1">
                       1. Dusting / Siap (detik):
                     </label>
                     <input
@@ -6050,13 +6141,13 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       min="0"
                       step="15"
                     />
-                    <span className="text-[10px] text-[#5c534c] block mt-0.5">
+                    <span className="text-[11px] text-[#5c534c] block mt-0.5">
                       = {Math.round(sopEditPersiapanDetik / 60 * 10) / 10} menit
                     </span>
                   </div>
 
                   <div>
-                    <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
+                    <label className="block font-bold text-[#5c534c] uppercase text-[11px] mb-1">
                       2. Goreng / Masak (detik):
                     </label>
                     <input
@@ -6067,13 +6158,13 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       min="0"
                       step="15"
                     />
-                    <span className="text-[10px] text-[#5c534c] block mt-0.5">
+                    <span className="text-[11px] text-[#5c534c] block mt-0.5">
                       = {Math.round(sopEditMasakDetik / 60 * 10) / 10} menit
                     </span>
                   </div>
 
                   <div>
-                    <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
+                    <label className="block font-bold text-[#5c534c] uppercase text-[11px] mb-1">
                       3. Tiris / Plating (detik):
                     </label>
                     <input
@@ -6084,7 +6175,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       min="0"
                       step="15"
                     />
-                    <span className="text-[10px] text-[#5c534c] block mt-0.5">
+                    <span className="text-[11px] text-[#5c534c] block mt-0.5">
                       = {Math.round(sopEditFinishingDetik / 60 * 10) / 10} menit
                     </span>
                   </div>
@@ -6092,7 +6183,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
                 <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-bold text-amber-900 uppercase tracking-wider block">
+                    <span className="text-[11px] font-bold text-amber-900 uppercase tracking-wider block">
                       Total Akumulasi Waktu Standar:
                     </span>
                     <span className="text-xl font-black font-mono text-[#7a2426]">
@@ -6117,7 +6208,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               <button
                 type="button"
                 onClick={handleSaveSOPTarget}
-                className="px-5 py-2.5 rounded-xl bg-[#7a2426] hover:bg-[#7D1216] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
               >
                 <Save size={14} />
                 <span>Simpan Target SOP</span>
@@ -6159,7 +6250,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             <div className="p-5 space-y-4 overflow-y-auto flex-1 text-xs">
               {/* CURRENT QUEUE */}
               <div>
-                <label className="block font-bold text-[#5c534c] uppercase text-[10.5px] mb-1.5">
+                <label className="block font-bold text-[#5c534c] uppercase text-[11px] mb-1.5">
                   1. Daftar Menu yang Sedang Ditugaskan (Urutan Pengerjaan):
                 </label>
                 {(() => {
@@ -6179,19 +6270,19 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                             className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-black/8"
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 ${
+                              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-mono font-bold shrink-0 ${
                                 isCurrent ? 'bg-[#7a2426] text-white' : isDone ? 'bg-emerald-600 text-white' : 'bg-[#eae2d6] text-[#3d3d3d]'
                               }`}>
                                 {isDone ? '✓' : idx + 1}
                               </span>
                               <span className="font-bold text-[#1f1a17] truncate">{item}</span>
                               {isCurrent && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-[#7a2426] font-bold shrink-0">
+                                <span className="text-[11px] px-1.5 py-0.5 rounded bg-red-100 text-[#7a2426] font-bold shrink-0">
                                   Sedang Diuji
                                 </span>
                               )}
                               {isDone && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold shrink-0">
+                                <span className="text-[11px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold shrink-0">
                                   Sudah Dinilai
                                 </span>
                               )}
@@ -6217,7 +6308,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
               {/* ADD MORE PRODUCTS FROM MASTER LIST */}
               <div>
-                <label className="block font-bold text-[#5c534c] uppercase text-[10.5px] mb-1.5">
+                <label className="block font-bold text-[#5c534c] uppercase text-[11px] mb-1.5">
                   2. Tambah Menu Lain ke Antrean Praktik:
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto p-1">
@@ -6234,7 +6325,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       >
                         <div className="min-w-0 pr-2">
                           <span className="font-bold text-[#1f1a17] block truncate">{p.nama}</span>
-                          <span className="text-[10.5px] text-[#5c534c] block truncate">
+                          <span className="text-[11px] text-[#5c534c] block truncate">
                             {p.day} • {p.stationLabel} • {Math.round(p.stdDetik / 60)} mnt
                           </span>
                         </div>
@@ -6250,7 +6341,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                           className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all shrink-0 cursor-pointer ${
                             isInQueue
                               ? 'bg-[#f4eee6] text-[#837971] cursor-not-allowed border border-black/8'
-                              : 'bg-red-50 hover:bg-red-100 text-[#7a2426] border border-red-200'
+                              : 'bg-[#faeeee] hover:bg-[#f2dede] text-[#7a2426] border border-[#7a2426]/20'
                           }`}
                         >
                           {isInQueue ? 'Sudah Ada' : '+ Tambah'}
@@ -6269,7 +6360,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               <button
                 type="button"
                 onClick={() => setIsManageQueueOpen(false)}
-                className="px-5 py-2 rounded-xl bg-[#7a2426] hover:bg-[#7D1216] text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
               >
                 Selesai Mengatur
               </button>
@@ -6321,7 +6412,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     href="https://sheets.new"
                     target="_blank"
                     rel="noreferrer"
-                    className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[10.5px] flex items-center gap-1 transition-colors shrink-0 w-fit"
+                    className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px] flex items-center gap-1 transition-colors shrink-0 w-fit"
                   >
                     <ExternalLink size={11} />
                     <span>Buat Sheet Baru di Drive (sheets.new)</span>
@@ -6342,7 +6433,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       saveGoogleSheetDocUrl(sheetDocUrlInput.trim());
                       showToast('Tautan Google Spreadsheet berhasil disimpan!');
                     }}
-                    className="px-4 py-2 bg-[#7a2426] hover:bg-[#7D1216] text-white font-bold rounded-lg cursor-pointer"
+                    className="px-4 py-2 bg-[#7a2426] hover:bg-[#631c1e] text-white font-bold rounded-lg cursor-pointer"
                   >
                     Simpan
                   </button>
@@ -6411,7 +6502,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       saveGoogleSheetWebhookUrl(sheetWebhookUrlInput.trim());
                       showToast('URL Webhook berhasil disimpan!');
                     }}
-                    className="px-4 py-2 bg-[#7a2426] hover:bg-[#7D1216] text-white font-bold rounded-lg cursor-pointer"
+                    className="px-4 py-2 bg-[#7a2426] hover:bg-[#631c1e] text-white font-bold rounded-lg cursor-pointer"
                   >
                     Simpan
                   </button>

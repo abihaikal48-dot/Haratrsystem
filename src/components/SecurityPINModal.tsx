@@ -165,7 +165,7 @@ export const SecurityPINModal: React.FC<SecurityPINModalProps> = ({
             <button
               type="button"
               onClick={() => handleVerify()}
-              className="h-11 rounded-xl bg-[#7a2426] hover:bg-[#d11b20] text-white text-xs font-semibold active:scale-95 transition-all flex items-center justify-center cursor-pointer"
+              className="h-11 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-semibold active:scale-95 transition-all flex items-center justify-center cursor-pointer"
             >
               OK
             </button>

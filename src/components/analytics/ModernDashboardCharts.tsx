@@ -450,7 +450,7 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
                         return (
                           <div className="bg-white border border-black/8 rounded-xl shadow-lg p-3 text-xs space-y-1.5 min-w-[210px]">
                             <div className="font-bold text-[#1f1a17]">{row.nama}</div>
-                            <div className="text-[10px] font-mono text-[#837971]">{row.kode}</div>
+                            <div className="text-[11px] font-mono text-[#837971]">{row.kode}</div>
                             <div className="pt-1 border-t border-black/6 space-y-1">
                               <div className="flex justify-between">
                                 <span className="text-[#5c534c]">Onboarding (SOP):</span>

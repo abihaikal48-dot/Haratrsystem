@@ -194,7 +194,7 @@ export const CrewRadarChart: React.FC<CrewRadarChartProps> = ({
           {data.skor_komposit} / 100
         </span>
         <span
-          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+          className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
             data.status_kelulusan === 'Kompeten Mandiri'
               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
               : data.status_kelulusan === 'Butuh Pendampingan'

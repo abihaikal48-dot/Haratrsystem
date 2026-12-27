@@ -81,7 +81,7 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
             </div>
 
             <div className="pt-2">
-              <span className="text-[10px] tracking-[0.3em] uppercase font-black text-amber-700 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+              <span className="text-[11px] tracking-[0.3em] uppercase font-black text-amber-700 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
                 HARA CHICKEN &bull; RnD Penilai (Tim Penilai)
               </span>
             </div>
@@ -124,7 +124,7 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
             {/* Score & Badge Highlight */}
             <div className="inline-flex items-center gap-4 bg-amber-50 border border-amber-200/80 px-6 py-2.5 rounded-2xl shadow-xs">
               <div className="text-left">
-                <div className="text-[10px] uppercase tracking-wider font-extrabold text-amber-800">
+                <div className="text-[11px] uppercase tracking-wider font-extrabold text-amber-800">
                   Predikat Kompetensi
                 </div>
                 <div className="text-base font-black text-slate-900 flex items-center gap-1.5">
@@ -134,7 +134,7 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
               </div>
               <div className="h-8 w-px bg-amber-200" />
               <div className="text-left">
-                <div className="text-[10px] uppercase tracking-wider font-extrabold text-amber-800">
+                <div className="text-[11px] uppercase tracking-wider font-extrabold text-amber-800">
                   Indeks Skor Akhir
                 </div>
                 <div className="text-xl font-black text-[#7a2426]">
@@ -153,7 +153,7 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
               </div>
               <div className="border-t border-slate-400 w-32 mx-auto pt-1">
                 <b className="block text-slate-900 font-bold">Haikal Abi</b>
-                <span className="text-[10px] text-slate-500 font-semibold">RnD Penilai (Tim Penilai)</span>
+                <span className="text-[11px] text-slate-500 font-semibold">RnD Penilai (Tim Penilai)</span>
               </div>
             </div>
 
@@ -163,7 +163,7 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
                 <ShieldCheck size={22} className="text-amber-700" />
                 <span className="text-[7.5px] font-black uppercase tracking-tighter">HARA TERVERIFIKASI</span>
               </div>
-              <span className="text-[9.5px] text-slate-400 font-mono">
+              <span className="text-[11px] text-slate-400 font-mono">
                 {todayFormatted}
               </span>
             </div>
@@ -175,7 +175,7 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
               </div>
               <div className="border-t border-slate-400 w-32 mx-auto pt-1">
                 <b className="block text-slate-900 font-bold">Administrator HQ</b>
-                <span className="text-[10px] text-slate-500">Head of Operations</span>
+                <span className="text-[11px] text-slate-500">Head of Operations</span>
               </div>
             </div>
           </div>

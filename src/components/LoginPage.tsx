@@ -187,7 +187,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       </header>
 
       {/* Main Stage: Centered Login Card with Solo Boy (Left) & Solo Girl (Right) Leaning Flush Against Its Sides */}
-      <main className="relative z-20 flex-1 w-full max-w-6xl mx-auto flex flex-col items-center justify-center px-4 sm:px-6 pt-16 sm:pt-20 md:pt-14 pb-10">
+      <main className="relative z-20 flex-1 w-full max-w-6xl mx-auto flex flex-col items-center justify-center px-4 sm:px-6 pt-8 sm:pt-12 md:pt-10 pb-8">
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -251,7 +251,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             >
               {/* Heading */}
               <div className="text-center space-y-1">
-                <h1 className="font-bold text-xl sm:text-2xl text-[#1f1a17] tracking-tight">
+                <h1 className="font-bold text-xl sm:text-2xl text-[#1f1a17] tracking-tight text-balance">
                   Masuk ke Hara TROS
                 </h1>
                 <p className="text-xs text-[#5c534c]">
@@ -277,7 +277,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     onKeyDown={handleKeyDown}
                     placeholder="Email / username (mis. haikal / onboard)"
                     disabled={isSubmitting}
-                    className="w-full bg-[#faf6f1] border border-black/10 rounded-xl px-3.5 py-2.5 text-sm text-[#1f1a17] placeholder-[#837971] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/12 focus:bg-white transition-all font-medium disabled:opacity-50"
+                    className="w-full min-h-[46px] bg-[#faf6f1] border border-black/10 rounded-xl px-3.5 py-2.5 text-sm text-[#1f1a17] placeholder-[#837971] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/12 focus:bg-white transition-all font-medium disabled:opacity-50"
                     autoComplete="username"
                     autoCapitalize="none"
                     autoCorrect="off"
@@ -312,7 +312,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onKeyDown={handleKeyDown}
                       placeholder="Masukkan kata sandi"
                       disabled={isSubmitting}
-                      className="w-full bg-[#faf6f1] border border-black/10 rounded-xl px-3.5 py-2.5 pr-11 text-sm text-[#1f1a17] placeholder-[#837971] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/12 focus:bg-white transition-all font-medium disabled:opacity-50"
+                      className="w-full min-h-[46px] bg-[#faf6f1] border border-black/10 rounded-xl px-3.5 py-2.5 pr-11 text-sm text-[#1f1a17] placeholder-[#837971] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/12 focus:bg-white transition-all font-medium disabled:opacity-50"
                       autoComplete="current-password"
                       autoCapitalize="none"
                       autoCorrect="off"

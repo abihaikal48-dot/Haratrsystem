@@ -850,7 +850,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                             }`}
                           >
                             <span className="text-xs font-semibold leading-tight truncate">{cand.nama_kru}</span>
-                            <span className="text-[10.5px] text-[#837971] truncate">
+                            <span className="text-[11px] text-[#837971] truncate">
                               {cand.jabatan && cand.jabatan.toLowerCase().includes('kepala outlet')
                                 ? cand.jabatan
                                 : `Outlet ${cand.placement}`}
@@ -891,7 +891,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                     autoComplete="off"
                     className="w-full px-4 py-3 rounded-xl border border-black/8 text-sm font-mono uppercase tracking-widest text-[#1f1a17] placeholder-[#837971] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/15 bg-[#faf6f1] hover:bg-white focus:bg-white transition-all shadow-2xs"
                   />
-                  <p className="text-[10.5px] text-[#5c534c] mt-1">
+                  <p className="text-[11px] text-[#5c534c] mt-1">
                     Ujian wajib menggunakan PIN Sesi unik yang aktif. Mode latihan Flashcard tetap terbuka tanpa PIN.
                   </p>
                 </div>
@@ -1020,7 +1020,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                   <h3 className="text-xs font-bold uppercase text-[#1f1a17]">
                     Flashcard SOP {flashcardIndex + 1} dari {SOP_FLASHCARD_DRILLS.length}
                   </h3>
-                  <span className="text-[10px] text-[#5c534c] font-medium">
+                  <span className="text-[11px] text-[#5c534c] font-medium">
                     {SOP_FLASHCARD_DRILLS[flashcardIndex].station}
                   </span>
                 </div>
@@ -1042,10 +1042,10 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#faf6f1] border border-black/8 text-[#3d3d3d]">
+                  <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#faf6f1] border border-black/8 text-[#3d3d3d]">
                     {SOP_FLASHCARD_DRILLS[flashcardIndex].category}
                   </span>
-                  <span className="text-[10px] font-bold text-[#7a2426] flex items-center gap-1">
+                  <span className="text-[11px] font-bold text-[#7a2426] flex items-center gap-1">
                     <RotateCcw size={12} />
                     {isCardFlipped ? 'Klik untuk Lihat Pertanyaan' : 'Klik untuk Lihat Jawaban Baku'}
                   </span>
@@ -1112,7 +1112,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                   }
                 }}
                 disabled={flashcardIndex === 0}
-                className="flex-1 py-2.5 rounded-xl border border-black/8 bg-white font-bold text-xs text-[#3d3d3d] hover:bg-[#faf6f1] disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl border border-black/10 bg-white font-semibold text-xs text-[#3d3d3d] hover:bg-[#faf6f1] disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <ChevronLeft size={16} />
                 <span>Kartu Sebelumnya</span>
@@ -1128,7 +1128,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                     setStage('setup');
                   }
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <span>{flashcardIndex === SOP_FLASHCARD_DRILLS.length - 1 ? 'Selesai Latihan' : 'Kartu Selanjutnya'}</span>
                 <ChevronRight size={16} />
@@ -1163,7 +1163,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                     : 'text-[#5c534c] font-medium hover:bg-[#faf6f1]'
                 }`}
               >
-                <div className="text-[10px] font-medium text-[#837971]">Bagian 1</div>
+                <div className="text-[11px] font-medium text-[#837971]">Bagian 1</div>
                 <div className="tabular-nums text-[11px] sm:text-xs">PG SOP ({sections.pgAnswered}/{sections.pg.length})</div>
               </button>
 
@@ -1180,7 +1180,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                     : 'text-[#5c534c] font-medium hover:bg-[#faf6f1]'
                 }`}
               >
-                <div className="text-[10px] font-medium text-[#837971]">Bagian 2</div>
+                <div className="text-[11px] font-medium text-[#837971]">Bagian 2</div>
                 <div className="tabular-nums text-[11px] sm:text-xs">Essay ({sections.essayAnswered}/{sections.essay.length})</div>
               </button>
 
@@ -1197,7 +1197,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                     : 'text-[#5c534c] font-medium hover:bg-[#faf6f1]'
                 }`}
               >
-                <div className="text-[10px] font-medium text-[#837971]">Bagian 3</div>
+                <div className="text-[11px] font-medium text-[#837971]">Bagian 3</div>
                 <div className="tabular-nums text-[11px] sm:text-xs">SJT ({sections.sjtAnswered}/{sections.sjt.length})</div>
               </button>
             </div>
@@ -1542,7 +1542,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                       setIsCardFlipped(false);
                       setStage('flashcard');
                     }}
-                    className="w-full py-3 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-md shadow-red-950/15 cursor-pointer"
+                    className="w-full min-h-[44px] py-3 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Sparkles size={14} className="text-amber-400" />
                     Buka Smart SOP Flashcard Drill (Latihan Remedial)

@@ -909,7 +909,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                     {(activeUser?.nama || 'U').charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0">
-                    <span className={`inline-block text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-md border ${rolePerm.badgeColor}`}>
+                    <span className={`inline-block text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-md border ${rolePerm.badgeColor}`}>
                       {activeUser?.role || 'Trainer'}
                     </span>
                     <h3 className="text-base font-bold text-[#1f1a17] truncate mt-1">
@@ -1020,7 +1020,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                         <div className="text-xs font-bold text-[#1f1a17]">{item.label}</div>
                         <div className="text-[11px] text-[#5c534c] mt-0.5 leading-snug">{item.note}</div>
                         <div
-                          className={`text-[10px] font-bold uppercase mt-1.5 ${
+                          className={`text-[11px] font-bold uppercase mt-1.5 ${
                             item.allowed ? 'text-emerald-700' : 'text-[#837971]'
                           }`}
                         >
@@ -1096,15 +1096,15 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#f4eee6] text-[#5c534c]">
+                            <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-[#f4eee6] text-[#5c534c]">
                               {prod.kode}
                             </span>
                             <span className="text-xs font-bold text-[#1f1a17]">{prod.nama}</span>
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#faf6f1] border border-black/8 text-[#5c534c]">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#faf6f1] border border-black/8 text-[#5c534c]">
                               {prod.day} • {prod.station}
                             </span>
                             {(prod as any).isCustomized && (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800">
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800">
                                 Disesuaikan
                               </span>
                             )}
@@ -2165,7 +2165,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                         <div className="space-y-0.5 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span
-                              className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                              className={`text-[11px] font-bold px-2 py-0.5 rounded ${
                                 log.aksi === 'HAPUS'
                                   ? 'bg-rose-50 text-rose-700'
                                   : log.aksi === 'UBAH'
@@ -2180,7 +2180,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                           </div>
                           <p className="text-[#5c534c]">{log.deskripsi}</p>
                         </div>
-                        <span className="text-[10.5px] text-[#837971] font-mono shrink-0">
+                        <span className="text-[11px] text-[#837971] font-mono shrink-0">
                           {log.waktu ? new Date(log.waktu).toLocaleString('id-ID') : ''}
                         </span>
                       </div>

@@ -47,6 +47,8 @@
     background-color: var(--hara-cream);
     color: var(--hara-ink);
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -359,6 +361,47 @@
   font-size: 0.75rem;
   font-weight: 500;
   color: rgba(31, 26, 23, 0.62);
+}
+
+/* Reusable Calm Data Table & Empty State Helpers */
+.hara-table-head {
+  background-color: #faf6f1;
+  border-bottom: 1px solid rgba(31, 26, 23, 0.08);
+  color: #5c534c;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.hara-table-row {
+  border-bottom: 1px solid rgba(31, 26, 23, 0.06);
+  transition: background-color 0.14s ease-out;
+}
+.hara-table-row:hover {
+  background-color: #faf6f1;
+}
+
+.hara-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  background-color: #faf6f1;
+  border: 1px dashed rgba(31, 26, 23, 0.14);
+  border-radius: 1rem;
+  color: #5c534c;
+}
+
+@media (max-width: 639px) {
+  .btn-enterprise-primary,
+  .btn-primary-enterprise,
+  .btn-enterprise-secondary,
+  .btn-secondary-enterprise,
+  .input-enterprise,
+  .input-pill {
+    min-height: 44px;
+  }
 }
 
 /* Single-Screen Workspace Layout */

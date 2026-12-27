@@ -99,7 +99,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                 <h3 className="text-sm sm:text-base font-black">
                   Analisis Akar Masalah (RCA) - Diagram Ishikawa 5M
                 </h3>
-                <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">
+                <span className="text-[11px] bg-white/20 px-2 py-0.5 rounded-full font-bold">
                   {complaint.kode_outlet}
                 </span>
               </div>
@@ -122,7 +122,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
           {/* Target Problem Statement Card (The Fish Head) */}
           <div className="p-4 bg-amber-50 rounded-2xl border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
-              <span className="text-[10.5px] font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1.5">
                 <span className="inline-block w-2 h-2 rounded-full bg-amber-600" />
                 Problem Statement (Kepala Ikan):
               </span>
@@ -158,7 +158,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                 <Layers size={14} className="text-[#7a2426]" />
                 <span>5 Cabang Penyebab (5M Framework)</span>
               </h4>
-              <span className="text-[10.5px] text-[#837971]">Identifikasi faktor manusia, metode, alat, bahan, dan takaran</span>
+              <span className="text-[11px] text-[#837971]">Identifikasi faktor manusia, metode, alat, bahan, dan takaran</span>
             </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -169,7 +169,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                   <span className="font-black text-[#1f1a17] flex items-center gap-1.5 text-[11px]">
                     <Users size={14} className="text-blue-600" /> 1. Man (SDM / Kru)
                   </span>
-                  <span className="text-[10px] font-bold text-[#837971]">{manCauses.length} Poin</span>
+                  <span className="text-[11px] font-bold text-[#837971]">{manCauses.length} Poin</span>
                 </div>
                 <div className="space-y-1.5 min-h-[60px]">
                   {manCauses.map((c, i) => (
@@ -187,7 +187,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                     value={newMan}
                     onChange={(e) => setNewMan(e.target.value)}
                     placeholder="Tambah faktor SDM..."
-                    className="w-full px-2 py-1 bg-white border border-black/8 rounded-lg text-[10.5px]"
+                    className="w-full px-2 py-1 bg-white border border-black/8 rounded-lg text-[11px]"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && newMan.trim()) {
                         setManCauses([...manCauses, newMan.trim()]);
@@ -215,7 +215,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                   <span className="font-black text-[#1f1a17] flex items-center gap-1.5 text-[11px]">
                     <BookOpen size={14} className="text-emerald-600" /> 2. Method (SOP & Alur)
                   </span>
-                  <span className="text-[10px] font-bold text-[#837971]">{methodCauses.length} Poin</span>
+                  <span className="text-[11px] font-bold text-[#837971]">{methodCauses.length} Poin</span>
                 </div>
                 <div className="space-y-1.5 min-h-[60px]">
                   {methodCauses.map((c, i) => (
@@ -233,7 +233,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                     value={newMethod}
                     onChange={(e) => setNewMethod(e.target.value)}
                     placeholder="Tambah faktor SOP..."
-                    className="w-full px-2 py-1 bg-white border border-black/8 rounded-lg text-[10.5px]"
+                    className="w-full px-2 py-1 bg-white border border-black/8 rounded-lg text-[11px]"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && newMethod.trim()) {
                         setMethodCauses([...methodCauses, newMethod.trim()]);
@@ -261,7 +261,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                   <span className="font-black text-[#1f1a17] flex items-center gap-1.5 text-[11px]">
                     <Wrench size={14} className="text-amber-600" /> 3. Machine (Peralatan)
                   </span>
-                  <span className="text-[10px] font-bold text-[#837971]">{machineCauses.length} Poin</span>
+                  <span className="text-[11px] font-bold text-[#837971]">{machineCauses.length} Poin</span>
                 </div>
                 <div className="space-y-1.5 min-h-[60px]">
                   {machineCauses.map((c, i) => (
@@ -279,7 +279,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                     value={newMachine}
                     onChange={(e) => setNewMachine(e.target.value)}
                     placeholder="Tambah faktor mesin..."
-                    className="w-full px-2 py-1 bg-white border border-black/8 rounded-lg text-[10.5px]"
+                    className="w-full px-2 py-1 bg-white border border-black/8 rounded-lg text-[11px]"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && newMachine.trim()) {
                         setMachineCauses([...machineCauses, newMachine.trim()]);
@@ -307,7 +307,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                   <span className="font-black text-[#1f1a17] flex items-center gap-1.5 text-[11px]">
                     <AlertTriangle size={14} className="text-purple-600" /> 4. Material (Bahan Baku)
                   </span>
-                  <span className="text-[10px] font-bold text-[#837971]">{materialCauses.length} Poin</span>
+                  <span className="text-[11px] font-bold text-[#837971]">{materialCauses.length} Poin</span>
                 </div>
                 <div className="space-y-1.5 min-h-[60px]">
                   {materialCauses.map((c, i) => (
@@ -325,7 +325,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                     value={newMaterial}
                     onChange={(e) => setNewMaterial(e.target.value)}
                     placeholder="Tambah faktor bahan..."
-                    className="w-full px-2 py-1 bg-white border border-black/8 rounded-lg text-[10.5px]"
+                    className="w-full px-2 py-1 bg-white border border-black/8 rounded-lg text-[11px]"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && newMaterial.trim()) {
                         setMaterialCauses([...materialCauses, newMaterial.trim()]);
@@ -353,7 +353,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                   <span className="font-black text-[#1f1a17] flex items-center gap-1.5 text-[11px]">
                     <Scale size={14} className="text-[#a63232]" /> 5. Measurement (Takaran)
                   </span>
-                  <span className="text-[10px] font-bold text-[#837971]">{measurementCauses.length} Poin</span>
+                  <span className="text-[11px] font-bold text-[#837971]">{measurementCauses.length} Poin</span>
                 </div>
                 <div className="space-y-1.5 min-h-[60px]">
                   {measurementCauses.map((c, i) => (
@@ -371,7 +371,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                     value={newMeasurement}
                     onChange={(e) => setNewMeasurement(e.target.value)}
                     placeholder="Tambah faktor takaran..."
-                    className="w-full px-2 py-1 bg-white border border-black/8 rounded-lg text-[10.5px]"
+                    className="w-full px-2 py-1 bg-white border border-black/8 rounded-lg text-[11px]"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && newMeasurement.trim()) {
                         setMeasurementCauses([...measurementCauses, newMeasurement.trim()]);
@@ -403,7 +403,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                     Total teridentifikasi <b>{manCauses.length + methodCauses.length + machineCauses.length + materialCauses.length + measurementCauses.length}</b> variabel penyebab pada 5 domain operasional.
                   </p>
                 </div>
-                <div className="pt-2 border-t border-red-200 text-[10.5px] font-bold text-[#7a2426]">
+                <div className="pt-2 border-t border-red-200 text-[11px] font-bold text-[#7a2426]">
                   Lanjutkan dengan 5-Why Analysis di bawah untuk menemukan akar paling mendasar.
                 </div>
               </div>
@@ -418,13 +418,13 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                 <CornerDownRight size={14} className="text-[#7a2426]" />
                 <span>Teknik 5-Why (Mengapa Terjadi) Menuju Root Cause</span>
               </span>
-              <span className="text-[10px] font-bold text-[#837971]">Edit tiap tahapan deduksi</span>
+              <span className="text-[11px] font-bold text-[#837971]">Edit tiap tahapan deduksi</span>
             </div>
 
             <div className="space-y-2">
               {whys.map((why, idx) => (
                 <div key={idx} className="flex items-center gap-2">
-                  <span className={`w-16 shrink-0 text-[10px] font-bold px-2 py-1 rounded-md text-center ${
+                  <span className={`w-16 shrink-0 text-[11px] font-bold px-2 py-1 rounded-md text-center ${
                     idx === whys.length - 1
                       ? 'bg-[#7a2426] text-white'
                       : 'bg-white text-[#3d3d3d] border border-black/8'

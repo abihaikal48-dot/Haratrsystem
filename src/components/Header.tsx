@@ -228,15 +228,15 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Right: Global Outlet Picker, Quick Search, Sync, Notifications, User Pill */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Right: Global Outlet Picker, Quick Search, Sync, Notifications, User Menu */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Global Outlet Picker */}
           <div className="relative hidden sm:block">
             {canSwitchOutlet ? (
               <button
                 type="button"
                 onClick={() => toggleMenu('outlet')}
-                className={`min-h-[38px] flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap border ${
+                className={`min-h-[40px] flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap border ${
                   openMenu === 'outlet'
                     ? 'bg-white border-[#7a2426]/45 text-[#7a2426]'
                     : 'bg-white hover:bg-[#faf6f1] border-black/10 text-[#1f1a17]'
@@ -253,7 +253,7 @@ export const Header: React.FC<HeaderProps> = ({
                 />
               </button>
             ) : (
-              <div className="min-h-[38px] flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium whitespace-nowrap border bg-white border-black/10 text-[#1f1a17]">
+              <div className="min-h-[40px] flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium whitespace-nowrap border bg-white border-black/10 text-[#1f1a17]">
                 <Building2 size={14} className="text-[#7a2426] shrink-0" />
                 <span className="max-w-[180px] truncate">{selectedOutletName}</span>
               </div>
@@ -366,13 +366,13 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenCommandPalette}
-            className="min-h-[38px] min-w-[38px] flex items-center justify-center gap-1.5 bg-white hover:bg-[#faf6f1] border border-black/10 rounded-xl px-2.5 sm:px-3 py-2 text-xs text-[#1f1a17] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center gap-1.5 bg-white hover:bg-[#faf6f1] border border-black/10 rounded-xl px-2.5 sm:px-3 py-2 text-xs text-[#1f1a17] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
             title="Pencarian Cepat (Ctrl+K)"
             aria-label="Pencarian Cepat"
           >
             <Search size={14} className="text-[#837971] shrink-0" />
             <span className="hidden lg:inline text-[#5c534c]">Cari</span>
-            <kbd className="hidden xl:inline bg-[#f4eee6] px-1.5 py-0.5 rounded text-[10px] font-semibold border border-black/8 text-[#837971] font-mono-num">
+            <kbd className="hidden xl:inline bg-[#f4eee6] px-1.5 py-0.5 rounded text-[11px] font-semibold border border-black/8 text-[#837971] font-mono-num">
               ⌘K
             </kbd>
           </button>
@@ -382,8 +382,9 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={handleManualSync}
             disabled={isManualSyncing}
-            className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white hover:bg-[#faf6f1] border border-black/10 text-xs font-medium text-[#5c534c] hover:text-[#1f1a17] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
+            className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white hover:bg-[#faf6f1] border border-black/10 text-xs font-medium text-[#5c534c] hover:text-[#1f1a17] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
             title="Sinkronkan data terbaru"
+            aria-label="Sinkronkan data terbaru"
           >
             <RefreshCw
               size={14}
@@ -397,7 +398,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={() => toggleMenu('notif')}
-              className={`min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl relative transition-colors cursor-pointer border ${
+              className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl relative transition-colors cursor-pointer border ${
                 openMenu === 'notif'
                   ? 'bg-white border-[#7a2426]/45 text-[#7a2426]'
                   : 'bg-white hover:bg-[#faf6f1] border-black/10 text-[#5c534c]'
@@ -485,7 +486,7 @@ export const Header: React.FC<HeaderProps> = ({
                             <span className="font-semibold text-xs text-[#1f1a17] leading-tight">
                               {n.title}
                             </span>
-                            <span className="text-[10px] text-[#837971] shrink-0 font-mono-num">
+                            <span className="text-[11px] text-[#837971] shrink-0 font-mono-num">
                               {n.time}
                             </span>
                           </div>
@@ -516,7 +517,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <div className="text-xs font-semibold text-[#1f1a17] truncate max-w-[110px]">
                   {currentUser.nama}
                 </div>
-                <div className="text-[10px] font-medium text-[#1e6b52] truncate max-w-[110px]">
+                <div className="text-[11px] font-medium text-[#1e6b52] truncate max-w-[110px]">
                   {currentUser.role}
                 </div>
               </div>

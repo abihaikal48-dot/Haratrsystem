@@ -199,7 +199,7 @@ export const ModernOptionSelector: React.FC<ModernOptionSelectorProps> = ({
                 <span>{opt.label}</span>
                 {opt.badge && (
                   <span
-                    className={`text-[9px] px-1.5 py-0.5 rounded-md font-bold uppercase ${
+                    className={`text-[11px] px-1.5 py-0.5 rounded-md font-bold uppercase ${
                       isSelected ? 'bg-white/20 text-white' : 'bg-[#f4eee6] text-[#5c534c]'
                     }`}
                   >
@@ -283,13 +283,13 @@ export const ModernOptionSelector: React.FC<ModernOptionSelectorProps> = ({
                         <div className="flex items-center gap-1.5 min-w-0">
                           <span className="truncate">{opt.label}</span>
                           {opt.badge && (
-                            <span className="text-[9px] bg-[#f4eee6] text-[#5c534c] px-1.5 py-0.5 rounded font-bold uppercase shrink-0">
+                            <span className="text-[11px] bg-[#f4eee6] text-[#5c534c] px-1.5 py-0.5 rounded font-bold uppercase shrink-0">
                               {opt.badge}
                             </span>
                           )}
                         </div>
                         {opt.sublabel && (
-                          <span className="text-[10.5px] text-[#5c534c] font-normal truncate mt-0.5">
+                          <span className="text-[11px] text-[#5c534c] font-normal truncate mt-0.5">
                             {opt.sublabel}
                           </span>
                         )}
@@ -334,7 +334,7 @@ export const ModernOptionSelector: React.FC<ModernOptionSelectorProps> = ({
             <div className="flex items-center gap-1.5 truncate">
               <span className="font-semibold text-[#1f1a17] truncate">{selectedOpt.label}</span>
               {selectedOpt.badge && (
-                <span className="text-[9.5px] bg-[#7a2426]/8 text-[#7a2426] border border-[#7a2426]/15 px-1.5 py-0.5 rounded-md font-bold shrink-0">
+                <span className="text-[11px] bg-[#7a2426]/8 text-[#7a2426] border border-[#7a2426]/15 px-1.5 py-0.5 rounded-md font-bold shrink-0">
                   {selectedOpt.badge}
                 </span>
               )}

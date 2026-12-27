@@ -288,7 +288,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-3 border-t border-black/8">
           {/* Day Filter */}
           <div>
-            <label className="block text-[10px] font-bold text-[#5c534c] uppercase mb-1">Hari Pelatihan</label>
+            <label className="block text-[11px] font-bold text-[#5c534c] uppercase mb-1">Hari Pelatihan</label>
             <HaraSelect
               value={filterDay}
               onChange={(val) => setFilterDay((val as any) || 'Semua')}
@@ -303,7 +303,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
 
           {/* Station Filter */}
           <div>
-            <label className="block text-[10px] font-bold text-[#5c534c] uppercase mb-1">Stasiun</label>
+            <label className="block text-[11px] font-bold text-[#5c534c] uppercase mb-1">Stasiun</label>
             <HaraSelect
               value={filterStation}
               onChange={(val) => setFilterStation((val as any) || 'Semua')}
@@ -318,7 +318,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
 
           {/* Outlet Filter */}
           <div>
-            <label className="block text-[10px] font-bold text-[#5c534c] uppercase mb-1">Cabang Outlet</label>
+            <label className="block text-[11px] font-bold text-[#5c534c] uppercase mb-1">Cabang Outlet</label>
             <HaraSelect
               value={filterOutlet}
               onChange={(val) => setFilterOutlet(val || 'ALL')}
@@ -337,7 +337,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
 
           {/* Status Filter */}
           <div>
-            <label className="block text-[10px] font-bold text-[#5c534c] uppercase mb-1">Status Kelulusan</label>
+            <label className="block text-[11px] font-bold text-[#5c534c] uppercase mb-1">Status Kelulusan</label>
             <HaraSelect
               value={filterStatus}
               onChange={(val) => setFilterStatus((val as any) || 'Semua')}
@@ -353,7 +353,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
 
           {/* Sort By */}
           <div>
-            <label className="block text-[10px] font-bold text-[#5c534c] uppercase mb-1">Urutkan</label>
+            <label className="block text-[11px] font-bold text-[#5c534c] uppercase mb-1">Urutkan</label>
             <HaraSelect
               value={sortBy}
               onChange={(val) => setSortBy((val as any) || 'newest')}
@@ -377,7 +377,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
             <h3 className="font-bold text-sm text-[#1f1a17]">
               Audit Trail Log Aktivitas Penilaian Praktik
             </h3>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#faf6f1] border border-black/8 text-[#5c534c]">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#faf6f1] border border-black/8 text-[#5c534c]">
               {filteredData.length} Catatan
             </span>
           </div>
@@ -397,7 +397,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-black/8 bg-[#faf6f1] text-[#5c534c] font-bold uppercase text-[10.5px]">
+                <tr className="border-b border-black/8 bg-[#faf6f1] text-[#5c534c] font-bold uppercase text-[11px]">
                   <th className="py-3 px-4">Waktu & Kru</th>
                   <th className="py-3 px-3">Produk & Stasiun</th>
                   <th className="py-3 px-3">Outlet</th>
@@ -424,13 +424,13 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
                         <div className="font-bold text-[#1f1a17] flex items-center gap-1.5">
                           <span>{item.nama_kru}</span>
                           {item.kru_id?.startsWith('manual-') && (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                            <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
                               Manual
                             </span>
                           )}
                         </div>
                         <div className="text-[11px] text-[#5c534c] flex items-center gap-2 mt-0.5">
-                          <span className="flex items-center gap-1 font-mono text-[10px]">
+                          <span className="flex items-center gap-1 font-mono text-[11px]">
                             <Calendar size={11} /> {formattedDate}
                           </span>
                           <span>•</span>
@@ -442,14 +442,14 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
                       <td className="py-3 px-3">
                         <div className="font-semibold text-[#1f1a17]">{item.produk_nama}</div>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold border ${
+                          <span className={`px-1.5 py-0.5 rounded text-[11px] font-bold border ${
                             isDay1
                               ? 'bg-blue-50 text-blue-700 border-blue-200'
                               : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           }`}>
                             {isDay1 ? 'Day 1' : 'Day 2'}
                           </span>
-                          <span className="text-[10px] text-[#5c534c]">{item.station || 'Station'}</span>
+                          <span className="text-[11px] text-[#5c534c]">{item.station || 'Station'}</span>
                         </div>
                       </td>
 
@@ -463,7 +463,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
                         <div className="font-mono font-bold text-[#1f1a17]">
                           {formatTime(item.waktu_detik)}
                         </div>
-                        <div className={`text-[10px] font-mono mt-0.5 ${isOvertime ? 'text-[#a63232] font-semibold' : 'text-emerald-700'}`}>
+                        <div className={`text-[11px] font-mono mt-0.5 ${isOvertime ? 'text-[#a63232] font-semibold' : 'text-emerald-700'}`}>
                           Target: {formatTime(item.target_detik)} {isOvertime && `(+${timeDiff}s)`}
                         </div>
                       </td>
@@ -487,7 +487,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
 
                       {/* 5 Dimensi Breakdown Badges */}
                       <td className="py-3 px-3 text-center">
-                        <div className="flex items-center justify-center gap-1 text-[10px] font-mono">
+                        <div className="flex items-center justify-center gap-1 text-[11px] font-mono">
                           <span className="px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-800" title="Ketepatan Langkah SOP (30%)">
                             SOP:{item.skor_prosedur}
                           </span>
@@ -515,7 +515,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
 
                       {/* Status Badge */}
                       <td className="py-3 px-3 text-center">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border inline-flex items-center gap-1 ${
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border inline-flex items-center gap-1 ${
                           item.skor_akhir >= 85
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                             : item.skor_akhir >= 75
@@ -589,7 +589,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
             <div className="p-5 border-b border-black/8 flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-[#7a2426] border border-red-200">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-[#7a2426] border border-red-200">
                     AUDIT TRAIL RESMI HARA
                   </span>
                   <span className="text-xs text-[#5c534c]">ID: {detailItem.id}</span>
@@ -612,21 +612,21 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
               {/* Kru & Test Meta Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-xl bg-[#faf6f1] border border-black/8">
                 <div>
-                  <span className="text-[#5c534c] text-[10.5px]">Nama Peserta</span>
+                  <span className="text-[#5c534c] text-[11px]">Nama Peserta</span>
                   <div className="font-bold text-[#1f1a17] mt-0.5">{detailItem.nama_kru}</div>
                 </div>
                 <div>
-                  <span className="text-[#5c534c] text-[10.5px]">Outlet</span>
+                  <span className="text-[#5c534c] text-[11px]">Outlet</span>
                   <div className="font-bold text-[#1f1a17] mt-0.5">{detailItem.kode_outlet}</div>
                 </div>
                 <div>
-                  <span className="text-[#5c534c] text-[10.5px]">Stasiun / Hari</span>
+                  <span className="text-[#5c534c] text-[11px]">Stasiun / Hari</span>
                   <div className="font-bold text-[#1f1a17] mt-0.5">
                     {detailItem.station} ({detailItem.station === 'Station 1' ? 'Day 1' : 'Day 2'})
                   </div>
                 </div>
                 <div>
-                  <span className="text-[#5c534c] text-[10.5px]">Nama Penilai / Trainer</span>
+                  <span className="text-[#5c534c] text-[11px]">Nama Penilai / Trainer</span>
                   <div className="font-bold text-[#1f1a17] mt-0.5">{detailItem.penilai_nama || '-'}</div>
                 </div>
               </div>
@@ -634,31 +634,31 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
               {/* Stopwatch & Physical Sensor Checks */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="p-3.5 rounded-xl border border-black/8 bg-white">
-                  <span className="text-[#5c534c] text-[10.5px]">Stopwatch SOS</span>
+                  <span className="text-[#5c534c] text-[11px]">Stopwatch SOS</span>
                   <div className="text-lg font-bold font-mono text-[#1f1a17] mt-0.5">
                     {formatTime(detailItem.waktu_detik)}
                   </div>
-                  <div className="text-[10px] text-[#5c534c] mt-0.5">
+                  <div className="text-[11px] text-[#5c534c] mt-0.5">
                     Target: {formatTime(detailItem.target_detik)}
                   </div>
                 </div>
 
                 <div className="p-3.5 rounded-xl border border-black/8 bg-white">
-                  <span className="text-[#5c534c] text-[10.5px]">Suhu Minyak Probe</span>
+                  <span className="text-[#5c534c] text-[11px]">Suhu Minyak Probe</span>
                   <div className="text-lg font-bold font-mono text-[#1f1a17] mt-0.5">
                     {detailItem.suhu_minyak_aktual ? `${detailItem.suhu_minyak_aktual}°C` : '-'}
                   </div>
-                  <div className="text-[10px] text-[#5c534c] mt-0.5">
+                  <div className="text-[11px] text-[#5c534c] mt-0.5">
                     {detailItem.suhu_minyak_aktual ? 'Sensor Deep Fryer Terverifikasi' : 'Non-Deep Fryer'}
                   </div>
                 </div>
 
                 <div className="p-3.5 rounded-xl border border-black/8 bg-white">
-                  <span className="text-[#5c534c] text-[10.5px]">Timbangan Gramatur</span>
+                  <span className="text-[#5c534c] text-[11px]">Timbangan Gramatur</span>
                   <div className="text-lg font-bold font-mono text-[#1f1a17] mt-0.5">
                     {detailItem.gramatur_aktual ? `${detailItem.gramatur_aktual}g` : '-'}
                   </div>
-                  <div className="text-[10px] text-[#5c534c] mt-0.5">
+                  <div className="text-[11px] text-[#5c534c] mt-0.5">
                     {detailItem.gramatur_aktual ? 'Timbangan Digital Presisi' : 'Sesuai Porsi Baku'}
                   </div>
                 </div>
@@ -680,23 +680,23 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
 
                 <div className="grid grid-cols-5 gap-2 text-center text-xs">
                   <div className="p-2.5 rounded-lg bg-[#faf6f1] border border-black/8">
-                    <div className="text-[10px] text-[#5c534c]">1. Prosedur (30%)</div>
+                    <div className="text-[11px] text-[#5c534c]">1. Prosedur (30%)</div>
                     <div className="text-sm font-bold font-mono text-[#1f1a17] mt-0.5">{detailItem.skor_prosedur}</div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-[#faf6f1] border border-black/8">
-                    <div className="text-[10px] text-[#5c534c]">2. Waktu (20%)</div>
+                    <div className="text-[11px] text-[#5c534c]">2. Waktu (20%)</div>
                     <div className="text-sm font-bold font-mono text-[#1f1a17] mt-0.5">{detailItem.skor_waktu}</div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-[#faf6f1] border border-black/8">
-                    <div className="text-[10px] text-[#5c534c]">3. K3 & Bersih (15%)</div>
+                    <div className="text-[11px] text-[#5c534c]">3. K3 & Bersih (15%)</div>
                     <div className="text-sm font-bold font-mono text-[#1f1a17] mt-0.5">{detailItem.skor_kebersihan}</div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-[#faf6f1] border border-black/8">
-                    <div className="text-[10px] text-[#5c534c]">4. Kerjasama (15%)</div>
+                    <div className="text-[11px] text-[#5c534c]">4. Kerjasama (15%)</div>
                     <div className="text-sm font-bold font-mono text-[#1f1a17] mt-0.5">{detailItem.skor_kerjasama}</div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-[#faf6f1] border border-black/8">
-                    <div className="text-[10px] text-[#5c534c]">5. Knowledge (20%)</div>
+                    <div className="text-[11px] text-[#5c534c]">5. Knowledge (20%)</div>
                     <div className="text-sm font-bold font-mono text-[#1f1a17] mt-0.5">{detailItem.skor_knowledge}</div>
                   </div>
                 </div>

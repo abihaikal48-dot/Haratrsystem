@@ -272,7 +272,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 mt-4 border-t border-black/15 text-xs">
           <div className="bg-white/5 p-3 rounded-2xl border border-white/10 flex items-center justify-between">
             <div>
-              <span className="text-[10px] text-[#837971] uppercase font-bold block">Populasi Terdaftar</span>
+              <span className="text-[11px] text-[#837971] uppercase font-bold block">Populasi Terdaftar</span>
               <strong className="text-lg font-black text-white">{list.length} Kru</strong>
             </div>
             <UserCheck size={20} className="text-blue-400" />
@@ -280,7 +280,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
 
           <div className="bg-white/5 p-3 rounded-2xl border border-white/10 flex items-center justify-between">
             <div>
-              <span className="text-[10px] text-[#837971] uppercase font-bold block">Lulus Mandiri (≥75)</span>
+              <span className="text-[11px] text-[#837971] uppercase font-bold block">Lulus Mandiri (≥75)</span>
               <strong className="text-lg font-black text-emerald-400">
                 {list.filter(k => k.statusKelulusan === 'LULUS').length} Kru
               </strong>
@@ -290,7 +290,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
 
           <div className="bg-white/5 p-3 rounded-2xl border border-white/10 flex items-center justify-between">
             <div>
-              <span className="text-[10px] text-[#837971] uppercase font-bold block">Taraf Mahir (≥85)</span>
+              <span className="text-[11px] text-[#837971] uppercase font-bold block">Taraf Mahir (≥85)</span>
               <strong className="text-lg font-black text-amber-400">
                 {list.filter(k => k.badge === 'Mahir').length} Kru
               </strong>
@@ -300,7 +300,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
 
           <div className="bg-white/5 p-3 rounded-2xl border border-white/10 flex items-center justify-between">
             <div>
-              <span className="text-[10px] text-[#837971] uppercase font-bold block">Rata-rata Kohort (μ)</span>
+              <span className="text-[11px] text-[#837971] uppercase font-bold block">Rata-rata Kohort (μ)</span>
               <strong className="text-lg font-black text-cyan-300">
                 {cohortStats ? cohortStats.mean : 0}/100
               </strong>
@@ -397,7 +397,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
             {/* Top Selector Card */}
             <div className="bg-white rounded-2xl border border-black/8 p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
-                <span className="text-[10px] font-mono font-bold text-[#7a2426] uppercase tracking-wider">
+                <span className="text-[11px] font-mono font-bold text-[#7a2426] uppercase tracking-wider">
                   Analitik Data Science 360°
                 </span>
                 <h3 className="text-base font-black text-[#1f1a17] tracking-tight">
@@ -434,12 +434,12 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                   <div className="w-full flex items-center justify-between pb-3 border-b border-black/6">
                     <div>
                       <h4 className="text-sm font-black text-[#1f1a17]">{activeRadarCrew.namaKru}</h4>
-                      <p className="text-[10px] text-[#5c534c] font-bold uppercase">
+                      <p className="text-[11px] text-[#5c534c] font-bold uppercase">
                         {activeRadarCrew.divisi} • {activeRadarCrew.kode_outlet}
                       </p>
                     </div>
                     <div className="text-right">
-                      <span className="text-[9px] uppercase font-bold text-[#837971] block">Indeks Komposit</span>
+                      <span className="text-[11px] uppercase font-bold text-[#837971] block">Indeks Komposit</span>
                       <span className="text-xl font-black text-[#7a2426] font-mono">
                         {activeRadarCrew.skorAkhir}<span className="text-xs text-[#837971] font-normal">/100</span>
                       </span>
@@ -475,14 +475,14 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                     <span className="text-xs font-black text-[#1f1a17] uppercase tracking-wider">
                       Tabel Rincian 8-Axis & Analisis Kesenjangan (Gap)
                     </span>
-                    <span className="text-[10.5px] font-mono text-[#5c534c]">
+                    <span className="text-[11px] font-mono text-[#5c534c]">
                       Benchmark QSR: 85.0 Poin
                     </span>
                   </div>
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left">
-                      <thead className="text-[10px] font-bold text-[#837971] uppercase tracking-wider border-b border-black/6">
+                      <thead className="text-[11px] font-bold text-[#837971] uppercase tracking-wider border-b border-black/6">
                         <tr>
                           <th className="py-2">Dimensi Kompetensi</th>
                           <th className="py-2 text-center">Skor</th>
@@ -509,14 +509,14 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                                 {benchmark}
                               </td>
                               <td className="py-2.5 text-center font-mono font-bold">
-                                <span className={`px-1.5 py-0.5 rounded text-[10.5px] ${
+                                <span className={`px-1.5 py-0.5 rounded text-[11px] ${
                                   isSuccess ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
                                 }`}>
                                   {gap >= 0 ? `+${gap}` : gap}
                                 </span>
                               </td>
                               <td className="py-2.5">
-                                <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${
                                   ax.score >= 90 ? 'bg-emerald-100 text-emerald-800' :
                                   ax.score >= 80 ? 'bg-blue-100 text-blue-800' :
                                   ax.score >= 70 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
@@ -535,7 +535,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
 
                   {/* Automated Prescriptive Recommendations Box */}
                   <div className="pt-3 border-t border-black/6 bg-[#faf6f1] p-3.5 rounded-2xl border border-black/8 text-xs space-y-1.5">
-                    <span className="font-bold text-[#7a2426] flex items-center gap-1.5 uppercase text-[10px] tracking-wider">
+                    <span className="font-bold text-[#7a2426] flex items-center gap-1.5 uppercase text-[11px] tracking-wider">
                       <Sparkles size={12} />
                       <span>Rekomendasi Preskriptif Data Science untuk {activeRadarCrew.namaKru}:</span>
                     </span>
@@ -588,7 +588,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
           <div className="space-y-4">
             <div className="bg-white rounded-2xl border border-black/8 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span className="text-[10px] font-mono font-bold text-[#7a2426] uppercase tracking-wider">
+                <span className="text-[11px] font-mono font-bold text-[#7a2426] uppercase tracking-wider">
                   Pemetaan Bakat & Talenta Kru
                 </span>
                 <h3 className="text-base font-black text-[#1f1a17] tracking-tight">
@@ -618,11 +618,11 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                         <h4 className="text-xs font-black tracking-tight uppercase">
                           {b.title}
                         </h4>
-                        <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-white/80 border border-current shadow-2xs">
+                        <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-white/80 border border-current shadow-2xs">
                           {crewsInBox.length} Kru
                         </span>
                       </div>
-                      <p className="text-[10.5px] opacity-80 leading-snug">
+                      <p className="text-[11px] opacity-80 leading-snug">
                         {b.subtitle}
                       </p>
                     </div>
@@ -642,7 +642,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                           >
                             <div>
                               <span className="font-extrabold text-[#1f1a17] block leading-tight">{c.namaKru}</span>
-                              <span className="text-[9.5px] text-[#5c534c]">{c.divisi} • {c.kode_outlet}</span>
+                              <span className="text-[11px] text-[#5c534c]">{c.divisi} • {c.kode_outlet}</span>
                             </div>
                             <span className="font-mono font-black text-[#1f1f1f] text-xs">
                               {c.skorAkhir}
@@ -652,7 +652,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                       )}
                     </div>
 
-                    <div className="pt-2 border-t border-current/15 text-[10px] leading-tight opacity-90">
+                    <div className="pt-2 border-t border-current/15 text-[11px] leading-tight opacity-90">
                       <strong>Aksi:</strong> {b.rec}
                     </div>
                   </div>
@@ -689,7 +689,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
               <span className="text-emerald-700">P90 Benchmark: {cohortStats.p90}</span>
             </div>
             <div className="h-3 w-full bg-gradient-to-r from-red-400 via-amber-400 to-emerald-500 rounded-full opacity-80" />
-            <p className="text-[10.5px] text-[#837971] text-center">
+            <p className="text-[11px] text-[#837971] text-center">
               Distribusi normal mengeliminasi bias subjektif: Kru dipromosikan jika Z &gt; +1.28 (Top 10%), dan wajib coaching jika Z &lt; -1.0.
             </p>
           </div>
@@ -751,7 +751,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
       <div className="bg-white rounded-2xl border border-black/8 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse">
-            <thead className="bg-[#faf6f1] text-[#5c534c] font-black text-[10px] uppercase tracking-wider border-b border-black/8">
+            <thead className="bg-[#faf6f1] text-[#5c534c] font-black text-[11px] uppercase tracking-wider border-b border-black/8">
               {matrixMode === 'ksa' ? (
                 <tr>
                   <th className="py-3 px-3.5">Nama Kru & Divisi</th>
@@ -761,21 +761,21 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                       <BookOpen size={12} className="text-blue-600" />
                       <span>1. Knowledge (30%)</span>
                     </div>
-                    <span className="text-[9px] text-[#837971] font-normal lowercase">teori + lisan</span>
+                    <span className="text-[11px] text-[#837971] font-normal lowercase">teori + lisan</span>
                   </th>
                   <th className="py-3 px-3 text-center">
                     <div className="flex items-center justify-center gap-1">
                       <Wrench size={12} className="text-amber-600" />
                       <span>2. Skill (45%)</span>
                     </div>
-                    <span className="text-[9px] text-[#837971] font-normal lowercase">praktik SOS & suhu</span>
+                    <span className="text-[11px] text-[#837971] font-normal lowercase">praktik SOS & suhu</span>
                   </th>
                   <th className="py-3 px-3 text-center">
                     <div className="flex items-center justify-center gap-1">
                       <Heart size={12} className="text-[#a63232]" />
                       <span>3. Attitude (25%)</span>
                     </div>
-                    <span className="text-[9px] text-[#837971] font-normal lowercase">budaya H.A.R.A & 5S</span>
+                    <span className="text-[11px] text-[#837971] font-normal lowercase">budaya H.A.R.A & 5S</span>
                   </th>
                   <th className="py-3 px-3 text-center">Indeks Komposit & Z</th>
                   <th className="py-3 px-3 text-center">Predikat</th>
@@ -832,10 +832,10 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                           <Eye size={12} className="opacity-0 group-hover:opacity-100 text-[#837971] transition-opacity" />
                         </div>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-[#f4eee6] text-[#3d3d3d] border border-black/8">
+                          <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-[#f4eee6] text-[#3d3d3d] border border-black/8">
                             {item.divisi}
                           </span>
-                          <span className="text-[9.5px] text-[#837971]">
+                          <span className="text-[11px] text-[#837971]">
                             {item.riwayatCoachingCount}x Coaching
                           </span>
                         </div>
@@ -862,7 +862,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                             >
                               {item.skorKnowledge ?? item.skorTeori ?? '-'}
                             </button>
-                            <div className="text-[9px] text-[#837971] mt-0.5">
+                            <div className="text-[11px] text-[#837971] mt-0.5">
                               T:{item.skorTeori ?? '-'} • L:{item.skorLisan ?? '-'}
                             </div>
                           </td>
@@ -880,7 +880,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                             >
                               {item.skorSkill ?? item.skorPraktik ?? '-'}
                             </button>
-                            <div className="text-[9px] text-[#837971] mt-0.5">
+                            <div className="text-[11px] text-[#837971] mt-0.5">
                               SOS Stopwatch
                             </div>
                           </td>
@@ -898,7 +898,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                             >
                               {item.skorAttitude ?? item.skorAudit ?? 82}
                             </button>
-                            <div className="text-[9px] text-[#837971] mt-0.5">
+                            <div className="text-[11px] text-[#837971] mt-0.5">
                               H:{item.attitudeHaraDetail?.h_higienis || 85} · A1:{item.attitudeHaraDetail?.a_amanah || 85}
                             </div>
                           </td>
@@ -909,7 +909,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                               <span className="text-sm font-black text-[#7a2426]">
                                 {item.skorAkhir ?? '-'}
                               </span>
-                              <span className="text-[9px] text-[#837971] font-mono font-bold">
+                              <span className="text-[11px] text-[#837971] font-mono font-bold">
                                 {item.zScore !== undefined ? `Z: ${item.zScore > 0 ? `+${item.zScore}` : item.zScore}` : ''}
                               </span>
                             </div>
@@ -917,7 +917,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
 
                           {/* Badge */}
                           <td className="py-3 px-3 text-center">
-                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
                               item.badge === 'Mahir'
                                 ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                                 : item.badge === 'Terampil'
@@ -936,7 +936,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                           <td className="py-3 px-2 text-center font-bold text-xs">{item.skorAudit ?? '-'}</td>
                           <td className="py-3 px-3 text-center font-black text-sm text-[#7a2426]">{item.skorAkhir ?? '-'}</td>
                           <td className="py-3 px-3 text-center">
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#f4eee6] text-[#1f1f1f] border border-black/8">
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#f4eee6] text-[#1f1f1f] border border-black/8">
                               {item.badge}
                             </span>
                           </td>
@@ -960,7 +960,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                             </span>
                           </td>
                           <td className="py-3 px-3 text-center">
-                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                               item.statusKelulusan === 'LULUS' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
                             }`}>
                               {item.statusKelulusan || 'LULUS'}
@@ -983,7 +983,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setRaporKruTarget(item.namaKru)}
-                            className="px-2 py-1 bg-[#f4eee6] hover:bg-[#eae2d6] text-[#1f1f1f] text-[10.5px] font-bold rounded-lg flex items-center gap-1 transition-all cursor-pointer border border-black/8"
+                            className="px-2 py-1 bg-[#f4eee6] hover:bg-[#eae2d6] text-[#1f1f1f] text-[11px] font-bold rounded-lg flex items-center gap-1 transition-all cursor-pointer border border-black/8"
                             title="Buka Rapor Resmi Kru"
                           >
                             <FileText size={12} className="text-[#7a2426]" />
@@ -993,7 +993,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                             <button
                               type="button"
                               onClick={() => openCertificate(item)}
-                              className="px-2.5 py-1 bg-[#7a2426] hover:bg-[#631c1e] text-white text-[10.5px] font-bold rounded-lg flex items-center gap-1 transition-all cursor-pointer"
+                              className="px-2.5 py-1 bg-[#7a2426] hover:bg-[#631c1e] text-white text-[11px] font-bold rounded-lg flex items-center gap-1 transition-all cursor-pointer"
                             >
                               <Award size={12} />
                               <span>Sertifikat</span>
@@ -1028,7 +1028,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                   </div>
                   <div>
                     <h3 className="font-black text-sm text-[#1f1a17]">{selectedCrewDrawer.namaKru}</h3>
-                    <p className="text-[10px] text-[#837971] font-bold uppercase">
+                    <p className="text-[11px] text-[#837971] font-bold uppercase">
                       Divisi {selectedCrewDrawer.divisi} • Outlet {selectedCrewDrawer.kode_outlet}
                     </p>
                   </div>
@@ -1045,13 +1045,13 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
               {/* Status Header */}
               <div className="p-3.5 bg-[#faf6f1] border border-black/8 rounded-2xl flex items-center justify-between">
                 <div>
-                  <div className="text-[9.5px] uppercase tracking-wider text-[#837971] font-bold">Kualifikasi 360°</div>
+                  <div className="text-[11px] uppercase tracking-wider text-[#837971] font-bold">Kualifikasi 360°</div>
                   <div className="text-base font-black text-[#1f1a17] mt-0.5">
                     {selectedCrewDrawer.badge} ({selectedCrewDrawer.statusKelulusan || 'LULUS'})
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[9.5px] uppercase tracking-wider text-[#837971] font-bold">Indeks Komposit KSA</div>
+                  <div className="text-[11px] uppercase tracking-wider text-[#837971] font-bold">Indeks Komposit KSA</div>
                   <div className="text-2xl font-black text-[#7a2426]">
                     {selectedCrewDrawer.skorAkhir ?? '-'}<span className="text-xs text-[#837971] font-normal">/100</span>
                   </div>
@@ -1060,7 +1060,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
 
               {/* Radar Chart Visualizer 360 */}
               <div className="p-4 bg-white border border-black/8 rounded-2xl shadow-2xs space-y-2">
-                <div className="text-[10px] font-black uppercase tracking-wider text-[#837971] text-center">
+                <div className="text-[11px] font-black uppercase tracking-wider text-[#837971] text-center">
                   Visualisasi Profil Radar 360°
                 </div>
                 <CrewRadarChart
@@ -1076,10 +1076,10 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
               {/* KSA 3-Pillars Breakdown */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-[#837971]">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-[#837971]">
                     Triangulasi 3 Pilar Baku (KSA)
                   </span>
-                  <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                  <span className="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                     Formula Baku QSR
                   </span>
                 </div>
@@ -1096,7 +1096,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                   <div className="h-1.5 bg-[#eae2d6] rounded-full overflow-hidden">
                     <div className="h-full bg-blue-600 rounded-full" style={{ width: `${selectedCrewDrawer.skorKnowledge || 75}%` }} />
                   </div>
-                  <div className="text-[10px] text-[#5c534c] flex justify-between">
+                  <div className="text-[11px] text-[#5c534c] flex justify-between">
                     <span>Ujian Teori Bank Soal: {selectedCrewDrawer.skorTeori ?? '-'}</span>
                     <span>Uji Lisan HACCP Reasoning: {selectedCrewDrawer.skorLisan ?? '-'}</span>
                   </div>
@@ -1114,7 +1114,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                   <div className="h-1.5 bg-[#eae2d6] rounded-full overflow-hidden">
                     <div className="h-full bg-amber-600 rounded-full" style={{ width: `${selectedCrewDrawer.skorSkill || 75}%` }} />
                   </div>
-                  <div className="text-[10px] text-[#5c534c] flex justify-between">
+                  <div className="text-[11px] text-[#5c534c] flex justify-between">
                     <span>Stopwatch Speed of Service (SOS)</span>
                     <span>Suhu Deep Fryer (160°C ± 5°C)</span>
                   </div>
@@ -1132,22 +1132,22 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                   <div className="h-1.5 bg-[#eae2d6] rounded-full overflow-hidden">
                     <div className="h-full bg-[#7a2426] rounded-full" style={{ width: `${selectedCrewDrawer.skorAttitude || 80}%` }} />
                   </div>
-                  <div className="grid grid-cols-4 gap-1 text-[9.5px] text-center pt-1">
+                  <div className="grid grid-cols-4 gap-1 text-[11px] text-center pt-1">
                     <div className="p-1 bg-white rounded border border-black/8">
                       <strong className="block text-[#3d3d3d]">H: {selectedCrewDrawer.attitudeHaraDetail?.h_higienis || 85}</strong>
-                      <span className="text-[8px] text-[#837971]">Higienis</span>
+                      <span className="text-[11px] text-[#837971]">Higienis</span>
                     </div>
                     <div className="p-1 bg-white rounded border border-black/8">
                       <strong className="block text-[#3d3d3d]">A: {selectedCrewDrawer.attitudeHaraDetail?.a_antusias || 88}</strong>
-                      <span className="text-[8px] text-[#837971]">Antusias</span>
+                      <span className="text-[11px] text-[#837971]">Antusias</span>
                     </div>
                     <div className="p-1 bg-white rounded border border-black/8">
                       <strong className="block text-[#3d3d3d]">R: {selectedCrewDrawer.attitudeHaraDetail?.r_resik || 84}</strong>
-                      <span className="text-[8px] text-[#837971]">Resik</span>
+                      <span className="text-[11px] text-[#837971]">Resik</span>
                     </div>
                     <div className="p-1 bg-white rounded border border-black/8">
                       <strong className="block text-[#3d3d3d]">A: {selectedCrewDrawer.attitudeHaraDetail?.a_amanah || 90}</strong>
-                      <span className="text-[8px] text-[#837971]">Amanah</span>
+                      <span className="text-[11px] text-[#837971]">Amanah</span>
                     </div>
                   </div>
                 </div>

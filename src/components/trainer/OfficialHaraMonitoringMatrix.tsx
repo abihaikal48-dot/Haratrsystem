@@ -204,7 +204,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-bold text-[#1f1a17]">Kurikulum OJT 30 Hari: Bebas Urutan (Non-Linear) & Sesuai Shift Lapangan</span>
-              <span className="px-2 py-0.2 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold font-mono">
+              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold font-mono">
                 Objektif 100% SOP
               </span>
             </div>
@@ -218,7 +218,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
       {/* The 30-Day Grid Table Matching PDF Page 2 */}
       <div className="bg-white border border-black/8 rounded-2xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-center border-collapse text-[10.5px]">
+          <table className="w-full text-center border-collapse text-[11px]">
             {/* Group Headers (Tier 1) */}
             <thead>
               <tr className="bg-amber-100 text-amber-950 font-bold border-b border-black/10">
@@ -243,7 +243,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                   <th
                     key={grp.id}
                     colSpan={grp.total_hari}
-                    className={`py-1.5 px-1 border-r border-black/10 text-[10px] uppercase tracking-wider font-extrabold ${grp.header_bg}`}
+                    className={`py-1.5 px-1 border-r border-black/10 text-[11px] uppercase tracking-wider font-extrabold ${grp.header_bg}`}
                     title={`${grp.nama_modul} (Hari ${grp.hari_start} s/d ${grp.hari_end}) — PIC: ${grp.pic_default}`}
                   >
                     {grp.singkatan}
@@ -267,7 +267,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                   return (
                     <th
                       key={day}
-                      className={`py-1 px-1 border-r border-black/8 min-w-[24px] text-[10px] font-mono ${
+                      className={`py-1 px-1 border-r border-black/8 min-w-[24px] text-[11px] font-mono ${
                         isOffJob ? 'bg-amber-50 text-amber-900 font-extrabold' : 'bg-[#faf6f1]'
                       }`}
                       title={`Hari ke-${day}: ${grp?.nama_modul || 'OJT'}`}
@@ -300,7 +300,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                         <span className="truncate max-w-[110px]" title={crew.nama_kru}>
                           {crew.nama_kru}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded bg-[#f4eee6] text-[#3d3d3d] border border-black/8 font-semibold shrink-0">
+                        <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded bg-[#f4eee6] text-[#3d3d3d] border border-black/8 font-semibold shrink-0">
                           {crew.divisi === 'Kitchen' ? <ChickenIcon size={11} /> :
                            crew.divisi === 'Kasir' ? <CashierIcon size={11} /> :
                            crew.divisi === 'Geprek' ? <ChiliIcon size={11} /> : <BroomCleanIcon size={11} />}
@@ -314,7 +314,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                             style={{ width: `${progressPct}%` }}
                           />
                         </div>
-                        <span className="text-[9px] font-mono text-[#837971]">{progressPct}%</span>
+                        <span className="text-[11px] font-mono text-[#837971]">{progressPct}%</span>
                       </div>
                     </td>
 
@@ -324,12 +324,12 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                     </td>
 
                     {/* Join Date */}
-                    <td className="py-2.5 px-2 border-r border-black/8 font-mono text-[#5c534c] text-[10px]">
+                    <td className="py-2.5 px-2 border-r border-black/8 font-mono text-[#5c534c] text-[11px]">
                       {crew.join_date || crew.tanggal_mulai || '2026-08-01'}
                     </td>
 
                     {/* Target Selesai */}
-                    <td className="py-2.5 px-2 border-r border-black/8 font-mono text-[#5c534c] text-[10px]">
+                    <td className="py-2.5 px-2 border-r border-black/8 font-mono text-[#5c534c] text-[11px]">
                       {crew.target_selesai || crew.target_kelulusan || '2026-08-31'}
                     </td>
 
@@ -372,7 +372,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                         setEditingNotesKru(crew);
                         setNotesText(crew.catatan_ojt || crew.catatan_remedial_aktif || '');
                       }}
-                      className="py-2 px-3 text-left border-l border-black/8 text-[10px] text-[#5c534c] hover:bg-[#faf6f1] cursor-pointer group"
+                      className="py-2 px-3 text-left border-l border-black/8 text-[11px] text-[#5c534c] hover:bg-[#faf6f1] cursor-pointer group"
                       title="Klik untuk mengubah catatan evaluasi"
                     >
                       <div className="flex items-center justify-between gap-1">
@@ -388,7 +388,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                       <div className="flex items-center justify-center gap-1">
                         <button
                           onClick={() => onOpenGateEval(crew, 'GATE_3_DAY_21')}
-                          className="px-2 py-1 rounded bg-[#1f1a17] hover:bg-[#332b26] text-white text-[10px] font-semibold"
+                          className="px-2 py-1 rounded bg-[#1f1a17] hover:bg-[#332b26] text-white text-[11px] font-semibold"
                           title="Buka Evaluasi Gate"
                         >
                           Gate
@@ -420,7 +420,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
             </div>
           </div>
 
-          <div className="text-[#5c534c] font-mono text-[10px]">
+          <div className="text-[#5c534c] font-mono text-[11px]">
             Siklus Standar: 1 Hari - 30 Hari Kerja · Peserta OJT: 11 - 17 Peserta / Batch
           </div>
         </div>

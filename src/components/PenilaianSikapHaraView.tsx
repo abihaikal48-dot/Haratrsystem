@@ -271,7 +271,7 @@ export const PenilaianSikapHaraView: React.FC<PenilaianSikapHaraViewProps> = ({
                         {pScore}%
                       </span>
                     </div>
-                    <div className="text-[10px] text-[#5c534c] font-medium truncate mt-0.5">
+                    <div className="text-[11px] text-[#5c534c] font-medium truncate mt-0.5">
                       "{p.tagline}"
                     </div>
                   </button>
@@ -333,14 +333,14 @@ export const PenilaianSikapHaraView: React.FC<PenilaianSikapHaraViewProps> = ({
                     />
                     <div className="flex-1 space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mono text-[10px] font-black px-1.5 py-0.5 rounded bg-white text-[#7a2426] border border-red-200 shadow-2xs">
+                        <span className="font-mono text-[11px] font-black px-1.5 py-0.5 rounded bg-white text-[#7a2426] border border-red-200 shadow-2xs">
                           {item.kode_sop}
                         </span>
                         <span className="text-xs font-bold text-[#1f1a17]">
                           {item.kriteria}
                         </span>
                       </div>
-                      <div className="text-[10.5px] text-[#5c534c] flex items-center gap-1 font-medium">
+                      <div className="text-[11px] text-[#5c534c] flex items-center gap-1 font-medium">
                         <Search size={11} className="text-[#837971]" />
                         <span>Metode Verifikasi: {item.metode_verifikasi}</span>
                       </div>
@@ -465,7 +465,7 @@ export const PenilaianSikapHaraView: React.FC<PenilaianSikapHaraViewProps> = ({
                   +{bobotKontribusi} / 25 Poin
                 </span>
               </div>
-              <p className="text-[10px] text-white/60 leading-relaxed">
+              <p className="text-[11px] text-white/60 leading-relaxed">
                 Formula Baku: Teori (20%) + Praktik (40%) + Lisan (15%) + Sikap HARA (25%) = 100%
               </p>
             </div>
@@ -505,7 +505,7 @@ export const PenilaianSikapHaraView: React.FC<PenilaianSikapHaraViewProps> = ({
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2 text-[10.5px] text-[#5c534c] font-mono">
+                    <div className="flex items-center gap-2 text-[11px] text-[#5c534c] font-mono">
                       <span>H:{item.skor_h_higienis}%</span>
                       <span>·</span>
                       <span>A1:{item.skor_a_amanah}%</span>
@@ -516,7 +516,7 @@ export const PenilaianSikapHaraView: React.FC<PenilaianSikapHaraViewProps> = ({
                     </div>
 
                     {item.bukti_audit && (
-                      <p className="text-[10.5px] text-[#5c534c] font-medium">
+                      <p className="text-[11px] text-[#5c534c] font-medium">
                         Ref: {item.bukti_audit}
                       </p>
                     )}
@@ -527,7 +527,7 @@ export const PenilaianSikapHaraView: React.FC<PenilaianSikapHaraViewProps> = ({
                       </p>
                     )}
 
-                    <div className="text-[10px] text-[#837971] flex items-center justify-between pt-1 border-t border-black/6">
+                    <div className="text-[11px] text-[#837971] flex items-center justify-between pt-1 border-t border-black/6">
                       <span>{new Date(item.tanggal).toLocaleDateString('id-ID')}</span>
                       <span>Auditor: {item.evaluator_nama}</span>
                     </div>

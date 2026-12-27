@@ -338,7 +338,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
           <div className="relative flex-1 sm:w-56">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#837971]" size={14} />
             <input
-              className="w-full min-h-[42px] sm:min-h-[38px] bg-white border border-black/10 rounded-xl pl-8 pr-3 py-1.5 text-base sm:text-xs text-[#1f1a17] placeholder:text-[#837971] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/12"
+              className="w-full min-h-[42px] sm:min-h-[40px] bg-white border border-black/10 rounded-xl pl-8 pr-8 py-1.5 text-base sm:text-xs text-[#1f1a17] placeholder:text-[#837971] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/12"
               placeholder="Cari data..."
               value={search}
               onChange={(e) => {
@@ -346,12 +346,25 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
                 setCurrentPage(1);
               }}
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setCurrentPage(1);
+                }}
+                aria-label="Hapus pencarian"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#837971] hover:text-[#1f1a17] hover:bg-[#faf6f1] cursor-pointer"
+              >
+                <X size={13} />
+              </button>
+            )}
           </div>
 
           <button
             onClick={exportCSV}
             title="Ekspor Data ke CSV"
-            className="min-h-[42px] sm:min-h-[38px] px-3 py-2 rounded-xl text-xs font-semibold text-[#3d3d3d] bg-white hover:bg-[#faf6f1] border border-black/10 transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="min-h-[42px] sm:min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold text-[#3d3d3d] bg-white hover:bg-[#faf6f1] border border-black/10 transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <Download size={13} />
             <span className="hidden md:inline">CSV</span>
@@ -359,7 +372,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
 
           <button
             onClick={openAdd}
-            className="min-h-[42px] sm:min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#7a2426] hover:bg-[#d11b20] text-white flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+            className="min-h-[42px] sm:min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#7a2426] hover:bg-[#631c1e] text-white flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
           >
             <Plus size={14} />
             <span>Tambah</span>
@@ -374,8 +387,33 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
           <span>Memuat data...</span>
         </div>
       ) : !filteredRows.length ? (
-        <div className="py-10 text-center text-xs text-[#837971] border border-dashed border-black/12 rounded-xl bg-[#faf6f1]">
-          Tidak ada data ditemukan untuk kriteria pencarian saat ini.
+        <div className="hara-empty-state space-y-2.5">
+          <p className="text-xs font-medium text-[#5c534c]">
+            {search.trim()
+              ? `Tidak ada data yang cocok dengan "${search.trim()}".`
+              : 'Belum ada data tersedia pada daftar ini.'}
+          </p>
+          {search.trim() ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch('');
+                setCurrentPage(1);
+              }}
+              className="min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#7a2426] bg-white border border-[#7a2426]/25 hover:bg-[#7a2426]/6 cursor-pointer transition-colors"
+            >
+              Reset Pencarian
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={openAdd}
+              className="min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-[#7a2426] hover:bg-[#631c1e] cursor-pointer transition-colors inline-flex items-center gap-1.5"
+            >
+              <Plus size={13} />
+              <span>Tambah Data Pertama</span>
+            </button>
+          )}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-black/8">
@@ -419,32 +457,35 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
 
                       <button
                         onClick={() => openEdit(r)}
-                        className="p-2 sm:p-1.5 hover:bg-[#fef3c7]/70 text-[#b45309] rounded-lg transition-colors cursor-pointer"
+                        aria-label="Edit Data"
+                        className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center hover:bg-[#fef3c7]/70 text-[#b45309] rounded-lg transition-colors cursor-pointer"
                         title="Edit Data"
                       >
-                        <Edit3 size={13} />
+                        <Edit3 size={14} />
                       </button>
 
                       {'status_aktif' in r && (
                         <button
                           onClick={() => toggleActive(r)}
-                          className={`p-2 sm:p-1.5 rounded-lg transition-colors cursor-pointer ${
+                          aria-label={`Ubah Status (Saat ini: ${r.status_aktif})`}
+                          className={`min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                             r.status_aktif === 'Aktif'
-                              ? 'hover:bg-[#fee2e2]/70 text-[#dc2626]'
+                              ? 'hover:bg-[#faeeee] text-[#a63232]'
                               : 'hover:bg-[#d1fae5]/70 text-[#047857]'
                           }`}
                           title={`Ubah Status (Saat ini: ${r.status_aktif})`}
                         >
-                          <Power size={13} />
+                          <Power size={14} />
                         </button>
                       )}
 
                       <button
                         onClick={() => setDeleteId(r.id)}
-                        className="p-2 sm:p-1.5 hover:bg-[#fee2e2]/70 text-[#dc2626] rounded-lg transition-colors cursor-pointer"
+                        aria-label="Hapus Data"
+                        className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center hover:bg-[#faeeee] text-[#a63232] rounded-lg transition-colors cursor-pointer"
                         title="Hapus Data"
                       >
-                        <Trash2 size={13} />
+                        <Trash2 size={14} />
                       </button>
                     </div>
                   </td>
@@ -575,7 +616,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
                 Batal
               </button>
               <button
-                className="min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-[#7a2426] hover:bg-[#d11b20] text-white cursor-pointer flex items-center gap-1.5"
+                className="min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-[#7a2426] hover:bg-[#631c1e] text-white cursor-pointer flex items-center gap-1.5 transition-colors"
                 onClick={save}
               >
                 <Save size={13} />
@@ -590,7 +631,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
       {deleteId && (
         <div className="fixed inset-0 bg-[#1f1a17]/45 backdrop-blur-xs z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl p-6 w-full max-w-sm text-center shadow-xl space-y-4 border border-black/10">
-            <div className="w-11 h-11 bg-[#fee2e2]/70 text-[#dc2626] rounded-xl flex items-center justify-center mx-auto border border-[#dc2626]/15">
+            <div className="w-11 h-11 bg-[#faeeee] text-[#a63232] rounded-xl flex items-center justify-center mx-auto border border-[#a63232]/15">
               <AlertTriangle size={20} />
             </div>
             <div>
@@ -607,7 +648,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
                 Batal
               </button>
               <button
-                className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-[#dc2626] hover:bg-[#b91c1c] text-xs font-semibold text-white cursor-pointer"
+                className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-[#a63232] hover:bg-[#8c2727] text-xs font-semibold text-white cursor-pointer transition-colors"
                 onClick={confirmDelete}
               >
                 Ya, Hapus

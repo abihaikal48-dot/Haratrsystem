@@ -119,7 +119,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
       <div className="card-banner-dark !p-5 shadow-lg">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/40 border border-white/10 text-[#D9A027] text-[10.5px] font-bold mb-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/40 border border-white/10 text-[#D9A027] text-[11px] font-bold mb-2">
               <Brain size={13} />
               <span>Simulasi Uji Pemahaman Teori & SOP</span>
             </div>
@@ -214,14 +214,14 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-red-100 text-red-800 border border-red-200">
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-red-100 text-red-800 border border-red-200">
                             {soal.kode_sop || 'HC-SOP-STD'}
                           </span>
                           <span className="text-[11px] font-semibold text-[#5c534c]">
                             {soal.referensi_sop || soal.topik}
                           </span>
                         </div>
-                        <span className="text-[10px] bg-white px-2 py-0.5 rounded-md border font-bold text-gray-500 shrink-0">
+                        <span className="text-[11px] bg-white px-2 py-0.5 rounded-md border font-bold text-gray-500 shrink-0">
                           Bobot {soal.bobot} Poin
                         </span>
                       </div>
@@ -283,7 +283,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                           </div>
                           {soal.pembahasan && (
                             <div className="p-2.5 rounded-xl bg-white border border-black/8 text-[11px] text-[#3d3d3d] space-y-1">
-                              <span className="font-bold text-[#1f1a17] flex items-center gap-1.5 text-[10.5px]">
+                              <span className="font-bold text-[#1f1a17] flex items-center gap-1.5 text-[11px]">
                                 <BookOpen size={13} className="text-[#7a2426]" />
                                 <span>Pembahasan SOP ({soal.kode_sop || 'Baku HARA'}):</span>
                               </span>
@@ -348,7 +348,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                     <span>STATUS: REMEDIAL KOGNITIF (&lt;75)</span>
                   </div>
                 )}
-                <p className="text-[10px] text-[#5c534c] text-left pt-1 border-t border-black/6">
+                <p className="text-[11px] text-[#5c534c] text-left pt-1 border-t border-black/6">
                   Nilai ujian teori ini otomatis terintegrasi ke dalam <strong>Komponen Teori (Bobot 20%)</strong> pada Dashboard Monitoring Kru Training & Rapor Kompetensi.
                 </p>
               </div>
@@ -378,7 +378,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                       <span className="text-[#C0392B] font-extrabold text-sm">{h.skor} Poin</span>
                     </div>
                     <div className="text-gray-500 text-[11px]">{h.topik}</div>
-                    <div className="text-[10px] text-gray-400">
+                    <div className="text-[11px] text-gray-400">
                       {new Date(h.tanggal).toLocaleDateString('id-ID', {
                         day: 'numeric',
                         month: 'short',

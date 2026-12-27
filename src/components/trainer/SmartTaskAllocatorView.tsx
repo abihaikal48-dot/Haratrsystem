@@ -103,6 +103,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
   const [copiedWA, setCopiedWA] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [day1SessionFilter, setDay1SessionFilter] = useState<'ALL' | 'BAG1' | 'BAG2'>('ALL');
 
   // Keep practice records synced when returning from Penilaian Praktik or localStorage updates
   useEffect(() => {
@@ -241,6 +242,41 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
         : plan.participants.filter((p) => p.sk === 'SK II'),
     [plan.participants, plan.isMergedSingleSK]
   );
+
+  // Live fairness & zero-duplicate verification summary
+  const fairnessSummary = useMemo(() => {
+    if (plan.participants.length === 0) {
+      return { bag1Range: '-', bag2Range: '-', duplicateCount: 0, allGotBoth: true };
+    }
+    const b1Counts = plan.participants.map((p) => p.day1Bag1.length);
+    const b2Counts = plan.participants.map((p) => p.day1Bag2.length);
+    const fmt = (arr: number[]) => {
+      const min = Math.min(...arr);
+      const max = Math.max(...arr);
+      return min === max ? `${min}/org` : `${min}–${max}/org`;
+    };
+    let duplicateCount = 0;
+    plan.participants.forEach((p) => {
+      if (dayActive === 'Day I') {
+        const items = [...p.day1Bag1, ...p.day1Bag2];
+        const totalUnits = items.reduce((s, t) => s + t.qty, 0);
+        const uniq = new Set(items.map((t) => t.productId)).size;
+        duplicateCount += Math.max(0, totalUnits - uniq);
+      } else {
+        const items = [...p.day2AllCrew, ...p.day2Main, ...p.day2Drinks];
+        const totalUnits = items.reduce((s, t) => s + t.qty, 0);
+        const uniq = new Set(items.map((t) => t.productId)).size;
+        duplicateCount += Math.max(0, totalUnits - uniq);
+      }
+    });
+    const allGotBoth = b1Counts.every((c) => c >= 1) && b2Counts.every((c) => c >= 1);
+    return {
+      bag1Range: fmt(b1Counts),
+      bag2Range: fmt(b2Counts),
+      duplicateCount,
+      allGotBoth,
+    };
+  }, [plan.participants, dayActive]);
 
   const hasManualOverrides = Object.keys(manualOverrides).length > 0;
 
@@ -475,7 +511,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
               type="button"
               onClick={() => persistSnapshotToBatch(false)}
               disabled={plan.presentCount === 0 || isSimulationMode}
-              className="h-9 px-3.5 rounded-lg bg-[#7a2426] hover:bg-[#7A1115] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3.5 rounded-lg bg-[#7a2426] hover:bg-[#631c1e] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Save size={14} />
               <span>{hasUnsavedChanges ? 'Simpan*' : 'Simpan'}</span>
@@ -506,6 +542,50 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
               )}
               {hasManualOverrides && <span className="text-amber-700 ml-1">(Manual)</span>}
             </span>
+            {plan.presentCount > 0 && dayActive === 'Day I' && (
+              <>
+                <span className="text-[#b5aba2]">|</span>
+                <span>
+                  Sesi Bag. I:{' '}
+                  <strong className="text-[#1f1a17] font-mono tabular-nums">
+                    {fairnessSummary.bag1Range}
+                  </strong>
+                  {' · '}
+                  Bag. II:{' '}
+                  <strong className="text-[#1f1a17] font-mono tabular-nums">
+                    {fairnessSummary.bag2Range}
+                  </strong>
+                </span>
+                <span className="text-[#b5aba2]">|</span>
+                <span
+                  className={
+                    fairnessSummary.duplicateCount === 0 && fairnessSummary.allGotBoth
+                      ? 'text-emerald-700 font-semibold'
+                      : 'text-amber-700 font-semibold'
+                  }
+                >
+                  {fairnessSummary.duplicateCount === 0
+                    ? '0 duplikat produk'
+                    : `${fairnessSummary.duplicateCount} duplikat`}
+                </span>
+              </>
+            )}
+            {plan.presentCount > 0 && dayActive === 'Day II' && (
+              <>
+                <span className="text-[#b5aba2]">|</span>
+                <span
+                  className={
+                    fairnessSummary.duplicateCount === 0
+                      ? 'text-emerald-700 font-semibold'
+                      : 'text-amber-700 font-semibold'
+                  }
+                >
+                  {fairnessSummary.duplicateCount === 0
+                    ? '0 duplikat produk'
+                    : `${fairnessSummary.duplicateCount} duplikat`}
+                </span>
+              </>
+            )}
             {!isSimulationMode && dayProgress.total > 0 && (
               <>
                 <span className="text-[#b5aba2]">|</span>
@@ -596,7 +676,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenBatchesTab}
-                className="h-9 px-4 rounded-lg bg-[#7a2426] hover:bg-[#7A1115] text-white text-xs font-semibold cursor-pointer"
+                className="h-9 px-4 rounded-lg bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-semibold cursor-pointer transition-colors"
               >
                 Buka Batch &amp; Peserta
               </button>
@@ -629,6 +709,36 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                 </div>
               ) : (
                 <>
+                  {dayActive === 'Day I' && (
+                    <div className="px-4 sm:px-5 py-2.5 bg-white flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="text-[#5c534c]">
+                        <strong className="text-[#1f1a17]">Sesi Terpisah:</strong> Setiap peserta mendapat tugas di <strong className="text-[#1f1a17]">Bagian I</strong> &amp; <strong className="text-[#1f1a17]">Bagian II</strong> secara adil tanpa produk ganda.
+                      </div>
+                      <div className="inline-flex rounded-lg border border-black/8 p-0.5 bg-[#faf6f1]">
+                        {(
+                          [
+                            { id: 'ALL', label: 'Semua Sesi' },
+                            { id: 'BAG1', label: 'Sesi Bag. I' },
+                            { id: 'BAG2', label: 'Sesi Bag. II' },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setDay1SessionFilter(opt.id)}
+                            className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                              day1SessionFilter === opt.id
+                                ? 'bg-white text-[#7a2426] shadow-2xs border border-black/8'
+                                : 'text-[#5c534c] hover:text-[#1f1a17] border border-transparent'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   <StationTable
                     title={plan.isMergedSingleSK ? '1 SK Aktif (Auto-Merge)' : 'Station Kerja I (SK I)'}
                     subtitle={
@@ -640,6 +750,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                     }
                     participants={sk1List}
                     dayActive={dayActive}
+                    day1SessionFilter={day1SessionFilter}
                     isMerged={plan.isMergedSingleSK}
                     isSimulationMode={isSimulationMode}
                     getScoreForTask={getScoreForTask}
@@ -657,6 +768,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                       }
                       participants={sk2List}
                       dayActive={dayActive}
+                      day1SessionFilter={day1SessionFilter}
                       isMerged={false}
                       isSimulationMode={isSimulationMode}
                       getScoreForTask={getScoreForTask}
@@ -977,6 +1089,7 @@ interface StationTableProps {
   subtitle: string;
   participants: ParticipantAllocationResult[];
   dayActive: AllocatorDay;
+  day1SessionFilter: 'ALL' | 'BAG1' | 'BAG2';
   isMerged: boolean;
   isSimulationMode: boolean;
   getScoreForTask: (
@@ -992,6 +1105,7 @@ const StationTable: React.FC<StationTableProps> = ({
   subtitle,
   participants,
   dayActive,
+  day1SessionFilter,
   isMerged,
   isSimulationMode,
   getScoreForTask,
@@ -1052,24 +1166,27 @@ const StationTable: React.FC<StationTableProps> = ({
                   {/* Clean Clickable Task List (No Card Soup / Micro-Pills) */}
                   <td className="py-3 px-3">
                     <div className="space-y-2">
-                      <TaskLineGroup
-                        label={dayActive === 'Day I' ? 'Bag. I' : 'All Crew'}
-                        items={dayActive === 'Day I' ? p.day1Bag1 : p.day2AllCrew}
-                        participant={p}
-                        isSimulationMode={isSimulationMode}
-                        getScoreForTask={getScoreForTask}
-                        onClickTask={(id) => onLaunch(p, id)}
-                      />
-                      {(dayActive === 'Day I' ? p.day1Bag2 : p.day2Main).length > 0 && (
+                      {(dayActive !== 'Day I' || day1SessionFilter !== 'BAG2') && (
                         <TaskLineGroup
-                          label={dayActive === 'Day I' ? 'Bag. II' : 'Utama'}
-                          items={dayActive === 'Day I' ? p.day1Bag2 : p.day2Main}
+                          label={dayActive === 'Day I' ? 'Sesi Bag. I' : 'All Crew'}
+                          items={dayActive === 'Day I' ? p.day1Bag1 : p.day2AllCrew}
                           participant={p}
                           isSimulationMode={isSimulationMode}
                           getScoreForTask={getScoreForTask}
                           onClickTask={(id) => onLaunch(p, id)}
                         />
                       )}
+                      {(dayActive !== 'Day I' || day1SessionFilter !== 'BAG1') &&
+                        (dayActive === 'Day I' ? p.day1Bag2 : p.day2Main).length > 0 && (
+                          <TaskLineGroup
+                            label={dayActive === 'Day I' ? 'Sesi Bag. II' : 'Utama'}
+                            items={dayActive === 'Day I' ? p.day1Bag2 : p.day2Main}
+                            participant={p}
+                            isSimulationMode={isSimulationMode}
+                            getScoreForTask={getScoreForTask}
+                            onClickTask={(id) => onLaunch(p, id)}
+                          />
+                        )}
                       {dayActive === 'Day II' && p.day2Drinks.length > 0 && (
                         <TaskLineGroup
                           label="Minuman"
@@ -1095,7 +1212,7 @@ const StationTable: React.FC<StationTableProps> = ({
                             ? 'Tambahkan peserta ke batch untuk menilai'
                             : 'Buka Penilaian Praktik pada tugas yang belum dinilai'
                         }
-                        className="h-8 px-3 rounded-lg bg-[#7a2426] hover:bg-[#7A1115] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        className="h-8 px-3 rounded-lg bg-[#7a2426] hover:bg-[#631c1e] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
                       >
                         <span>{gradedCount === queue.length && queue.length > 0 && !isSimulationMode ? 'Lihat Nilai' : 'Nilai'}</span>
                         <ArrowRight size={12} />

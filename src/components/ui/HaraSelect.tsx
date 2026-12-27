@@ -218,7 +218,7 @@ export const HaraSelect: React.FC<HaraSelectProps> = ({
                 groupedOptions.map((grp) => (
                   <div key={grp.group || 'default'}>
                     {grp.group && (
-                      <div className="px-3.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#837971] bg-[#faf6f1] border-y border-black/6 first:border-t-0">
+                      <div className="px-3.5 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#837971] bg-[#faf6f1] border-y border-black/6 first:border-t-0">
                         {grp.group}
                       </div>
                     )}

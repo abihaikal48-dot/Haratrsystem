@@ -1394,6 +1394,8 @@ export interface UjiLisanV2Record {
   kritis_lulus_semua: boolean; // Semua 5 item [K] (12, 14, 16, 33, 35) >= 3
   kritis_gagal_nos: number[];
   keputusan: UjiLisanStatusKelulusanV2;
+  sesi_ke?: number;
+  label_sesi?: string;
   catatan_penguji?: string;
   jadwal_uji_ulang?: string; // Maks H+14
   created_by?: string;
@@ -1409,6 +1411,20 @@ export interface PraktikOJTV2ItemEntry {
   keterangan?: string; // Ket. / Alasan N/A
 }
 
+export interface PraktikOJTV2SessionSnapshot {
+  id: string;
+  sesi_ke: number;
+  label_sesi: string;
+  tanggal: string;
+  penilai: string;
+  terlaksana: number;
+  berlaku: number;
+  na: number;
+  capaian_persen: number;
+  keputusan: PraktikStatusKelulusanV2;
+  catatan?: string;
+}
+
 export interface PraktikOJTV2Record {
   id: string;
   kru_id?: string;
@@ -1419,6 +1435,10 @@ export interface PraktikOJTV2Record {
   status_kru: StatusKruV2;
   mulai_ojt: string; // YYYY-MM-DD
   batas_evaluasi: 'H+30' | 'H+14';
+  sesi_ke?: number;
+  label_sesi?: string;
+  tanggal_evaluasi?: string;
+  riwayat_sesi?: PraktikOJTV2SessionSnapshot[];
   penilai_nama: string;
   penilai_role?: string;
   verifikator_nama: string; // Default: Haikal Abi Satrio

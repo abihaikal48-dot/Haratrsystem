@@ -206,7 +206,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
               <X size={14} />
             </button>
           )}
-          <kbd className="bg-white border border-black/10 text-[#5c534c] px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0">
+          <kbd className="bg-white border border-black/10 text-[#5c534c] px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0">
             ESC
           </kbd>
         </div>
@@ -273,7 +273,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
                   <div className="flex items-center gap-2 shrink-0">
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded-md font-semibold ${
+                      className={`text-[11px] px-2 py-0.5 rounded-md font-semibold ${
                         isSelected
                           ? 'bg-white/15 text-white'
                           : 'bg-[#faf6f1] text-[#5c534c] border border-black/8'

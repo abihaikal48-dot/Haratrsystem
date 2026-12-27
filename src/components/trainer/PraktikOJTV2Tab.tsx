@@ -11,6 +11,9 @@ import {
   ShieldCheck,
   Sparkles,
   Trash2,
+  History,
+  Users,
+  TrendingUp,
 } from 'lucide-react';
 import {
   PRAKTIK_OJT_V2_ITEMS,
@@ -29,6 +32,7 @@ import type {
   PraktikItemStatusV2,
   PraktikOJTV2ItemEntry,
   PraktikOJTV2Record,
+  PraktikOJTV2SessionSnapshot,
   StatusKruV2,
   TipeOutletV2,
 } from '../../types';
@@ -84,6 +88,11 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
   const [verifikasiCatatan, setVerifikasiCatatan] = useState('');
   const [catatanEvaluasi, setCatatanEvaluasi] = useState('');
   const [items, setItems] = useState<Record<number, PraktikOJTV2ItemEntry>>({});
+  const [sesiKe, setSesiKe] = useState(1);
+  const [labelSesi, setLabelSesi] = useState('Observasi Awal');
+  const [tanggalEvaluasi, setTanggalEvaluasi] = useState(todayIso());
+  const [riwayatSesi, setRiwayatSesi] = useState<PraktikOJTV2SessionSnapshot[]>([]);
+  const [newSessionPromptOpen, setNewSessionPromptOpen] = useState(false);
 
   // Filters
   const [activeSection, setActiveSection] = useState<'ALL' | PraktikBagianKode>('01');
@@ -151,6 +160,11 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
     setVerifikasiCatatan('');
     setCatatanEvaluasi('');
     setItems({});
+    setSesiKe(1);
+    setLabelSesi('Observasi Awal');
+    setTanggalEvaluasi(todayIso());
+    setRiwayatSesi([]);
+    setNewSessionPromptOpen(false);
   };
 
   const loadRecordIntoForm = (rec: PraktikOJTV2Record) => {
@@ -170,6 +184,11 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
     setVerifikasiCatatan(rec.verifikasi_catatan || '');
     setCatatanEvaluasi(rec.catatan_evaluasi || '');
     setItems(rec.items || {});
+    setSesiKe(rec.sesi_ke || Math.max(1, (rec.riwayat_sesi?.length || 1)));
+    setLabelSesi(rec.label_sesi || `Sesi ${rec.sesi_ke || 1}`);
+    setTanggalEvaluasi(rec.tanggal_evaluasi || rec.mulai_ojt || todayIso());
+    setRiwayatSesi(rec.riwayat_sesi || []);
+    setNewSessionPromptOpen(false);
   };
 
   const handleCrewPick = (pickedName: string) => {
@@ -339,8 +358,67 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
     });
   }, [activeSection, statusFilter, searchItem, items]);
 
+  const buildSessionSnapshot = (seq: number, label: string): PraktikOJTV2SessionSnapshot => ({
+    id: `sesi_${Date.now()}_${seq}`,
+    sesi_ke: seq,
+    label_sesi: label,
+    tanggal: tanggalEvaluasi || todayIso(),
+    penilai: penilaiNama.trim() || currentUser.nama,
+    terlaksana: metrics.terlaksana,
+    berlaku: metrics.totalBerlaku,
+    na: metrics.na,
+    capaian_persen: metrics.capaianPersen,
+    keputusan: metrics.keputusan,
+    catatan: catatanEvaluasi.trim() || undefined,
+  });
+
+  const handleStartNewSession = (mode: 'continue' | 'fresh') => {
+    if (!canEdit) return;
+    if (!namaKru.trim()) {
+      showToast('err', 'Pilih atau isi nama kru terlebih dahulu sebelum mencatat sesi baru.');
+      return;
+    }
+
+    const baseHistory = [...riwayatSesi];
+    const hasCurrentSnap = baseHistory.some((s) => s.sesi_ke === sesiKe);
+    if (!hasCurrentSnap && (metrics.terlaksana > 0 || metrics.na > 0 || editingId)) {
+      baseHistory.push(buildSessionSnapshot(sesiKe, labelSesi || `Sesi ${sesiKe}`));
+    }
+
+    const nextSeq = Math.max(sesiKe, ...baseHistory.map((s) => s.sesi_ke), 0) + 1;
+    const nextLabel = nextSeq === 2 ? 'Evaluasi Ulang / H+14' : nextSeq === 3 ? 'Finalisasi / H+30' : `Observasi Sesi ${nextSeq}`;
+
+    setRiwayatSesi(baseHistory);
+    setSesiKe(nextSeq);
+    setLabelSesi(nextLabel);
+    setTanggalEvaluasi(todayIso());
+    setPenilaiNama(currentUser.nama);
+    setDefaultParaf(deriveInitials(currentUser.nama));
+    if (mode === 'fresh') {
+      setItems({});
+      setCatatanEvaluasi('');
+    }
+    setNewSessionPromptOpen(false);
+    showToast(
+      'ok',
+      mode === 'continue'
+        ? `Sesi ${nextSeq} dimulai (melanjutkan centang sebelumnya). Klik Simpan Progres setelah menilai.`
+        : `Sesi ${nextSeq} dimulai dengan lembar ceklis baru.`
+    );
+  };
+
   const buildCurrentRecord = (): PraktikOJTV2Record => {
     const matchedOutlet = outlets.find((o) => o.kode_outlet === kodeOutlet);
+    const currentSnap = buildSessionSnapshot(sesiKe, labelSesi || `Sesi ${sesiKe}`);
+    const mergedHistory = [...riwayatSesi];
+    const existingIdx = mergedHistory.findIndex((s) => s.sesi_ke === sesiKe);
+    if (existingIdx >= 0) {
+      mergedHistory[existingIdx] = { ...mergedHistory[existingIdx], ...currentSnap, id: mergedHistory[existingIdx].id };
+    } else {
+      mergedHistory.push(currentSnap);
+    }
+    mergedHistory.sort((a, b) => a.sesi_ke - b.sesi_ke);
+
     return {
       id: editingId || `pojt2_${Date.now()}`,
       kru_id: kruId || undefined,
@@ -351,6 +429,10 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
       status_kru: statusKru,
       mulai_ojt: mulaiOjt || todayIso(),
       batas_evaluasi: batasEvaluasi,
+      sesi_ke: sesiKe,
+      label_sesi: labelSesi.trim() || `Sesi ${sesiKe}`,
+      tanggal_evaluasi: tanggalEvaluasi || todayIso(),
+      riwayat_sesi: mergedHistory,
       penilai_nama: penilaiNama.trim() || currentUser.nama,
       penilai_role: currentUser.role,
       verifikator_nama: verifikatorNama.trim() || PRAKTIK_OJT_V2_META.verifikatorDefault,
@@ -388,13 +470,15 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
     const payload = buildCurrentRecord();
     if (editingId) {
       db.updateRow<PraktikOJTV2Record>('praktik_ojt_v2', editingId, payload);
+      setRiwayatSesi(payload.riwayat_sesi || []);
       showToast(
         'ok',
-        `Progres Praktik OJT v2 ${payload.nama_kru} diperbarui (${payload.capaian_persen.toFixed(1)}% · ${payload.keputusan}).`
+        `Sesi ${payload.sesi_ke || 1} Praktik OJT v2 ${payload.nama_kru} disimpan (${payload.capaian_persen.toFixed(1)}% · ${payload.keputusan}).`
       );
     } else {
       const inserted = db.insertRow<PraktikOJTV2Record>('praktik_ojt_v2', payload);
       setEditingId(inserted.id);
+      setRiwayatSesi(payload.riwayat_sesi || []);
       showToast(
         'ok',
         `Formulir Praktik OJT v2 ${payload.nama_kru} tersimpan (${payload.capaian_persen.toFixed(1)}% · ${payload.keputusan}).`
@@ -495,15 +579,15 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
 
             <div className="flex items-center gap-4 text-xs font-mono tabular-nums">
               <div>
-                <div className="text-[10px] font-sans uppercase text-[#5c534c]">Terlaksana</div>
+                <div className="text-[11px] font-sans uppercase text-[#5c534c]">Terlaksana</div>
                 <div className="font-bold text-emerald-700">{metrics.terlaksana}</div>
               </div>
               <div>
-                <div className="text-[10px] font-sans uppercase text-[#5c534c]">Belum</div>
+                <div className="text-[11px] font-sans uppercase text-[#5c534c]">Belum</div>
                 <div className="font-bold text-[#3d3d3d]">{metrics.belum}</div>
               </div>
               <div>
-                <div className="text-[10px] font-sans uppercase text-[#5c534c]">N/A</div>
+                <div className="text-[11px] font-sans uppercase text-[#5c534c]">N/A</div>
                 <div className="font-bold text-amber-700">{metrics.na}</div>
               </div>
             </div>
@@ -532,32 +616,139 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                 <button
                   type="button"
                   onClick={() => resetForm()}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-black/8 bg-white px-3 text-xs font-semibold text-[#3d3d3d] hover:bg-[#faf6f1] whitespace-nowrap"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-xs font-semibold text-[#3d3d3d] hover:bg-[#faf6f1] whitespace-nowrap cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  Form Baru
+                  Kru Baru
                 </button>
+                {editingId && (
+                  <button
+                    type="button"
+                    onClick={() => setNewSessionPromptOpen((v) => !v)}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#7a2426]/30 bg-[#7a2426]/6 px-3 text-xs font-semibold text-[#7a2426] hover:bg-[#7a2426]/12 whitespace-nowrap cursor-pointer"
+                  >
+                    <History className="h-3.5 w-3.5" />
+                    + Sesi Ceklis Baru
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#7a2426] px-4 text-xs font-semibold text-white hover:bg-[#7d1317] whitespace-nowrap"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#7a2426] px-4 text-xs font-semibold text-white hover:bg-[#631c1e] whitespace-nowrap cursor-pointer transition-colors"
                 >
                   <Save className="h-3.5 w-3.5" />
-                  {editingId ? 'Simpan Progres' : 'Simpan Formulir'}
+                  {editingId ? `Simpan Sesi ${sesiKe}` : 'Simpan Formulir'}
                 </button>
               </>
             )}
             <button
               type="button"
               onClick={() => handleExportPdf()}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-black/10 bg-white px-3.5 text-xs font-semibold text-[#1f1f1f] hover:bg-[#faf6f1] whitespace-nowrap"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-black/10 bg-white px-3.5 text-xs font-semibold text-[#1f1f1f] hover:bg-[#faf6f1] whitespace-nowrap cursor-pointer"
             >
               <FileDown className="h-3.5 w-3.5 text-[#7a2426]" />
-              Cetak PDF Resmi v2
+              PDF Resmi
             </button>
           </div>
         </div>
+
+        {/* Quick choice strip for creating a new repeated observation session */}
+        {newSessionPromptOpen && canEdit && (
+          <div className="mt-3 pt-3 border-t border-black/8 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="text-[#3d3d3d]">
+              Catat <strong className="text-[#1f1a17]">Sesi {Math.max(sesiKe, ...riwayatSesi.map((s) => s.sesi_ke), 0) + 1}</strong> untuk <strong className="text-[#1f1a17]">{namaKru}</strong> (riwayat Sesi {sesiKe} tetap tersimpan):
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleStartNewSession('continue')}
+                className="min-h-[36px] px-3 rounded-lg bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-semibold cursor-pointer transition-colors"
+              >
+                Lanjutkan dari Centang Sebelumnya
+              </button>
+              <button
+                type="button"
+                onClick={() => handleStartNewSession('fresh')}
+                className="min-h-[36px] px-3 rounded-lg border border-black/10 bg-white hover:bg-[#faf6f1] text-[#3d3d3d] text-xs font-semibold cursor-pointer"
+              >
+                Mulai Ceklis Kosong
+              </button>
+              <button
+                type="button"
+                onClick={() => setNewSessionPromptOpen(false)}
+                className="min-h-[36px] px-2.5 text-xs text-[#5c534c] hover:text-[#1f1a17] cursor-pointer"
+              >
+                Batal
+              </button>
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* Multi-Kru Roster Strip (1-klik pindah antar kru & pantau jumlah sesi) */}
+      {records.length > 0 && (
+        <div className="rounded-xl border border-black/8 bg-white px-4 py-3 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-1.5 font-semibold text-[#1f1a17]">
+              <Users className="h-3.5 w-3.5 text-[#7a2426]" />
+              <span>Daftar Kru Aktif ({records.length}) — ketuk nama untuk pindah &amp; lanjutkan ceklis</span>
+            </div>
+            <span className="text-[11px] text-[#5c534c]">
+              Mendukung evaluasi berulang (Sesi 1, Sesi 2, H+14, H+30)
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            {records.map((rec) => {
+              const active = editingId === rec.id;
+              const sessList = rec.riwayat_sesi || [];
+              const sessCount = Math.max(1, sessList.length, rec.sesi_ke || 1);
+              const prevPct =
+                sessList.length >= 2 ? sessList[sessList.length - 2].capaian_persen : null;
+              const delta =
+                prevPct !== null ? Number((rec.capaian_persen - prevPct).toFixed(1)) : null;
+              return (
+                <button
+                  key={rec.id}
+                  type="button"
+                  onClick={() => loadRecordIntoForm(rec)}
+                  className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs shrink-0 inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#7a2426] text-white border-[#7a2426]'
+                      : rec.keputusan === 'TUNTAS'
+                      ? 'bg-emerald-50/70 text-[#1f1a17] border-emerald-200 hover:bg-emerald-50'
+                      : 'bg-[#faf6f1] text-[#3d3d3d] border-black/8 hover:bg-[#f4eee6]'
+                  }`}
+                >
+                  <span className="font-semibold truncate max-w-[140px]">{rec.nama_kru}</span>
+                  <span
+                    className={`font-mono tabular-nums text-[11px] font-bold ${
+                      active ? 'text-white/95' : rec.keputusan === 'TUNTAS' ? 'text-emerald-700' : 'text-amber-700'
+                    }`}
+                  >
+                    {rec.capaian_persen.toFixed(0)}%
+                  </span>
+                  <span
+                    className={`font-mono tabular-nums text-[11px] ${
+                      active ? 'text-white/80' : 'text-[#5c534c]'
+                    }`}
+                  >
+                    {sessCount}×
+                  </span>
+                  {delta !== null && delta !== 0 && (
+                    <span
+                      className={`font-mono tabular-nums text-[11px] font-semibold ${
+                        active ? 'text-amber-200' : delta > 0 ? 'text-emerald-700' : 'text-[#a63232]'
+                      }`}
+                    >
+                      {delta > 0 ? `+${delta}` : delta}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Identitas Kru & Setting Penilai */}
       <div className="rounded-xl border border-black/8 bg-white p-5 space-y-4">
@@ -715,6 +906,87 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
               className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 font-mono text-sm uppercase text-[#1f1a17] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
             />
           </div>
+        </div>
+
+        {/* Session Meta & Progression Timeline (Multi-Sesi Ceklis) */}
+        <div className="pt-3 border-t border-black/6 space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold text-[#5c534c] mb-1">
+                Sesi Observasi Aktif
+              </label>
+              <div className="h-9 px-3 rounded-lg border border-black/8 bg-[#faf6f1] flex items-center gap-2 text-xs font-semibold text-[#1f1a17]">
+                <span className="font-mono text-[#7a2426]">Sesi #{sesiKe}</span>
+                <span className="text-[#837971]">·</span>
+                <span className="truncate">{labelSesi || `Sesi ${sesiKe}`}</span>
+              </div>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#5c534c] mb-1">
+                Label / Tahap Sesi
+              </label>
+              <input
+                value={labelSesi}
+                disabled={!canEdit}
+                onChange={(e) => setLabelSesi(e.target.value)}
+                placeholder="Mis. H+7 Observasi / H+14 / H+30"
+                className="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-xs text-[#1f1a17] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#5c534c] mb-1">
+                Tanggal Sesi Ceklis
+              </label>
+              <input
+                type="date"
+                value={tanggalEvaluasi}
+                disabled={!canEdit}
+                onChange={(e) => setTanggalEvaluasi(e.target.value)}
+                className="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 font-mono text-xs text-[#1f1a17] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
+              />
+            </div>
+          </div>
+
+          {riwayatSesi.length > 0 && (
+            <div className="rounded-xl bg-[#faf6f1] border border-black/6 px-3.5 py-2.5 space-y-2">
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="font-semibold text-[#1f1a17] inline-flex items-center gap-1.5">
+                  <TrendingUp className="h-3.5 w-3.5 text-[#7a2426]" />
+                  <span>Perkembangan Ceklis ({riwayatSesi.length} sesi tercatat)</span>
+                </span>
+                {riwayatSesi.length >= 2 && (
+                  <span className="font-mono tabular-nums font-semibold text-emerald-700">
+                    Δ {(metrics.capaianPersen - riwayatSesi[0].capaian_persen) >= 0 ? '+' : ''}
+                    {(metrics.capaianPersen - riwayatSesi[0].capaian_persen).toFixed(1)}% sejak Sesi 1
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                {riwayatSesi.map((snap, idx) => {
+                  const prev = idx > 0 ? riwayatSesi[idx - 1] : null;
+                  const diff = prev ? Number((snap.capaian_persen - prev.capaian_persen).toFixed(1)) : null;
+                  return (
+                    <div
+                      key={snap.id}
+                      className="shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-black/8 text-[11px] flex items-center gap-2"
+                    >
+                      <span className="font-mono font-bold text-[#7a2426]">S{snap.sesi_ke}</span>
+                      <span className="text-[#5c534c]">{snap.label_sesi}</span>
+                      <span className="font-mono tabular-nums font-bold text-[#1f1a17]">
+                        {snap.capaian_persen.toFixed(0)}%
+                      </span>
+                      {diff !== null && diff !== 0 && (
+                        <span className={`font-mono tabular-nums font-semibold ${diff > 0 ? 'text-emerald-700' : 'text-[#a63232]'}`}>
+                          ({diff > 0 ? `+${diff}` : diff})
+                        </span>
+                      )}
+                      <span className="text-[#837971] font-mono">{snap.tanggal}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -1127,10 +1399,22 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                       {rec.mulai_ojt} · {rec.batas_evaluasi}
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#3d3d3d] whitespace-nowrap">
-                      {rec.total_terlaksana}/{rec.total_berlaku} (N/A {rec.total_na})
+                      <div>{rec.total_terlaksana}/{rec.total_berlaku} (N/A {rec.total_na})</div>
+                      <div className="text-[11px] text-[#5c534c]">
+                        {Math.max(1, (rec.riwayat_sesi?.length || 1), rec.sesi_ke || 1)} sesi
+                      </div>
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono font-bold tabular-nums text-[#1f1a17] whitespace-nowrap">
                       {rec.capaian_persen.toFixed(1)}%
+                      {rec.riwayat_sesi && rec.riwayat_sesi.length >= 2 && (() => {
+                        const first = rec.riwayat_sesi[0].capaian_persen;
+                        const delta = Number((rec.capaian_persen - first).toFixed(1));
+                        return delta !== 0 ? (
+                          <div className={`text-[11px] font-semibold ${delta > 0 ? 'text-emerald-700' : 'text-[#a63232]'}`}>
+                            {delta > 0 ? `+${delta}%` : `${delta}%`}
+                          </div>
+                        ) : null;
+                      })()}
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       <span
