@@ -124,7 +124,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
               <span>Simulasi Uji Pemahaman Teori & SOP</span>
             </div>
             <h2 className="text-lg md:text-xl font-black text-white">Uji Teori Standar Operasional</h2>
-            <p className="text-[11px] text-slate-300">
+            <p className="text-[11px] text-[#b5aba2]">
               Evaluasi kognitif pemahaman standar HACCP, gramasi bumbu, suhu fryer, dan 5S hospitality.
             </p>
           </div>
@@ -143,8 +143,8 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
         {/* Left Exam Form */}
         <div className="lg:col-span-2 space-y-4">
           <div className="card-enterprise space-y-4">
-            <h3 className="font-extrabold text-sm text-slate-900 flex items-center gap-2">
-              <BookOpen size={16} className="text-[#96171B]" />
+            <h3 className="font-extrabold text-sm text-[#1f1a17] flex items-center gap-2">
+              <BookOpen size={16} className="text-[#7a2426]" />
               <span>Form Pengujian Kru</span>
             </h3>
             {errorMsg && (
@@ -209,7 +209,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                           ? isCorrect
                             ? 'bg-emerald-50/70 border-emerald-300'
                             : 'bg-rose-50/70 border-rose-300'
-                          : 'bg-[#FCFAF7] border-slate-200'
+                          : 'bg-[#FCFAF7] border-black/8'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
@@ -217,7 +217,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-red-100 text-red-800 border border-red-200">
                             {soal.kode_sop || 'HC-SOP-STD'}
                           </span>
-                          <span className="text-[11px] font-semibold text-slate-500">
+                          <span className="text-[11px] font-semibold text-[#5c534c]">
                             {soal.referensi_sop || soal.topik}
                           </span>
                         </div>
@@ -252,7 +252,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                               className={`p-2.5 rounded-xl border text-left flex items-center gap-2 transition-all ${
                                 isSelected
                                     ? 'bg-[#C0392B] text-white border-[#C0392B] font-bold shadow-xs'
-                                    : 'bg-white hover:bg-gray-50 border-slate-200 text-gray-700'
+                                    : 'bg-white hover:bg-gray-50 border-black/8 text-gray-700'
                               } ${
                                 submitted && isKey
                                   ? '!bg-emerald-600 !text-white !border-emerald-600 font-bold'
@@ -269,7 +269,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                       </div>
 
                       {submitted && (
-                        <div className="mt-3 pt-3 border-t border-slate-200/60 space-y-2">
+                        <div className="mt-3 pt-3 border-t border-black/6 space-y-2">
                           <div className="text-[11px] font-bold flex items-center gap-1.5">
                             {isCorrect ? (
                               <span className="text-emerald-700 flex items-center gap-1">
@@ -282,12 +282,12 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                             )}
                           </div>
                           {soal.pembahasan && (
-                            <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-[11px] text-slate-700 space-y-1">
-                              <span className="font-bold text-slate-900 flex items-center gap-1.5 text-[10.5px]">
-                                <BookOpen size={13} className="text-[#96171B]" />
+                            <div className="p-2.5 rounded-xl bg-white border border-black/8 text-[11px] text-[#3d3d3d] space-y-1">
+                              <span className="font-bold text-[#1f1a17] flex items-center gap-1.5 text-[10.5px]">
+                                <BookOpen size={13} className="text-[#7a2426]" />
                                 <span>Pembahasan SOP ({soal.kode_sop || 'Baku HARA'}):</span>
                               </span>
-                              <p className="text-slate-600 leading-relaxed">
+                              <p className="text-[#5c534c] leading-relaxed">
                                 {soal.pembahasan}
                               </p>
                             </div>
@@ -302,7 +302,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
 
             {/* Submit Action */}
             {!submitted && (
-              <div className="pt-3 border-t border-slate-200 flex justify-end">
+              <div className="pt-3 border-t border-black/8 flex justify-end">
                 <button
                   onClick={calculateAndSubmit}
                   className="btn-primary-enterprise !py-2.5 !px-6"
@@ -318,7 +318,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
         {/* Right Score & History */}
         <div className="space-y-4">
           {scoreResult && (
-            <div className="card-enterprise bg-gradient-to-b from-[#FFFDF9] to-[#F7EFE5] border-2 border-[#C0392B] text-center space-y-3 animate-in zoom-in-95">
+            <div className="card-enterprise bg-[#faf6f1] border border-[#7a2426]/25 text-center space-y-3 animate-in zoom-in-95">
               <div className="w-12 h-12 bg-[#C0392B] text-white rounded-2xl flex items-center justify-center mx-auto shadow-md">
                 <Award size={24} />
               </div>
@@ -332,10 +332,10 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                   Benar {scoreResult.correct} dari {scoreResult.total} Soal
                 </div>
               </div>
-              <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs space-y-2">
+              <div className="p-3 bg-white rounded-xl border border-black/8 text-xs space-y-2">
                 <div className="flex items-center justify-between font-bold">
                   <span>Ambang Batas SOP:</span>
-                  <span className="font-mono text-slate-800">75 Poin (Passing Grade)</span>
+                  <span className="font-mono text-[#1f1f1f]">75 Poin (Passing Grade)</span>
                 </div>
                 {scoreResult.score >= 75 ? (
                   <div className="p-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold flex items-center justify-center gap-1.5">
@@ -344,11 +344,11 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                   </div>
                 ) : (
                   <div className="p-2 rounded-lg bg-red-50 text-red-800 border border-red-200 font-bold flex items-center justify-center gap-1.5">
-                    <AlertTriangle size={15} className="text-red-600" />
+                    <AlertTriangle size={15} className="text-[#7a2426]" />
                     <span>STATUS: REMEDIAL KOGNITIF (&lt;75)</span>
                   </div>
                 )}
-                <p className="text-[10px] text-slate-500 text-left pt-1 border-t border-slate-100">
+                <p className="text-[10px] text-[#5c534c] text-left pt-1 border-t border-black/6">
                   Nilai ujian teori ini otomatis terintegrasi ke dalam <strong>Komponen Teori (Bobot 20%)</strong> pada Dashboard Monitoring Kru Training & Rapor Kompetensi.
                 </p>
               </div>
@@ -371,7 +371,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
                 history.map((h) => (
                   <div
                     key={h.id}
-                    className="p-3 bg-[#FCFAF7] border border-slate-200 rounded-xl text-xs space-y-1"
+                    className="p-3 bg-[#FCFAF7] border border-black/8 rounded-xl text-xs space-y-1"
                   >
                     <div className="flex justify-between font-bold text-[#1F1813]">
                       <span>{h.nama_kru}</span>

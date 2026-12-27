@@ -173,9 +173,9 @@ export const BatchSearchDropdown: React.FC<BatchSearchDropdownProps> = ({
   );
 
   const statusTextColor = (status?: string) => {
-    if (status === 'Berjalan') return 'text-emerald-700';
-    if (status === 'Selesai') return 'text-slate-500';
-    return 'text-amber-700';
+    if (status === 'Berjalan') return 'text-[#047857]';
+    if (status === 'Selesai') return 'text-[#837971]';
+    return 'text-[#b45309]';
   };
 
   const dropdownPortal =
@@ -189,12 +189,12 @@ export const BatchSearchDropdown: React.FC<BatchSearchDropdownProps> = ({
               left: menuPos.left,
               width: menuPos.width,
             }}
-            className="z-[9999] bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden"
+            className="z-[9999] bg-white rounded-2xl border border-black/10 shadow-lg overflow-hidden"
           >
             {/* Search Bar & Status Filter */}
-            <div className="p-3 border-b border-slate-100 bg-slate-50/90 space-y-2">
+            <div className="p-3 border-b border-black/8 bg-[#faf6f1] space-y-2">
               <div className="relative">
-                <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#837971]" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -204,13 +204,13 @@ export const BatchSearchDropdown: React.FC<BatchSearchDropdownProps> = ({
                     if (e.key === 'Escape') setIsOpen(false);
                   }}
                   placeholder="Cari nama batch, tanggal, atau nama peserta..."
-                  className="w-full pl-8 pr-7 py-2 rounded-xl border border-slate-200 bg-white text-base sm:text-xs font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B]"
+                  className="w-full pl-8 pr-7 py-2 rounded-xl border border-black/10 bg-white text-base sm:text-xs font-medium text-[#1f1a17] placeholder-[#837971] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/12"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#837971] hover:text-[#1f1a17] cursor-pointer"
                     aria-label="Hapus pencarian"
                   >
                     <X size={12} />
@@ -218,16 +218,16 @@ export const BatchSearchDropdown: React.FC<BatchSearchDropdownProps> = ({
                 )}
               </div>
 
-              <div className="flex items-center gap-1 p-1 bg-slate-200/60 rounded-lg">
+              <div className="flex items-center gap-1 p-1 bg-[#f0e9df] rounded-xl">
                 {STATUS_FILTERS.map((st) => (
                   <button
                     key={st}
                     type="button"
                     onClick={() => setStatusFilter(st)}
-                    className={`flex-1 py-1 px-2 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`flex-1 py-1.5 sm:py-1 px-2 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       statusFilter === st
-                        ? 'bg-white text-slate-900 shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white text-[#7a2426] border border-black/8'
+                        : 'text-[#5c534c] hover:text-[#1f1a17]'
                     }`}
                   >
                     {st}
@@ -239,7 +239,7 @@ export const BatchSearchDropdown: React.FC<BatchSearchDropdownProps> = ({
             {/* Scrollable Batch List */}
             <div
               style={{ maxHeight: menuPos.maxListHeight }}
-              className="overflow-y-auto divide-y divide-slate-100 overscroll-contain"
+              className="overflow-y-auto divide-y divide-black/6 overscroll-contain"
             >
               {includeAllOption && (
                 <button
@@ -250,22 +250,22 @@ export const BatchSearchDropdown: React.FC<BatchSearchDropdownProps> = ({
                   }}
                   className={`w-full min-h-[46px] px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
                     selectedBatchId === 'ALL'
-                      ? 'bg-red-50/70 text-[#96171B]'
-                      : 'hover:bg-slate-50 text-slate-800'
+                      ? 'bg-[#7a2426]/8 text-[#7a2426]'
+                      : 'hover:bg-[#faf6f1] text-[#1f1a17]'
                   }`}
                 >
                   <div>
                     <div className="font-bold">{allOptionLabel}</div>
-                    <div className="text-[11px] text-slate-500 tabular-nums">
+                    <div className="text-[11px] text-[#5c534c] tabular-nums">
                       Menampilkan gabungan dari {batches.length} batch terdaftar
                     </div>
                   </div>
-                  {selectedBatchId === 'ALL' && <Check size={15} className="text-[#96171B] shrink-0" />}
+                  {selectedBatchId === 'ALL' && <Check size={15} className="text-[#7a2426] shrink-0" />}
                 </button>
               )}
 
               {filteredBatches.length === 0 ? (
-                <div className="px-4 py-6 text-center text-xs text-slate-500">
+                <div className="px-4 py-6 text-center text-xs text-[#837971]">
                   Tidak ada batch yang cocok dengan pencarian &ldquo;{searchQuery}&rdquo;.
                 </div>
               ) : (
@@ -287,22 +287,22 @@ export const BatchSearchDropdown: React.FC<BatchSearchDropdownProps> = ({
                       }}
                       className={`w-full min-h-[50px] px-3.5 py-2.5 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-red-50/75 text-[#96171B]'
-                          : 'hover:bg-slate-50 text-slate-900'
+                          ? 'bg-[#7a2426]/8 text-[#7a2426]'
+                          : 'hover:bg-[#faf6f1] text-[#1f1a17]'
                       }`}
                     >
                       <div className="min-w-0 flex-1 space-y-0.5">
                         <div className="text-xs font-bold leading-snug">{b.nama_batch}</div>
-                        <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 tabular-nums">
-                          <span className="font-mono text-slate-600">{b.nomor_batch}</span>
+                        <div className="text-[11px] text-[#5c534c] flex flex-wrap items-center gap-x-1.5 gap-y-0.5 tabular-nums">
+                          <span className="font-mono text-[#3d3d3d]">{b.nomor_batch}</span>
                           <span aria-hidden="true">·</span>
                           <span className="inline-flex items-center gap-1">
-                            <Calendar size={11} className="text-slate-400" />
+                            <Calendar size={11} className="text-[#837971]" />
                             {formatShortDateRange(b.tanggal_mulai, b.tanggal_selesai)}
                           </span>
                           <span aria-hidden="true">·</span>
                           <span className="inline-flex items-center gap-1">
-                            <Users size={11} className="text-slate-400" />
+                            <Users size={11} className="text-[#837971]" />
                             {b.peserta?.length || 0} Kru
                           </span>
                           <span aria-hidden="true">·</span>
@@ -311,12 +311,12 @@ export const BatchSearchDropdown: React.FC<BatchSearchDropdownProps> = ({
                           </span>
                         </div>
                         {matchedPeserta && (
-                          <div className="text-[10.5px] text-[#96171B] font-medium truncate">
+                          <div className="text-[10.5px] text-[#7a2426] font-medium truncate">
                             Peserta cocok: {matchedPeserta.nama_kru} ({matchedPeserta.kode_outlet})
                           </div>
                         )}
                       </div>
-                      {isSelected && <Check size={15} className="text-[#96171B] shrink-0" />}
+                      {isSelected && <Check size={15} className="text-[#7a2426] shrink-0" />}
                     </button>
                   );
                 })
@@ -324,7 +324,7 @@ export const BatchSearchDropdown: React.FC<BatchSearchDropdownProps> = ({
             </div>
 
             {/* Footer Quick Action */}
-            <div className="px-3.5 py-2 border-t border-slate-100 bg-slate-50/90 flex items-center justify-between text-[11px] text-slate-500">
+            <div className="px-3.5 py-2.5 border-t border-black/8 bg-[#faf6f1] flex items-center justify-between text-[11px] text-[#5c534c]">
               <span className="tabular-nums">
                 Menampilkan {filteredBatches.length} dari {batches.length} batch
               </span>
@@ -335,7 +335,7 @@ export const BatchSearchDropdown: React.FC<BatchSearchDropdownProps> = ({
                     setIsOpen(false);
                     onCreateNewBatch();
                   }}
-                  className="inline-flex items-center gap-1 font-bold text-[#96171B] hover:text-[#7A1216] cursor-pointer"
+                  className="inline-flex items-center gap-1 font-bold text-[#7a2426] hover:text-[#7a2426] cursor-pointer"
                 >
                   <Plus size={12} />
                   <span>Buka Batch Baru</span>
@@ -364,28 +364,28 @@ export const BatchSearchDropdown: React.FC<BatchSearchDropdownProps> = ({
           });
         }}
         className={`w-full ${
-          compact ? 'min-h-[38px] px-2.5 py-1.5' : 'min-h-[42px] px-3.5 py-2'
+          compact ? 'min-h-[40px] sm:min-h-[38px] px-2.5 py-1.5' : 'min-h-[44px] sm:min-h-[42px] px-3.5 py-2'
         } rounded-xl border bg-white text-left flex items-center justify-between gap-2.5 transition-colors cursor-pointer ${
           isOpen
-            ? 'border-[#96171B] ring-2 ring-[#96171B]/15'
-            : 'border-slate-200 hover:border-slate-300'
+            ? 'border-[#7a2426] ring-2 ring-[#7a2426]/12'
+            : 'border-black/10 hover:border-black/20'
         }`}
         aria-expanded={isOpen}
       >
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <Layers size={14} className="text-[#96171B] shrink-0" />
+          <Layers size={14} className="text-[#7a2426] shrink-0" />
           {selectedBatchId === 'ALL' && includeAllOption ? (
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-bold text-slate-900 truncate">{allOptionLabel}</div>
+              <div className="text-xs font-bold text-[#1f1a17] truncate">{allOptionLabel}</div>
             </div>
           ) : selectedBatch ? (
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-bold text-slate-900 truncate">
+              <div className="text-xs font-bold text-[#1f1a17] truncate">
                 {selectedBatch.nama_batch}
               </div>
               {!compact && (
-                <div className="text-[11px] text-slate-500 flex items-center gap-1.5 truncate tabular-nums">
-                  <span className="font-mono text-slate-600">{selectedBatch.nomor_batch}</span>
+                <div className="text-[11px] text-[#5c534c] flex items-center gap-1.5 truncate tabular-nums">
+                  <span className="font-mono text-[#3d3d3d]">{selectedBatch.nomor_batch}</span>
                   <span aria-hidden="true">·</span>
                   <span>{formatShortDateRange(selectedBatch.tanggal_mulai, selectedBatch.tanggal_selesai)}</span>
                   <span aria-hidden="true">·</span>
@@ -394,19 +394,19 @@ export const BatchSearchDropdown: React.FC<BatchSearchDropdownProps> = ({
               )}
             </div>
           ) : (
-            <span className="text-xs text-slate-400 truncate">{placeholder}</span>
+            <span className="text-xs text-[#837971] truncate">{placeholder}</span>
           )}
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
           {compact && selectedBatch && (
-            <span className="text-[11px] font-mono tabular-nums text-slate-500 hidden sm:inline">
+            <span className="text-[11px] font-mono tabular-nums text-[#5c534c] hidden sm:inline">
               {selectedBatch.peserta?.length || 0} Kru
             </span>
           )}
           <ChevronDown
             size={14}
-            className={`text-slate-400 transition-transform duration-150 ${isOpen ? 'rotate-180 text-[#96171B]' : ''}`}
+            className={`text-[#837971] transition-transform duration-150 ${isOpen ? 'rotate-180 text-[#7a2426]' : ''}`}
           />
         </div>
       </button>

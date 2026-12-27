@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HARA TROS 2.0 — Selaras Penuh haratrsystem.site · 66 Outlet (HC-xxx) &amp; DNA harachickenofficial.com</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --hara-red: #e92429;
+      --hara-red-dark: #b12025;
+      --hara-maroon: #7c181c;
+      --hara-yellow: #fad902;
+      --hara-gold: #f7b718;
+      --hara-cream: #fff8f0;
+      --hara-offwhite: #fdfaf6;
+      --hara-white: #ffffff;
+      --hara-ink: #121212;
+      --hara-muted: rgba(18, 18, 18, 0.65);
+      --hara-border: rgba(18, 18, 18, 0.09);
+      --hara-shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.06);
+      --hara-radius-lg: 20px;
+
+      --sem-success: #047857;
+      --sem-info: #1d4ed8;
+      --sem-warning: #b45309;
+      --sem-danger: #dc2626;
+    }
+
+    body {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--hara-cream);
+      color: var(--hara-ink);
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hara-script { font-family: 'Caveat', 'Poppins', sans-serif; }
+
+    .hara-card {
+      background: var(--hara-white);
+      border: 1px solid var(--hara-border);
+      border-radius: var(--hara-radius-lg);
+      box-shadow: var(--hara-shadow-soft);
+    }
+
+    .hara-accent-bar {
+      background: linear-gradient(180deg, transparent 0%, #e92429 28%, #fad902 72%, transparent 100%);
+    }
+
+    /* Minimalist HARA Chicken Operational Accents (Focused & Distraction-Free) */
+    .hara-hero-banner {
+      background: #ffffff;
+      border: 1px solid rgba(18, 18, 18, 0.09);
+      border-radius: 18px;
+      box-shadow: 0 2px 10px rgba(18, 18, 18, 0.03);
+      position: relative;
+      overflow: hidden;
+    }
+    .hara-kawung-bg {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%237c181c' stroke-opacity='0.025' stroke-width='1'%3E%3Cellipse cx='24' cy='12' rx='6' ry='10'/%3E%3Cellipse cx='24' cy='36' rx='6' ry='10'/%3E%3Cellipse cx='12' cy='24' rx='10' ry='6'/%3E%3Cellipse cx='36' cy='24' rx='10' ry='6'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hara-ribbon-corner {
+      background: linear-gradient(135deg, #e92429 0%, #b12025 55%, #f7b718 100%);
+    }
+
+        .hara-accent-top {
+      background: linear-gradient(90deg, #e92429 0%, #f7b718 65%, #fad902 100%);
+    }
+
+    @keyframes dashSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-up { animation: dashSlideUp 0.28s ease both; }
+    .anim-d1 { animation-delay: 25ms; }
+    .anim-d2 { animation-delay: 55ms; }
+    .anim-d3 { animation-delay: 85ms; }
+    .anim-d4 { animation-delay: 115ms; }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(250, 217, 2, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(250, 217, 2, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(250, 217, 2, 0); }
+    }
+    .hara-pulse { animation: pulseRing 2s infinite; }
+
+    .drawer-panel { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    #outletHealthMap {
+      height: 390px;
+      width: 100%;
+      border-radius: 16px;
+      z-index: 1;
+      background: #f4efe8;
+    }
+    .leaflet-tooltip.hara-map-tip {
+      background: #121212;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+    .leaflet-tooltip-top.hara-map-tip::before { border-top-color: #121212; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP SIGNATURE BRAND ACCENT LINE -->
+  <div class="h-1 w-full hara-accent-top fixed top-0 inset-x-0 z-50"></div>
+
+  <!-- APP SHELL -->
+  <div class="flex flex-1 pt-1">
+    <div id="mobileBackdrop" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR: 5 PILAR · 11 MODUL LENGKAP (Termasuk Efektivitas Training Terpisah!) -->
+    <aside
+      id="sidebar"
+      class="fixed lg:sticky top-1 left-0 z-40 h-[calc(100vh-4px)] w-72 bg-white border-r border-black/10 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0"
+    >
+      <div class="px-5 py-4 border-b border-black/8 flex items-center justify-between bg-white">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl hara-ribbon-corner text-white flex items-center justify-center shadow-xs relative overflow-hidden shrink-0">
+            <svg viewBox="0 0 40 40" class="w-6 h-6" aria-hidden="true">
+              <path d="M20 4c2.8 4.4 7.8 6.8 7.8 13.2 0 4.8-3.5 8.8-7.8 8.8s-7.8-4-7.8-8.8c0-2.5 1.1-4.8 2.6-6.7-.2 2.2 1 3.7 2.2 4.1-.4-4.2 1.2-7.8 3-10.6z" fill="#fad902"/>
+              <path d="M12.5 28.5h15c1.1 0 2 .9 2 2s-.9 2-2 2h-15c-1.1 0-2-.9-2-2s.9-2 2-2z" fill="#ffffff"/>
+              <circle cx="20" cy="19.5" r="2.6" fill="#7c181c"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-sm font-black tracking-tight text-[#7c181c] leading-none">HARA TROS 2.0</div>
+            <div class="text-[11px] font-medium text-black/45 mt-1">Training &amp; Operations</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" type="button" class="lg:hidden p-1.5 rounded-xl text-black/50 hover:bg-black/5">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- WORKSPACE SWITCHER -->
+      <div class="px-4 pt-4 pb-2">
+        <div class="text-[11px] font-extrabold uppercase tracking-widest text-[#e92429] mb-2 px-1">Ruang Kerja</div>
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[#fff8f0] border border-black/8">
+          <button type="button" data-workspace="all" class="ws-btn py-1.5 px-1 rounded-xl text-xs font-bold transition-all bg-[#7c181c] text-white shadow-xs">Semua</button>
+          <button type="button" data-workspace="tc" class="ws-btn py-1.5 px-1 rounded-xl text-xs font-bold transition-all text-black/65 hover:text-black">TC</button>
+          <button type="button" data-workspace="ops" class="ws-btn py-1.5 px-1 rounded-xl text-xs font-bold transition-all text-black/65 hover:text-black">Outlet</button>
+        </div>
+      </div>
+
+      <!-- 5-PILLAR NAVIGATION -->
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto px-3 py-2 space-y-4"></nav>
+
+      <!-- Single Sync Status Footer -->
+      <div class="p-4 border-t border-black/8 bg-[#fdfaf6]">
+        <div class="flex items-center justify-between text-xs">
+          <span class="inline-flex items-center gap-2 font-semibold text-[#047857]">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#047857]"></span>
+            Cloud Sync Aktif
+          </span>
+          <span id="syncTimeText" class="font-mono-num text-black/50">20:35</span>
+        </div>
+        <div class="text-[11px] text-black/55 mt-1">66 Outlet (HC-xxx) · 83 Kru · Delta Cache</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- STICKY TOPBAR -->
+      <header class="sticky top-1 z-30 bg-[#fff8f0]/92 backdrop-blur-md border-b border-black/8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button id="openSidebarBtn" type="button" class="lg:hidden p-2 rounded-xl bg-white border border-black/10 text-black/75">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="min-w-0">
+              <h1 id="topbarTitle" class="text-base sm:text-lg font-extrabold text-[#7c181c] truncate leading-tight">Command Center</h1>
+              <p id="topbarSubtitle" class="text-xs text-black/60 truncate">Seluruh Jaringan · 66 Outlet Aktif</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <div id="outletFilterWrap" class="hidden sm:block">
+              <select id="globalOutletSelect" class="max-w-[220px] rounded-xl bg-white border border-black/12 px-3 py-2 text-xs font-semibold text-[#121212] focus:border-[#e92429] focus:outline-none">
+                <option value="all">Semua Outlet (66)</option>
+              </select>
+            </div>
+
+            <button id="syncBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-black/12 text-xs font-semibold text-[#121212] hover:bg-[#fdfaf6] transition-colors">
+              <i id="syncIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5 text-[#1d4ed8]"></i>
+              <span class="hidden md:inline">Sinkron</span>
+            </button>
+
+            <div class="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-white border border-black/10">
+              <div class="w-7 h-7 rounded-full bg-[#7c181c] text-white text-xs font-bold flex items-center justify-center">HA</div>
+              <div class="hidden sm:block leading-tight">
+                <div class="text-xs font-bold text-[#121212]">Haikal Abi</div>
+                <div class="text-[10px] font-semibold text-[#047857]">Admin</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- DYNAMIC MODULE VIEWPORT -->
+      <main id="mainViewport" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1"></main>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER DRAWER -->
+  <div id="drawerBackdrop" class="fixed inset-0 bg-black/35 z-50 hidden"></div>
+  <aside id="detailDrawer" class="drawer-panel fixed top-0 right-0 z-50 h-full w-full max-w-md bg-[#fdfaf6] shadow-2xl border-l border-black/10 translate-x-full flex flex-col">
+    <div class="absolute left-0 top-10 bottom-10 w-1 rounded-full hara-accent-bar"></div>
+    <div class="px-6 py-5 bg-white border-b border-black/8 flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div id="drawerEyebrow" class="text-[11px] font-extrabold uppercase tracking-widest text-[#e92429] truncate">DETAIL</div>
+        <h2 id="drawerTitle" class="text-lg font-black text-[#7c181c] mt-0.5 leading-snug">-</h2>
+      </div>
+      <button id="closeDrawerBtn" type="button" class="p-2 rounded-xl text-black/50 hover:bg-black/5 shrink-0">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <div id="drawerBody" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+  </aside>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-2xl bg-[#121212] text-white px-4 py-3 text-xs sm:text-sm font-medium shadow-xl flex items-center gap-2.5 max-w-sm">
+    <span class="w-2.5 h-2.5 rounded-full bg-[#fad902] shrink-0"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MASTER 66 OUTLETS — FORMAT KODE HC-xxx SESUAI SISTEM AKTIF haratrsystem.site
+    // =========================================================================
+    const RAW_OUTLETS = [
+      [1, 'Palagan', 'HC-PLG01', 'Jl. Palagan Tentara Pelajar No.98, Waras, Sariharjo, Kec. Ngaglik, Sleman, DIY 55581', 'Yogyakarta', 'Ristiana Indri Lestari', '0895-2712-6941', -7.7137, 110.3820],
+      [2, 'Damai', 'HC-DMI01', 'Jl. Damai, Banteng, Sinduharjo, Kec. Ngaglik, Sleman, DIY 55581', 'Yogyakarta', "Tsabita Fauziya Ba'it", '0821-3579-0440', -7.7215, 110.3985],
+      [3, 'Monjali', 'HC-MJL01', 'Jl. Monjali No.40, Gemawang, Sinduadi, Kec. Mlati, Sleman, DIY 55284', 'Yogyakarta', 'Nurul Azizah Halil', '', -7.7525, 110.3690],
+      [4, 'Nusa Indah', 'HC-NSI01', 'Jl. Nusa Indah, Dero, Condongcatur, Sleman, DIY', 'Yogyakarta', 'Azmi Laili Hardanti', '0812-2570-5699', -7.7565, 110.4095],
+      [5, 'Gitogati', 'HC-GTG01', 'Jl. Gito Gati, Banaran, Sendangadi, Kec. Mlati, Sleman, DIY 55581', 'Yogyakarta', 'Faiza Monica Putri', '0856-4085-0093', -7.7260, 110.3680],
+      [6, 'Jangkang', 'HC-JKK01', 'Dalem, Widodomartani, Kec. Ngemplak, Sleman, DIY 55584', 'Yogyakarta', 'Nella Sari Pratiwi', '0812-2845-7439', -7.7050, 110.4480],
+      [7, 'Condongcatur', 'HC-CDC01', 'Jl. Sukoharjo, Sanggrahan, Condongcatur, Kec. Depok, Sleman, DIY 55281', 'Yogyakarta', 'Hoirul Anam', '0857-3208-4151', -7.7540, 110.3970],
+      [8, 'Kalakijo', 'HC-KLK01', 'Jl. Sersan Kusdiyo, Kalah Ijo 1, Triharjo, Kec. Sleman, DIY 55514', 'Yogyakarta', '-', '', -7.6945, 110.3510],
+      [9, 'Godean', 'HC-GDN01', 'Jl. Ngapak - Kentheng, Klajuran, Sidokarto, Kec. Godean, Sleman, DIY 55264', 'Yogyakarta', '-', '', -7.7697, 110.2939],
+      [10, 'Pandowo', 'HC-PDW01', 'Karang Asem, Pandowoharjo, Kec. Sleman, DIY 55512', 'Yogyakarta', '-', '', -7.6872, 110.3435],
+      [11, 'Jambon', 'HC-JMB01', 'Jl. Jambon No.103, Trihanggo, Kec. Gamping, Sleman, DIY 55291', 'Yogyakarta', 'Noor Ayu Latifah', '0882-3210-1297', -7.7685, 110.3430],
+      [12, 'Cebongan', 'HC-CBG01', 'Jl. Kebon Agung, Cabakan, Sumberadi, Kec. Mlati, Sleman, DIY 55288', 'Yogyakarta', 'Andika Nurdiansyah Ramadhan', '0889-8563-8797', -7.7340, 110.3260],
+      [13, 'Mayungan', 'HC-MYG01', 'Tirtomulyo, Mayungan, Kec. Ngawen, Kabupaten Klaten, Jawa Tengah 57466', 'Klaten', 'Tri Wahyuningsih', '0838-9943-1138', -7.6780, 110.5880],
+      [14, 'Mudal', 'HC-MDL01', 'Jl. Nangka Gumulan, Jomboran, Kemiri, Kec. Mojosongo, Boyolali, Jateng 57482', 'Klaten', 'Chintia Puspitasari', '0838-4487-9652', -7.5420, 110.6180],
+      [15, 'RSI', 'HC-RSI01', 'Jl. Raya Klaten-Solo, Sidorejo, Belang Wetan, Kec. Klaten Utara, Jateng 57438', 'Klaten', 'Ataya Islami Almutakabbiru', '0896-1564-5454', -7.6880, 110.6310],
+      [16, 'Gayamprit', 'HC-GYP01', 'Jl. Tentara Pelajar, Gayamprit, Kec. Klaten Tengah, Jateng 57411', 'Klaten', 'Nuranitasari', '0858-6963-6504', -7.7100, 110.6020],
+      [17, 'Krapyak', 'HC-KPY01', 'Ruko Perum Citra Indah, Jl. Kuntowijayandanu No.11, Merbung, Klaten Selatan 57424', 'Klaten', 'Syukri Zarkasi', '0822-4104-4412', -7.7280, 110.6160],
+      [18, 'Baki', 'HC-BKI01', 'Jl. WR. Supratman, Dusun II, Kadilangu, Kec. Baki, Sukoharjo, Jateng 57556', 'Sukoharjo', 'Aprila Dwi Damayanti', '0857-0825-4340', -7.5856, 110.7847],
+      [19, 'Wates 1 (Kemiri)', 'HC-WTS01', 'Jl. Jogoyudan RT.05/RW.04, Terbah, Wates, Kulon Progo, DIY 55651', 'Yogyakarta', 'Rendy Yudistiro', '0882-0071-99731', -7.8560, 110.1620],
+      [20, 'Brajan', 'HC-BRJ01', 'Brajan, Tamantirto, Kec. Kasihan, Kabupaten Bantul, DIY 55184', 'Yogyakarta', 'Sunarto', '087838690948', -7.8230, 110.3260],
+      [21, 'Jakal 13', 'HC-JKL13', 'Jl. Kaliurang Km.13, Besi, Sardonoharjo, Kec. Ngaglik, Sleman, DIY 55581', 'Yogyakarta', 'Tri Belawati', '0856-0041-2655', -7.6940, 110.4150],
+      [22, 'Kotagede', 'HC-KGD01', 'Jl. Kemasan No.24-30, Prenggan, Kec. Kotagede, Kota Yogyakarta 55172', 'Yogyakarta', 'Bayu Putranto', '0819-0408-4413', -7.8260, 110.3990],
+      [23, 'Pleret', 'HC-PLR01', 'Jl. Pleret, Banjardadap, Potorono, Kec. Banguntapan, Bantul, DIY', 'Yogyakarta', 'Moch Chahyadie', '0896-8576-5595', -7.8480, 110.4140],
+      [24, 'Wates (3) Bendungan', 'HC-WTS03', 'Klopo Sepuluh, Bendungan, Kec. Wates, Kulon Progo, DIY 55651', 'Yogyakarta', 'Ibnu Fajar Winahyu Setiawan', '0816-1716-2716', -7.8780, 110.1480],
+      [25, 'Wates Sutijab (2) Kota', 'HC-WTS02', 'Wates, Kabupaten Kulon Progo, Daerah Istimewa Yogyakarta', 'Yogyakarta', 'Arum Bekti Listiyani', '0877-8146-2058', -7.8640, 110.1560],
+      [26, 'UAD (Sorogenen)', 'HC-UAD01', 'Jl. Sorogenen, Sorosutan, Kec. Umbulharjo, Kota Yogyakarta 55162', 'Yogyakarta', 'Ade Eva Nuralita', '0857-8175-9606', -7.8210, 110.3820],
+      [27, 'Glagahsari', 'HC-GLG01', 'Jl. Glagahsari No.546-260, Warungboto, Umbulharjo, Kota Yogyakarta 55164', 'Yogyakarta', 'Putri Nazwa Riskia', '0881-0249-59776', -7.8065, 110.3875],
+      [28, 'Jakal Pandega', 'HC-JKL06', 'Jl. Kaliurang, Jl. Pandega Marta CT 1 No.2 Km.6, Caturtunggal, Depok, Sleman 55281', 'Yogyakarta', '-', '', -7.7520, 110.3820],
+      [29, 'Kamdanen', 'HC-KMD01', 'Lojajar, Sinduharjo, Kec. Ngaglik, Sleman, DIY 55581', 'Yogyakarta', "Arba'ati Wulandari", '0896-1352-7500', -7.7160, 110.4080],
+      [30, 'Sedayu', 'HC-SDY01', 'Bandut Lor, Argorejo, Kec. Sedayu, Kabupaten Bantul, DIY 55752', 'Yogyakarta', 'Dhiky Arya Saputra', '0895-6211-30218', -7.8130, 110.2580],
+      [31, 'Imogiri Timur', 'HC-IMT01', 'Jl. Imogiri Timur Km 7, Grojogan, Wirokerten, Banguntapan, Bantul 55194', 'Yogyakarta', 'Ferdi Armaulana', '0882-0053-58098', -7.8520, 110.3880],
+      [32, 'Nologaten', 'HC-NLG01', 'Jl. Nologaten, Caturtunggal, Kec. Depok, Sleman, DIY 55281', 'Yogyakarta', 'Naraya Naisyila Vinkan Susilo', '0882-0031-40087', -7.7770, 110.4050],
+      [33, 'Patangpuluhan', 'HC-PTP01', 'Jl. Patangpuluhan No.35, Wirobrajan, Kota Yogyakarta 55251', 'Yogyakarta', 'Nikita Sovyet KafelNikov', '0895-1297-0945', -7.8080, 110.3510],
+      [34, 'Bantul Karang', 'HC-BTL01', 'Jl. KH Wahid Hasyim No.80, Bantul Karang, Kec. Bantul, DIY 55711', 'Yogyakarta', 'Harlis Dhika Redhianawati', '', -7.8900, 110.3300],
+      [35, 'Parangtritis', 'HC-PRS01', 'Jl. Parangtritis No.212, Randubelang, Bangunharjo, Sewon, Bantul 55188', 'Yogyakarta', 'Oktafia Putri Anggraini', '0895-3483-79423', -7.8440, 110.3630],
+      [36, 'Madurejo', 'HC-MDR01', 'Jl. Raya Piyungan - Prambanan No.45, Potrojayan, Madurejo, Prambanan 55572', 'Yogyakarta', 'Alvani Nurvita Sari', '0882-0069-30047', -7.7950, 110.4820],
+      [37, 'Ngasem', 'HC-NGS01', 'Jl. Ngasem, Kadipaten, Kec. Kraton, Kota Yogyakarta 55132', 'Yogyakarta', 'Idham Bagus Ramadhan', '0813-1145-4373', -7.8075, 110.3605],
+      [38, 'Borobudur', 'HC-BBD01', 'Jl. Pramudyawardhani, Dusun XVI, Borobudur, Magelang, Jateng 56553', 'Magelang', 'Efferist Ilhan Cahyo Muchti', '0859-1712-42204', -7.6078, 110.2039],
+      [39, 'Pasar Godean', 'HC-PGD01', 'Pasar Godean, Jl. Ngapak - Kentheng, Jetis, Sidoagung, Godean, Sleman 55264', 'Yogyakarta', 'Fajri Rizkika Nugroho', '08986682073', -7.7680, 110.2980],
+      [40, 'Samalo', 'HC-SML01', 'Jl. Parangtritis No.13, Jetis, Patalan, Kec. Jetis, Bantul 55781', 'Yogyakarta', 'Resti Anisa Setyaningsih', '087735885279', -7.9120, 110.3540],
+      [41, 'Magelang Tidar', 'HC-MGL01', 'Jl. Beringin I No.26, Tidar Utara, Kec. Magelang Selatan, Kota Magelang 56125', 'Magelang', 'Eko Panji Oktananto', '0895-3631-93911', -7.4813, 110.2138],
+      [42, 'Kadisoka', 'HC-KDS01', 'Jl. Kadisoka No.6, Banjeng, Maguwoharjo, Kec. Depok, Sleman 55281', 'Yogyakarta', 'Zodia Serika Pasha', '0895-0756-7788', -7.7590, 110.4360],
+      [43, 'Temanggung', 'HC-TMG01', 'Pandean, Temanggung II, Kec. Temanggung, Kabupaten Temanggung 56229', 'Temanggung', 'Nensi Elsa Anandita', '0882-3722-4952', -7.3150, 110.1786],
+      [44, 'Jalan Wonosari KM 7', 'HC-WNS07', 'Jl. Wonosari Km. 7, Mantup, Baturetno, Banguntapan, Bantul 55198', 'Yogyakarta', 'Arfian Saifullah', '0857-8664-6100', -7.8240, 110.4250],
+      [45, 'Nanggulan', 'HC-NGL01', 'Soronangolin, Jati Sarono, Kec. Nanggulan, Kulon Progo, DIY 55671', 'Yogyakarta', 'Tri Cahyo Nugroho', '0899-3133-330', -7.7540, 110.2060],
+      [46, 'Purworejo', 'HC-PWJ01', 'Jl. Dewi Sartika, Rw. V, Sindurjan, Kec. Purworejo, Jateng 54113', 'Purworejo', 'Ahmad Nur Amirulloh', '085748441804', -7.7000, 110.0062],
+      [47, 'Parakan', 'HC-PRK01', 'Jetis Kauman, Parakan Kauman, Kec. Parakan, Temanggung, Jateng', 'Temanggung', 'Elsa Cahya Ningrum', '0895-3652-16567', -7.2840, 110.1050],
+      [48, 'Piyungan', 'HC-PYG01', 'Sandeyan, Srimulyo, Kec. Piyungan, Kabupaten Bantul, DIY 55792', 'Yogyakarta', 'Fikri Ilham Murianto', '0877-6264-0081', -7.8350, 110.4720],
+      [49, 'Kertek', 'HC-KRT01', 'Krakalsantren, Karangluhur, Kec. Kertek, Wonosobo, Jateng', 'Wonosobo', 'Triyanti Nofi Kartikasari', '0858-6831-2556', -7.3920, 109.9680],
+      [50, 'Secang', 'HC-SCG01', 'Secang, Kec. Secang, Kabupaten Magelang, Jawa Tengah', 'Magelang', 'Muchammad Fani Alfaizi', '0895-3433-37716', -7.3950, 110.2440],
+      [51, 'Imogiri Barat', 'HC-IMB01', 'Jl. Imogiri Barat Km.6, Bakung, Bangunharjo, Sewon, Bantul 55188', 'Yogyakarta', 'Muhammad Sulkhan Zuhri', '0896-5995-4731', -7.8640, 110.3690],
+      [52, 'Wonosari', 'HC-WNS01', 'Jl. Brigjen Katamso No.32, Gadungsari, Wonosari, Gunungkidul 55851', 'Yogyakarta', 'Herry Setyawan', '0858-7062-7173', -7.9660, 110.6020],
+      [53, 'Ngadirejo', 'HC-NGR01', 'Jl. Raya Ngadirejo, Gondang Duwur, Petirejo, Ngadirejo, Temanggung 56254', 'Temanggung', 'Dao Chalim', '0857-1382-1534', -7.2480, 110.0680],
+      [54, 'Blok O', 'HC-BLO01', 'Jl. Maguwo No.141, Karang Bendo, Banguntapan, Bantul 55198', 'Yogyakarta', 'Tri Wahyu Hidayah Sunhaji', '0895376628900', -7.7980, 110.4100],
+      [55, 'Ronggolawe (Wonosobo)', 'HC-WSB01', 'Jl. Pasukan Ronggolawe, Wonosobo Timur, Wonosobo 56311', 'Wonosobo', '-', '', -7.3620, 109.9030],
+      [56, 'Berbah', 'HC-BRB01', 'Jl. Sanggrahan-Berbah, Tegaltirto, Kec. Berbah, Sleman 55573', 'Yogyakarta', 'Lita Dwi Oktavianti', '088286645944', -7.8040, 110.4520],
+      [57, 'Seyegan', 'HC-SYG01', 'Kasulan, Margodadi, Kec. Seyegan, Sleman, DIY 55561', 'Yogyakarta', 'Widya Nur Qolby', '0858-6768-4297', -7.7280, 110.3020],
+      [58, 'Prambanan', 'HC-PRB01', 'Jl. Raya Solo - Yogyakarta 18C, Koplak, Kebon Dalem Kidul, Prambanan, Klaten 57454', 'Yogyakarta', 'Wahyu Ramadhana', '0882-3294-5397', -7.7521, 110.4914],
+      [59, 'Playen', 'HC-PLY01', 'Siyono Wetan, Logandeng, Kec. Playen, Gunungkidul, DIY', 'Yogyakarta', 'Aryanti', '0858-7990-6718', -7.9540, 110.5507],
+      [60, 'Grabag', 'HC-GRB01', 'Puntingan, Grabag, Kec. Grabag, Kabupaten Magelang, Jawa Tengah', 'Magelang', 'Okta Devi Nugraheni', '', -7.3760, 110.3120],
+      [61, 'Kronggahan', 'HC-KRG01', 'Jl. Kebon Agung No.184, Kranggahan I, Trihanggo, Gamping, Sleman 55291', 'Yogyakarta', '', '', -7.7530, 110.3400],
+      [62, 'Tajem', 'HC-TJM01', 'Kenayan, Wedomartani, Kec. Ngemplak, Sleman, DIY 55584', 'Yogyakarta', '', '', -7.7370, 110.4340],
+      [63, 'Mantrijeron', 'HC-MTJ01', 'Jl. Mayjend Sutoyo No.83B, Mantrijeron, Kota Yogyakarta 55131', 'Yogyakarta', '', '', -7.8155, 110.3610],
+      [64, 'Godean KM 5', 'HC-GDN05', 'Jl. Godean Km 5 (Ruko Telagareja No.4), Banyuraden, Gamping, Sleman 55293', 'Yogyakarta', '', '', -7.7760, 110.3240],
+      [65, 'Bantul Niten', 'HC-NTN01', 'Jl. Bantul, Nyemengan, Tirtonirmolo, Kec. Kasihan, Bantul, DIY 55184', 'Yogyakarta', '', '', -7.8380, 110.3510],
+      [66, 'Godean Munggur', 'HC-GDM01', 'Alamat detail sedang dilengkapi di master sistem', 'Yogyakarta', '', '', -7.7650, 110.2850]
+    ];
+
+    const OUTLETS_MASTER = RAW_OUTLETS.map(([no, name, code, address, area, pic, phone, lat, lng]) => {
+      const missingPic = !pic || pic === '-';
+      const isPilotKO = code === 'HC-PRB01';
+      let status = 'sehat';
+      if (missingPic || code === 'HC-PWJ01' || code === 'HC-NTN01') status = 'kritis';
+      else if (no % 3 === 0 || code === 'HC-PLG01' || code === 'HC-IMB01') status = 'perlu_coaching';
+      return {
+        id: code, no, name, code, address, area,
+        pic: missingPic ? '' : pic,
+        phone: (phone || '').trim(),
+        lat, lng, status,
+        statusLabel: status === 'sehat' ? (isPilotKO ? 'Sehat · KO Aktif' : 'Sehat') : status === 'perlu_coaching' ? 'Perlu Coaching' : 'Prioritas Audit',
+        tone: status === 'sehat' ? 'success' : status === 'perlu_coaching' ? 'warning' : 'danger',
+        tcAvg: status === 'sehat' ? 88 + (no % 6) : status === 'perlu_coaching' ? 80 + (no % 6) : 73 + (no % 7),
+        ojtPct: status === 'sehat' ? 78 + (no % 15) : status === 'perlu_coaching' ? 58 + (no % 14) : 36 + (no % 18),
+        openTna: status === 'sehat' ? (no % 2) : status === 'perlu_coaching' ? 2 + (no % 3) : 4 + (no % 4),
+        koActive: isPilotKO
+      };
+    });
+
+    const NON_OUTLET_UNITS = [
+      { code: 'TC-LMP01', name: 'Kantor Lempongsari (Training Center)', type: 'Training Center', note: 'Dipisahkan dari KPI 66 outlet penjualan' },
+      { code: 'HQ-PLG01', name: 'Office Palagan (HQ)', type: 'Head Office', note: 'Jl. Palagan Tentara Pelajar No.98, Ngaglik' },
+      { code: 'HQ-SPV01', name: 'Tim SPV Area', type: 'Supervisi Area', note: 'Binaan per klaster wilayah (bukan semua outlet)' },
+      { code: 'HC-POOL01', name: 'Tim Pooling Kru', type: 'Pooling', note: 'Kru cadangan lintas cabang' }
+    ];
+
+    // Exact 5-Pillar · 11-Module Navigation (Efektivitas Training Restored as Dedicated Module!)
+    const NAV_PILLARS = [
+      {
+        pillar: 'Command Center',
+        items: [
+          { id: 'command', label: 'Command Center', icon: 'layout-dashboard', ws: ['all', 'tc', 'ops'], showFilter: true, subtitle: 'Peta Kesehatan 66 Outlet (HC-xxx) · 1 Sumber Data' }
+        ]
+      },
+      {
+        pillar: 'Siklus Hidup Kru',
+        items: [
+          { id: 'onboarding', label: 'Praktik & Batch Onboarding', icon: 'timer', ws: ['all', 'tc'], showFilter: true, subtitle: 'Penilaian Praktik (50/30/20) · Pembagi Tugas · Batch · Analitik · Silabus 3 Hari' },
+          { id: 'efektivitas', label: 'Efektivitas Training', icon: 'bar-chart-3', ws: ['all', 'tc', 'ops'], showFilter: true, subtitle: 'Perbandingan TC vs OJT · Uji Lisan 15/38 Topik (/75) · Praktik Outlet 97 Item' },
+          { id: 'ojt', label: 'Monitoring OJT Cabang', icon: 'trending-up', ws: ['all', 'tc', 'ops'], showFilter: true, subtitle: 'Progres Cohort Gate 1–4 · Panduan 30 Hari · Catatan Pendampingan' },
+          { id: 'ujian', label: 'Evaluasi & Ujian Kru', icon: 'shield-check', ws: ['all', 'tc'], showFilter: true, subtitle: '5 Tab Evaluasi 4-Pilar (20/40/15/25) · Matriks 360° · PIN Sesi' }
+        ]
+      },
+      {
+        pillar: 'Operasional Cabang',
+        items: [
+          { id: 'tna', label: 'Kebutuhan & Jadwal Training', icon: 'target', ws: ['all', 'ops'], showFilter: true, subtitle: 'TNA Gap Matrix · Jadwal Training · Matriks Gap Skill · Talent Pipeline' },
+          { id: 'operasional', label: 'Audit Shift & Komplain', icon: 'store', ws: ['all', 'ops'], showFilter: true, subtitle: 'Observasi Shift Lapangan & SLA Resolusi Komplain 66 Cabang' }
+        ]
+      },
+      {
+        pillar: 'Standar & Pengetahuan',
+        items: [
+          { id: 'sop', label: 'Pusat SOP & Budaya', icon: 'book-open', ws: ['all', 'tc', 'ops'], showFilter: false, subtitle: '82 Bank SOP Aktif · 4 Stasiun Kerja & HACCP · Nilai Budaya H.A.R.A' }
+        ]
+      },
+      {
+        pillar: 'Rapor & Sistem',
+        items: [
+          { id: 'rapor', label: 'Rapor Kru & Ekspor', icon: 'file-bar-chart', ws: ['all', 'tc', 'ops'], showFilter: true, subtitle: 'Rapor Kru · Gate-Lock Sertifikat PDF · Ringkasan WA' },
+          { id: 'master', label: 'Data Outlet & Kru', icon: 'database', ws: ['all', 'ops'], showFilter: false, subtitle: '66 Outlet Aktif (HC-xxx) · 4 Unit Non-Outlet · 83 Kru Kanonik' },
+          { id: 'pengaturan', label: 'Pengaturan & RBAC', icon: 'settings', ws: ['all'], showFilter: false, subtitle: 'Supabase Auth · Konfigurasi KKM Ber-PIN · Delta Sync' }
+        ]
+      }
+    ];
+
+    // Exact 10-Session 3-Day Syllabus from haratrsystem.site
+    const SYLLABUS_3_DAYS = [
+      { day: 1, no: 1, hrs: 2, pic: 'HR / Direktur', title: 'Pengenalan Perusahaan & Budaya, ROTG, Pest Control' },
+      { day: 1, no: 2, hrs: 1, pic: 'Supervisor Outlet', title: 'SOP Kebersihan & Keselamatan Kerja (K3)' },
+      { day: 1, no: 3, hrs: 1, pic: 'Senior Kasir / FAT', title: 'SOP Kasir & Layanan Online (POS ESB & Delivery)' },
+      { day: 1, no: 4, hrs: 1, pic: 'Operasional Manager', title: 'Service Excellence (5S & Hospitality QSR)' },
+      { day: 1, no: 5, hrs: 1, pic: 'FAT', title: 'Manajemen Stok & FIFO (First In First Out)' },
+      { day: 1, no: 6, hrs: 1, pic: 'Operasional / Marketing Manager', title: 'Handling Complaint Customer (Metode L.A.S.T)' },
+      { day: 1, no: 7, hrs: 1, pic: 'HR People Development', title: 'Refreshment & Motivasi Tim Hari 1' },
+      { day: 2, no: 8, hrs: 8, pic: 'RnD Specialist', title: 'SOP Produk (RnD) — Bagian I: Marinasi, Tepung & Penggorengan' },
+      { day: 3, no: 9, hrs: 8, pic: 'RnD Specialist', title: 'SOP Produk (RnD) — Bagian II: Sambal Bawang Otentik, Warmer & Penyajian' },
+      { day: 3, no: 10, hrs: 1, pic: 'HR People Development', title: 'Refreshment, Komitmen Mutu & Survey Kepuasan Karyawan' }
+    ];
+
+    // Active Menu SOP Catalog from haratrsystem.site (0 discontinued items)
+    const KITCHEN_MENUS = [
+      { id: 'M1', name: 'Nasi 4 Cup', station: 'Station 1', targetMin: 37 },
+      { id: 'M2', name: 'Teh (10lt)', station: 'Station 1', targetMin: 12 },
+      { id: 'M3', name: 'Sup Sayur', station: 'Station 1', targetMin: 15 },
+      { id: 'M4', name: 'Geprek Ori', station: 'Station 2', targetMin: 15 },
+      { id: 'M5', name: 'Krisbar Geprek', station: 'Station 2', targetMin: 15 },
+      { id: 'M6', name: 'Geprek Moza', station: 'Station 2', targetMin: 16 },
+      { id: 'M7', name: 'Sambal Bawang', station: 'Station 2', targetMin: 12 },
+      { id: 'M8', name: 'Geprek Keju Parut', station: 'Station 2', targetMin: 15 },
+      { id: 'M9', name: 'Geprek Ayoli', station: 'Station 2', targetMin: 15 }
+    ];
+
+    const CREW_PIPELINE = [
+      { id: 'EMP-001', name: 'Akhmad Rusdi Prasetya', outlet: 'Bantul Niten', code: 'HC-NTN01', tcScore: 94, oralPct: 61.3, ojt97Pct: null, gateDone: 2, status: 'Remedial Lisan', tone: 'danger', note: 'ID kanonik menyatukan skor TC 94 & Uji Lisan 61.3% yang sebelumnya terpecah 2 baris.' },
+      { id: 'EMP-002', name: 'Galih Oktavian', outlet: 'Magelang Tidar', code: 'HC-MGL01', tcScore: 89, oralPct: 87, ojt97Pct: 91, gateDone: 4, status: 'Lulus Mahir', tone: 'success', note: 'Seluruh Gate 1–4 & Praktik 97 Item lengkap; layak sertifikasi resmi.' },
+      { id: 'EMP-003', name: 'Dewi Anggraini', outlet: 'Palagan', code: 'HC-PLG01', tcScore: 91, oralPct: 80, ojt97Pct: null, gateDone: 2, status: 'Menunggu Gate 3–4', tone: 'warning', note: 'Sertifikat otomatis terkunci hingga Gate 3 & 4 diverifikasi Kepala Outlet.' },
+      { id: 'EMP-004', name: 'Rizky Pratama', outlet: 'Bantul Karang', code: 'HC-BTL01', tcScore: 78, oralPct: 77, ojt97Pct: 86, gateDone: 3, status: 'Lulus KKM', tone: 'info', note: 'Progres stabil; jadwal evaluasi Gate 4 H+30 minggu depan.' },
+      { id: 'EMP-005', name: 'Siti Rahmawati', outlet: 'Prambanan', code: 'HC-PRB01', tcScore: 64, oralPct: null, ojt97Pct: null, gateDone: 1, status: 'Pembinaan TC', tone: 'warning', note: 'Satu ID kanonik mencegah konflik skor antarmodul.' },
+      { id: 'EMP-006', name: 'Iqbal Muzzaki', outlet: 'Godean', code: 'HC-GDN01', tcScore: 85, oralPct: 76, ojt97Pct: 88, gateDone: 3, status: 'Lulus KKM', tone: 'info', note: 'TNA duplikat Nasi 4 Cup sudah digabung menjadi 1 tiket aktif.' }
+    ];
+
+    // 7 Sections of 97-Item OJT Practice Form (Exact from haratrsystem.site)
+    const OJT_97_SECTIONS = [
+      { id: 's1', code: '01', name: 'Produk & Menu', total: 29, done: 24, na: 2, note: 'Termasuk penandaan N/A untuk Item Khusus Extra (#38, #59)' },
+      { id: 's2', code: '02', name: 'Minuman', total: 4, done: 4, na: 0, note: 'Es Teh 8L/10L & standar racikan aktif' },
+      { id: 's3', code: '03', name: 'Pelayanan Pelanggan', total: 10, done: 8, na: 0, note: '3S, POS ESB, Delivery & L.A.S.T' },
+      { id: 's4', code: '04', name: 'Buka, Ganti Shift & Tutup Outlet', total: 14, done: 11, na: 0, note: 'Serah terima kas, stok & peralatan' },
+      { id: 's5', code: '05', name: 'Perawatan Peralatan', total: 16, done: 12, na: 0, note: 'Deep fryer 170°C, warmer, rice cooker, chiller' },
+      { id: 's6', code: '06', name: 'Stock Opname', total: 7, done: 6, na: 0, note: 'FIFO/FEFO & pencatatan harian' },
+      { id: 's7', code: '07', name: 'Kebersihan & K3', total: 17, done: 15, na: 0, note: 'Sanitasi, pest control & keamanan pangan' }
+    ];
+
+    const SOP_LIST = [
+      { code: 'HC-SOP-KIT-01', title: 'Ayam Goreng Krispi (Deep Fryer)', station: 'Kitchen', target: '15 mnt', temp: '170°C ± 2°C', steps: 'Penepungan 2 tahap, kibaskan tepung berlebih, goreng suhu 170°C hingga matang CCP HACCP (suhu inti ≥ 74°C).' },
+      { code: 'HC-SOP-KIT-02', title: 'Nasi 4 Cup (Rice Cooker)', station: 'Kitchen', target: '37 mnt', temp: 'Standar TC', steps: 'Takar 4 cup peres, bilas maks 3x, air tepat garis batas, keringkan luar inner pot, diamkan 10 menit lalu aduk merata.' },
+      { code: 'HC-SOP-KIT-08', title: 'Sup Sayur, Terong & Jamur Enoki Krispi', station: 'Kitchen', target: '8 mnt', temp: '170°C / Hangat', steps: 'Menu Extra aktif resmi; 11 menu diskontinu telah diarsipkan dari bank SOP.' },
+      { code: 'HC-SOP-GPR-04', title: 'Sambal Bawang & Sambal Matah', station: 'Geprek', target: '12 mnt', temp: 'Minyak Panas', steps: 'Timbang gramasi baku cabai & bawang putih, cincang kasar, siram minyak panas, ejaan baku Sambal Matah.' },
+      { code: 'HC-SOP-GPR-09', title: 'Penyajian Saus Rendang', station: 'Geprek', target: '3 mnt', temp: 'Hangat', steps: 'Kode resmi dikoreksi menjadi SOP-PenyajianSausRendang-01.' },
+      { code: 'HC-SOP-HLP-03', title: 'Teh Racikan (10lt / 8lt)', station: 'Helper', target: '12 mnt', temp: 'Seduh Baku', steps: 'Seduh sesuai durasi, saring tanpa memeras ampas, larutkan gula cair, tempel label jam racik.' },
+      { code: 'HC-SOP-KSR-01', title: 'Kasir POS ESB, Delivery & Upselling', station: 'Kasir & Service', target: '2 mnt', temp: 'Frontline', steps: '3S, verifikasi pesanan online/dine-in, tawarkan Menu Extra aktif.' }
+    ];
+
+    // =========================================================================
+    // 2. STATE
+    // =========================================================================
+    const state = {
+      workspace: 'all',
+      activePage: 'command',
+      outletFilter: 'all',
+      commandLens: 'jaringan',
+      mapFilter: 'all',
+      mapArea: 'all',
+      mapSearch: '',
+      selectedOutletId: null,
+
+      // Modul 2: Praktik & Batch Onboarding (5 Tabs + Sub-tabs)
+      onbTab: 'praktik', // praktik | tugas | batch | analitik | silabus
+      onbSubTab: 'form', // form | rekap | kebersihan
+      syllabusDay: 'all',
+      activeKitchenCrewId: 'EMP-002',
+      kitchenSessions: {
+        'EMP-002': { sec: 0, running: false, menuId: 'M1', stepsDone: [true, true, false, false], oral: { q1: null, q2: null, q3: null } },
+        'EMP-001': { sec: 125, running: false, menuId: 'M4', stepsDone: [true, false, false, false], oral: { q1: true, q2: null, q3: null } },
+        'EMP-003': { sec: 42, running: false, menuId: 'M7', stepsDone: [true, true, true, false], oral: { q1: true, q2: true, q3: null } }
+      },
+
+      // Modul 3: Efektivitas Training (3 Exact Tabs!)
+      efekTab: 'perbandingan', // perbandingan | lisan | praktik97
+      efekPaket: 'Paket A',
+      efekTipeOutlet: 'Regular',
+      efekLisanScores: { k12: 4, k14: 4, k16: 3, k33: null, k35: null }, // 1-5 scale (5 critical [K] >= 3)
+      efekExtraNA: false,
+      efekActiveSec: "s1",
+
+      // Modul 4: Monitoring OJT Cabang (3 Exact Tabs)
+      ojtTab: 'progres', // progres | panduan | catatan
+
+      // Modul 5: Evaluasi & Ujian Kru (5 Exact Tabs)
+      evalTab: 'teori', // teori | praktik | haccp | budaya | radar
+      examPin: '482915',
+      examPinOutlet: 'Palagan',
+
+      // Modul 6: Kebutuhan & Jadwal Training (3 Exact Tabs)
+      tnaTab: 'matrix', // matrix | jadwal | gapskill
+      tnaItems: [
+        { id: 'TNA-101', crew: 'Iqbal Muzzaki', outlet: 'Godean', code: 'HC-GDN01', priority: 'Tinggi', topic: 'Nasi 4 Cup (Takaran Air & Aduk)', pic: 'Belum Ada PIC', sla: 'H+14', stage: 'Proses', scheduled: false },
+        { id: 'TNA-102', crew: 'Akhmad Rusdi Prasetya', outlet: 'Bantul Niten', code: 'HC-NTN01', priority: 'Tinggi', topic: 'Uji Lisan 15/38 Topik (Skor 61.3% < 76%)', pic: 'Belum Ada PIC', sla: 'H+14', stage: 'Belum', scheduled: false },
+        { id: 'TNA-103', crew: 'Dewi Anggraini', outlet: 'Palagan', code: 'HC-PLG01', priority: 'Sedang', topic: 'Teknik Penepungan & Suhu Fryer 170°C', pic: 'Ristiana Indri Lestari', sla: 'H+30', stage: 'Proses', scheduled: true },
+        { id: 'TNA-104', crew: 'Siti Rahmawati', outlet: 'Prambanan', code: 'HC-PRB01', priority: 'Sedang', topic: 'Stopwatch SOS Jam Sibuk', pic: 'Wahyu Ramadhana', sla: 'H+14', stage: 'Selesai', scheduled: true }
+      ],
+
+      // Modul 7: Audit Shift & Komplain
+      opsTickets: [
+        { id: 'OPS-201', outlet: 'Palagan', code: 'HC-PLG01', type: 'Komplain Pelanggan', detail: 'Ayam bagian dada kurang krispi saat jam sibuk makan siang', owner: 'Ristiana Indri Lestari', status: 'Dalam Kajian', tone: 'warning' },
+        { id: 'OPS-202', outlet: 'Bantul Karang', code: 'HC-BTL01', type: 'Observasi Shift', detail: 'Kepatuhan stopwatch SOS jam sibuk naik ke 82%', owner: 'Harlis Dhika Redhianawati', status: 'Tuntas', tone: 'success' },
+        { id: 'OPS-203', outlet: 'Purworejo', code: 'HC-PWJ01', type: 'Audit Kebersihan', detail: 'Kalibrasi termometer fryer 170°C & pencatatan logbook OJT', owner: 'Ahmad Nur Amirulloh', status: 'Dalam Kajian', tone: 'danger' }
+      ],
+
+      sopTab: 'bank',
+      sopSearch: '',
+      waOutletName: 'Palagan',
+      masterTab: 'outlets', // outlets | nonoutlet | kru
+      masterSearch: '',
+      masterArea: 'all',
+      masterOnlyIncomplete: false,
+      kkmTc: 70,
+      kkmLisan: 76,
+      kkmOjt: 75,
+      settingsUnlocked: false
+    };
+
+    let globalKitchenTicker = null;
+    let leafletMapInstance = null;
+
+    // =========================================================================
+    // 3. HELPERS
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} disalin.`)).catch(() => fallbackCopy(text, label));
+      } else { fallbackCopy(text, label); }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(`${label} disalin.`); } catch (err) {}
+      document.body.removeChild(ta);
+    }
+
+    function badgeHtml(text, tone) {
+      const cls = {
+        success: 'bg-emerald-50 text-[#047857] border-emerald-200',
+        info: 'bg-blue-50 text-[#1d4ed8] border-blue-200',
+        warning: 'bg-amber-50 text-[#b45309] border-amber-200',
+        danger: 'bg-red-50 text-[#dc2626] border-red-200',
+        neutral: 'bg-black/5 text-black/70 border-black/10'
+      }[tone] || 'bg-black/5 text-black/70 border-black/10';
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border whitespace-nowrap ${cls}">${text}</span>`;
+    }
+
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function openDrawer(eyebrow, title, bodyHtml) {
+      document.getElementById('drawerEyebrow').textContent = eyebrow;
+      document.getElementById('drawerTitle').textContent = title;
+      document.getElementById('drawerBody').innerHTML = bodyHtml;
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('detailDrawer').classList.remove('translate-x-full');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      document.getElementById('detailDrawer').classList.add('translate-x-full');
+    }
+
+    function getPageMeta(id) {
+      for (const p of NAV_PILLARS) {
+        for (const item of p.items) if (item.id === id) return item;
+      }
+      return NAV_PILLARS[0].items[0];
+    }
+
+    function getUniqueAreas() { return [...new Set(OUTLETS_MASTER.map(o => o.area))]; }
+
+    function populateGlobalOutletSelect() {
+      const sel = document.getElementById('globalOutletSelect');
+      const cur = state.outletFilter;
+      sel.innerHTML = `<option value="all">Semua Outlet (${OUTLETS_MASTER.length})</option>` +
+        OUTLETS_MASTER.map(o => `<option value="${o.name}">${o.code} · ${o.name}</option>`).join('');
+      sel.value = cur;
+    }
+
+    // =========================================================================
+    // 4. SIDEBAR & TOPBAR
+    // =========================================================================
+    function renderSidebar() {
+      document.querySelectorAll('.ws-btn').forEach(btn => {
+        const active = btn.dataset.workspace === state.workspace;
+        btn.className = `ws-btn py-1.5 px-1 rounded-xl text-xs font-bold transition-all ${active ? 'bg-[#7c181c] text-white shadow-xs' : 'text-black/65 hover:text-black'}`;
+      });
+      document.getElementById('sidebarNav').innerHTML = NAV_PILLARS.map(group => {
+        const visibleItems = group.items.filter(i => i.ws.includes(state.workspace));
+        if (!visibleItems.length) return '';
+        return `
+          <div>
+            <div class="px-3 mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-black/45">${group.pillar}</div>
+            <div class="space-y-1">
+              ${visibleItems.map(item => {
+                const active = item.id === state.activePage;
+                return `
+                  <button type="button" data-nav-id="${item.id}" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-left text-xs sm:text-[13px] font-semibold transition-all ${
+                    active ? 'bg-[#e92429] text-white shadow-sm' : 'text-[#121212]/80 hover:bg-[#fff8f0] hover:text-[#7c181c]'
+                  }">
+                    <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${active ? 'text-[#fad902]' : 'text-black/45'}"></i>
+                    <span class="truncate">${item.label}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTopbar() {
+      const meta = getPageMeta(state.activePage);
+      document.getElementById('topbarTitle').textContent = meta.label;
+      const outletTxt = state.outletFilter === 'all' ? `${OUTLETS_MASTER.length} Outlet (HC-xxx)` : `Outlet: ${state.outletFilter}`;
+      document.getElementById('topbarSubtitle').textContent = meta.showFilter ? `${meta.subtitle} · ${outletTxt}` : meta.subtitle;
+      document.getElementById('outletFilterWrap').classList.toggle('hidden', !meta.showFilter);
+      if (meta.showFilter) document.getElementById('outletFilterWrap').classList.add('sm:block');
+    }
+
+    // =========================================================================
+    // 5. MODULE 1: COMMAND CENTER + 66-OUTLET LEAFLET MAP
+    // =========================================================================
+    function getFilteredMapOutlets() {
+      return OUTLETS_MASTER.filter(o => {
+        const mStatus = state.mapFilter === 'all' || o.status === state.mapFilter;
+        const mArea = state.mapArea === 'all' || o.area === state.mapArea;
+        const mGlobal = state.outletFilter === 'all' || o.name === state.outletFilter;
+        const q = state.mapSearch.trim().toLowerCase();
+        const mQ = !q || (o.name + ' ' + o.code + ' ' + o.area + ' ' + o.pic + ' ' + o.address).toLowerCase().includes(q);
+        return mStatus && mArea && mGlobal && mQ;
+      });
+    }
+
+    function openOutletDrawer(o) {
+      openDrawer(`${o.code} · ${o.area}`, `Outlet ${o.name}`, `
+        <div class="flex items-center justify-between p-4 rounded-2xl bg-white border border-black/8">
+          <span class="text-xs font-bold text-black/60">Status Kesehatan</span>
+          ${badgeHtml(o.statusLabel, o.tone)}
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="p-3 rounded-2xl bg-white border border-black/8"><div class="text-[11px] font-bold text-black/50">TC Avg</div><div class="text-xl font-black font-mono-num">${o.tcAvg}</div></div>
+          <div class="p-3 rounded-2xl bg-white border border-black/8"><div class="text-[11px] font-bold text-black/50">OJT Gate</div><div class="text-xl font-black font-mono-num">${o.ojtPct}%</div></div>
+          <div class="p-3 rounded-2xl bg-white border border-black/8"><div class="text-[11px] font-bold text-black/50">TNA Aktif</div><div class="text-xl font-black font-mono-num">${o.openTna}</div></div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white border border-black/8 space-y-2.5 text-xs">
+          <div class="flex justify-between gap-2"><span class="text-black/55 font-semibold">Kode Sistem</span><span class="font-mono-num font-bold text-[#7c181c]">${o.code}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-black/55 font-semibold">Kepala Outlet</span><span class="font-bold text-right ${o.pic ? 'text-[#121212]' : 'text-[#dc2626]'}">${o.pic || 'Belum Diisi'}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-black/55 font-semibold">WhatsApp PIC</span>${o.phone ? `<button type="button" data-copy-text="${o.phone}" data-copy-label="WA ${o.name}" class="font-mono-num font-bold text-[#1d4ed8] hover:underline">${o.phone} (Salin)</button>` : `<span class="font-bold text-[#dc2626]">Kosong</span>`}</div>
+          <div class="pt-2 border-t border-black/8 text-black/70 leading-relaxed"><strong class="text-[#7c181c] block mb-0.5">Alamat:</strong>${o.address}</div>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" data-edit-outlet="${o.no}" class="flex-1 px-3 py-2.5 rounded-xl text-xs font-bold text-[#7c181c] bg-white border border-black/15 hover:bg-[#fff8f0]">Edit Master</button>
+          <button type="button" data-nav-id="efektivitas" class="flex-1 px-3 py-2.5 rounded-xl text-xs font-bold text-white bg-[#e92429] hover:bg-[#b12025]">Evaluasi OJT</button>
+        </div>
+      `);
+    }
+
+    function initOutletHealthMap() {
+      if (leafletMapInstance) { leafletMapInstance.remove(); leafletMapInstance = null; }
+      const mapEl = document.getElementById('outletHealthMap');
+      if (!mapEl || typeof L === 'undefined') return;
+      const visible = getFilteredMapOutlets();
+      const badgeEl = document.getElementById('mapCountBadge');
+      if (badgeEl) badgeEl.textContent = `${visible.length} / ${OUTLETS_MASTER.length}`;
+
+      leafletMapInstance = L.map(mapEl, { center: [-7.72, 110.36], zoom: 10, scrollWheelZoom: false });
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri', maxZoom: 16
+      }).addTo(leafletMapInstance);
+
+      const colors = { sehat: '#047857', perlu_coaching: '#b45309', kritis: '#dc2626' };
+      const bounds = [];
+      visible.forEach(o => {
+        const m = L.circleMarker([o.lat, o.lng], {
+          radius: o.koActive ? 9 : 7,
+          fillColor: colors[o.status] || '#7c181c',
+          color: o.koActive ? '#fad902' : '#ffffff',
+          weight: o.koActive ? 3 : 2, opacity: 1, fillOpacity: 0.92
+        }).addTo(leafletMapInstance);
+        m.bindTooltip(`${o.code} · ${o.name} (${o.area}) — ${o.statusLabel}`, { direction: 'top', offset: [0, -6], className: 'hara-map-tip' });
+        m.on('click', () => { state.selectedOutletId = o.id; openOutletDrawer(o); });
+        bounds.push([o.lat, o.lng]);
+      });
+
+      if (bounds.length === 1) leafletMapInstance.setView(bounds[0], 13);
+      else if (bounds.length > 1) leafletMapInstance.fitBounds(bounds, { padding: [28, 28], maxZoom: 12 });
+      setTimeout(() => { if (leafletMapInstance) leafletMapInstance.invalidateSize(); }, 120);
+    }
+
+    function renderCommandCenter() {
+      const missingPicCount = OUTLETS_MASTER.filter(o => !o.pic).length;
+      const visibleMap = getFilteredMapOutlets();
+      const filteredCrews = state.outletFilter === 'all' ? CREW_PIPELINE : CREW_PIPELINE.filter(c => c.outlet === state.outletFilter);
+
+      const kpiSets = {
+        jaringan: [
+          { title: 'Outlet Aktif (HC-xxx)', badge: `${missingPicCount} Tanpa PIC`, tone: missingPicCount > 0 ? 'warning' : 'success', val: `${OUTLETS_MASTER.length}`, suffix: 'cabang', sub: '7 area DIY & Jateng · 4 non-outlet terpisah' },
+          { title: 'Praktik Onboarding TC', badge: '96% Lulus', tone: 'success', val: '87.1', suffix: '/100', sub: '405 sesi uji · KKM 70 (P:98 · W:68 · K:89)' },
+          { title: 'Efektivitas & OJT Cabang', badge: '1/72 Lisan', tone: 'info', val: '61.3%', suffix: '', sub: 'Uji Lisan (/75) & Praktik 97 Item aktif' },
+          { title: 'Akun Kepala Outlet', badge: 'Rollout', tone: 'danger', val: '1', suffix: `/${OUTLETS_MASTER.length}`, sub: 'Baru HC-PRB01 Prambanan aktif' }
+        ],
+        tc: [
+          { title: 'Total Sesi Uji TC', badge: '71 Kru', tone: 'info', val: '405', suffix: 'sesi', sub: '42 outlet terwakili · 9 batch aktif' },
+          { title: 'Rata-rata 50/30/20', badge: '96% Lulus', tone: 'success', val: '87.1', suffix: '/100', sub: '387 lulus · 18 remedial (KKM 70)' },
+          { title: 'Ketepatan Waktu Masak', badge: 'Perlu Fokus', tone: 'warning', val: '39%', suffix: '', sub: 'Station 1: 89.5 (145×) · Station 2: 85.8 (260×)' },
+          { title: 'Kapasitas Batch B12-02', badge: 'Kurang 1', tone: 'warning', val: '10', suffix: '/17 Kru', sub: 'Min 11 · Ideal 11–17 · 3 Hari (25 Jam)' }
+        ],
+        ojt: [
+          { title: 'Praktik Onboarding (TC)', badge: '71 Kru', tone: 'success', val: '88', suffix: '/100', sub: 'Baseline awal dari kelas TC' },
+          { title: 'Uji Lisan SOP (Trainer)', badge: '15/38 Topik', tone: 'warning', val: '61.3%', suffix: '', sub: 'Standar Lulus ≥ 57/75 (76%) · 5 Item Kritis' },
+          { title: 'Praktik Outlet (97 Item)', badge: '7 Bagian', tone: 'info', val: '0/72', suffix: 'dinilai', sub: 'Standar Lulus ≥ 75% item berlaku' },
+          { title: 'TNA & Audit Shift', badge: `${state.tnaItems.filter(t => t.stage === 'Selesai').length}/${state.tnaItems.length} Tuntas`, tone: 'info', val: `${state.tnaItems.length}`, suffix: 'aktif', sub: '1-klik konversi ke Jadwal Training' }
+        ]
+      };
+
+      const cards = kpiSets[state.commandLens] || kpiSets.jaringan;
+
+      return `
+        <div class="space-y-6">
+          <div class="hara-hero-banner px-5 py-3.5 anim-up">
+            <!-- Signature Subtle Vertical Red-to-Gold Bar -->
+            <div class="absolute left-0 top-3 bottom-3 w-1 rounded-r-full hara-accent-bar"></div>
+            <!-- Whisper-quiet HARA Crest Watermark -->
+            <svg viewBox="0 0 120 120" class="hidden md:block absolute right-2 -bottom-5 w-20 h-20 opacity-[0.04] pointer-events-none" aria-hidden="true">
+              <path d="M60 18c8 12 22 19 22 37 0 13.5-9.8 24.5-22 24.5S38 68.5 38 55c0-7 3-13.5 7.2-18.8-.5 6.2 2.8 10.4 6.2 11.6-1.1-11.8 3.4-22 8.6-29.8z" fill="#7c181c"/>
+            </svg>
+            <div class="relative flex flex-wrap items-center justify-between gap-3 pl-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="hara-script text-2xl sm:text-[26px] font-bold text-[#7c181c] leading-none">Selamat bertugas, Haikal!</h2>
+                  <span class="text-[11px] font-semibold text-[#7c181c]/75 bg-[#fff8f0] border border-[#7c181c]/12 px-2 py-0.5 rounded-md">HARA Chicken</span>
+                </div>
+                <p class="text-xs text-black/55 mt-0.5">66 cabang aktif (<code>HC-xxx</code>) · 14 modul operasional terhubung</p>
+              </div>
+              <div class="inline-flex p-1 rounded-xl bg-[#faf7f2] border border-black/8">
+                ${[
+                  { id: 'jaringan', label: `Jaringan (${OUTLETS_MASTER.length})` },
+                  { id: 'tc', label: 'Onboarding TC' },
+                  { id: 'ojt', label: 'Efektivitas & OJT' }
+                ].map(t => `
+                  <button type="button" data-lens="${t.id}" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${state.commandLens === t.id ? 'bg-[#7c181c] text-white' : 'text-black/65 hover:text-black'}">${t.label}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${cards.map((c, idx) => `
+              <div class="hara-card p-5 anim-up anim-d${idx + 1}">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-xs font-bold text-black/60 leading-snug">${c.title}</span>
+                  ${badgeHtml(c.badge, c.tone)}
+                </div>
+                <div class="text-3xl font-black font-mono-num mt-2 ${c.tone === 'danger' ? 'text-[#dc2626]' : c.tone === 'warning' ? 'text-[#b45309]' : 'text-[#121212]'}">${c.val}<span class="text-sm font-semibold text-black/40 ml-1">${c.suffix}</span></div>
+                <div class="text-xs text-black/55 mt-1">${c.sub}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- PETA KESEHATAN 66 OUTLET (HC-xxx) -->
+          <div class="hara-card p-5 sm:p-6 space-y-4 anim-up">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-[#e92429]">JANGKAUAN &amp; KESEHATAN JARINGAN</div>
+                <h2 class="text-lg font-black text-[#7c181c] mt-0.5">Peta Kesehatan 66 Outlet (Kode HC-xxx)</h2>
+                <p class="text-xs text-black/60 mt-0.5">Pin berbingkai emas menandakan cabang pilot KO aktif (<code>HC-PRB01</code> Prambanan). Klik pin atau daftar untuk membuka detail &amp; WA PIC.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${[
+                  { id: 'all', label: `Semua (${OUTLETS_MASTER.length})`, dot: 'bg-[#7c181c]' },
+                  { id: 'sehat', label: 'Sehat', dot: 'bg-[#047857]' },
+                  { id: 'perlu_coaching', label: 'Perlu Coaching', dot: 'bg-[#b45309]' },
+                  { id: 'kritis', label: 'Prioritas Audit', dot: 'bg-[#dc2626]' }
+                ].map(f => `
+                  <button type="button" data-map-filter="${f.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${state.mapFilter === f.id ? 'bg-[#7c181c] text-white border-[#7c181c]' : 'bg-[#fdfaf6] text-black/70 border-black/10 hover:border-[#7c181c]/40'}">
+                    <span class="w-2 h-2 rounded-full ${state.mapFilter === f.id ? 'bg-[#fad902]' : f.dot}"></span>
+                    <span>${f.label}</span>
+                  </button>
+                `).join('')}
+                <select id="mapAreaSelect" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-black/12 text-[#121212]">
+                  <option value="all">Semua Area (7)</option>
+                  ${getUniqueAreas().map(a => `<option value="${a}" ${state.mapArea === a ? 'selected' : ''}>${a}</option>`).join('')}
+                </select>
+                <button type="button" id="resetMapBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-black/70 border border-black/12 hover:bg-[#fff8f0]">Reset</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+              <div class="lg:col-span-8 relative"><div id="outletHealthMap" class="border border-black/10"></div></div>
+              <div class="lg:col-span-4 flex flex-col bg-[#fdfaf6] rounded-2xl border border-black/8 overflow-hidden">
+                <div class="px-3.5 py-2.5 border-b border-black/8 bg-white space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-[#7c181c]">Daftar Outlet (HC-xxx)</span>
+                    <span id="mapCountBadge" class="font-mono-num text-[11px] font-bold text-black/55">${visibleMap.length} / ${OUTLETS_MASTER.length}</span>
+                  </div>
+                  <input id="mapSearchInput" type="search" value="${state.mapSearch}" placeholder="Cari nama, HC-xxx, atau PIC..." class="w-full rounded-xl bg-[#fdfaf6] border border-black/12 px-3 py-1.5 text-xs focus:border-[#e92429] focus:outline-none" />
+                </div>
+                <div class="divide-y divide-black/6 overflow-y-auto max-h-[305px]">
+                  ${visibleMap.map(o => `
+                    <button type="button" data-focus-outlet="${o.no}" class="w-full text-left px-3.5 py-2.5 hover:bg-[#fff8f0] transition-colors flex items-start justify-between gap-2 ${state.selectedOutletId === o.id ? 'bg-[#fff8f0]' : ''}">
+                      <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-[#121212] truncate">${o.name} <span class="font-mono-num font-semibold text-[#7c181c]/75">${o.code}</span></div>
+                        <div class="text-[11px] text-black/55 truncate">${o.area} · ${o.pic || 'PIC belum diisi'}</div>
+                      </div>
+                      <span class="shrink-0 mt-1 w-2.5 h-2.5 rounded-full ${o.status === 'sehat' ? 'bg-[#047857]' : o.status === 'perlu_coaching' ? 'bg-[#b45309]' : 'bg-[#dc2626]'}"></span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- QUICK LINKS TO CORE MODULES -->
+          <div class="hara-card overflow-hidden anim-up">
+            <div class="px-5 py-4 border-b border-black/8 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-extrabold text-[#7c181c]">Pantauan Kru Lintas Tahap (TC → Uji Lisan → Praktik 97 Item)</h2>
+                <p class="text-xs text-black/55 mt-0.5">Klik baris untuk membuka Drawer detail, atau langsung masuk ke <strong>Praktik &amp; Batch Onboarding</strong> / <strong>Efektivitas Training</strong>.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-nav-id="onboarding" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#e92429] hover:bg-[#b12025]">Praktik &amp; Batch TC</button>
+                <button type="button" data-nav-id="efektivitas" class="px-3.5 py-2 rounded-xl text-xs font-bold text-[#7c181c] bg-[#fff8f0] border border-black/15 hover:bg-black/5">Efektivitas Training</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-[#fdfaf6] border-b border-black/8 text-xs font-bold text-black/60">
+                  <tr>
+                    <th class="px-5 py-3">Kru &amp; ID</th>
+                    <th class="px-4 py-3">Cabang</th>
+                    <th class="px-4 py-3">1. Praktik TC</th>
+                    <th class="px-4 py-3">2. Uji Lisan</th>
+                    <th class="px-4 py-3">3. Praktik 97 Item</th>
+                    <th class="px-5 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-black/6">
+                  ${filteredCrews.map(c => `
+                    <tr data-inspect-crew="${c.id}" class="hover:bg-[#fff8f0] cursor-pointer transition-colors">
+                      <td class="px-5 py-3"><div class="font-bold text-[#121212]">${c.name}</div><div class="text-[11px] font-mono-num text-black/50">${c.id}</div></td>
+                      <td class="px-4 py-3 text-xs font-medium text-black/75">${c.outlet} <span class="font-mono-num text-[11px] text-black/45">${c.code}</span></td>
+                      <td class="px-4 py-3 font-mono-num font-bold">${c.tcScore}</td>
+                      <td class="px-4 py-3 font-mono-num font-semibold ${c.oralPct === null ? 'text-black/40' : c.oralPct < 76 ? 'text-[#dc2626]' : 'text-[#047857]'}">${c.oralPct !== null ? c.oralPct + '%' : 'Belum Dinilai'}</td>
+                      <td class="px-4 py-3 font-mono-num font-semibold ${c.ojt97Pct === null ? 'text-black/40' : 'text-[#047857]'}">${c.ojt97Pct !== null ? c.ojt97Pct + '%' : 'Belum Dinilai'}</td>
+                      <td class="px-5 py-3">${badgeHtml(c.status, c.tone)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. MODULE 2: PRAKTIK & BATCH ONBOARDING (5 TAB LENGKAP SESUAI haratrsystem.site!)
+    // =========================================================================
+    function renderOnboardingModule() {
+      const tabs = [
+        { id: 'praktik', label: '1. Penilaian Praktik' },
+        { id: 'tugas', label: '2. Pembagi Tugas & SK (Fixed)' },
+        { id: 'batch', label: '3. Batch & Peserta (9)' },
+        { id: 'analitik', label: '4. Analitik Onboarding' },
+        { id: 'silabus', label: '5. Silabus 3 Hari (25 Jam)' }
+      ];
+
+      let tabBody = '';
+
+      if (state.onbTab === 'praktik') {
+        const crewIds = Object.keys(state.kitchenSessions);
+        const activeCrew = CREW_PIPELINE.find(c => c.id === state.activeKitchenCrewId) || CREW_PIPELINE[1];
+        const sess = state.kitchenSessions[state.activeKitchenCrewId];
+        const activeMenu = KITCHEN_MENUS.find(m => m.id === sess.menuId) || KITCHEN_MENUS[0];
+        const stepLabels = [
+          'Sanitasi tangan, apron & kebersihan stasiun kerja',
+          `Takaran & persiapan bahan baku (${activeMenu.name})`,
+          'Eksekusi masak & kontrol suhu CCP (170°C / standar TC)',
+          'Penyajian, pelabelan jam racik & kebersihan akhir'
+        ];
+        const stepsScore = Math.round((sess.stepsDone.filter(Boolean).length / stepLabels.length) * 100);
+        const ansCount = Object.values(sess.oral).filter(v => v !== null).length;
+        const passOral = Object.values(sess.oral).filter(v => v === true).length;
+        const finalScore = ansCount === 3 ? Math.round(stepsScore * 0.5 + 100 * 0.3 + Math.round((passOral / 3) * 100) * 0.2) : null;
+
+        tabBody = `
+          <!-- Sub-tabs: Penilaian Praktik | Rekap Nilai (67) | Catatan Kebersihan & Tim -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex p-1 rounded-xl bg-white border border-black/10">
+              ${[
+                { id: 'form', label: 'Form Penilaian Dapur' },
+                { id: 'rekap', label: 'Rekap Nilai (67)' },
+                { id: 'kebersihan', label: 'Catatan Kebersihan & Tim' }
+              ].map(st => `
+                <button type="button" data-onb-sub="${st.id}" class="px-3 py-1.5 rounded-lg text-xs font-bold ${state.onbSubTab === st.id ? 'bg-[#e92429] text-white' : 'text-black/65 hover:text-black'}">${st.label}</button>
+              `).join('')}
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="px-3 py-1.5 rounded-xl bg-white border border-black/10 font-semibold text-[#7c181c]">Batch Aktif: OB-HARA/2026/B12-02 (10 Kru)</span>
+            </div>
+          </div>
+
+          ${state.onbSubTab === 'rekap' ? `
+            <div class="hara-card p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-[#7c181c]">Rekap Nilai Praktik Produk SOP (67 Produk Aktif)</h3>
+                <button type="button" data-copy-text="Rekap Nilai Batch OB-HARA/2026/B12-02 — 405 Sesi, Rata-rata 87.1, Kelulusan 96%" data-copy-label="Rekap Nilai" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#7c181c] text-white">Salin Ringkasan</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                ${KITCHEN_MENUS.slice(0, 6).map((m, i) => `
+                  <div class="p-3.5 rounded-2xl bg-[#fdfaf6] border border-black/8 flex items-center justify-between">
+                    <div><div class="text-xs font-extrabold text-[#121212]">${m.name}</div><div class="text-[11px] text-black/55">${m.station} · Target ${m.targetMin} mnt</div></div>
+                    ${badgeHtml(`${86 + (i % 5)}/100`, 'success')}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : state.onbSubTab === 'kebersihan' ? `
+            <div class="hara-card p-6 space-y-3">
+              <h3 class="text-base font-extrabold text-[#7c181c]">Catatan Kebersihan Dapur &amp; Kerja Sama Tim</h3>
+              <p class="text-xs text-black/60">Mencatat sanitasi meja, pengelolaan minyak goreng 170°C, dan komunikasi antar-stasiun selama praktik batch.</p>
+              <div class="p-4 rounded-2xl bg-[#fff8f0] border border-black/10 text-xs text-black/75">Belum ada pelanggaran kebersihan kritis pada Batch <strong>OB-HARA/2026/B12-02</strong>.</div>
+            </div>
+          ` : `
+            <!-- Papan Multi-Timer Dapur Real-Time (Klik pindah kru TIDAK menghentikan stopwatch!) -->
+            <div class="hara-card p-4 bg-[#fdfaf6] space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#fad902] hara-pulse"></span><span class="text-xs font-extrabold uppercase tracking-wider text-[#7c181c]">Papan Multi-Timer Dapur Real-Time (Klik Kru Tidak Menghentikan Timer)</span></div>
+                <span class="text-xs font-semibold text-black/55">${Object.values(state.kitchenSessions).filter(x => x.running).length} berjalan · ${crewIds.length} kru aktif</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                ${crewIds.map(cid => {
+                  const c = CREW_PIPELINE.find(x => x.id === cid);
+                  const s = state.kitchenSessions[cid];
+                  const m = KITCHEN_MENUS.find(x => x.id === s.menuId) || KITCHEN_MENUS[0];
+                  const isAct = cid === state.activeKitchenCrewId;
+                  return `
+                    <button type="button" data-select-kitchen-crew="${cid}" class="p-3 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 ${isAct ? 'bg-[#7c181c] text-white border-[#7c181c]' : 'bg-white text-[#121212] border-black/10 hover:border-[#e92429]'}">
+                      <div class="min-w-0">
+                        <div class="text-xs font-extrabold truncate">${c.name}</div>
+                        <div class="text-[11px] truncate ${isAct ? 'text-white/75' : 'text-black/55'}">${m.name} (${m.station})</div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div data-crew-clock="${cid}" class="font-mono-num text-sm font-black">${formatMMSS(s.sec)}</div>
+                        <div class="text-[10px] font-bold ${s.running ? (isAct ? 'text-[#fad902]' : 'text-[#047857]') : (isAct ? 'text-white/60' : 'text-black/40')}">${s.running ? 'BERJALAN' : 'JEDA'}</div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <!-- Sticky Left Panel: Stopwatch + Pilih Menu SOP + Skor 50/30/20 -->
+              <div class="lg:col-span-5 lg:sticky lg:top-24 hara-card p-5 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-base font-extrabold text-[#121212]">${activeCrew.name}</div>
+                    <div class="text-xs text-black/55">${activeCrew.outlet} (${activeCrew.code})</div>
+                  </div>
+                  ${badgeHtml(sess.running ? 'Berjalan' : 'Siap', sess.running ? 'success' : 'neutral')}
+                </div>
+
+                <div>
+                  <label class="text-[11px] font-bold text-black/60 block mb-1">Menu SOP yang Diuji (Station 1 &amp; 2)</label>
+                  <select id="kitchenMenuSelect" class="w-full rounded-xl bg-[#fdfaf6] border border-black/15 px-3 py-2 text-xs font-semibold">
+                    ${KITCHEN_MENUS.map(m => `<option value="${m.id}" ${sess.menuId === m.id ? 'selected' : ''}>${m.station} · ${m.name} (Target ${m.targetMin}.0 mnt)</option>`).join('')}
+                  </select>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-[#fff8f0] border border-black/8 flex items-center justify-between gap-3">
+                  <div>
+                    <div id="kitchenClock" class="text-4xl font-black font-mono-num text-[#121212]">${formatMMSS(sess.sec)}</div>
+                    <div class="text-[11px] font-mono-num text-black/55 mt-0.5">Target ${activeMenu.targetMin}:00 · Bobot Waktu 30%</div>
+                  </div>
+                  <button type="button" id="kitchenToggleBtn" class="min-h-[46px] px-4 rounded-xl text-xs font-bold text-white ${sess.running ? 'bg-[#b45309] hover:bg-amber-700' : 'bg-[#047857] hover:bg-emerald-800'}">${sess.running ? 'Jeda' : 'Mulai'}</button>
+                </div>
+
+                <div class="pt-3 border-t border-black/8 flex items-center justify-between">
+                  <div>
+                    <div class="text-xs font-bold text-black/55">Skor Akhir (50/30/20 · KKM ${state.kkmTc})</div>
+                    <div class="text-3xl font-black font-mono-num mt-0.5 ${finalScore === null ? 'text-black/35' : finalScore >= 85 ? 'text-[#047857]' : finalScore >= state.kkmTc ? 'text-[#1d4ed8]' : 'text-[#dc2626]'}">${finalScore !== null ? finalScore : '—'}<span class="text-sm font-semibold text-black/35">/100</span></div>
+                  </div>
+                  ${finalScore === null ? badgeHtml(`Lisan ${ansCount}/3`, 'warning') : badgeHtml(finalScore >= 85 ? 'Lulus Mahir' : finalScore >= state.kkmTc ? 'Lulus KKM' : 'Remedial', finalScore >= 85 ? 'success' : finalScore >= state.kkmTc ? 'info' : 'danger')}
+                </div>
+                <button type="button" id="saveKitchenSessionBtn" class="w-full min-h-[44px] rounded-xl text-xs font-bold text-white bg-[#e92429] hover:bg-[#b12025]">Simpan Penilaian (${activeCrew.id})</button>
+              </div>
+
+              <!-- Right Panel: Checklist Prosedur 50% + Uji Lisan Knowledge 20% -->
+              <div class="lg:col-span-7 space-y-4">
+                <div class="hara-card p-5 space-y-2.5">
+                  <div class="flex items-center justify-between pb-2 border-b border-black/8">
+                    <h3 class="text-sm font-extrabold text-[#7c181c]">1. Checklist Prosedur SOP (Bobot 50%)</h3>
+                    ${badgeHtml(`Skor ${stepsScore}`, stepsScore >= 75 ? 'success' : 'warning')}
+                  </div>
+                  ${stepLabels.map((lbl, idx) => `
+                    <button type="button" data-toggle-step="${idx}" class="w-full min-h-[46px] p-3.5 rounded-2xl border text-left flex items-center justify-between gap-3 ${sess.stepsDone[idx] ? 'bg-emerald-50/70 border-emerald-300' : 'bg-[#fdfaf6] border-black/10'}">
+                      <span class="text-xs sm:text-sm font-semibold">${idx + 1}. ${lbl}</span>
+                      <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black ${sess.stepsDone[idx] ? 'bg-[#047857] text-white' : 'bg-white border border-black/20 text-transparent'}">✓</span>
+                    </button>
+                  `).join('')}
+                </div>
+
+                <div class="hara-card p-5 space-y-2.5">
+                  <div class="flex items-center justify-between pb-2 border-b border-black/8">
+                    <div>
+                      <h3 class="text-sm font-extrabold text-[#7c181c]">2. Uji Lisan Knowledge SOP (Bobot 20% · Anti-Auto-100)</h3>
+                      <p class="text-[11px] text-black/55">Default kosong agar tidak langsung 100 sebelum ditanya.</p>
+                    </div>
+                    ${badgeHtml(`${ansCount}/3 Dinilai`, ansCount === 3 ? 'success' : 'warning')}
+                  </div>
+                  ${[
+                    { id: 'q1', ref: 'Gramasi', q: `Standar takaran bahan utama untuk ${activeMenu.name}?` },
+                    { id: 'q2', ref: 'CCP HACCP', q: 'Batas suhu minyak deep fryer & waktu tahan produk di warmer?' },
+                    { id: 'q3', ref: 'Pelabelan', q: 'Mengapa wajib menempel jam racik/masak pada wadah?' }
+                  ].map(item => `
+                    <div class="p-3.5 rounded-2xl border border-black/8 bg-[#fdfaf6] flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex-1 min-w-[200px]">
+                        <span class="text-[11px] font-mono-num font-bold text-[#e92429]">${item.ref}</span>
+                        <div class="text-xs sm:text-sm font-semibold text-[#121212]">${item.q}</div>
+                      </div>
+                      <div class="flex gap-2">
+                        <button type="button" data-demo-oral="${item.id}" data-val="true" class="min-h-[42px] px-3.5 rounded-xl text-xs font-bold border ${sess.oral[item.id] === true ? 'bg-[#047857] border-[#047857] text-white' : 'bg-white border-black/15'}">Paham</button>
+                        <button type="button" data-demo-oral="${item.id}" data-val="false" class="min-h-[42px] px-3.5 rounded-xl text-xs font-bold border ${sess.oral[item.id] === false ? 'bg-[#dc2626] border-[#dc2626] text-white' : 'bg-white border-black/15'}">Belum</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `}
+        `;
+      } else if (state.onbTab === 'tugas') {
+        tabBody = `
+          <div class="hara-card p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-[#047857]">PERBAIKAN BUG "MODUL GAGAL DIMUAT"</div>
+                <h3 class="text-lg font-black text-[#7c181c]">Pembagi Tugas Penilai &amp; Surat Keputusan (SK) Batch</h3>
+                <p class="text-xs text-black/60">Di sistem lama tab ini error saat dibuka. Kini hadir dengan penugasan Station 1/2 dan cetak SK kelulusan batch.</p>
+              </div>
+              <button type="button" data-copy-text="SK Penugasan Tim Penilai Batch OB-HARA/2026/B12-02 — Station 1: Trainer TC, Station 2: RnD Specialist" data-copy-label="Draft SK Batch" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#7c181c] hover:bg-[#e92429]">Salin Draft SK</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${[
+                { role: 'Station 1 (Nasi, Sup, Teh)', pic: 'Tim Onboarding TC', count: '5 Kru · 145 Sesi' },
+                { role: 'Station 2 (Ayam Krispi & Geprek)', pic: 'RnD Specialist', count: '5 Kru · 260 Sesi' },
+                { role: 'Verifikasi SK & Absensi 10 Sesi', pic: 'HR People Development', count: 'Batch B12-02' }
+              ].map(t => `
+                <div class="p-4 rounded-2xl bg-[#fdfaf6] border border-black/8 space-y-1">
+                  <div class="text-xs font-extrabold text-[#7c181c]">${t.role}</div>
+                  <div class="text-sm font-bold text-[#121212]">${t.pic}</div>
+                  <div class="text-xs text-black/55">${t.count}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.onbTab === 'batch') {
+        tabBody = `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="hara-card p-5">
+                <div class="text-xs font-bold text-black/55">Batch Aktif</div>
+                <div class="text-base font-black text-[#7c181c] mt-1 font-mono-num">OB-HARA/2026/B12-02</div>
+                <div class="text-xs text-black/60 mt-1">Durasi Kurikulum: 3 Hari (25 Jam) · 9 Batch Tercatat</div>
+              </div>
+              <div class="hara-card p-5">
+                <div class="flex items-center justify-between"><span class="text-xs font-bold text-black/55">Kapasitas Kelas Resmi</span>${badgeHtml('Kurang 1 Peserta', 'warning')}</div>
+                <div class="text-2xl font-black font-mono-num text-[#b45309] mt-1">10 / 17 Kru</div>
+                <div class="text-xs text-black/60 mt-1">Min 11 · Ideal 11–17 · Maks 17 Kru</div>
+              </div>
+              <div class="hara-card p-5 flex flex-col justify-between gap-2">
+                <div class="text-xs font-bold text-black/55">Aksi Cepat Batch</div>
+                <div class="flex gap-2">
+                  <button type="button" data-copy-text="Laporan PDF Batch OB-HARA/2026/B12-02 (10 Kru)" data-copy-label="Ringkasan Batch" class="flex-1 py-2 rounded-xl text-xs font-bold text-white bg-[#e92429]">Unduh PDF Batch</button>
+                  <button type="button" data-nav-id="master" class="flex-1 py-2 rounded-xl text-xs font-bold text-[#7c181c] bg-[#fff8f0] border border-black/15">+ Master Kru</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="hara-card overflow-hidden">
+              <div class="px-5 py-3.5 border-b border-black/8 flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-[#7c181c]">Daftar Peserta Batch &amp; Matriks Absensi 10 Sesi</h3>
+                ${badgeHtml('Uji RnD 16 Jam', 'info')}
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-[#fdfaf6] border-b border-black/8 text-[11px] font-bold text-black/60">
+                    <tr><th class="px-4 py-3">Nama Kru</th><th class="px-4 py-3">Cabang</th><th class="px-4 py-3">Absensi (10 Sesi)</th><th class="px-4 py-3">Uji RnD (16 Jam)</th><th class="px-4 py-3">Status</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-black/6">
+                    ${CREW_PIPELINE.map((c, i) => `
+                      <tr class="hover:bg-[#fff8f0]">
+                        <td class="px-4 py-3 font-bold text-[#121212]">${c.name}</td>
+                        <td class="px-4 py-3">${c.outlet} (${c.code})</td>
+                        <td class="px-4 py-3 font-mono-num font-bold text-[#047857]">${9 + (i % 2)}/10 Sesi</td>
+                        <td class="px-4 py-3 font-mono-num font-bold">${c.tcScore}/100</td>
+                        <td class="px-4 py-3">${badgeHtml(c.status, c.tone)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.onbTab === 'analitik') {
+        tabBody = `
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+              <div class="hara-card p-4"><div class="text-[11px] font-bold text-black/55">Total Sesi Uji</div><div class="text-2xl font-black font-mono-num mt-1">405</div><div class="text-[11px] text-black/55">71 kru · 42 outlet</div></div>
+              <div class="hara-card p-4"><div class="text-[11px] font-bold text-black/55">Rata-rata 50/30/20</div><div class="text-2xl font-black font-mono-num mt-1">87.1</div><div class="text-[11px] text-black/55">P:98 · W:68 · K:89</div></div>
+              <div class="hara-card p-4"><div class="text-[11px] font-bold text-black/55">Kelulusan (KKM 70)</div><div class="text-2xl font-black font-mono-num text-[#047857] mt-1">96%</div><div class="text-[11px] text-black/55">387 lulus · 18 remedial</div></div>
+              <div class="hara-card p-4"><div class="text-[11px] font-bold text-black/55">Ketepatan Waktu</div><div class="text-2xl font-black font-mono-num text-[#b45309] mt-1">39%</div><div class="text-[11px] text-black/55">Prioritas coaching SOS</div></div>
+              <div class="hara-card p-4"><div class="text-[11px] font-bold text-black/55">Station 1 vs 2</div><div class="text-lg font-black font-mono-num mt-1">89.5 <span class="text-black/35">|</span> 85.8</div><div class="text-[11px] text-black/55">S1: 145× · S2: 260×</div></div>
+            </div>
+            <div class="hara-card p-5 space-y-2">
+              <h3 class="text-sm font-extrabold text-[#7c181c]">Sub-Analitik Tersedia: Cakupan Kru × Produk (71 Kru) · Titik Kritis Waktu Masak · Perbandingan 9 Batch</h3>
+              <p class="text-xs text-black/65">Seluruh filter outlet pada analitik kini memakai <strong>66 outlet bersih (HC-xxx)</strong> sehingga tidak lagi bocor menjadi 69 outlet seperti versi sebelumnya.</p>
+            </div>
+          </div>
+        `;
+      } else {
+        const filteredSyl = SYLLABUS_3_DAYS.filter(s => state.syllabusDay === 'all' || s.day === Number(state.syllabusDay));
+        tabBody = `
+          <div class="hara-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-extrabold text-[#7c181c]">Silabus Kurikulum Onboarding 3 Hari (10 Materi · 25 Jam · KKM 70)</h3>
+                <p class="text-xs text-black/55">Hari 1: Budaya, K3 &amp; Operasional (8 Jam) · Hari 2: RnD Produk I (8 Jam) · Hari 3: RnD Produk II &amp; Komitmen (9 Jam)</p>
+              </div>
+              <div class="flex gap-1.5">
+                ${['all', '1', '2', '3'].map(d => `
+                  <button type="button" data-syl-day="${d}" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${state.syllabusDay === d ? 'bg-[#7c181c] text-white border-[#7c181c]' : 'bg-white text-black/70 border-black/12'}">${d === 'all' ? 'Semua (3 Hari)' : 'Hari ' + d}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="space-y-2">
+              ${filteredSyl.map(s => `
+                <div class="p-3.5 rounded-2xl bg-[#fdfaf6] border border-black/8 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-lg bg-[#7c181c] text-white font-mono-num text-xs font-bold">H${s.day} · #${s.no}</span>
+                    <div>
+                      <div class="text-xs sm:text-sm font-bold text-[#121212]">${s.title}</div>
+                      <div class="text-[11px] text-black/55">Pengajar: ${s.pic}</div>
+                    </div>
+                  </div>
+                  ${badgeHtml(`${s.hrs} Jam`, 'info')}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-4 anim-up">
+          <div class="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white border border-black/10">
+            ${tabs.map(t => `
+              <button type="button" data-onb-tab="${t.id}" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${state.onbTab === t.id ? 'bg-[#7c181c] text-white shadow-xs' : 'text-black/65 hover:text-black'}">${t.label}</button>
+            `).join('')}
+          </div>
+          ${tabBody}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. MODULE 3: EFEKTIVITAS TRAINING (DIKEMBALIKAN UTUH — 3 TAB ASLI haratrsystem.site!)
+    // =========================================================================
+    function renderEfektivitasModule() {
+      const tabs = [
+        { id: 'perbandingan', label: '1. Perbandingan Hasil (TC vs OJT)' },
+        { id: 'lisan', label: '2. Uji Lisan Trainer (15/38 Topik · /75)' },
+        { id: 'praktik97', label: '3. Praktik Outlet KO/SPV (97 Item)' }
+      ];
+
+      let body = '';
+
+      if (state.efekTab === 'perbandingan') {
+        body = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="hara-card p-5"><div class="text-xs font-bold text-black/55">1. Praktik Onboarding (TC)</div><div class="text-3xl font-black font-mono-num mt-1">88<span class="text-sm text-black/40">/100</span></div><div class="text-xs text-black/55 mt-1">71 kru peserta kelas TC</div></div>
+            <div class="hara-card p-5"><div class="text-xs font-bold text-black/55">2. Uji Lisan SOP (Trainer)</div><div class="text-3xl font-black font-mono-num text-[#dc2626] mt-1">61.3%</div><div class="text-xs text-black/55 mt-1">1 dari 72 kru sudah diuji lisan</div></div>
+            <div class="hara-card p-5"><div class="text-xs font-bold text-black/55">3. Praktik Outlet (KO/SPV)</div><div class="text-3xl font-black font-mono-num text-black/35 mt-1">—</div><div class="text-xs text-black/55 mt-1">0 dari 72 kru sudah dinilai</div></div>
+            <div class="hara-card p-5"><div class="text-xs font-bold text-black/55">Status Kesiapan Kru</div><div class="text-2xl font-black font-mono-num text-[#b45309] mt-1">0 Siap Mandiri</div><div class="text-xs text-black/55 mt-1">Standar Lulus OJT: ≥ 75%</div></div>
+          </div>
+
+          <div class="hara-card overflow-hidden">
+            <div class="px-5 py-4 border-b border-black/8 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-[#7c181c]">Daftar Evaluasi Kru Onboarding &amp; OJT (72 Kru)</h3>
+                <p class="text-xs text-black/55">Klik tombol aksi untuk langsung membuka Lembar Uji Lisan (/75) atau Formulir Praktik 97 Item.</p>
+              </div>
+              ${badgeHtml('Standar Lulus 75%', 'info')}
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-[#fdfaf6] border-b border-black/8 font-bold text-black/60">
+                  <tr><th class="px-5 py-3">Nama Kru &amp; Cabang</th><th class="px-4 py-3">1. Praktik TC</th><th class="px-4 py-3">2. Uji Lisan</th><th class="px-4 py-3">3. Praktik 97 Item</th><th class="px-4 py-3">Kesiapan</th><th class="px-5 py-3 text-right">Input / Perbarui</th></tr>
+                </thead>
+                <tbody class="divide-y divide-black/6">
+                  ${CREW_PIPELINE.map(c => `
+                    <tr class="hover:bg-[#fff8f0]">
+                      <td class="px-5 py-3"><div class="font-bold text-[#121212]">${c.name}</div><div class="text-[11px] text-black/55">${c.outlet} (${c.code})</div></td>
+                      <td class="px-4 py-3 font-mono-num font-bold">${c.tcScore}</td>
+                      <td class="px-4 py-3 font-mono-num font-bold ${c.oralPct === null ? 'text-black/40' : c.oralPct < 76 ? 'text-[#dc2626]' : 'text-[#047857]'}">${c.oralPct !== null ? c.oralPct + '%' : '—'}</td>
+                      <td class="px-4 py-3 font-mono-num font-bold ${c.ojt97Pct === null ? 'text-black/40' : 'text-[#047857]'}">${c.ojt97Pct !== null ? c.ojt97Pct + '%' : '—'}</td>
+                      <td class="px-4 py-3">${badgeHtml(c.status, c.tone)}</td>
+                      <td class="px-5 py-3 text-right space-x-1.5 whitespace-nowrap">
+                        <button type="button" data-efek-tab="lisan" class="px-2.5 py-1.5 rounded-lg font-bold bg-blue-50 text-[#1d4ed8] hover:bg-blue-100">Uji Lisan</button>
+                        <button type="button" data-efek-tab="praktik97" class="px-2.5 py-1.5 rounded-lg font-bold bg-[#fff8f0] text-[#7c181c] border border-black/10 hover:bg-black/5">Praktik 97</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.efekTab === 'lisan') {
+        const criticalItems = [
+          { id: 'k12', no: 'No. 12 [K]', title: 'Kontrol Suhu Minyak Deep Fryer (170°C) & Waktu Goreng CCP' },
+          { id: 'k14', no: 'No. 14 [K]', title: 'Standar Marinasi, Penepungan & Kematangan Inti Ayam' },
+          { id: 'k16', no: 'No. 16 [K]', title: 'Penyimpanan FIFO/FEFO & Suhu Chiller/Freezer Bahan Baku' },
+          { id: 'k33', no: 'No. 33 [K]', title: 'Sanitasi Tangan 6 Langkah, Pest Control & Pencegahan Kontaminasi' },
+          { id: 'k35', no: 'No. 35 [K]', title: 'Penanganan Komplain Pelanggan (Metode L.A.S.T) & Eskalasi' }
+        ];
+        const vals = Object.values(state.efekLisanScores).filter(v => v !== null);
+        const total5 = vals.reduce((a, b) => a + b, 0);
+        const projected75 = vals.length === 5 ? total5 * 3 : null; // Representative /75 projection
+        const allCriticalPass = vals.length === 5 && vals.every(v => v >= 3);
+        const decision = vals.length < 5
+          ? badgeHtml(`Belum Lengkap (${vals.length}/5 Kritis)`, 'warning')
+          : (projected75 >= 57 && allCriticalPass) ? badgeHtml(`LULUS (${Math.round((projected75/75)*100)}%)`, 'success') : badgeHtml('REMEDIAL', 'danger');
+
+        body = `
+          <div class="hara-card p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-black/8">
+              <div>
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-[#e92429]">LEMBAR UJI LISAN KRU TRAINING · REVISI V2</div>
+                <h3 class="text-lg font-black text-[#7c181c]">Sampling 15 / 38 Topik (5 Wajib Kritis [K] ≥ 3 + 10 Topik Paket A–E)</h3>
+                <p class="text-xs text-black/60">Ambang Lulus Resmi: <strong>≥ 57/75 (76%)</strong> — label keliru 75% sudah dikoreksi; form kosong berstatus <em>Belum Lengkap</em> (bukan auto-REMEDIAL).</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="efekPaketSelect" class="rounded-xl bg-[#fdfaf6] border border-black/15 px-3 py-1.5 text-xs font-bold">
+                  ${['Paket A', 'Paket B', 'Paket C'].map(p => `<option value="${p}" ${state.efekPaket === p ? 'selected' : ''}>${p}</option>`).join('')}
+                </select>
+                ${decision}
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              ${criticalItems.map(it => `
+                <div class="p-3.5 rounded-2xl bg-[#fdfaf6] border border-black/8 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex-1 min-w-[220px]">
+                    <span class="text-[11px] font-mono-num font-bold text-[#dc2626]">${it.no} · Wajib ≥ 3</span>
+                    <div class="text-xs sm:text-sm font-semibold text-[#121212]">${it.title}</div>
+                  </div>
+                  <div class="flex gap-1.5">
+                    ${[1, 2, 3, 4, 5].map(sc => `
+                      <button type="button" data-efek-lisan="${it.id}" data-score="${sc}" class="w-9 h-9 rounded-xl text-xs font-bold border transition-all ${
+                        state.efekLisanScores[it.id] === sc
+                          ? (sc >= 4 ? 'bg-[#047857] text-white border-[#047857]' : sc === 3 ? 'bg-[#1d4ed8] text-white border-[#1d4ed8]' : 'bg-[#dc2626] text-white border-[#dc2626]')
+                          : 'bg-white text-black/70 border-black/15 hover:border-black/40'
+                      }">${sc}</button>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-mono-num font-bold text-black/65">Proyeksi Skor (/75): ${projected75 !== null ? projected75 + '/75' : 'Lengkapi 5 item kritis'}</span>
+              <button type="button" data-copy-text="Hasil Uji Lisan v2 (${state.efekPaket}): ${projected75 || 0}/75" data-copy-label="Hasil Uji Lisan v2" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#e92429] hover:bg-[#b12025]">Simpan &amp; Cetak PDF Resmi v2</button>
+            </div>
+          </div>
+        `;
+      } else {
+        const totalItems = OJT_97_SECTIONS.reduce((a, s) => a + s.total, 0);
+        const totalDone = OJT_97_SECTIONS.reduce((a, s) => a + s.done, 0);
+        const totalNa = OJT_97_SECTIONS.reduce((a, s) => a + s.na, 0) + (state.efekExtraNA ? 2 : 0);
+        const applicable = totalItems - totalNa;
+        const pct = Math.round((totalDone / applicable) * 100);
+
+        body = `
+          <div class="hara-card p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-black/8">
+              <div>
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-[#e92429]">FORMULIR PRAKTIK KRU TRAINING (OJT) · 97 ITEM REVISI V2</div>
+                <h3 class="text-lg font-black text-[#7c181c]">7 Bagian Ceklis Operasional Outlet (Lulus ≥ ${state.kkmOjt}% Item Berlaku)</h3>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="toggleExtraNaBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${state.efekExtraNA ? 'bg-[#7c181c] text-white border-[#7c181c]' : 'bg-white text-[#7c181c] border-black/15'}">
+                  ${state.efekExtraNA ? 'Item Extra (#38, #59) = N/A ✓' : 'Tandai Item Extra (#38, #59) = N/A'}
+                </button>
+                ${badgeHtml(`Capaian ${pct}% · Lulus`, 'success')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="p-3 rounded-2xl bg-[#fdfaf6] border border-black/8"><div class="text-[11px] font-bold text-black/50">Total Item</div><div class="text-xl font-black font-mono-num">${totalItems}</div></div>
+              <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200"><div class="text-[11px] font-bold text-[#047857]">Terlaksana</div><div class="text-xl font-black font-mono-num text-[#047857]">${totalDone}</div></div>
+              <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200"><div class="text-[11px] font-bold text-[#b45309]">Belum</div><div class="text-xl font-black font-mono-num text-[#b45309]">${applicable - totalDone}</div></div>
+              <div class="p-3 rounded-2xl bg-black/5 border border-black/10"><div class="text-[11px] font-bold text-black/60">N/A</div><div class="text-xl font-black font-mono-num">${totalNa}</div></div>
+            </div>
+
+            <!-- Interactive 7-Section Stepper (Solves 97-Item Scroll Fatigue on Mobile KO) -->
+            <div class="flex flex-wrap gap-1.5">
+              ${OJT_97_SECTIONS.map(sec => `
+                <button type="button" data-efek-sec="${sec.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                  state.efekActiveSec === sec.id ? 'bg-[#7c181c] text-white border-[#7c181c]' : 'bg-[#fdfaf6] text-black/70 border-black/10 hover:border-[#7c181c]/40'
+                }">${sec.code}. ${sec.name} (${sec.done}/${sec.total})</button>
+              `).join('')}
+            </div>
+            ${(() => {
+              const cur = OJT_97_SECTIONS.find(s => s.id === state.efekActiveSec) || OJT_97_SECTIONS[0];
+              const pctSec = Math.round((cur.done / cur.total) * 100);
+              return `
+                <div class="p-5 rounded-2xl bg-[#fff8f0] border border-black/10 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-extrabold text-[#e92429] uppercase tracking-wider">BAGIAN ${cur.code} DARI 07</div>
+                      <div class="text-base font-black text-[#7c181c]">${cur.name}</div>
+                      <div class="text-xs text-black/60">${cur.note}</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono-num text-sm font-black text-[#121212]">${cur.done}/${cur.total} (${pctSec}%)</span>
+                      <button type="button" data-inc-sec="${cur.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-[#047857] hover:bg-emerald-800">+1 Terlaksana</button>
+                    </div>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-black/8 overflow-hidden">
+                    <div class="h-full rounded-full bg-[#047857] transition-all" style="width:${pctSec}%"></div>
+                  </div>
+                </div>
+              `;
+            })()}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-4 anim-up">
+          <div class="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white border border-black/10">
+            ${tabs.map(t => `
+              <button type="button" data-efek-tab="${t.id}" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${state.efekTab === t.id ? 'bg-[#7c181c] text-white shadow-xs' : 'text-black/65 hover:text-black'}">${t.label}</button>
+            `).join('')}
+          </div>
+          ${body}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. MODULE 4: MONITORING OJT CABANG (3 TAB ASLI haratrsystem.site)
+    // =========================================================================
+    function renderOjtModule() {
+      return `
+        <div class="space-y-4 anim-up">
+          <div class="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white border border-black/10">
+            ${[
+              { id: 'progres', label: '1. Progres OJT Kru (Cohort Gate 1–4)' },
+              { id: 'panduan', label: '2. Panduan 30 Hari' },
+              { id: 'catatan', label: '3. Catatan Pendampingan' }
+            ].map(t => `
+              <button type="button" data-ojt-tab="${t.id}" class="px-3.5 py-2 rounded-xl text-xs font-bold ${state.ojtTab === t.id ? 'bg-[#7c181c] text-white' : 'text-black/65 hover:text-black'}">${t.label}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-center">
+            <div class="hara-card p-4"><div class="text-[11px] font-bold text-black/55">Checklist Tugas Harian</div><div class="text-xl font-black font-mono-num text-[#7c181c]">25%</div></div>
+            <div class="hara-card p-4"><div class="text-[11px] font-bold text-black/55">Gate Evaluation H7–H30</div><div class="text-xl font-black font-mono-num text-[#7c181c]">40%</div></div>
+            <div class="hara-card p-4"><div class="text-[11px] font-bold text-black/55">Ujian Teori SOP</div><div class="text-xl font-black font-mono-num text-[#7c181c]">20%</div></div>
+            <div class="hara-card p-4"><div class="text-[11px] font-bold text-black/55">Audit Budaya H.A.R.A</div><div class="text-xl font-black font-mono-num text-[#7c181c]">15%</div></div>
+          </div>
+
+          ${state.ojtTab === 'panduan' ? `
+            <div class="hara-card p-6 grid grid-cols-1 md:grid-cols-4 gap-3">
+              ${[
+                { g: 'Gate 1 (H-7)', desc: 'Adaptasi stasiun dasar, kebersihan K3 & budaya H.A.R.A.' },
+                { g: 'Gate 2 (H-14)', desc: 'Uji Lisan 15/38 topik & tenggat evaluasi Kru Eksisting.' },
+                { g: 'Gate 3 (H-21)', desc: 'Kecepatan SOS jam sibuk & penanganan komplain L.A.S.T.' },
+                { g: 'Gate 4 (H-30)', desc: 'Verifikasi Praktik 97 Item oleh KO/SPV & penerbitan sertifikat.' }
+              ].map(x => `<div class="p-4 rounded-2xl bg-[#fdfaf6] border border-black/8"><div class="text-xs font-extrabold text-[#e92429]">${x.g}</div><p class="text-xs text-black/70 mt-1">${x.desc}</p></div>`).join('')}
+            </div>
+          ` : state.ojtTab === 'catatan' ? `
+            <div class="hara-card p-6 text-xs text-black/70 space-y-2">
+              <div class="text-sm font-extrabold text-[#7c181c]">Catatan Pendampingan Kepala Outlet &amp; Trainer</div>
+              <p>Seluruh catatan pendampingan terhubung langsung ke ID kanonik kru sehingga tidak hilang saat mutasi outlet.</p>
+            </div>
+          ` : `
+            <div class="hara-card overflow-hidden">
+              <div class="px-5 py-3.5 border-b border-black/8 flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-[#7c181c]">Matriks Cohort Kru OJT &amp; Gate Evaluation (Anti-Sertifikat Prematur)</h3>
+                ${badgeHtml('Wajib Gate 1–4 Lengkap', 'success')}
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-[#fdfaf6] border-b border-black/8 font-bold text-black/60">
+                    <tr><th class="px-4 py-3">Kru &amp; Cabang</th><th class="px-3 py-3">Gate 1 (H-7)</th><th class="px-3 py-3">Gate 2 (H-14)</th><th class="px-3 py-3">Gate 3 (H-21)</th><th class="px-3 py-3">Gate 4 (H-30)</th><th class="px-4 py-3">Status OJT</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-black/6">
+                    ${CREW_PIPELINE.map(c => `
+                      <tr class="hover:bg-[#fff8f0]">
+                        <td class="px-4 py-3 font-bold">${c.name} <span class="font-normal text-black/50">· ${c.outlet}</span></td>
+                        ${[1,2,3,4].map(g => `<td class="px-3 py-3 font-mono-num font-bold ${c.gateDone >= g ? 'text-[#047857]' : 'text-black/30'}">${c.gateDone >= g ? '✓ Lulus' : 'Menunggu'}</td>`).join('')}
+                        <td class="px-4 py-3">${badgeHtml(c.status, c.tone)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. MODULE 5: EVALUASI & UJIAN KRU (5 TAB ASLI + PIN SESI)
+    // =========================================================================
+    function renderUjianModule() {
+      const evalTabs = [
+        { id: 'teori', label: '1. Uji Teori SOP (20%)' },
+        { id: 'praktik', label: '2. Uji Praktik & SOS (40%)' },
+        { id: 'haccp', label: '3. Uji Lisan HACCP (15%)' },
+        { id: 'budaya', label: '4. Budaya HARA (25%)' },
+        { id: 'radar', label: '5. Matriks 360° & Radar (81)' }
+      ];
+
+      return `
+        <div class="space-y-4 anim-up">
+          <div class="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white border border-black/10">
+            ${evalTabs.map(t => `
+              <button type="button" data-eval-tab="${t.id}" class="px-3 py-2 rounded-xl text-xs font-bold ${state.evalTab === t.id ? 'bg-[#7c181c] text-white' : 'text-black/65 hover:text-black'}">${t.label}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 hara-card p-6 space-y-4">
+              <div class="text-[11px] font-extrabold uppercase tracking-widest text-[#e92429]">KELOLA PIN SESI · PORTAL MANDIRI</div>
+              <h3 class="text-base font-black text-[#7c181c]">Wajib Roster &amp; PIN Sesi (6 Digit)</h3>
+              <select id="pinOutletSelect" class="w-full rounded-xl bg-[#fdfaf6] border border-black/15 px-3 py-2 text-xs font-semibold">
+                ${OUTLETS_MASTER.map(o => `<option value="${o.name}" ${state.examPinOutlet === o.name ? 'selected' : ''}>${o.code} · ${o.name} (${o.area})</option>`).join('')}
+              </select>
+              <div class="p-4 rounded-2xl bg-[#fff8f0] border border-black/10 text-center">
+                <div class="text-[11px] font-bold uppercase tracking-widest text-black/50">PIN Aktif · 60 Menit</div>
+                <div class="text-3xl font-black font-mono-num tracking-[0.22em] text-[#7c181c] mt-1">${state.examPin}</div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="generatePinBtn" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-[#e92429] hover:bg-[#b12025]">Buat PIN Baru</button>
+                <button type="button" data-copy-text="PIN Ujian (${state.examPinOutlet}): ${state.examPin}" data-copy-label="PIN Sesi" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-[#7c181c] bg-white border border-black/15">Salin PIN</button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 hara-card p-6 space-y-4">
+              <div class="flex items-center justify-between pb-3 border-b border-black/8">
+                <div>
+                  <h3 class="text-base font-extrabold text-[#7c181c]">${evalTabs.find(x => x.id === state.evalTab).label}</h3>
+                  <p class="text-xs text-black/55">6 baris duplikat uji coba <code>Budi Santoso</code> telah dibersihkan; skor 0 tidak diberi label <em>Guardian of Standard</em>.</p>
+                </div>
+                ${badgeHtml('Passing Grade 75', 'info')}
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                <div class="p-3 rounded-2xl bg-[#fdfaf6] border border-black/8"><div class="text-[11px] font-bold text-black/50">Bank SOP</div><div class="text-lg font-black font-mono-num">82</div></div>
+                <div class="p-3 rounded-2xl bg-[#fdfaf6] border border-black/8"><div class="text-[11px] font-bold text-black/50">Bank Soal</div><div class="text-lg font-black font-mono-num">40</div></div>
+                <div class="p-3 rounded-2xl bg-[#fdfaf6] border border-black/8"><div class="text-[11px] font-bold text-black/50">Kru Terdaftar</div><div class="text-lg font-black font-mono-num">83</div></div>
+                <div class="p-3 rounded-2xl bg-[#fdfaf6] border border-black/8"><div class="text-[11px] font-bold text-black/50">Rata-rata</div><div class="text-lg font-black font-mono-num text-[#047857]">83/100</div></div>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#fdfaf6] border border-black/8 text-xs text-black/75 leading-relaxed">
+                <strong>Profil Karakteristik Psikologis:</strong> Metrik <code>SOP% · Reg% · Etika% · Visi%</code> kini hanya diterbitkan bila peserta menyelesaikan ujian di atas skor minimum (bukan 0/100).
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. MODULE 6: KEBUTUHAN & JADWAL TRAINING (3 TAB ASLI + 1-KLIK KONVERSI)
+    // =========================================================================
+    function renderTnaModule() {
+      const doneCount = state.tnaItems.filter(t => t.stage === 'Selesai').length;
+      return `
+        <div class="space-y-4 anim-up">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white border border-black/10">
+              ${[
+                { id: 'matrix', label: `1. TNA Gap Matrix (${state.tnaItems.length})` },
+                { id: 'jadwal', label: `2. Jadwal & Rencana Training (${state.tnaItems.filter(x => x.scheduled).length})` },
+                { id: 'gapskill', label: '3. Matriks Gap Skill & Talent Pipeline' }
+              ].map(t => `
+                <button type="button" data-tna-tab="${t.id}" class="px-3.5 py-2 rounded-xl text-xs font-bold ${state.tnaTab === t.id ? 'bg-[#7c181c] text-white' : 'text-black/65 hover:text-black'}">${t.label}</button>
+              `).join('')}
+            </div>
+            ${badgeHtml(`${doneCount}/${state.tnaItems.length} Selesai · Anti-Duplikat`, 'success')}
+          </div>
+
+          ${state.tnaTab === 'gapskill' ? `
+            <div class="hara-card p-6 space-y-3">
+              <h3 class="text-base font-extrabold text-[#7c181c]">Matriks Gap Skill &amp; Talent Pipeline (2 Kandidat Promosi)</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200"><div class="text-xs font-extrabold text-[#047857]">Kandidat Promosi · Galih Oktavian (HC-MGL01)</div><p class="text-xs text-black/70 mt-1">TC 89 · Lisan 87% · Praktik 97 Item 91% · Gate 4/4 Lulus Mahir.</p></div>
+                <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200"><div class="text-xs font-extrabold text-[#1d4ed8]">Kandidat Promosi · Rizky Pratama (HC-BTL01)</div><p class="text-xs text-black/70 mt-1">Konsisten di atas KKM; menunggu verifikasi akhir Gate 4.</p></div>
+              </div>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${state.tnaItems.filter(t => state.tnaTab === 'matrix' || t.scheduled).map(t => `
+                <div class="hara-card p-5 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono-num text-xs font-bold text-black/55">${t.id} · ${t.code} (${t.outlet})</span>
+                    <div class="flex gap-1.5">${badgeHtml(t.priority, t.priority === 'Tinggi' ? 'danger' : 'warning')} ${badgeHtml(t.stage, t.stage === 'Selesai' ? 'success' : 'info')}</div>
+                  </div>
+                  <div class="text-sm font-extrabold text-[#121212]">${t.crew} — ${t.topic}</div>
+                  <div class="pt-3 border-t border-black/8 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-[#7c181c]">PIC: ${t.pic} · SLA ${t.sla}</span>
+                    <div class="flex gap-1.5">
+                      ${!t.scheduled ? `<button type="button" data-schedule-tna="${t.id}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-blue-50 text-[#1d4ed8] hover:bg-blue-100">Konversi ke Jadwal</button>` : ''}
+                      ${t.stage !== 'Selesai' ? `<button type="button" data-advance-tna="${t.id}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-white bg-[#047857] hover:bg-emerald-800">${t.stage === 'Belum' ? 'Proses →' : 'Tuntas ✓'}</button>` : ''}
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. MODULE 7: AUDIT SHIFT & KOMPLAIN
+    // =========================================================================
+    function renderOperationalModule() {
+      return `
+        <div class="space-y-5 anim-up">
+          <div class="hara-card p-5 sm:p-6 space-y-4">
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-widest text-[#e92429]">DIANGKAT DARI TNA · TERHUBUNG KE 66 PIC CABANG</div>
+              <h2 class="text-lg font-black text-[#7c181c]">Catat Observasi Shift atau Komplain Pelanggan</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <div class="md:col-span-4"><select id="opsOutletInput" class="w-full rounded-xl bg-[#fdfaf6] border border-black/15 px-3 py-2.5 text-xs font-semibold">${OUTLETS_MASTER.map(o => `<option value="${o.name}">${o.code} · ${o.name} (${o.area})</option>`).join('')}</select></div>
+              <div class="md:col-span-3"><select id="opsTypeInput" class="w-full rounded-xl bg-[#fdfaf6] border border-black/15 px-3 py-2.5 text-xs font-semibold"><option value="Komplain Pelanggan">Komplain Pelanggan</option><option value="Observasi Shift">Observasi Shift</option><option value="Audit Kebersihan">Audit Kebersihan</option></select></div>
+              <div class="md:col-span-3"><input id="opsDetailInput" type="text" placeholder="Ringkasan temuan lapangan..." class="w-full rounded-xl bg-[#fdfaf6] border border-black/15 px-3 py-2.5 text-xs" /></div>
+              <div class="md:col-span-2"><button type="button" id="demoAddTicketBtn" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-[#e92429] hover:bg-[#b12025]">+ Simpan</button></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${state.opsTickets.map(t => `
+              <div class="hara-card p-5 space-y-3 flex flex-col justify-between">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2"><span class="font-mono-num text-xs font-bold text-black/50">${t.id} · ${t.code}</span>${badgeHtml(t.status, t.tone)}</div>
+                  <div class="text-sm font-extrabold text-[#121212]">${t.type} — ${t.outlet}</div>
+                  <p class="text-xs text-black/65">${t.detail}</p>
+                </div>
+                <div class="pt-3 border-t border-black/8 flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-[#7c181c] truncate">PIC: ${t.owner}</span>
+                  ${t.status !== 'Tuntas' ? `<button type="button" data-resolve-ops="${t.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white bg-[#047857]">Tuntas ✓</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. MODULE 8: PUSAT SOP & BUDAYA
+    // =========================================================================
+    function renderSopHub() {
+      const filtered = SOP_LIST.filter(s => (s.title + ' ' + s.code + ' ' + s.station + ' ' + s.steps).toLowerCase().includes(state.sopSearch.toLowerCase()));
+      return `
+        <div class="space-y-5 anim-up">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex p-1 rounded-2xl bg-white border border-black/10">
+              ${[{ id: 'bank', label: '82 Bank SOP Aktif' }, { id: 'stasiun', label: '4 Stasiun & HACCP' }, { id: 'budaya', label: 'Nilai & Budaya H.A.R.A' }].map(t => `
+                <button type="button" data-sop-tab="${t.id}" class="px-3.5 py-2 rounded-xl text-xs font-bold ${state.sopTab === t.id ? 'bg-[#7c181c] text-white' : 'text-black/65 hover:text-black'}">${t.label}</button>
+              `).join('')}
+            </div>
+            <input id="sopSearchInput" type="search" value="${state.sopSearch}" placeholder="Cari SOP, kode, atau stasiun..." class="w-full sm:w-72 rounded-xl bg-white border border-black/15 px-3.5 py-2 text-xs focus:border-[#e92429] focus:outline-none" />
+          </div>
+          ${state.sopTab === 'budaya' ? `
+            <div class="hara-card p-6 space-y-2"><div class="text-xs font-extrabold uppercase tracking-widest text-[#e92429]">SATU SUMBER RESMI · BOBOT SERAGAM 15%</div><h2 class="text-xl font-black text-[#7c181c]">Nilai &amp; Budaya H.A.R.A</h2><p class="text-sm text-black/70 max-w-2xl">Halal · Amanah · Responsif · Adaptif. Tab 4 Jobdesk tidak diduplikasi lagi melainkan ditautkan langsung ke Stasiun Kerja.</p></div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${filtered.map(s => `
+                <div class="hara-card p-5 flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2"><span class="font-mono-num text-xs font-bold text-[#7c181c]">${s.code}</span>${badgeHtml(`${s.station} · ${s.target}`, 'info')}</div>
+                    <h3 class="text-base font-extrabold text-[#121212] mt-1.5">${s.title}</h3>
+                    <p class="text-xs text-black/65 mt-1">${s.steps}</p>
+                  </div>
+                  <div class="pt-3 border-t border-black/8 flex items-center justify-between"><span class="text-xs font-semibold text-black/55">Standar: ${s.temp}</span><button type="button" data-open-sop="${s.code}" class="text-xs font-bold text-[#1d4ed8] hover:underline">Buka di Drawer →</button></div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 13. MODULE 9: RAPOR KRU & EKSPOR WA
+    // =========================================================================
+    function renderRaporModule() {
+      const sel = OUTLETS_MASTER.find(o => o.name === state.waOutletName) || OUTLETS_MASTER[0];
+      const waSummary = `*LAPORAN RINGKAS HARA TROS 2.0*\nOutlet: ${sel.name} (${sel.code}) — ${sel.area}\nKepala Outlet: ${sel.pic || 'Belum Diisi'}\nRata-rata TC: ${sel.tcAvg}/100 | OJT Gate: ${sel.ojtPct}%\nTNA Aktif: ${sel.openTna} kasus | Status: ${sel.statusLabel}`;
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 anim-up">
+          <div class="lg:col-span-7 hara-card overflow-hidden">
+            <div class="px-5 py-4 border-b border-black/8"><h2 class="text-base font-extrabold text-[#7c181c]">Rapor Kru &amp; Gate-Lock Sertifikat</h2><p class="text-xs text-black/55">Sertifikat terkunci bila Gate 1–4 atau Praktik 97 Item belum tuntas.</p></div>
+            <div class="divide-y divide-black/6">
+              ${CREW_PIPELINE.map(c => `
+                <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                  <div><div class="text-sm font-bold">${c.name} <span class="font-mono-num text-[11px] text-black/45">${c.id}</span></div><div class="text-xs text-black/55">${c.outlet} (${c.code}) · TC ${c.tcScore} · Gate ${c.gateDone}/4</div></div>
+                  ${c.gateDone === 4 ? `<button type="button" data-copy-text="Sertifikat Resmi: ${c.name} (${c.id})" data-copy-label="Sertifikat ${c.name}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-[#047857]">Cetak Sertifikat</button>` : badgeHtml(`Terkunci (Gate ${c.gateDone}/4)`, 'warning')}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="lg:col-span-5 hara-card p-5 space-y-3">
+            <div class="text-[11px] font-extrabold uppercase tracking-widest text-[#e92429]">RINGKASAN CEPAT WHATSAPP</div>
+            <select id="waOutletSelect" class="w-full rounded-xl bg-[#fdfaf6] border border-black/15 px-3 py-2 text-xs font-semibold">${OUTLETS_MASTER.map(o => `<option value="${o.name}" ${o.name === state.waOutletName ? 'selected' : ''}>${o.code} · ${o.name}</option>`).join('')}</select>
+            <pre class="p-3.5 rounded-2xl bg-[#fff8f0] border border-black/10 text-xs font-mono-num whitespace-pre-wrap leading-relaxed">${waSummary}</pre>
+            <button type="button" data-copy-text="${waSummary.replace(/"/g, '&quot;')}" data-copy-label="Ringkasan WA ${sel.name}" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-[#7c181c] hover:bg-[#e92429]">Salin Teks Ringkasan WA</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 14. MODULE 10: DATA OUTLET & KRU (66 OUTLET HC-xxx + 4 NON-OUTLET)
+    // =========================================================================
+    function renderMasterModule() {
+      const missingPic = OUTLETS_MASTER.filter(o => !o.pic).length;
+      const missingPhone = OUTLETS_MASTER.filter(o => !o.phone).length;
+      const filtered = OUTLETS_MASTER.filter(o => {
+        const mArea = state.masterArea === 'all' || o.area === state.masterArea;
+        const mInc = !state.masterOnlyIncomplete || (!o.pic || !o.phone);
+        const q = state.masterSearch.trim().toLowerCase();
+        const mQ = !q || (o.name + ' ' + o.code + ' ' + o.area + ' ' + o.pic + ' ' + o.address).toLowerCase().includes(q);
+        return mArea && mInc && mQ;
+      });
+
+      return `
+        <div class="space-y-4 anim-up">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex p-1 rounded-2xl bg-white border border-black/10">
+              ${[
+                { id: 'outlets', label: `Daftar Outlet (${OUTLETS_MASTER.length})` },
+                { id: 'nonoutlet', label: `Unit Non-Outlet (${NON_OUTLET_UNITS.length})` },
+                { id: 'kru', label: 'Daftar Kru (83 Kanonik)' }
+              ].map(t => `
+                <button type="button" data-master-tab="${t.id}" class="px-3.5 py-2 rounded-xl text-xs font-bold ${state.masterTab === t.id ? 'bg-[#7c181c] text-white' : 'text-black/65 hover:text-black'}">${t.label}</button>
+              `).join('')}
+            </div>
+            ${state.masterTab === 'outlets' ? `<button type="button" id="toggleIncompleteBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${state.masterOnlyIncomplete ? 'bg-[#b45309] text-white border-[#b45309]' : 'bg-white text-[#b45309] border-amber-300'}">${state.masterOnlyIncomplete ? 'Tampilkan Semua (66)' : `PIC/WA Kosong (${missingPic}/${missingPhone})`}</button>` : ''}
+          </div>
+
+          ${state.masterTab === 'nonoutlet' ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${NON_OUTLET_UNITS.map(u => `
+                <div class="hara-card p-5 space-y-1.5">
+                  <div class="flex items-center justify-between"><span class="font-mono-num text-xs font-bold text-[#7c181c]">${u.code}</span>${badgeHtml(u.type, 'info')}</div>
+                  <div class="text-sm font-extrabold text-[#121212]">${u.name}</div>
+                  <div class="text-xs text-black/60">${u.note}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : state.masterTab === 'kru' ? `
+            <div class="hara-card p-5 space-y-2">
+              <h3 class="text-sm font-extrabold text-[#7c181c]">Master Kru Kanonik (83 Kru Aktif · 0 Data Sampah)</h3>
+              <p class="text-xs text-black/60">Seluruh duplikasi nama (seperti Akhmad Rusdi) dan baris uji coba (Contoh, Budi Santoso) telah dibersihkan dengan kunci unik <code>employee_id</code>.</p>
+            </div>
+          ` : `
+            <div class="hara-card overflow-hidden">
+              <div class="p-4 border-b border-black/8 flex flex-wrap items-center justify-between gap-3">
+                <input id="masterSearchInput" type="search" value="${state.masterSearch}" placeholder="Cari 66 outlet: nama, HC-xxx, alamat, atau Kepala Outlet..." class="w-full sm:w-80 rounded-xl bg-[#fdfaf6] border border-black/15 px-3.5 py-2 text-xs focus:border-[#e92429] focus:outline-none" />
+                <div class="flex items-center gap-2">
+                  <select id="masterAreaSelect" class="rounded-xl bg-white border border-black/15 px-3 py-2 text-xs font-semibold">
+                    <option value="all">Semua Area (7)</option>
+                    ${getUniqueAreas().map(a => `<option value="${a}" ${state.masterArea === a ? 'selected' : ''}>${a}</option>`).join('')}
+                  </select>
+                  <span class="font-mono-num text-xs font-bold text-black/55">${filtered.length} cabang</span>
+                </div>
+              </div>
+              <div class="overflow-x-auto max-h-[470px] overflow-y-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-[#fdfaf6] border-b border-black/8 text-[11px] font-bold text-black/60 sticky top-0">
+                    <tr><th class="px-4 py-3">#</th><th class="px-4 py-3">Kode (HC-xxx)</th><th class="px-4 py-3">Nama Outlet &amp; Alamat</th><th class="px-4 py-3">Area</th><th class="px-4 py-3">Kepala Outlet &amp; WA</th><th class="px-4 py-3 text-right">Aksi</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-black/6">
+                    ${filtered.map(o => `
+                      <tr class="hover:bg-[#fff8f0]">
+                        <td class="px-4 py-3 font-mono-num text-black/50">${o.no}</td>
+                        <td class="px-4 py-3 font-mono-num font-bold text-[#7c181c]">${o.code}</td>
+                        <td class="px-4 py-3 max-w-xs"><div class="font-bold text-[#121212]">${o.name}</div><div class="text-[11px] text-black/55 truncate" title="${o.address}">${o.address}</div></td>
+                        <td class="px-4 py-3 font-semibold text-black/75">${o.area}</td>
+                        <td class="px-4 py-3"><div class="font-semibold ${o.pic ? 'text-[#121212]' : 'text-[#dc2626]'}">${o.pic || 'Belum Diisi'}</div><div class="font-mono-num text-[11px] ${o.phone ? 'text-black/55' : 'text-amber-700'}">${o.phone || 'WA kosong'}</div></td>
+                        <td class="px-4 py-3 text-right"><button type="button" data-edit-outlet="${o.no}" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-[#1d4ed8] bg-blue-50 hover:bg-blue-100">Edit</button></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function openEditOutletDrawer(no) {
+      const o = OUTLETS_MASTER.find(x => x.no === Number(no));
+      if (!o) return;
+      openDrawer(`EDIT MASTER · #${o.no}`, `Outlet ${o.name}`, `
+        <div class="space-y-3">
+          <div><label class="text-xs font-bold text-black/65 block mb-1">Kode Sistem (HC-xxx)</label><input id="editCodeInput" type="text" value="${o.code}" class="w-full rounded-xl bg-white border border-black/15 px-3 py-2 text-xs font-mono-num font-bold" /></div>
+          <div><label class="text-xs font-bold text-black/65 block mb-1">Kepala Outlet (PIC)</label><input id="editPicInput" type="text" value="${o.pic}" class="w-full rounded-xl bg-white border border-black/15 px-3 py-2 text-xs" /></div>
+          <div><label class="text-xs font-bold text-black/65 block mb-1">WhatsApp PIC</label><input id="editPhoneInput" type="text" value="${o.phone}" class="w-full rounded-xl bg-white border border-black/15 px-3 py-2 text-xs font-mono-num" /></div>
+          <button type="button" data-save-outlet="${o.no}" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-[#047857] hover:bg-emerald-800">Simpan Perubahan</button>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 15. MODULE 11: PENGATURAN & RBAC
+    // =========================================================================
+    function renderSettingsModule() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 anim-up">
+          <div class="lg:col-span-6 hara-card p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div><div class="text-[11px] font-extrabold uppercase tracking-widest text-[#e92429]">KEAMANAN KONFIGURASI</div><h2 class="text-base font-black text-[#7c181c]">KKM Nasional (Ber-PIN Admin)</h2></div>
+              ${badgeHtml(state.settingsUnlocked ? 'Terbuka' : 'Terkunci PIN', state.settingsUnlocked ? 'success' : 'warning')}
+            </div>
+            ${!state.settingsUnlocked ? `
+              <div class="p-4 rounded-2xl bg-[#fff8f0] border border-black/10 space-y-3">
+                <p class="text-xs text-black/70">Masukkan PIN Admin demo (<code>2026</code>) untuk membuka perubahan KKM nasional.</p>
+                <div class="flex gap-2"><input id="adminPinInput" type="password" placeholder="PIN Demo: 2026" class="flex-1 rounded-xl bg-white border border-black/15 px-3 py-2 text-xs font-mono-num" /><button type="button" id="unlockSettingsBtn" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#7c181c]">Buka</button></div>
+              </div>
+            ` : `
+              <div class="grid grid-cols-3 gap-3">
+                <div><label class="text-[11px] font-bold text-black/60 block mb-1">KKM TC</label><input id="kkmTcInput" type="number" value="${state.kkmTc}" class="w-full rounded-xl bg-[#fdfaf6] border border-black/15 px-3 py-2 text-sm font-mono-num font-bold" /></div>
+                <div><label class="text-[11px] font-bold text-black/60 block mb-1">Lisan (%)</label><input id="kkmLisanInput" type="number" value="${state.kkmLisan}" class="w-full rounded-xl bg-[#fdfaf6] border border-black/15 px-3 py-2 text-sm font-mono-num font-bold" /></div>
+                <div><label class="text-[11px] font-bold text-black/60 block mb-1">OJT 97 (%)</label><input id="kkmOjtInput" type="number" value="${state.kkmOjt}" class="w-full rounded-xl bg-[#fdfaf6] border border-black/15 px-3 py-2 text-sm font-mono-num font-bold" /></div>
+              </div>
+              <button type="button" id="saveKkmBtn" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-[#047857]">Simpan &amp; Kunci Kembali</button>
+            `}
+          </div>
+          <div class="lg:col-span-6 hara-card p-6 space-y-3">
+            <div class="text-[11px] font-extrabold uppercase tracking-widest text-[#e92429]">SUPABASE AUTH &amp; RLS</div>
+            <h2 class="text-base font-black text-[#7c181c]">Matriks Hak Akses (RBAC 2.0)</h2>
+            <div class="space-y-2 text-xs">
+              ${[
+                { role: 'Admin Pusat', scope: '66 Outlet + 4 Non-Outlet + Audit Log Beralih', badge: '2 Akun', tone: 'success' },
+                { role: 'Onboarding / Trainer', scope: 'Praktik TC, Uji Lisan 15/38, Bank SOP', badge: '1 Akun', tone: 'info' },
+                { role: 'Area Supervisor', scope: 'Khusus Klaster Area (Bukan Semua Outlet)', badge: 'Siap Rollout', tone: 'warning' },
+                { role: 'Kepala Outlet', scope: 'Khusus 1 Cabang HC-xxx Sendiri (RLS)', badge: '1/66 Aktif', tone: 'danger' }
+              ].map(r => `<div class="p-3 rounded-xl bg-[#fdfaf6] border border-black/8 flex items-center justify-between gap-2"><div><div class="font-bold">${r.role}</div><div class="text-[11px] text-black/55">${r.scope}</div></div>${badgeHtml(r.badge, r.tone)}</div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 16. ROUTER & EVENTS
+    // =========================================================================
+    function renderMain() {
+      const vp = document.getElementById('mainViewport');
+      if (state.activePage === 'command') vp.innerHTML = renderCommandCenter();
+      else if (state.activePage === 'onboarding') vp.innerHTML = renderOnboardingModule();
+      else if (state.activePage === 'efektivitas') vp.innerHTML = renderEfektivitasModule();
+      else if (state.activePage === 'ojt') vp.innerHTML = renderOjtModule();
+      else if (state.activePage === 'ujian') vp.innerHTML = renderUjianModule();
+      else if (state.activePage === 'tna') vp.innerHTML = renderTnaModule();
+      else if (state.activePage === 'operasional') vp.innerHTML = renderOperationalModule();
+      else if (state.activePage === 'sop') vp.innerHTML = renderSopHub();
+      else if (state.activePage === 'rapor') vp.innerHTML = renderRaporModule();
+      else if (state.activePage === 'master') vp.innerHTML = renderMasterModule();
+      else vp.innerHTML = renderSettingsModule();
+
+      if (state.activePage === 'command') initOutletHealthMap();
+      else if (leafletMapInstance) { leafletMapInstance.remove(); leafletMapInstance = null; }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function navigateTo(pageId) {
+      state.activePage = pageId;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      closeMobileSidebar();
+      renderSidebar();
+      renderTopbar();
+      renderMain();
+    }
+
+    function openMobileSidebar() { document.getElementById('sidebar').classList.remove('-translate-x-full'); document.getElementById('mobileBackdrop').classList.remove('hidden'); }
+    function closeMobileSidebar() { document.getElementById('sidebar').classList.add('-translate-x-full'); document.getElementById('mobileBackdrop').classList.add('hidden'); }
+
+    function ensureKitchenTicker() {
+      if (globalKitchenTicker) return;
+      globalKitchenTicker = setInterval(() => {
+        let anyRunning = false;
+        Object.entries(state.kitchenSessions).forEach(([cid, s]) => {
+          if (s.running) {
+            s.sec += 1; anyRunning = true;
+            const mini = document.querySelector(`[data-crew-clock="${cid}"]`);
+            if (mini) mini.textContent = formatMMSS(s.sec);
+            if (cid === state.activeKitchenCrewId) {
+              const clk = document.getElementById('kitchenClock');
+              if (clk) clk.textContent = formatMMSS(s.sec);
+            }
+          }
+        });
+        if (!anyRunning) { clearInterval(globalKitchenTicker); globalKitchenTicker = null; }
+      }, 1000);
+    }
+
+    document.body.addEventListener('click', e => {
+      const wsBtn = e.target.closest('.ws-btn');
+      if (wsBtn) { state.workspace = wsBtn.dataset.workspace; renderSidebar(); if (window.lucide) lucide.createIcons(); showToast(`Ruang kerja: ${wsBtn.textContent}`); return; }
+
+      const navBtn = e.target.closest('[data-nav-id]');
+      if (navBtn) { closeDrawer(); navigateTo(navBtn.dataset.navId); return; }
+
+      const lensBtn = e.target.closest('[data-lens]');
+      if (lensBtn) { state.commandLens = lensBtn.dataset.lens; renderMain(); return; }
+
+      const mapFilterBtn = e.target.closest('[data-map-filter]');
+      if (mapFilterBtn) { state.mapFilter = mapFilterBtn.dataset.mapFilter; renderMain(); return; }
+
+      if (e.target.closest('#resetMapBtn')) {
+        state.mapFilter = 'all'; state.mapArea = 'all'; state.mapSearch = ''; state.outletFilter = 'all';
+        document.getElementById('globalOutletSelect').value = 'all';
+        renderTopbar(); renderMain(); showToast('Peta dikembalikan ke 66 outlet.'); return;
+      }
+
+      const focusOutlet = e.target.closest('[data-focus-outlet]');
+      if (focusOutlet) {
+        const o = OUTLETS_MASTER.find(x => x.no === Number(focusOutlet.dataset.focusOutlet));
+        if (o) { state.selectedOutletId = o.id; if (leafletMapInstance) leafletMapInstance.flyTo([o.lat, o.lng], 13, { duration: 0.6 }); openOutletDrawer(o); }
+        return;
+      }
+
+      const crewRow = e.target.closest('[data-inspect-crew]');
+      if (crewRow) {
+        const c = CREW_PIPELINE.find(x => x.id === crewRow.dataset.inspectCrew);
+        if (c) openDrawer(`${c.id} · ${c.code}`, c.name, `
+          <div class="flex justify-between p-4 rounded-2xl bg-white border border-black/8"><span class="text-xs font-bold text-black/60">Status</span>${badgeHtml(c.status, c.tone)}</div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-3 rounded-2xl bg-white border border-black/8"><div class="text-[11px] text-black/50 font-bold">TC</div><div class="text-lg font-black font-mono-num">${c.tcScore}</div></div>
+            <div class="p-3 rounded-2xl bg-white border border-black/8"><div class="text-[11px] text-black/50 font-bold">Lisan</div><div class="text-lg font-black font-mono-num">${c.oralPct !== null ? c.oralPct + '%' : '—'}</div></div>
+            <div class="p-3 rounded-2xl bg-white border border-black/8"><div class="text-[11px] text-black/50 font-bold">97 Item</div><div class="text-lg font-black font-mono-num">${c.ojt97Pct !== null ? c.ojt97Pct + '%' : '—'}</div></div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#fff8f0] border border-black/8 text-xs text-black/75">${c.note}</div>
+        `);
+        return;
+      }
+
+      // Onboarding Tabs & Kitchen Mode
+      const onbTab = e.target.closest('[data-onb-tab]');
+      if (onbTab) { state.onbTab = onbTab.dataset.onbTab; renderMain(); return; }
+      const onbSub = e.target.closest('[data-onb-sub]');
+      if (onbSub) { state.onbSubTab = onbSub.dataset.onbSub; renderMain(); return; }
+      const sylDay = e.target.closest('[data-syl-day]');
+      if (sylDay) { state.syllabusDay = sylDay.dataset.sylDay; renderMain(); return; }
+      const kCrew = e.target.closest('[data-select-kitchen-crew]');
+      if (kCrew) { state.activeKitchenCrewId = kCrew.dataset.selectKitchenCrew; renderMain(); return; }
+      if (e.target.closest('#kitchenToggleBtn')) {
+        const s = state.kitchenSessions[state.activeKitchenCrewId];
+        s.running = !s.running;
+        if (s.running) ensureKitchenTicker();
+        renderMain(); return;
+      }
+      const stepBtn = e.target.closest('[data-toggle-step]');
+      if (stepBtn) { const s = state.kitchenSessions[state.activeKitchenCrewId]; const i = Number(stepBtn.dataset.toggleStep); s.stepsDone[i] = !s.stepsDone[i]; renderMain(); return; }
+      const oralBtn = e.target.closest('[data-demo-oral]');
+      if (oralBtn) { state.kitchenSessions[state.activeKitchenCrewId].oral[oralBtn.dataset.demoOral] = oralBtn.dataset.val === 'true'; renderMain(); return; }
+      if (e.target.closest('#saveKitchenSessionBtn')) { showToast(`Penilaian praktik ${state.activeKitchenCrewId} tersimpan.`); return; }
+
+      // Efektivitas Training Tabs & Controls
+      const efekTab = e.target.closest('[data-efek-tab]');
+      if (efekTab) { state.efekTab = efekTab.dataset.efekTab; renderMain(); return; }
+      const efekLisan = e.target.closest('[data-efek-lisan]');
+      if (efekLisan) { state.efekLisanScores[efekLisan.dataset.efekLisan] = Number(efekLisan.dataset.score); renderMain(); return; }
+      if (e.target.closest('#toggleExtraNaBtn')) { state.efekExtraNA = !state.efekExtraNA; renderMain(); return; }
+      const efekSecBtn = e.target.closest('[data-efek-sec]');
+      if (efekSecBtn) { state.efekActiveSec = efekSecBtn.dataset.efekSec; renderMain(); return; }
+      const incSecBtn = e.target.closest('[data-inc-sec]');
+      if (incSecBtn) {
+        const s = OJT_97_SECTIONS.find(x => x.id === incSecBtn.dataset.incSec);
+        if (s && s.done < s.total) { s.done += 1; renderMain(); showToast(`Bagian ${s.code}: ${s.done}/${s.total} item terlaksana.`); }
+        return;
+      }
+
+      // OJT & Evaluasi & TNA Tabs
+      const ojtTab = e.target.closest('[data-ojt-tab]');
+      if (ojtTab) { state.ojtTab = ojtTab.dataset.ojtTab; renderMain(); return; }
+      const evalTab = e.target.closest('[data-eval-tab]');
+      if (evalTab) { state.evalTab = evalTab.dataset.evalTab; renderMain(); return; }
+      if (e.target.closest('#generatePinBtn')) { state.examPin = String(Math.floor(100000 + Math.random() * 900000)); renderMain(); showToast(`PIN baru: ${state.examPin}`); return; }
+
+      const tnaTab = e.target.closest('[data-tna-tab]');
+      if (tnaTab) { state.tnaTab = tnaTab.dataset.tnaTab; renderMain(); return; }
+      const schTna = e.target.closest('[data-schedule-tna]');
+      if (schTna) { const it = state.tnaItems.find(x => x.id === schTna.dataset.scheduleTna); if (it) { it.scheduled = true; renderMain(); showToast(`${it.id} dikonversi ke Jadwal Training.`); } return; }
+      const advTna = e.target.closest('[data-advance-tna]');
+      if (advTna) { const it = state.tnaItems.find(x => x.id === advTna.dataset.advanceTna); if (it) { it.stage = it.stage === 'Belum' ? 'Proses' : 'Selesai'; renderMain(); showToast(`${it.id} → ${it.stage}`); } return; }
+
+      // Audit Shift & Komplain
+      if (e.target.closest('#demoAddTicketBtn')) {
+        const outName = document.getElementById('opsOutletInput').value;
+        const type = document.getElementById('opsTypeInput').value;
+        const detail = document.getElementById('opsDetailInput').value.trim();
+        if (!detail) { showToast('Isi ringkasan temuan terlebih dahulu.'); return; }
+        const o = OUTLETS_MASTER.find(x => x.name === outName);
+        state.opsTickets.unshift({ id: `OPS-${204 + state.opsTickets.length}`, outlet: outName, code: o ? o.code : 'HC-XXX', type, detail, owner: (o && o.pic) ? o.pic : 'PIC Kosong', status: 'Dalam Kajian', tone: 'warning' });
+        renderMain(); showToast(`Laporan ${type} (${outName}) tersimpan.`); return;
+      }
+      const resOps = e.target.closest('[data-resolve-ops]');
+      if (resOps) { const t = state.opsTickets.find(x => x.id === resOps.dataset.resolveOps); if (t) { t.status = 'Tuntas'; t.tone = 'success'; renderMain(); } return; }
+
+      // SOP & Master & Settings
+      const sopTab = e.target.closest('[data-sop-tab]');
+      if (sopTab) { state.sopTab = sopTab.dataset.sopTab; renderMain(); return; }
+      const sopOpen = e.target.closest('[data-open-sop]');
+      if (sopOpen) { const s = SOP_LIST.find(x => x.code === sopOpen.dataset.openSop); if (s) openDrawer(`${s.code} · ${s.station}`, s.title, `<div class="flex gap-2">${badgeHtml(s.target, 'info')} ${badgeHtml(s.temp, 'warning')}</div><div class="p-4 rounded-2xl bg-white border border-black/8 text-sm">${s.steps}</div>`); return; }
+
+      const mTab = e.target.closest('[data-master-tab]');
+      if (mTab) { state.masterTab = mTab.dataset.masterTab; renderMain(); return; }
+      if (e.target.closest('#toggleIncompleteBtn')) { state.masterOnlyIncomplete = !state.masterOnlyIncomplete; renderMain(); return; }
+      const editOut = e.target.closest('[data-edit-outlet]');
+      if (editOut) { openEditOutletDrawer(editOut.dataset.editOutlet); return; }
+      const saveOut = e.target.closest('[data-save-outlet]');
+      if (saveOut) {
+        const o = OUTLETS_MASTER.find(x => x.no === Number(saveOut.dataset.saveOutlet));
+        if (o) {
+          o.code = document.getElementById('editCodeInput').value.trim().toUpperCase() || o.code;
+          o.pic = document.getElementById('editPicInput').value.trim();
+          o.phone = document.getElementById('editPhoneInput').value.trim();
+          if (o.pic) { o.status = 'sehat'; o.statusLabel = 'Sehat'; o.tone = 'success'; }
+          populateGlobalOutletSelect(); closeDrawer(); renderMain(); showToast(`Master ${o.name} (${o.code}) diperbarui.`);
+        }
+        return;
+      }
+
+      if (e.target.closest('#unlockSettingsBtn')) {
+        if (document.getElementById('adminPinInput').value.trim() === '2026') { state.settingsUnlocked = true; renderMain(); showToast('Pengaturan KKM terbuka.'); }
+        else showToast('PIN salah (demo: 2026).');
+        return;
+      }
+      if (e.target.closest('#saveKkmBtn')) {
+        state.kkmTc = Number(document.getElementById('kkmTcInput').value) || 70;
+        state.kkmLisan = Number(document.getElementById('kkmLisanInput').value) || 76;
+        state.kkmOjt = Number(document.getElementById('kkmOjtInput').value) || 75;
+        state.settingsUnlocked = false; renderMain(); showToast('KKM nasional diperbarui & dikunci.'); return;
+      }
+
+      const cp = e.target.closest('[data-copy-text]');
+      if (cp) { copyText(cp.dataset.copyText, cp.dataset.copyLabel || 'Teks'); return; }
+    });
+
+    document.body.addEventListener('change', e => {
+      if (e.target.id === 'mapAreaSelect') { state.mapArea = e.target.value; renderMain(); }
+      else if (e.target.id === 'kitchenMenuSelect') { state.kitchenSessions[state.activeKitchenCrewId].menuId = e.target.value; renderMain(); }
+      else if (e.target.id === 'efekPaketSelect') { state.efekPaket = e.target.value; renderMain(); }
+      else if (e.target.id === 'pinOutletSelect') { state.examPinOutlet = e.target.value; renderMain(); }
+      else if (e.target.id === 'waOutletSelect') { state.waOutletName = e.target.value; renderMain(); }
+      else if (e.target.id === 'masterAreaSelect') { state.masterArea = e.target.value; renderMain(); }
+    });
+
+    document.body.addEventListener('input', e => {
+      if (['sopSearchInput', 'mapSearchInput', 'masterSearchInput'].includes(e.target.id)) {
+        if (e.target.id === 'sopSearchInput') state.sopSearch = e.target.value;
+        if (e.target.id === 'mapSearchInput') state.mapSearch = e.target.value;
+        if (e.target.id === 'masterSearchInput') state.masterSearch = e.target.value;
+        renderMain();
+        const inp = document.getElementById(e.target.id);
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }
+    });
+
+    document.getElementById('globalOutletSelect').addEventListener('change', e => { state.outletFilter = e.target.value; renderTopbar(); renderMain(); });
+    document.getElementById('syncBtn').addEventListener('click', () => {
+      const ic = document.getElementById('syncIcon'); ic.classList.add('animate-spin');
+      setTimeout(() => { ic.classList.remove('animate-spin'); document.getElementById('syncTimeText').textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); showToast('Delta sync selesai — 66 outlet (HC-xxx).'); }, 400);
+    });
+    document.getElementById('openSidebarBtn').addEventListener('click', openMobileSidebar);
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('mobileBackdrop').addEventListener('click', closeMobileSidebar);
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+
+    populateGlobalOutletSelect();
+    renderSidebar();
+    renderTopbar();
+    renderMain();
+  </script>
+</body>
+</html>

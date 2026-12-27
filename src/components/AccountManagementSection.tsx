@@ -53,7 +53,7 @@ const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
 ];
 
 const ROLE_BADGE_STYLES: Record<string, string> = {
-  Admin: 'bg-[#96171B]/10 text-[#96171B] border-[#96171B]/25',
+  Admin: 'bg-[#7a2426]/10 text-[#7a2426] border-[#7a2426]/25',
   Onboarding: 'bg-teal-50 text-teal-800 border-teal-200',
   Trainer: 'bg-amber-50 text-amber-800 border-amber-200',
   RnD: 'bg-purple-50 text-purple-800 border-purple-200',
@@ -458,10 +458,10 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
   return (
     <div className="space-y-5">
       {/* Live Sync Info Banner */}
-      <div className="bg-slate-900 text-white rounded-xl p-4 sm:p-5 border border-slate-800">
+      <div className="bg-[#1f1a17] text-white rounded-xl p-4 sm:p-5 border border-black/15">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#96171B] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-[#7a2426] text-white flex items-center justify-center shrink-0 shadow-xs">
               <Shield size={20} />
             </div>
             <div className="space-y-1">
@@ -473,7 +473,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                   {syncSource === 'local_cache' ? 'Cache Lokal' : 'Audit Log Aktif'}
                 </span>
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed max-w-2xl">
+              <p className="text-xs text-[#b5aba2] leading-relaxed max-w-2xl">
                 Tambah akun, atur cakupan outlet binaan Area Supervisor, ubah peran, atau reset kata sandi hanya melalui panel resmi ini. Seluruh sandi dienkripsi otomatis (hashing salted di server) dan setiap aksi kritis tercatat di Audit Trail.
               </p>
             </div>
@@ -492,7 +492,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
             <button
               type="button"
               onClick={openAddModal}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#96171B] hover:bg-[#b21c21] text-white shadow-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#7a2426] hover:bg-[#b21c21] text-white shadow-xs flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Plus size={15} />
               <span>Tambah Akun</span>
@@ -514,7 +514,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
             {statusBanner.type === 'success' ? (
               <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
             ) : (
-              <AlertTriangle size={16} className="text-rose-600 shrink-0" />
+              <AlertTriangle size={16} className="text-[#a63232] shrink-0" />
             )}
             <span>{statusBanner.text}</span>
           </div>
@@ -530,25 +530,25 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
       )}
 
       {/* Summary & Filter Controls */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="bg-white rounded-2xl border border-black/8 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-center gap-4 text-xs">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[#f4eee6] text-[#3d3d3d] flex items-center justify-center">
               <Users size={15} />
             </div>
             <div>
-              <div className="font-black text-slate-900 text-sm leading-none">{users.length}</div>
-              <div className="text-[11px] text-slate-500">Total Akun</div>
+              <div className="font-black text-[#1f1a17] text-sm leading-none">{users.length}</div>
+              <div className="text-[11px] text-[#5c534c]">Total Akun</div>
             </div>
           </div>
-          <div className="h-7 w-px bg-slate-200" />
+          <div className="h-7 w-px bg-[#eae2d6]" />
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
               <UserCheck size={15} />
             </div>
             <div>
               <div className="font-black text-emerald-700 text-sm leading-none">{activeCount}</div>
-              <div className="text-[11px] text-slate-500">Akun Aktif</div>
+              <div className="text-[11px] text-[#5c534c]">Akun Aktif</div>
             </div>
           </div>
         </div>
@@ -557,14 +557,14 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
           <div className="relative flex-1">
             <Search
               size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#837971] pointer-events-none"
             />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama, email, username, atau outlet..."
-              className="w-full pl-9 pr-3 py-2 text-base sm:text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15"
+              className="w-full pl-9 pr-3 py-2 text-base sm:text-xs bg-[#faf6f1] border border-black/8 rounded-xl focus:outline-none focus:bg-white focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/15"
             />
           </div>
           <div className="w-full sm:w-52">
@@ -584,10 +584,10 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
 
       {/* Account Cards Grid */}
       {filteredUsers.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-2">
-          <Users size={28} className="mx-auto text-slate-300" />
-          <div className="text-sm font-bold text-slate-700">Tidak ada akun yang cocok dengan filter</div>
-          <p className="text-xs text-slate-500">
+        <div className="bg-white rounded-2xl border border-dashed border-black/10 p-10 text-center space-y-2">
+          <Users size={28} className="mx-auto text-[#b5aba2]" />
+          <div className="text-sm font-bold text-[#3d3d3d]">Tidak ada akun yang cocok dengan filter</div>
+          <p className="text-xs text-[#5c534c]">
             Coba ubah kata kunci pencarian atau tambahkan akun baru.
           </p>
         </div>
@@ -597,15 +597,15 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
             const isCurrent = Boolean(activeUser && u.id === activeUser.id);
             const isActive = u.status_aktif !== 'Nonaktif';
             const roleBadgeClass =
-              ROLE_BADGE_STYLES[u.role] || 'bg-slate-100 text-slate-700 border-slate-200';
+              ROLE_BADGE_STYLES[u.role] || 'bg-[#f4eee6] text-[#3d3d3d] border-black/8';
 
             return (
               <div
                 key={u.id}
                 className={`bg-white rounded-2xl p-5 border transition-all duration-200 flex flex-col justify-between gap-4 relative ${
                   isCurrent
-                    ? 'border-[#96171B]/50 ring-2 ring-[#96171B]/15 shadow-sm'
-                    : 'border-slate-200/90 hover:border-slate-300 shadow-2xs'
+                    ? 'border-[#7a2426]/50 ring-2 ring-[#7a2426]/15 shadow-sm'
+                    : 'border-black/8 hover:border-black/10 shadow-2xs'
                 }`}
               >
                 <div className="space-y-3.5">
@@ -613,26 +613,26 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         className={`w-11 h-11 rounded-xl flex items-center justify-center font-black text-sm shrink-0 shadow-2xs ${
-                          isActive ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-500'
+                          isActive ? 'bg-[#1f1a17] text-white' : 'bg-[#eae2d6] text-[#5c534c]'
                         }`}
                       >
                         {(u.nama || 'U').charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <h4 className="font-bold text-sm text-slate-900 truncate">{u.nama}</h4>
+                          <h4 className="font-bold text-sm text-[#1f1a17] truncate">{u.nama}</h4>
                           {isCurrent && (
-                            <span className="text-[9px] bg-[#96171B] text-white font-extrabold px-2 py-0.5 rounded-md">
+                            <span className="text-[9px] bg-[#7a2426] text-white font-extrabold px-2 py-0.5 rounded-md">
                               SESI AKTIF
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-500 truncate flex items-center gap-1 mt-0.5">
-                          <Mail size={11} className="shrink-0 text-slate-400" />
+                        <div className="text-[11px] text-[#5c534c] truncate flex items-center gap-1 mt-0.5">
+                          <Mail size={11} className="shrink-0 text-[#837971]" />
                           <span className="truncate">{u.email}</span>
                         </div>
                         {u.username && (
-                          <div className="text-[10.5px] text-slate-400 font-mono truncate">
+                          <div className="text-[10.5px] text-[#837971] font-mono truncate">
                             @{u.username}
                           </div>
                         )}
@@ -650,15 +650,15 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                       className={`text-[10px] font-bold px-2.5 py-0.5 rounded-lg border ${
                         isActive
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-slate-100 text-slate-500 border-slate-200'
+                          : 'bg-[#f4eee6] text-[#5c534c] border-black/8'
                       }`}
                     >
                       ● {isActive ? 'Aktif' : 'Nonaktif'}
                     </span>
                   </div>
 
-                  <div className="text-[11px] text-slate-500 flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">
-                    <Building2 size={12} className="text-slate-400 shrink-0" />
+                  <div className="text-[11px] text-[#5c534c] flex items-center gap-1.5 bg-[#faf6f1] px-2.5 py-1.5 rounded-lg border border-black/6">
+                    <Building2 size={12} className="text-[#837971] shrink-0" />
                     <span className="truncate">
                       {u.role === 'Area Supervisor' && Array.isArray(u.assigned_outlet_ids) && u.assigned_outlet_ids.length > 0
                         ? `${u.assigned_outlet_ids.length} Outlet Binaan Area`
@@ -668,7 +668,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                 </div>
 
                 {/* Card Actions */}
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+                <div className="pt-3 border-t border-black/6 flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
@@ -684,7 +684,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                       <button
                         type="button"
                         onClick={() => void handleSwitchSession(u)}
-                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1 cursor-pointer transition-colors"
+                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#1f1a17] hover:bg-[#332b26] text-white flex items-center gap-1 cursor-pointer transition-colors"
                         title="Beralih ke sesi akun ini (tercatat di Audit Log)"
                       >
                         <Key size={12} />
@@ -697,7 +697,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                     <button
                       type="button"
                       onClick={() => openEditModal(u)}
-                      className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                      className="p-1.5 text-[#5c534c] hover:text-[#1f1a17] hover:bg-[#f4eee6] rounded-lg transition-colors cursor-pointer"
                       title="Edit Profil & Role"
                     >
                       <Edit3 size={14} />
@@ -706,7 +706,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(u)}
-                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                        className="p-1.5 text-[#837971] hover:text-[#a63232] hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                         title="Hapus Akun"
                       >
                         <Trash2 size={14} />
@@ -723,26 +723,26 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
       {/* Modal Tambah / Edit Akun */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#1f1a17]/45 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={() => !isSubmitting && setModalOpen(false)}
         >
           <div
-            className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4"
+            className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl border border-black/8 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center justify-between border-b border-black/6 pb-3">
               <div>
-                <h3 className="text-sm font-black text-slate-900">
+                <h3 className="text-sm font-black text-[#1f1a17]">
                   {editId ? 'Edit Data Akun Pengguna' : 'Tambah Akun Pengguna Baru'}
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">
+                <p className="text-[11px] text-[#5c534c] mt-0.5">
                   Tersimpan langsung ke tabel <span className="font-mono">app_users</span> Supabase & sinkron antar perangkat.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => !isSubmitting && setModalOpen(false)}
-                className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="text-[#837971] hover:text-[#3d3d3d] p-1 rounded-lg hover:bg-[#f4eee6] cursor-pointer"
                 aria-label="Tutup"
               >
                 <X size={18} />
@@ -759,43 +759,43 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
 
               <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-700">Nama Lengkap *</label>
+                  <label className="font-bold text-[#3d3d3d]">Nama Lengkap *</label>
                   <input
                     type="text"
                     required
                     value={form.nama}
                     onChange={(e) => setForm({ ...form, nama: e.target.value })}
                     placeholder="Contoh: Haikal Abi"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-black/8 focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/15 focus:outline-none"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-700">Username Login</label>
+                  <label className="font-bold text-[#3d3d3d]">Username Login</label>
                   <input
                     type="text"
                     value={form.username}
                     onChange={(e) => setForm({ ...form, username: e.target.value })}
                     placeholder="Otomatis dari email jika kosong"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:outline-none font-mono"
+                    className="w-full px-3 py-2 rounded-xl border border-black/8 focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/15 focus:outline-none font-mono"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="font-bold text-slate-700">Alamat Email Kerja *</label>
+                <label className="font-bold text-[#3d3d3d]">Alamat Email Kerja *</label>
                 <input
                   type="email"
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   placeholder="contoh: nama@harachicken.com"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-black/8 focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/15 focus:outline-none"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="font-bold text-slate-700">Peran / Role Otoritas *</label>
+                <label className="font-bold text-[#3d3d3d]">Peran / Role Otoritas *</label>
                 <HaraSelect
                   value={form.role}
                   onChange={(val) => setForm({ ...form, role: (val as UserRole) || 'Trainer' })}
@@ -806,7 +806,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
 
               <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-700">Outlet / Unit Penempatan</label>
+                  <label className="font-bold text-[#3d3d3d]">Outlet / Unit Penempatan</label>
                   <HaraSelect
                     value={form.kode_outlet}
                     onChange={(val) => setForm({ ...form, kode_outlet: val || 'Kantor Lempongsari' })}
@@ -818,7 +818,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-700">Status Akun *</label>
+                  <label className="font-bold text-[#3d3d3d]">Status Akun *</label>
                   <HaraSelect
                     value={form.status_aktif}
                     onChange={(val) =>
@@ -864,7 +864,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                             className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] cursor-pointer transition-colors ${
                               checked
                                 ? 'bg-white border-blue-500 text-blue-950 font-semibold'
-                                : 'bg-white/60 border-slate-200 text-slate-600 hover:bg-white'
+                                : 'bg-white/60 border-black/8 text-[#5c534c] hover:bg-white'
                             }`}
                           >
                             <input
@@ -876,7 +876,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                                   : form.assigned_outlet_ids.filter((id) => id !== code);
                                 setForm({ ...form, assigned_outlet_ids: next });
                               }}
-                              className="rounded border-slate-300 text-[#96171B] focus:ring-[#96171B]"
+                              className="rounded border-black/10 text-[#7a2426] focus:ring-[#7a2426]"
                             />
                             <span className="truncate">{o.nama_outlet || code}</span>
                           </label>
@@ -887,15 +887,15 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
               )}
 
               {/* Password Field */}
-              <div className="pt-2 border-t border-slate-100 space-y-3">
+              <div className="pt-2 border-t border-black/6 space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="font-bold text-slate-700">
+                  <label className="font-bold text-[#3d3d3d]">
                     {editId ? 'Kata Sandi Baru (Opsional)' : 'Kata Sandi Awal *'}
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowFormPassword((v) => !v)}
-                    className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-semibold text-[#5c534c] hover:text-[#1f1f1f] flex items-center gap-1 cursor-pointer"
                   >
                     {showFormPassword ? <EyeOff size={13} /> : <Eye size={13} />}
                     <span>{showFormPassword ? 'Sembunyikan' : 'Tampilkan'}</span>
@@ -909,7 +909,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
                     placeholder={editId ? 'Kosongkan jika tetap' : 'Minimal 6 karakter'}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-black/8 focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/15 focus:outline-none"
                   />
                   <input
                     type={showFormPassword ? 'text' : 'password'}
@@ -917,24 +917,24 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                     value={form.confirmPassword}
                     onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
                     placeholder="Ulangi kata sandi"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-black/8 focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/15 focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
+              <div className="pt-3 flex items-center justify-end gap-2 border-t border-black/6">
                 <button
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-[#5c534c] hover:bg-[#f4eee6] cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#96171B] hover:bg-[#801216] text-white cursor-pointer shadow-xs flex items-center gap-1.5 disabled:opacity-60"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#7a2426] hover:bg-[#631c1e] text-white cursor-pointer shadow-xs flex items-center gap-1.5 disabled:opacity-60"
                 >
                   {isSubmitting && <RefreshCw size={13} className="animate-spin" />}
                   <span>{isSubmitting ? 'Menyimpan...' : editId ? 'Simpan Perubahan' : 'Buat Akun'}</span>
@@ -948,21 +948,21 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
       {/* Modal Reset / Ganti Kata Sandi */}
       {resetTarget && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#1f1a17]/45 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={() => !isResetting && setResetTarget(null)}
         >
           <div
-            className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4"
+            className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-black/8 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center justify-between border-b border-black/6 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
                   <KeyRound size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-slate-900">Reset / Ganti Kata Sandi</h3>
-                  <p className="text-[11px] text-slate-500">
+                  <h3 className="text-sm font-black text-[#1f1a17]">Reset / Ganti Kata Sandi</h3>
+                  <p className="text-[11px] text-[#5c534c]">
                     {resetTarget.nama} ({resetTarget.email})
                   </p>
                 </div>
@@ -970,7 +970,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
               <button
                 type="button"
                 onClick={() => !isResetting && setResetTarget(null)}
-                className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="text-[#837971] hover:text-[#3d3d3d] p-1 rounded-lg hover:bg-[#f4eee6] cursor-pointer"
                 aria-label="Tutup"
               >
                 <X size={18} />
@@ -978,8 +978,8 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
             </div>
 
             <form onSubmit={handleConfirmResetPassword} className="space-y-3.5 text-xs">
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 flex items-start gap-2">
-                <Info size={14} className="text-slate-400 shrink-0 mt-0.5" />
+              <div className="p-3 rounded-xl bg-[#faf6f1] border border-black/8 text-[#5c534c] flex items-start gap-2">
+                <Info size={14} className="text-[#837971] shrink-0 mt-0.5" />
                 <span>
                   Kata sandi baru langsung disimpan ke tabel <span className="font-mono font-bold">app_users</span> Supabase dan otomatis aktif saat pengguna login dari perangkat mana pun.
                 </span>
@@ -993,7 +993,7 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
               )}
 
               <div className="space-y-1">
-                <label className="font-bold text-slate-700">Kata Sandi Baru *</label>
+                <label className="font-bold text-[#3d3d3d]">Kata Sandi Baru *</label>
                 <div className="relative">
                   <input
                     type={showResetPassword ? 'text' : 'password'}
@@ -1001,12 +1001,12 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
                     value={resetPassword}
                     onChange={(e) => setResetPassword(e.target.value)}
                     placeholder="Minimal 6 karakter"
-                    className="w-full px-3 py-2 pr-10 rounded-xl border border-slate-200 text-base sm:text-xs focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:outline-none"
+                    className="w-full px-3 py-2 pr-10 rounded-xl border border-black/8 text-base sm:text-xs focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/15 focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowResetPassword((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#837971] hover:text-[#3d3d3d] cursor-pointer"
                     aria-label="Tampilkan sandi"
                   >
                     {showResetPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -1015,30 +1015,30 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
               </div>
 
               <div className="space-y-1">
-                <label className="font-bold text-slate-700">Ulangi Kata Sandi Baru *</label>
+                <label className="font-bold text-[#3d3d3d]">Ulangi Kata Sandi Baru *</label>
                 <input
                   type={showResetPassword ? 'text' : 'password'}
                   required
                   value={resetConfirm}
                   onChange={(e) => setResetConfirm(e.target.value)}
                   placeholder="Ketik ulang kata sandi baru"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-black/8 focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/15 focus:outline-none"
                 />
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
+              <div className="pt-3 flex items-center justify-end gap-2 border-t border-black/6">
                 <button
                   type="button"
                   disabled={isResetting}
                   onClick={() => setResetTarget(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-[#5c534c] hover:bg-[#f4eee6] cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isResetting}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#96171B] hover:bg-[#801216] text-white cursor-pointer shadow-xs flex items-center gap-1.5 disabled:opacity-60"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#7a2426] hover:bg-[#631c1e] text-white cursor-pointer shadow-xs flex items-center gap-1.5 disabled:opacity-60"
                 >
                   {isResetting && <RefreshCw size={13} className="animate-spin" />}
                   <span>{isResetting ? 'Memperbarui...' : 'Simpan Kata Sandi Baru'}</span>

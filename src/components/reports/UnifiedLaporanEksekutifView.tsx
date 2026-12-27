@@ -486,7 +486,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
   return (
     <div className="space-y-5">
       {downloadToast && (
-        <div className="fixed bottom-20 sm:bottom-6 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 text-xs font-semibold border border-slate-700">
+        <div className="fixed bottom-20 sm:bottom-6 right-5 z-50 bg-[#1f1a17] text-white px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 text-xs font-semibold border border-black/20">
           <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
           <span>{downloadToast}</span>
         </div>
@@ -511,10 +511,10 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
           TAB 1: RAPOR KRU TERPADU
           ===================================================================== */}
       {activeTab === 'rapor_kru' && (
-        <section className="rounded-xl bg-white border border-slate-200 p-5 space-y-5">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-100">
+        <section className="rounded-xl bg-white border border-black/8 p-5 space-y-5">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-black/6">
             <div className="w-full md:max-w-md space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-600">
+              <label className="block text-xs font-semibold text-[#5c534c]">
                 Pilih Kru ({dataset.crewDirectory.length} Kru Terdaftar)
               </label>
               <HaraSelect
@@ -553,7 +553,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                   );
                   showToast(`CSV Rapor ${selectedCrewReport.namaKru} berhasil diunduh.`);
                 }}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#f4eee6] hover:bg-[#eae2d6] disabled:opacity-40 text-[#1f1f1f] text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <FileSpreadsheet size={15} />
                 <span>Unduh CSV</span>
@@ -567,7 +567,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                   downloadRaporKruTerpaduPdf(selectedCrewReport);
                   showToast(`PDF Rapor Terpadu ${selectedCrewReport.namaKru} berhasil diunduh.`);
                 }}
-                className="min-h-[42px] px-5 py-2 rounded-xl bg-[#96171B] hover:bg-[#7A1216] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                className="min-h-[42px] px-5 py-2 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <Download size={15} />
                 <span>Unduh Rapor PDF Resmi</span>
@@ -576,56 +576,56 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
           </div>
 
           {!selectedCrewReport ? (
-            <div className="py-12 text-center text-xs text-slate-400">
+            <div className="py-12 text-center text-xs text-[#837971]">
               Belum ada data kru pada cakupan outlet saat ini.
             </div>
           ) : (
             <div className="space-y-4">
               {/* Factual Summary KPIs */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="p-4 rounded-xl bg-red-50/50 border border-red-100">
-                  <div className="text-[11px] font-semibold text-slate-500">Skor Terpadu</div>
-                  <div className="text-2xl font-black font-mono text-[#96171B] tabular-nums mt-0.5">
+                <div className="p-4 rounded-xl bg-[#7a2426]/5 border border-[#7a2426]/12">
+                  <div className="text-[11px] font-semibold text-[#5c534c]">Skor Terpadu</div>
+                  <div className="text-2xl font-black font-mono text-[#7a2426] tabular-nums mt-0.5">
                     {selectedCrewReport.finalScore}
                   </div>
-                  <div className="text-[11px] font-semibold text-slate-700 mt-0.5">{selectedCrewReport.predikat}</div>
+                  <div className="text-[11px] font-semibold text-[#3d3d3d] mt-0.5">{selectedCrewReport.predikat}</div>
                 </div>
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <div className="text-[11px] font-semibold text-slate-500">Praktik Onboarding (TC)</div>
-                  <div className="text-2xl font-black font-mono text-slate-900 tabular-nums mt-0.5">
+                <div className="p-4 rounded-xl bg-[#faf6f1] border border-black/8">
+                  <div className="text-[11px] font-semibold text-[#5c534c]">Praktik Onboarding (TC)</div>
+                  <div className="text-2xl font-black font-mono text-[#1f1a17] tabular-nums mt-0.5">
                     {selectedCrewReport.tcAvg !== null ? selectedCrewReport.tcAvg : '—'}
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">{selectedCrewReport.tcRecords.length} sesi tercatat</div>
+                  <div className="text-[11px] text-[#5c534c] mt-0.5">{selectedCrewReport.tcRecords.length} sesi tercatat</div>
                 </div>
-                <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                  <div className="text-xs font-medium text-slate-500">Uji Lisan SOP</div>
+                <div className="p-4 rounded-lg bg-[#faf6f1] border border-black/8">
+                  <div className="text-xs font-medium text-[#5c534c]">Uji Lisan SOP</div>
                   <div className="text-2xl font-bold font-mono text-blue-700 tabular-nums mt-0.5">
                     {selectedCrewReport.latestLisan ? `${selectedCrewReport.latestLisan.nilai_persen}%` : '—'}
                   </div>
-                  <div className="text-xs text-slate-500 mt-0.5">
+                  <div className="text-xs text-[#5c534c] mt-0.5">
                     {selectedCrewReport.latestLisan ? selectedCrewReport.latestLisan.keputusan : 'Belum diuji'}
                   </div>
                 </div>
-                <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                  <div className="text-xs font-medium text-slate-500">Praktik OJT (97 Item)</div>
+                <div className="p-4 rounded-lg bg-[#faf6f1] border border-black/8">
+                  <div className="text-xs font-medium text-[#5c534c]">Praktik OJT (97 Item)</div>
                   <div className="text-2xl font-bold font-mono text-emerald-700 tabular-nums mt-0.5">
                     {selectedCrewReport.latestPraktik ? `${selectedCrewReport.latestPraktik.capaian_persen}%` : '—'}
                   </div>
-                  <div className="text-xs text-slate-500 mt-0.5">
+                  <div className="text-xs text-[#5c534c] mt-0.5">
                     {selectedCrewReport.latestPraktik ? selectedCrewReport.latestPraktik.keputusan : 'Belum dinilai'}
                   </div>
                 </div>
               </div>
 
               {/* Practice Breakdown Table */}
-              <div className="rounded-xl border border-slate-200 overflow-hidden">
-                <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs font-bold text-slate-800">
+              <div className="rounded-xl border border-black/8 overflow-hidden">
+                <div className="px-4 py-2.5 bg-[#faf6f1] border-b border-black/8 flex items-center justify-between text-xs font-bold text-[#1f1f1f]">
                   <span>Riwayat Praktik Produk TC — {selectedCrewReport.namaKru} ({selectedCrewReport.outletName})</span>
-                  <span className="font-mono text-slate-500 tabular-nums">{selectedCrewReport.tcRecords.length} sesi</span>
+                  <span className="font-mono text-[#5c534c] tabular-nums">{selectedCrewReport.tcRecords.length} sesi</span>
                 </div>
                 <div className="overflow-x-auto max-h-[300px] overflow-y-auto">
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-white text-slate-500 uppercase text-[10.5px] font-bold border-b border-slate-100 sticky top-0">
+                    <thead className="bg-white text-[#5c534c] uppercase text-[10.5px] font-bold border-b border-black/6 sticky top-0">
                       <tr>
                         <th className="py-2 px-3">Tanggal</th>
                         <th className="py-2 px-3">Produk SOP</th>
@@ -636,25 +636,25 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                         <th className="py-2 px-3 text-center">Skor Akhir</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-black/6">
                       {selectedCrewReport.tcRecords.length === 0 ? (
                         <tr>
-                          <td colSpan={7} className="py-6 text-center text-slate-400">
+                          <td colSpan={7} className="py-6 text-center text-[#837971]">
                             Belum ada riwayat sesi praktik produk TC untuk kru ini.
                           </td>
                         </tr>
                       ) : (
                         selectedCrewReport.tcRecords.map((r) => (
-                          <tr key={r.id} className="hover:bg-slate-50">
-                            <td className="py-2 px-3 font-mono text-slate-500 tabular-nums">{(r.tanggal || '-').slice(0, 10)}</td>
-                            <td className="py-2 px-3 font-semibold text-slate-900">{r.produk_nama}</td>
+                          <tr key={r.id} className="hover:bg-[#faf6f1]">
+                            <td className="py-2 px-3 font-mono text-[#5c534c] tabular-nums">{(r.tanggal || '-').slice(0, 10)}</td>
+                            <td className="py-2 px-3 font-semibold text-[#1f1a17]">{r.produk_nama}</td>
                             <td className="py-2 px-3 text-center font-mono tabular-nums">{r.skor_prosedur ?? r.skor_langkah_sop ?? '-'}</td>
                             <td className="py-2 px-3 text-center font-mono tabular-nums">{r.skor_waktu ?? '-'}</td>
                             <td className="py-2 px-3 text-center font-mono tabular-nums">{r.skor_knowledge ?? '-'}</td>
-                            <td className="py-2 px-3 text-center font-mono tabular-nums text-slate-600">
+                            <td className="py-2 px-3 text-center font-mono tabular-nums text-[#5c534c]">
                               {r.waktu_detik ?? r.durasi_detik ?? 0}s / {r.target_detik ?? r.standar_durasi_detik ?? 0}s
                             </td>
-                            <td className="py-2 px-3 text-center font-mono font-black tabular-nums text-[#96171B]">
+                            <td className="py-2 px-3 text-center font-mono font-black tabular-nums text-[#7a2426]">
                               {Number(r.skor_akhir || 0)}
                             </td>
                           </tr>
@@ -673,10 +673,10 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
           TAB 2: LAPORAN BATCH ONBOARDING
           ===================================================================== */}
       {activeTab === 'laporan_batch' && (
-        <section className="rounded-2xl bg-white border border-slate-200 shadow-2xs p-4 sm:p-6 space-y-5">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-100">
+        <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-6 space-y-5">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-black/6">
             <div className="w-full md:max-w-md space-y-1.5">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5c534c]">
                 Pilih Batch Onboarding ({dataset.batches.length} Batch)
               </label>
               <BatchSearchDropdown
@@ -709,7 +709,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                   );
                   showToast(`CSV Batch ${selectedBatchReport.batch.nomor_batch} berhasil diunduh.`);
                 }}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#f4eee6] hover:bg-[#eae2d6] disabled:opacity-40 text-[#1f1f1f] text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <FileSpreadsheet size={15} />
                 <span>Unduh CSV</span>
@@ -723,7 +723,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                   downloadLaporanBatchPdf(selectedBatchReport);
                   showToast(`PDF Laporan Batch ${selectedBatchReport.batch.nomor_batch} berhasil diunduh.`);
                 }}
-                className="min-h-[42px] px-5 py-2 rounded-xl bg-[#96171B] hover:bg-[#7A1216] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                className="min-h-[42px] px-5 py-2 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <Download size={15} />
                 <span>Unduh Laporan Batch PDF</span>
@@ -732,43 +732,43 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
           </div>
 
           {!selectedBatchReport ? (
-            <div className="py-12 text-center text-xs text-slate-400">Belum ada batch onboarding terdaftar.</div>
+            <div className="py-12 text-center text-xs text-[#837971]">Belum ada batch onboarding terdaftar.</div>
           ) : (
             <div className="space-y-4">
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <div className="text-[11px] font-semibold text-slate-500">Peserta Batch</div>
-                  <div className="text-2xl font-black font-mono text-slate-900 tabular-nums mt-0.5">
+                <div className="p-4 rounded-xl bg-[#faf6f1] border border-black/8">
+                  <div className="text-[11px] font-semibold text-[#5c534c]">Peserta Batch</div>
+                  <div className="text-2xl font-black font-mono text-[#1f1a17] tabular-nums mt-0.5">
                     {selectedBatchReport.rows.length}
                   </div>
-                  <div className="text-[11px] text-slate-500">{selectedBatchReport.totalSesi} sesi praktik</div>
+                  <div className="text-[11px] text-[#5c534c]">{selectedBatchReport.totalSesi} sesi praktik</div>
                 </div>
-                <div className="p-4 rounded-xl bg-red-50/50 border border-red-100">
-                  <div className="text-[11px] font-semibold text-slate-500">Rata-rata Skor Batch</div>
-                  <div className="text-2xl font-black font-mono text-[#96171B] tabular-nums mt-0.5">
+                <div className="p-4 rounded-xl bg-[#7a2426]/5 border border-[#7a2426]/12">
+                  <div className="text-[11px] font-semibold text-[#5c534c]">Rata-rata Skor Batch</div>
+                  <div className="text-2xl font-black font-mono text-[#7a2426] tabular-nums mt-0.5">
                     {selectedBatchReport.avgScore}
                   </div>
-                  <div className="text-[11px] text-slate-500">Skala 0–100 (50/30/20)</div>
+                  <div className="text-[11px] text-[#5c534c]">Skala 0–100 (50/30/20)</div>
                 </div>
                 <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100">
-                  <div className="text-[11px] font-semibold text-slate-500">Kelulusan KKM 70</div>
+                  <div className="text-[11px] font-semibold text-[#5c534c]">Kelulusan KKM 70</div>
                   <div className="text-2xl font-black font-mono text-emerald-700 tabular-nums mt-0.5">
                     {selectedBatchReport.passRate}%
                   </div>
-                  <div className="text-[11px] text-slate-500">Tanpa gagal titik kritis</div>
+                  <div className="text-[11px] text-[#5c534c]">Tanpa gagal titik kritis</div>
                 </div>
                 <div className="p-4 rounded-xl bg-amber-50/50 border border-amber-100">
-                  <div className="text-[11px] font-semibold text-slate-500">Kepatuhan Stopwatch</div>
+                  <div className="text-[11px] font-semibold text-[#5c534c]">Kepatuhan Stopwatch</div>
                   <div className="text-2xl font-black font-mono text-amber-700 tabular-nums mt-0.5">
                     {selectedBatchReport.sosRate}%
                   </div>
-                  <div className="text-[11px] text-slate-500">Tepat waktu target SOS</div>
+                  <div className="text-[11px] text-[#5c534c]">Tepat waktu target SOS</div>
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-slate-200 max-h-[360px] overflow-y-auto">
+              <div className="overflow-x-auto rounded-xl border border-black/8 max-h-[360px] overflow-y-auto">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-slate-50 text-slate-500 uppercase text-[10.5px] font-bold sticky top-0 border-b border-slate-200">
+                  <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[10.5px] font-bold sticky top-0 border-b border-black/8">
                     <tr>
                       <th className="py-2.5 px-3">#</th>
                       <th className="py-2.5 px-3">Nama Kru</th>
@@ -779,14 +779,14 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                       <th className="py-2.5 px-3 text-center">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-black/6">
                     {selectedBatchReport.rows.map((r, i) => (
-                      <tr key={`${r.namaKru}-${i}`} className="hover:bg-slate-50">
-                        <td className="py-2.5 px-3 font-mono text-slate-400 tabular-nums">{i + 1}</td>
-                        <td className="py-2.5 px-3 font-bold text-slate-900">{r.namaKru}</td>
-                        <td className="py-2.5 px-3 text-slate-700">{r.outlet}</td>
+                      <tr key={`${r.namaKru}-${i}`} className="hover:bg-[#faf6f1]">
+                        <td className="py-2.5 px-3 font-mono text-[#837971] tabular-nums">{i + 1}</td>
+                        <td className="py-2.5 px-3 font-bold text-[#1f1a17]">{r.namaKru}</td>
+                        <td className="py-2.5 px-3 text-[#3d3d3d]">{r.outlet}</td>
                         <td className="py-2.5 px-3 text-center font-mono tabular-nums">{r.sesi}</td>
-                        <td className="py-2.5 px-3 text-center font-mono font-black tabular-nums text-[#96171B]">
+                        <td className="py-2.5 px-3 text-center font-mono font-black tabular-nums text-[#7a2426]">
                           {r.sesi > 0 ? r.avgScore : '—'}
                         </td>
                         <td className="py-2.5 px-3 text-center font-mono tabular-nums">{r.sesi > 0 ? `${r.sosPct}%` : '—'}</td>
@@ -799,7 +799,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                                 ? 'bg-amber-50 text-amber-800 border-amber-200'
                                 : r.status === 'Remedial'
                                 ? 'bg-rose-50 text-rose-800 border-rose-200'
-                                : 'bg-slate-50 text-slate-400 border-slate-200'
+                                : 'bg-[#faf6f1] text-[#837971] border-black/8'
                             }`}
                           >
                             {r.status}
@@ -819,10 +819,10 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
           TAB 3: REKAP PERFORMA OUTLET
           ===================================================================== */}
       {activeTab === 'rekap_outlet' && (
-        <section className="rounded-2xl bg-white border border-slate-200 shadow-2xs p-4 sm:p-6 space-y-5">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-100">
+        <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-6 space-y-5">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-black/6">
             <div className="w-full md:max-w-md space-y-1.5">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5c534c]">
                 Cakupan Outlet {isLockedSingleOutlet ? '(Terkunci Sesuai Peran)' : ''}
               </label>
               <HaraSelect
@@ -863,7 +863,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                   );
                   showToast('CSV Rekap Performa Outlet berhasil diunduh.');
                 }}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#f4eee6] hover:bg-[#eae2d6] disabled:opacity-40 text-[#1f1f1f] text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <FileSpreadsheet size={15} />
                 <span>Unduh CSV</span>
@@ -882,7 +882,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                   });
                   showToast('PDF Rekap Performa Outlet berhasil diunduh.');
                 }}
-                className="min-h-[42px] px-5 py-2 rounded-xl bg-[#96171B] hover:bg-[#7A1216] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                className="min-h-[42px] px-5 py-2 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <Download size={15} />
                 <span>Unduh Rekap Outlet PDF</span>
@@ -890,9 +890,9 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200 max-h-[420px] overflow-y-auto">
+          <div className="overflow-x-auto rounded-xl border border-black/8 max-h-[420px] overflow-y-auto">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-slate-50 text-slate-500 uppercase text-[10.5px] font-bold sticky top-0 border-b border-slate-200">
+              <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[10.5px] font-bold sticky top-0 border-b border-black/8">
                 <tr>
                   <th className="py-2.5 px-3">#</th>
                   <th className="py-2.5 px-3">Nama Outlet</th>
@@ -903,13 +903,13 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                   <th className="py-2.5 px-3 text-center">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-black/6">
                 {outletRecapRows.map((r, i) => (
-                  <tr key={r.kode} className="hover:bg-slate-50">
-                    <td className="py-2.5 px-3 font-mono text-slate-400 tabular-nums">{i + 1}</td>
+                  <tr key={r.kode} className="hover:bg-[#faf6f1]">
+                    <td className="py-2.5 px-3 font-mono text-[#837971] tabular-nums">{i + 1}</td>
                     <td className="py-2.5 px-3">
-                      <div className="font-bold text-slate-900">{r.nama}</div>
-                      <div className="text-[10px] font-mono text-slate-400">{r.kode}</div>
+                      <div className="font-bold text-[#1f1a17]">{r.nama}</div>
+                      <div className="text-[10px] font-mono text-[#837971]">{r.kode}</div>
                     </td>
                     <td className="py-2.5 px-3 text-center font-mono tabular-nums">
                       {r.tcSessions > 0 ? `${r.tcAvg} (${r.tcSessions}x)` : '—'}
@@ -932,7 +932,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                             ? 'bg-amber-50 text-amber-800 border-amber-200'
                             : r.status === 'Perlu Pembinaan'
                             ? 'bg-rose-50 text-rose-800 border-rose-200'
-                            : 'bg-slate-50 text-slate-400 border-slate-200'
+                            : 'bg-[#faf6f1] text-[#837971] border-black/8'
                         }`}
                       >
                         {r.status}
@@ -950,10 +950,10 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
           TAB 4: SERTIFIKAT KELULUSAN KRU HARA CHICKEN
           ===================================================================== */}
       {activeTab === 'sertifikat' && (
-        <section className="rounded-2xl bg-white border border-slate-200 shadow-2xs p-4 sm:p-6 space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 pb-4 border-b border-slate-100">
+        <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-6 space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 pb-4 border-b border-black/6">
             <div className="space-y-1">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5c534c]">
                 Penerima Sertifikat
               </label>
               <HaraSelect
@@ -970,38 +970,38 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5c534c]">
                 Tanggal Terbit
               </label>
               <input
                 type="date"
                 value={certDate}
                 onChange={(e) => setCertDate(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-[#96171B]"
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-black/8 bg-white text-xs font-semibold text-[#1f1a17] focus:outline-none focus:border-[#7a2426]"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5c534c]">
                 Penandatangan 1 (Trainer)
               </label>
               <input
                 type="text"
                 value={certSignerOne}
                 onChange={(e) => setCertSignerOne(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 bg-white text-base sm:text-xs font-semibold text-slate-900 focus:outline-none focus:border-[#96171B]"
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-black/8 bg-white text-base sm:text-xs font-semibold text-[#1f1a17] focus:outline-none focus:border-[#7a2426]"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5c534c]">
                 Penandatangan 2 (HRD / Operasional)
               </label>
               <input
                 type="text"
                 value={certSignerTwo}
                 onChange={(e) => setCertSignerTwo(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 bg-white text-base sm:text-xs font-semibold text-slate-900 focus:outline-none focus:border-[#96171B]"
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-black/8 bg-white text-base sm:text-xs font-semibold text-[#1f1a17] focus:outline-none focus:border-[#7a2426]"
               />
             </div>
           </div>
@@ -1009,27 +1009,27 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
           {selectedCrewReport && (
             <div className="space-y-4">
               {/* Compact Certificate Visual Card */}
-              <div className="rounded-2xl border-2 border-[#96171B] bg-[#FCFAF6] p-6 sm:p-8 text-center space-y-3 relative">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#96171B] text-white text-[10.5px] font-bold tracking-widest uppercase">
+              <div className="rounded-2xl border-2 border-[#7a2426] bg-[#FCFAF6] p-6 sm:p-8 text-center space-y-3 relative">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#7a2426] text-white text-[10.5px] font-bold tracking-widest uppercase">
                   <GraduationCap size={13} />
                   <span>HARA CHICKEN · TRAINING CENTER</span>
                 </div>
-                <div className="font-['Outfit'] font-black text-2xl sm:text-3xl text-slate-900 tracking-tight">
+                <div className="font-black text-2xl sm:text-3xl text-[#1f1a17] tracking-tight">
                   SERTIFIKAT KELULUSAN
                 </div>
-                <div className="text-xs font-mono text-slate-500">No. {certNumber}</div>
-                <div className="pt-2 text-xs text-slate-600">Diberikan kepada:</div>
-                <div className="font-['Outfit'] font-black text-2xl sm:text-3xl text-[#96171B] uppercase">
+                <div className="text-xs font-mono text-[#5c534c]">No. {certNumber}</div>
+                <div className="pt-2 text-xs text-[#5c534c]">Diberikan kepada:</div>
+                <div className="font-black text-2xl sm:text-3xl text-[#7a2426] uppercase">
                   {selectedCrewReport.namaKru}
                 </div>
-                <div className="text-xs text-slate-700 max-w-xl mx-auto">
+                <div className="text-xs text-[#3d3d3d] max-w-xl mx-auto">
                   Divisi <strong>{selectedCrewReport.divisi}</strong> · Penempatan{' '}
                   <strong>{selectedCrewReport.outletName}</strong> · {selectedCrewReport.batchName}
                 </div>
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 font-mono tabular-nums">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-black/8 text-xs font-bold text-[#1f1a17] font-mono tabular-nums">
                   <span>Skor Terpadu: {selectedCrewReport.finalScore}/100</span>
-                  <span className="text-slate-300">·</span>
-                  <span className="text-[#96171B]">{selectedCrewReport.predikat}</span>
+                  <span className="text-[#b5aba2]">·</span>
+                  <span className="text-[#7a2426]">{selectedCrewReport.predikat}</span>
                 </div>
               </div>
 
@@ -1062,7 +1062,7 @@ export const UnifiedLaporanEksekutifView: React.FC<UnifiedLaporanEksekutifViewPr
                     });
                     showToast(`Sertifikat Kelulusan ${selectedCrewReport.namaKru} (A4 Landscape PDF) berhasil diunduh.`);
                   }}
-                  className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                  className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors"
                 >
                   <Download size={16} />
                   <span>Unduh Sertifikat Kelulusan (PDF Landscape A4)</span>

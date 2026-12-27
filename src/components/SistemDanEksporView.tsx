@@ -846,7 +846,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
   return (
     <div className="space-y-5">
       {savedToast && (
-        <div className="fixed bottom-5 right-5 z-50 bg-[#0F172A] text-white px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 text-xs font-bold border border-slate-700">
+        <div className="fixed bottom-5 right-5 z-50 bg-[#1f1a17] text-white px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 text-xs font-bold border border-black/20">
           <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
           <span>{savedToast}</span>
         </div>
@@ -863,18 +863,18 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
               <button
                 type="button"
                 onClick={() => onNavigateToTab('users')}
-                className="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                className="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-[#faf6f1] text-[#1f1f1f] border border-black/8 flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
               >
-                <Users size={14} className="text-[#96171B]" />
+                <Users size={14} className="text-[#7a2426]" />
                 <span>Manajemen Akun</span>
-                <ArrowRight size={13} className="text-slate-400" />
+                <ArrowRight size={13} className="text-[#837971]" />
               </button>
             )}
             {allowedTabs.includes('ekspor') && activeUser?.role === 'Admin' && (
               <button
                 type="button"
                 onClick={handleExportFullJSON}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#96171B] hover:bg-[#801216] text-white shadow-xs flex items-center gap-2 cursor-pointer transition-all whitespace-nowrap shrink-0"
+                className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#7a2426] hover:bg-[#631c1e] text-white shadow-xs flex items-center gap-2 cursor-pointer transition-all whitespace-nowrap shrink-0"
               >
                 <Download size={14} />
                 <span>Backup JSON</span>
@@ -903,65 +903,65 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
           {/* ================================================================= */}
           {activeTab === 'profil' && (
             <div className="grid lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-5 shadow-2xs">
+              <div className="lg:col-span-5 bg-white rounded-2xl border border-black/8 p-5 sm:p-6 space-y-5 shadow-2xs">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-xl shrink-0">
+                  <div className="w-14 h-14 rounded-2xl bg-[#1f1a17] text-white flex items-center justify-center font-black text-xl shrink-0">
                     {(activeUser?.nama || 'U').charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0">
                     <span className={`inline-block text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-md border ${rolePerm.badgeColor}`}>
                       {activeUser?.role || 'Trainer'}
                     </span>
-                    <h3 className="text-base font-bold text-slate-900 truncate mt-1">
+                    <h3 className="text-base font-bold text-[#1f1a17] truncate mt-1">
                       {activeUser?.nama || 'Pengguna Aktif'}
                     </h3>
-                    <p className="text-xs text-slate-500 truncate flex items-center gap-1">
-                      <Mail size={12} className="text-slate-400 shrink-0" />
+                    <p className="text-xs text-[#5c534c] truncate flex items-center gap-1">
+                      <Mail size={12} className="text-[#837971] shrink-0" />
                       <span>{activeUser?.email || '-'}</span>
                     </p>
                   </div>
                 </div>
 
-                <div className="space-y-2.5 pt-3 border-t border-slate-100 text-xs">
-                  <div className="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50 border border-slate-100">
-                    <span className="text-slate-500 flex items-center gap-1.5">
-                      <Building2 size={13} className="text-slate-400" />
+                <div className="space-y-2.5 pt-3 border-t border-black/6 text-xs">
+                  <div className="flex items-center justify-between py-2 px-3 rounded-xl bg-[#faf6f1] border border-black/6">
+                    <span className="text-[#5c534c] flex items-center gap-1.5">
+                      <Building2 size={13} className="text-[#837971]" />
                       Unit / Outlet Terdaftar
                     </span>
-                    <span className="font-bold text-slate-900">
+                    <span className="font-bold text-[#1f1a17]">
                       {activeUser?.kode_outlet || 'Kantor Lempongsari'}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50 border border-slate-100">
-                    <span className="text-slate-500 flex items-center gap-1.5">
-                      <Shield size={13} className="text-slate-400" />
+                  <div className="flex items-center justify-between py-2 px-3 rounded-xl bg-[#faf6f1] border border-black/6">
+                    <span className="text-[#5c534c] flex items-center gap-1.5">
+                      <Shield size={13} className="text-[#837971]" />
                       Cakupan Data Outlet
                     </span>
-                    <span className="font-bold text-slate-900">
+                    <span className="font-bold text-[#1f1a17]">
                       {rolePerm.canSwitchGlobalOutlet ? 'Lintas Seluruh Cabang' : 'Terkunci Cabang Sendiri'}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50 border border-slate-100">
-                    <span className="text-slate-500 flex items-center gap-1.5">
+                  <div className="flex items-center justify-between py-2 px-3 rounded-xl bg-[#faf6f1] border border-black/6">
+                    <span className="text-[#5c534c] flex items-center gap-1.5">
                       <CheckCircle2 size={13} className="text-emerald-600" />
                       Jabatan Otoritas
                     </span>
-                    <span className="font-bold text-slate-900">{rolePerm.label}</span>
+                    <span className="font-bold text-[#1f1a17]">{rolePerm.label}</span>
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
-                  <div className="font-semibold text-slate-900 mb-1">Ringkasan Wewenang</div>
+                <div className="p-3.5 rounded-lg bg-[#faf6f1] border border-black/8 text-xs text-[#5c534c] leading-relaxed">
+                  <div className="font-semibold text-[#1f1a17] mb-1">Ringkasan Wewenang</div>
                   {rolePerm.jobdeskSummary}
                 </div>
               </div>
 
-              <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4 shadow-2xs">
+              <div className="lg:col-span-7 bg-white rounded-2xl border border-black/8 p-5 sm:p-6 space-y-4 shadow-2xs">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">
+                  <h3 className="text-sm font-bold text-[#1f1a17]">
                     Hak Akses Operasional untuk Peran {activeUser?.role}
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-[#5c534c] mt-0.5">
                     Otoritas pengisian formulir, verifikasi, dan pengaturan standar diatur otomatis sesuai struktur organisasi HARA Chicken.
                   </p>
                 </div>
@@ -1004,24 +1004,24 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                       className={`p-3.5 rounded-xl border flex items-start gap-3 ${
                         item.allowed
                           ? 'bg-emerald-50/40 border-emerald-200/80'
-                          : 'bg-slate-50/70 border-slate-200/80'
+                          : 'bg-[#faf6f1] border-black/8'
                       }`}
                     >
                       <div
                         className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
                           item.allowed
                             ? 'bg-emerald-100 text-emerald-700'
-                            : 'bg-slate-200/80 text-slate-400'
+                            : 'bg-[#eae2d6] text-[#837971]'
                         }`}
                       >
                         <Check size={14} strokeWidth={2.5} />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-900">{item.label}</div>
-                        <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">{item.note}</div>
+                        <div className="text-xs font-bold text-[#1f1a17]">{item.label}</div>
+                        <div className="text-[11px] text-[#5c534c] mt-0.5 leading-snug">{item.note}</div>
                         <div
                           className={`text-[10px] font-bold uppercase mt-1.5 ${
-                            item.allowed ? 'text-emerald-700' : 'text-slate-400'
+                            item.allowed ? 'text-emerald-700' : 'text-[#837971]'
                           }`}
                         >
                           {item.allowed ? 'Diizinkan' : 'Hanya Lihat / Tidak Tersedia'}
@@ -1038,27 +1038,27 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
           {/* TAB 2: STANDAR TARGET PRODUK SOP (ADMIN, TRAINER, RND)            */}
           {/* ================================================================= */}
           {activeTab === 'standar' && rolePerm.canEditSopTargets && (
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4 shadow-2xs">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div className="bg-white rounded-2xl border border-black/8 p-5 space-y-4 shadow-2xs">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-black/6 pb-4">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <Timer size={16} className="text-[#96171B]" />
+                  <h3 className="text-sm font-bold text-[#1f1a17] flex items-center gap-2">
+                    <Timer size={16} className="text-[#7a2426]" />
                     <span>Standar Target Waktu, Suhu & Gramatur Produk SOP</span>
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-[#5c534c] mt-0.5">
                     Perubahan standar di sini langsung tersinkron ke stopwatch & batas waktu di halaman Penilaian Praktik TC.
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative min-w-[200px] flex-1 sm:flex-none">
-                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#837971]" />
                     <input
                       type="text"
                       value={sopSearch}
                       onChange={(e) => setSopSearch(e.target.value)}
                       placeholder="Cari produk atau kode SOP..."
-                      className="w-full pl-9 pr-3 py-2 text-base sm:text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-[#96171B]"
+                      className="w-full pl-9 pr-3 py-2 text-base sm:text-xs bg-[#faf6f1] border border-black/8 rounded-xl focus:outline-none focus:bg-white focus:border-[#7a2426]"
                     />
                   </div>
                   <div className="w-32">
@@ -1088,7 +1088,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                 </div>
               </div>
 
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-black/6">
                 {filteredSopProducts.map((prod) => {
                   const isEditing = editingProdId === prod.id;
                   return (
@@ -1096,11 +1096,11 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#f4eee6] text-[#5c534c]">
                               {prod.kode}
                             </span>
-                            <span className="text-xs font-bold text-slate-900">{prod.nama}</span>
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-50 border border-slate-200 text-slate-600">
+                            <span className="text-xs font-bold text-[#1f1a17]">{prod.nama}</span>
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#faf6f1] border border-black/8 text-[#5c534c]">
                               {prod.day} • {prod.station}
                             </span>
                             {(prod as any).isCustomized && (
@@ -1109,18 +1109,18 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-3 flex-wrap tabular-nums">
+                          <div className="text-[11px] text-[#5c534c] mt-1 flex items-center gap-3 flex-wrap tabular-nums">
                             <span>
-                              Target Total: <strong className="text-slate-800">{prod.stdDetik} dtk</strong> ({(prod.stdDetik / 60).toFixed(1)} mnt)
+                              Target Total: <strong className="text-[#1f1f1f]">{prod.stdDetik} dtk</strong> ({(prod.stdDetik / 60).toFixed(1)} mnt)
                             </span>
                             {prod.requiresOilTemp && (
                               <span>
-                                Suhu Minyak: <strong className="text-slate-800">{prod.targetSuhuMinyak || 170}°C</strong>
+                                Suhu Minyak: <strong className="text-[#1f1f1f]">{prod.targetSuhuMinyak || 170}°C</strong>
                               </span>
                             )}
                             {prod.requiresGramatur && (
                               <span>
-                                Gramatur: <strong className="text-slate-800">{prod.targetGramatur || 100} gr</strong>
+                                Gramatur: <strong className="text-[#1f1f1f]">{prod.targetGramatur || 100} gr</strong>
                               </span>
                             )}
                           </div>
@@ -1131,7 +1131,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                             <button
                               type="button"
                               onClick={() => handleResetSopProduct(prod.id, prod.nama)}
-                              className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#f4eee6] hover:bg-[#eae2d6] text-[#3d3d3d] flex items-center gap-1 cursor-pointer"
                             >
                               <RotateCcw size={12} />
                               <span>Reset Baku</span>
@@ -1140,7 +1140,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                           <button
                             type="button"
                             onClick={() => (isEditing ? setEditingProdId(null) : startEditSopProduct(prod))}
-                            className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white hover:bg-[#faf6f1] text-[#1f1f1f] border border-black/8 cursor-pointer"
                           >
                             {isEditing ? 'Tutup' : 'Ubah Standar'}
                           </button>
@@ -1148,39 +1148,39 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                       </div>
 
                       {isEditing && (
-                        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+                        <div className="p-4 rounded-xl bg-[#faf6f1] border border-black/8 grid sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
                           <label className="space-y-1">
-                            <span className="font-bold text-slate-700 block">Target Total (Detik)</span>
+                            <span className="font-bold text-[#3d3d3d] block">Target Total (Detik)</span>
                             <input
                               type="number"
                               min={30}
                               value={editDraft.stdDetik}
                               onChange={(e) => setEditDraft({ ...editDraft, stdDetik: Number(e.target.value) })}
-                              className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-base sm:text-xs font-mono"
+                              className="w-full px-3 py-2 rounded-lg bg-white border border-black/8 text-base sm:text-xs font-mono"
                             />
                           </label>
                           <label className="space-y-1">
-                            <span className="font-bold text-slate-700 block">Persiapan (Detik)</span>
+                            <span className="font-bold text-[#3d3d3d] block">Persiapan (Detik)</span>
                             <input
                               type="number"
                               min={0}
                               value={editDraft.persiapanDetik}
                               onChange={(e) => setEditDraft({ ...editDraft, persiapanDetik: Number(e.target.value) })}
-                              className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-base sm:text-xs font-mono"
+                              className="w-full px-3 py-2 rounded-lg bg-white border border-black/8 text-base sm:text-xs font-mono"
                             />
                           </label>
                           <label className="space-y-1">
-                            <span className="font-bold text-slate-700 block">Proses Masak (Detik)</span>
+                            <span className="font-bold text-[#3d3d3d] block">Proses Masak (Detik)</span>
                             <input
                               type="number"
                               min={0}
                               value={editDraft.prosesMasakDetik}
                               onChange={(e) => setEditDraft({ ...editDraft, prosesMasakDetik: Number(e.target.value) })}
-                              className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-base sm:text-xs font-mono"
+                              className="w-full px-3 py-2 rounded-lg bg-white border border-black/8 text-base sm:text-xs font-mono"
                             />
                           </label>
                           <label className="space-y-1">
-                            <span className="font-bold text-slate-700 block">Finishing (Detik)</span>
+                            <span className="font-bold text-[#3d3d3d] block">Finishing (Detik)</span>
                             <input
                               type="number"
                               min={0}
@@ -1188,47 +1188,47 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                               onChange={(e) =>
                                 setEditDraft({ ...editDraft, finishingPlatingDetik: Number(e.target.value) })
                               }
-                              className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-base sm:text-xs font-mono"
+                              className="w-full px-3 py-2 rounded-lg bg-white border border-black/8 text-base sm:text-xs font-mono"
                             />
                           </label>
                           {prod.requiresOilTemp && (
                             <label className="space-y-1">
-                              <span className="font-bold text-slate-700 block">Suhu Minyak (°C)</span>
+                              <span className="font-bold text-[#3d3d3d] block">Suhu Minyak (°C)</span>
                               <input
                                 type="number"
                                 value={editDraft.targetSuhuMinyak}
                                 onChange={(e) =>
                                   setEditDraft({ ...editDraft, targetSuhuMinyak: Number(e.target.value) })
                                 }
-                                className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-base sm:text-xs font-mono"
+                                className="w-full px-3 py-2 rounded-lg bg-white border border-black/8 text-base sm:text-xs font-mono"
                               />
                             </label>
                           )}
                           {prod.requiresGramatur && (
                             <label className="space-y-1">
-                              <span className="font-bold text-slate-700 block">Target Gramatur (gr)</span>
+                              <span className="font-bold text-[#3d3d3d] block">Target Gramatur (gr)</span>
                               <input
                                 type="number"
                                 value={editDraft.targetGramatur}
                                 onChange={(e) =>
                                   setEditDraft({ ...editDraft, targetGramatur: Number(e.target.value) })
                                 }
-                                className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-base sm:text-xs font-mono"
+                                className="w-full px-3 py-2 rounded-lg bg-white border border-black/8 text-base sm:text-xs font-mono"
                               />
                             </label>
                           )}
-                          <div className="sm:col-span-2 lg:col-span-5 flex justify-end gap-2 pt-2 border-t border-slate-200/70">
+                          <div className="sm:col-span-2 lg:col-span-5 flex justify-end gap-2 pt-2 border-t border-black/8">
                             <button
                               type="button"
                               onClick={() => setEditingProdId(null)}
-                              className="px-3.5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200/70 cursor-pointer"
+                              className="px-3.5 py-2 rounded-lg text-xs font-bold text-[#5c534c] hover:bg-[#eae2d6]/70 cursor-pointer"
                             >
                               Batal
                             </button>
                             <button
                               type="button"
                               onClick={() => handleSaveSopProduct(prod)}
-                              className="px-4 py-2 rounded-lg text-xs font-bold bg-[#96171B] hover:bg-[#7A1216] text-white flex items-center gap-1.5 cursor-pointer"
+                              className="px-4 py-2 rounded-lg text-xs font-bold bg-[#7a2426] hover:bg-[#631c1e] text-white flex items-center gap-1.5 cursor-pointer"
                             >
                               <Save size={13} />
                               <span>Simpan Target SOP</span>
@@ -1248,11 +1248,11 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
           {/* ================================================================= */}
           {activeTab === 'bobot' && (
             <form onSubmit={handleSaveSettings} className="grid lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-5 shadow-2xs">
-                <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="lg:col-span-7 bg-white rounded-2xl border border-black/8 p-5 sm:p-6 space-y-5 shadow-2xs">
+                <div className="flex items-center justify-between gap-2 border-b border-black/6 pb-3">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900">Bobot 3-Pilar & Ambang Kelulusan (KKM)</h3>
-                    <p className="text-xs text-slate-500">Digunakan untuk menghitung skor komposit rapor kru dan status kelulusan.</p>
+                    <h3 className="text-sm font-bold text-[#1f1a17]">Bobot 3-Pilar & Ambang Kelulusan (KKM)</h3>
+                    <p className="text-xs text-[#5c534c]">Digunakan untuk menghitung skor komposit rapor kru dan status kelulusan.</p>
                   </div>
                   <span
                     className={`text-xs font-bold px-2.5 py-1 rounded-lg border tabular-nums ${
@@ -1267,137 +1267,137 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
 
                 <div className="grid sm:grid-cols-3 gap-3 text-xs">
                   <label className="space-y-1">
-                    <span className="font-bold text-slate-700 block">Prosedur SOP (%)</span>
+                    <span className="font-bold text-[#3d3d3d] block">Prosedur SOP (%)</span>
                     <input
                       type="number"
                       min={0}
                       max={100}
                       value={settings.bobot_praktik}
                       onChange={(e) => setSettings({ ...settings, bobot_praktik: Number(e.target.value) })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-black/8 text-base sm:text-xs font-mono"
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="font-bold text-slate-700 block">Waktu Stopwatch SOS (%)</span>
+                    <span className="font-bold text-[#3d3d3d] block">Waktu Stopwatch SOS (%)</span>
                     <input
                       type="number"
                       min={0}
                       max={100}
                       value={settings.bobot_lisan}
                       onChange={(e) => setSettings({ ...settings, bobot_lisan: Number(e.target.value) })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-black/8 text-base sm:text-xs font-mono"
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="font-bold text-slate-700 block">Knowledge SOP (%)</span>
+                    <span className="font-bold text-[#3d3d3d] block">Knowledge SOP (%)</span>
                     <input
                       type="number"
                       min={0}
                       max={100}
                       value={settings.bobot_teori}
                       onChange={(e) => setSettings({ ...settings, bobot_teori: Number(e.target.value) })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-black/8 text-base sm:text-xs font-mono"
                     />
                   </label>
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-100">
+                <div className="grid sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-black/6">
                   <label className="space-y-1">
-                    <span className="font-bold text-slate-700 block">KKM Lulus Minimum</span>
+                    <span className="font-bold text-[#3d3d3d] block">KKM Lulus Minimum</span>
                     <input
                       type="number"
                       min={50}
                       max={95}
                       value={settings.passing_grade_lulus}
                       onChange={(e) => setSettings({ ...settings, passing_grade_lulus: Number(e.target.value) })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-black/8 text-base sm:text-xs font-mono"
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="font-bold text-slate-700 block">Batas Predikat Mahir / Unggul</span>
+                    <span className="font-bold text-[#3d3d3d] block">Batas Predikat Mahir / Unggul</span>
                     <input
                       type="number"
                       min={70}
                       max={100}
                       value={settings.passing_grade_mahir}
                       onChange={(e) => setSettings({ ...settings, passing_grade_mahir: Number(e.target.value) })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-black/8 text-base sm:text-xs font-mono"
                     />
                   </label>
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-100">
+                <div className="grid sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-black/6">
                   <label className="space-y-1">
-                    <span className="font-bold text-slate-700 block">Ambang Pola Berulang TNA (kali)</span>
+                    <span className="font-bold text-[#3d3d3d] block">Ambang Pola Berulang TNA (kali)</span>
                     <input
                       type="number"
                       min={1}
                       value={settings.ambang_pola_berulang}
                       onChange={(e) => setSettings({ ...settings, ambang_pola_berulang: Number(e.target.value) })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-black/8 text-base sm:text-xs font-mono"
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="font-bold text-slate-700 block">Jendela Evaluasi TNA (hari)</span>
+                    <span className="font-bold text-[#3d3d3d] block">Jendela Evaluasi TNA (hari)</span>
                     <input
                       type="number"
                       min={7}
                       value={settings.hari_pola_berulang}
                       onChange={(e) => setSettings({ ...settings, hari_pola_berulang: Number(e.target.value) })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-black/8 text-base sm:text-xs font-mono"
                     />
                   </label>
                 </div>
               </div>
 
-              <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4 shadow-2xs flex flex-col justify-between">
+              <div className="lg:col-span-5 bg-white rounded-2xl border border-black/8 p-5 sm:p-6 space-y-4 shadow-2xs flex flex-col justify-between">
                 <div className="space-y-3 text-xs">
-                  <div className="border-b border-slate-100 pb-3">
-                    <h3 className="text-sm font-bold text-slate-900">Identitas & Penandatangan Resmi</h3>
-                    <p className="text-xs text-slate-500">Tampil otomatis pada PDF Rapor Kru, Laporan Batch & Sertifikat.</p>
+                  <div className="border-b border-black/6 pb-3">
+                    <h3 className="text-sm font-bold text-[#1f1a17]">Identitas & Penandatangan Resmi</h3>
+                    <p className="text-xs text-[#5c534c]">Tampil otomatis pada PDF Rapor Kru, Laporan Batch & Sertifikat.</p>
                   </div>
 
                   <label className="space-y-1 block">
-                    <span className="font-bold text-slate-700">Nama Sistem / Organisasi</span>
+                    <span className="font-bold text-[#3d3d3d]">Nama Sistem / Organisasi</span>
                     <input
                       type="text"
                       value={settings.nama_perusahaan}
                       onChange={(e) => setSettings({ ...settings, nama_perusahaan: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs"
+                      className="w-full px-3 py-2 rounded-xl border border-black/8 text-base sm:text-xs"
                     />
                   </label>
                   <label className="space-y-1 block">
-                    <span className="font-bold text-slate-700">Nama Lead Trainer Penandatangan</span>
+                    <span className="font-bold text-[#3d3d3d]">Nama Lead Trainer Penandatangan</span>
                     <input
                       type="text"
                       value={settings.lead_trainer}
                       onChange={(e) => setSettings({ ...settings, lead_trainer: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs"
+                      className="w-full px-3 py-2 rounded-xl border border-black/8 text-base sm:text-xs"
                     />
                   </label>
                   <label className="space-y-1 block">
-                    <span className="font-bold text-slate-700">Jabatan Penandatangan</span>
+                    <span className="font-bold text-[#3d3d3d]">Jabatan Penandatangan</span>
                     <input
                       type="text"
                       value={settings.jabatan_lead_trainer || ''}
                       onChange={(e) => setSettings({ ...settings, jabatan_lead_trainer: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs"
+                      className="w-full px-3 py-2 rounded-xl border border-black/8 text-base sm:text-xs"
                     />
                   </label>
                   <label className="space-y-1 block">
-                    <span className="font-bold text-slate-700">Alamat Training Center / HQ</span>
+                    <span className="font-bold text-[#3d3d3d]">Alamat Training Center / HQ</span>
                     <input
                       type="text"
                       value={settings.alamat_kantor || ''}
                       onChange={(e) => setSettings({ ...settings, alamat_kantor: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs"
+                      className="w-full px-3 py-2 rounded-xl border border-black/8 text-base sm:text-xs"
                     />
                   </label>
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                  className="w-full py-2.5 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                 >
                   <Save size={14} />
                   <span>Simpan Pengaturan Sistem</span>
@@ -1411,14 +1411,14 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
           {/* ================================================================= */}
           {activeTab === 'cloud' && (
             <div className="space-y-5">
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4 shadow-2xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="bg-white rounded-2xl border border-black/8 p-5 sm:p-6 space-y-4 shadow-2xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/6 pb-3">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                      <Database size={16} className="text-[#96171B]" />
+                    <h3 className="text-sm font-bold text-[#1f1a17] flex items-center gap-2">
+                      <Database size={16} className="text-[#7a2426]" />
                       <span>Koneksi Supabase Cloud Database</span>
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-[#5c534c] mt-0.5">
                       Sinkronisasi real-time lintas perangkat dan outlet untuk seluruh tabel operasional Hara TROS.
                     </p>
                   </div>
@@ -1426,7 +1426,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                     className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border shrink-0 ${
                       sbStatus === 'connected'
                         ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                        : 'bg-slate-100 text-slate-600 border-slate-200'
+                        : 'bg-[#f4eee6] text-[#5c534c] border-black/8'
                     }`}
                   >
                     Status: {sbStatus === 'connected' ? 'Terhubung' : 'Mode Lokal'}
@@ -1436,23 +1436,23 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                 <form onSubmit={handleSaveSupabase} className="space-y-3 text-xs">
                   <div className="grid md:grid-cols-2 gap-3">
                     <label className="space-y-1 block">
-                      <span className="font-bold text-slate-700">Supabase Project URL</span>
+                      <span className="font-bold text-[#3d3d3d]">Supabase Project URL</span>
                       <input
                         type="url"
                         value={sbUrl}
                         onChange={(e) => setSbUrl(e.target.value)}
                         placeholder="https://xxxx.supabase.co"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs font-mono"
+                        className="w-full px-3 py-2 rounded-xl border border-black/8 text-base sm:text-xs font-mono"
                       />
                     </label>
                     <label className="space-y-1 block">
-                      <span className="font-bold text-slate-700">Supabase Anon Public Key</span>
+                      <span className="font-bold text-[#3d3d3d]">Supabase Anon Public Key</span>
                       <input
                         type="password"
                         value={sbAnonKey}
                         onChange={(e) => setSbAnonKey(e.target.value)}
                         placeholder="eyJhbGciOi..."
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs font-mono"
+                        className="w-full px-3 py-2 rounded-xl border border-black/8 text-base sm:text-xs font-mono"
                       />
                     </label>
                   </div>
@@ -1474,7 +1474,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                     <button
                       type="submit"
                       disabled={sbLoading}
-                      className="px-4 py-2 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white font-bold cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white font-bold cursor-pointer disabled:opacity-50"
                     >
                       Simpan Kredensial
                     </button>
@@ -1482,7 +1482,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                       type="button"
                       onClick={handleTestSupabase}
                       disabled={sbLoading}
-                      className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#faf6f1] text-[#1f1f1f] border border-black/8 font-bold cursor-pointer"
                     >
                       Tes Koneksi
                     </button>
@@ -1490,7 +1490,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                       type="button"
                       onClick={handlePullFromSupabase}
                       disabled={sbLoading}
-                      className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold cursor-pointer flex items-center gap-1.5"
+                      className="px-3.5 py-2 rounded-xl bg-[#1f1a17] hover:bg-[#332b26] text-white font-bold cursor-pointer flex items-center gap-1.5"
                     >
                       <RefreshCw size={13} className={sbLoading ? 'animate-spin' : ''} />
                       <span>Tarik dari Cloud</span>
@@ -1507,7 +1507,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                       type="button"
                       onClick={handleAutoProvisionBackend}
                       disabled={isProvisioningBackend}
-                      className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-[#f4eee6] hover:bg-[#eae2d6] text-[#1f1f1f] font-bold cursor-pointer"
                     >
                       {isProvisioningBackend ? 'Menyiapkan...' : 'Auto-Provision Backend'}
                     </button>
@@ -1522,11 +1522,11 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                 </form>
 
                 {provisionTableResults && (
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] flex flex-wrap gap-2">
+                  <div className="p-3 rounded-xl bg-[#faf6f1] border border-black/8 text-[11px] flex flex-wrap gap-2">
                     {(Object.entries(provisionTableResults) as [string, { count: number; cloudSynced: boolean }][]).map(([tbl, info]) => (
                       <span
                         key={tbl}
-                        className="px-2 py-1 rounded-md bg-white border border-slate-200 font-mono text-slate-700"
+                        className="px-2 py-1 rounded-md bg-white border border-black/8 font-mono text-[#3d3d3d]"
                       >
                         {tbl}: <strong>{info.count}</strong>
                       </span>
@@ -1534,13 +1534,13 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                   </div>
                 )}
 
-                <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-700">Skrip Skema SQL Supabase</span>
+                <div className="pt-2 border-t border-black/6 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#3d3d3d]">Skrip Skema SQL Supabase</span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={handleCopySql}
-                      className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-[#1f1a17] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                     >
                       {sbCopiedSql ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
                       <span>{sbCopiedSql ? 'SQL Tersalin' : 'Salin Skrip SQL'}</span>
@@ -1548,27 +1548,27 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                     <button
                       type="button"
                       onClick={() => setSbShowSql((v) => !v)}
-                      className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-[#f4eee6] hover:bg-[#eae2d6] text-[#3d3d3d] text-xs font-bold cursor-pointer"
                     >
                       {sbShowSql ? 'Sembunyikan' : 'Lihat SQL'}
                     </button>
                   </div>
                 </div>
                 {sbShowSql && (
-                  <pre className="p-3 rounded-xl bg-slate-900 text-slate-200 text-[11px] overflow-x-auto max-h-64 font-mono">
+                  <pre className="p-3 rounded-xl bg-[#1f1a17] text-[#eae2d6] text-[11px] overflow-x-auto max-h-64 font-mono">
                     {SUPABASE_SQL_SCHEMA_SCRIPT}
                   </pre>
                 )}
               </div>
 
               {/* Google Sheets Webhook Section */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4 shadow-2xs">
-                <div className="border-b border-slate-100 pb-3">
-                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <div className="bg-white rounded-2xl border border-black/8 p-5 space-y-4 shadow-2xs">
+                <div className="border-b border-black/6 pb-3">
+                  <h3 className="text-sm font-bold text-[#1f1a17] flex items-center gap-2">
                     <FileSpreadsheet size={16} className="text-emerald-600" />
                     <span>Google Apps Script Auto-Sync Spreadsheet</span>
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-[#5c534c] mt-0.5">
                     Teruskan data operasional ke Google Sheets secara otomatis menggunakan Web App doPost.
                   </p>
                 </div>
@@ -1583,7 +1583,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                       setSettings({ ...settings, google_sheets_webhook_url: val });
                       saveGoogleSheetWebhook(val);
                     }}
-                    className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs font-mono"
+                    className="flex-1 px-3 py-2 rounded-xl border border-black/8 text-base sm:text-xs font-mono"
                   />
                   <button
                     type="button"
@@ -1617,7 +1617,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                       setTimeout(() => setCopiedCodeGs(false), 2500);
                       showToast('Code.gs berhasil disalin!');
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#1f1a17] text-white font-bold flex items-center gap-1.5 cursor-pointer"
                   >
                     {copiedCodeGs ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
                     <span>{copiedCodeGs ? 'Tersalin' : 'Salin Code.gs'}</span>
@@ -1625,7 +1625,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                   <button
                     type="button"
                     onClick={handleDownloadCodeGs}
-                    className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-white border border-black/8 text-[#3d3d3d] font-bold flex items-center gap-1.5 cursor-pointer"
                   >
                     <Download size={12} />
                     <span>Unduh Code.gs</span>
@@ -1633,13 +1633,13 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                   <button
                     type="button"
                     onClick={() => setShowFullCodeGs((v) => !v)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#f4eee6] text-[#3d3d3d] font-bold cursor-pointer"
                   >
                     {showFullCodeGs ? 'Sembunyikan Kode' : 'Lihat Code.gs'}
                   </button>
                 </div>
                 {showFullCodeGs && (
-                  <pre className="p-3 rounded-xl bg-slate-900 text-slate-200 text-[11px] overflow-x-auto max-h-60 font-mono">
+                  <pre className="p-3 rounded-xl bg-[#1f1a17] text-[#eae2d6] text-[11px] overflow-x-auto max-h-60 font-mono">
                     {HARA_APPS_SCRIPT_TEMPLATE}
                   </pre>
                 )}
@@ -1653,14 +1653,14 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
           {activeTab === 'ekspor' && (
             <div className="space-y-5">
               {/* CSV Grid */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4 shadow-2xs">
-                <div className="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="bg-white rounded-2xl border border-black/8 p-5 space-y-4 shadow-2xs">
+                <div className="border-b border-black/6 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <h3 className="text-sm font-bold text-[#1f1a17] flex items-center gap-2">
                       <FileSpreadsheet size={16} className="text-emerald-600" />
                       <span>Ekspor Data Tabel ke Format CSV / Spreadsheet</span>
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[#5c534c]">
                       {isOutletLocked
                         ? `Data ekspor otomatis difilter khusus untuk cabang Anda (${activeUser?.kode_outlet}).`
                         : 'Unduh data per modul untuk analisis lanjutan di Excel atau Google Sheets.'}
@@ -1739,24 +1739,24 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                     return (
                       <div
                         key={item.id}
-                        className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white transition-all flex flex-col justify-between gap-3"
+                        className="p-3.5 rounded-xl border border-black/8 bg-[#faf6f1] hover:bg-white transition-all flex flex-col justify-between gap-3"
                       >
                         <div className="space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-700">
+                            <span className="p-1.5 rounded-lg bg-white border border-black/8 text-[#3d3d3d]">
                               <ItemIcon size={14} />
                             </span>
-                            <span className="text-[11px] font-bold bg-slate-200/70 px-2 py-0.5 rounded-md text-slate-700 tabular-nums">
+                            <span className="text-[11px] font-bold bg-[#eae2d6]/70 px-2 py-0.5 rounded-md text-[#3d3d3d] tabular-nums">
                               {scopedCount} Baris
                             </span>
                           </div>
-                          <h4 className="font-bold text-xs text-slate-900 pt-1">{item.title}</h4>
-                          <p className="text-[11px] text-slate-500 leading-snug">{item.desc}</p>
+                          <h4 className="font-bold text-xs text-[#1f1a17] pt-1">{item.title}</h4>
+                          <p className="text-[11px] text-[#5c534c] leading-snug">{item.desc}</p>
                         </div>
                         <button
                           type="button"
                           onClick={() => downloadCSV(item.title, item.fetch(), item.id)}
-                          className="w-full py-2 bg-white hover:bg-emerald-50 text-emerald-800 border border-slate-200 hover:border-emerald-300 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                          className="w-full py-2 bg-white hover:bg-emerald-50 text-emerald-800 border border-black/8 hover:border-emerald-300 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                         >
                           <Download size={13} />
                           <span>Unduh CSV</span>
@@ -1768,14 +1768,14 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
               </div>
 
               {/* WhatsApp Status Summary */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-3 shadow-2xs">
+              <div className="bg-white rounded-2xl border border-black/8 p-5 space-y-3 shadow-2xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <h3 className="text-sm font-bold text-[#1f1a17] flex items-center gap-2">
                       <MessageSquare size={16} className="text-emerald-600" />
                       <span>Ringkasan Cepat Siap Kirim WhatsApp</span>
                     </h3>
-                    <p className="text-xs text-slate-500">Salin laporan singkat status kelulusan kru untuk grup manajemen.</p>
+                    <p className="text-xs text-[#5c534c]">Salin laporan singkat status kelulusan kru untuk grup manajemen.</p>
                   </div>
                   <div className="flex items-center gap-2">
                     {!isOutletLocked && (
@@ -1803,26 +1803,26 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                     </button>
                   </div>
                 </div>
-                <pre className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed">
+                <pre className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8 text-xs text-[#3d3d3d] whitespace-pre-wrap font-sans leading-relaxed">
                   {waBlastMessage}
                 </pre>
               </div>
 
               {/* Full JSON Backup & Restore (Khusus Admin) */}
               {activeUser?.role === 'Admin' && (
-                <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4 shadow-2xs">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="bg-white rounded-2xl border border-black/8 p-5 space-y-4 shadow-2xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/6 pb-3">
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                        <Database size={16} className="text-[#96171B]" />
+                      <h3 className="text-sm font-bold text-[#1f1a17] flex items-center gap-2">
+                        <Database size={16} className="text-[#7a2426]" />
                         <span>Cadangan & Pemulihan Database Penuh (JSON)</span>
                       </h3>
-                      <p className="text-xs text-slate-500">Khusus Administrator untuk arsip penuh atau pemulihan perangkat.</p>
+                      <p className="text-xs text-[#5c534c]">Khusus Administrator untuk arsip penuh atau pemulihan perangkat.</p>
                     </div>
                     <button
                       type="button"
                       onClick={handleExportFullJSON}
-                      className="px-4 py-2 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
+                      className="px-4 py-2 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
                     >
                       <Download size={14} />
                       <span>Unduh Backup JSON</span>
@@ -1831,12 +1831,12 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
 
                   <div className="grid md:grid-cols-2 gap-4 items-start text-xs">
                     <div className="space-y-2.5">
-                      <label className="block font-bold text-slate-700">Pilih File Cadangan (.json)</label>
+                      <label className="block font-bold text-[#3d3d3d]">Pilih File Cadangan (.json)</label>
                       <input
                         type="file"
                         accept=".json"
                         onChange={handleFileChange}
-                        className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:font-bold file:text-slate-800 hover:file:bg-slate-200 cursor-pointer"
+                        className="block w-full text-xs text-[#5c534c] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-[#f4eee6] file:font-bold file:text-[#1f1f1f] hover:file:bg-[#eae2d6] cursor-pointer"
                       />
                       <div className="w-56">
                         <HaraSelect
@@ -1852,17 +1852,17 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                     </div>
 
                     {restorePreview && (
-                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                        <div className="font-bold text-slate-900">
+                      <div className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8 space-y-2">
+                        <div className="font-bold text-[#1f1a17]">
                           File Siap Dipulihkan: {restoreFile?.name}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[11px] text-[#5c534c]">
                           Versi: {restorePreview.version} • Diekspor: {restorePreview.exported_at}
                         </div>
                         <button
                           type="button"
                           onClick={() => setConfirmRestoreModal(true)}
-                          className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center gap-1.5 cursor-pointer"
+                          className="px-4 py-2 rounded-lg bg-[#1f1a17] hover:bg-[#332b26] text-white font-bold flex items-center gap-1.5 cursor-pointer"
                         >
                           <Upload size={13} />
                           <span>Jalankan Restore Database</span>
@@ -1881,14 +1881,14 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
           {activeTab === 'integritas' && (
             <div className="space-y-5">
               {/* Storage Diagnostics */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4 shadow-2xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="bg-white rounded-2xl border border-black/8 p-5 space-y-4 shadow-2xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/6 pb-3">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                      <HardDrive size={16} className="text-[#96171B]" />
+                    <h3 className="text-sm font-bold text-[#1f1a17] flex items-center gap-2">
+                      <HardDrive size={16} className="text-[#7a2426]" />
                       <span>Kesehatan Penyimpanan & Integritas Data</span>
                     </h3>
-                    <p className="text-xs text-slate-500">Pantau kapasitas penyimpanan lokal browser dan pemeliharaan database.</p>
+                    <p className="text-xs text-[#5c534c]">Pantau kapasitas penyimpanan lokal browser dan pemeliharaan database.</p>
                   </div>
                   <button
                     type="button"
@@ -1902,21 +1902,21 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
 
                 {diagnostics && (
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                      <div className="text-[11px] text-slate-500">Pemakaian Memori</div>
-                      <div className="text-lg font-bold font-mono text-slate-900 tabular-nums mt-0.5">
+                    <div className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                      <div className="text-[11px] text-[#5c534c]">Pemakaian Memori</div>
+                      <div className="text-lg font-bold font-mono text-[#1f1a17] tabular-nums mt-0.5">
                         {diagnostics.usedKb} KB
                       </div>
                     </div>
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                      <div className="text-[11px] text-slate-500">Total Tabel Aktif</div>
-                      <div className="text-lg font-bold font-mono text-slate-900 tabular-nums mt-0.5">
+                    <div className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                      <div className="text-[11px] text-[#5c534c]">Total Tabel Aktif</div>
+                      <div className="text-lg font-bold font-mono text-[#1f1a17] tabular-nums mt-0.5">
                         {Object.keys(diagnostics.tableCounts || {}).length} Tabel
                       </div>
                     </div>
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                      <div className="text-[11px] text-slate-500">Total Rekaman</div>
-                      <div className="text-lg font-bold font-mono text-slate-900 tabular-nums mt-0.5">
+                    <div className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                      <div className="text-[11px] text-[#5c534c]">Total Rekaman</div>
+                      <div className="text-lg font-bold font-mono text-[#1f1a17] tabular-nums mt-0.5">
                         {diagnostics.totalRecords || 0} Baris
                       </div>
                     </div>
@@ -1953,13 +1953,13 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
 
                 {/* Audit & Perbaikan Integritas Data */}
                 {integrityReport && (
-                  <div className="pt-4 border-t border-slate-100 space-y-3">
+                  <div className="pt-4 border-t border-black/6 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
-                        <h4 className="text-xs font-bold text-slate-900">
+                        <h4 className="text-xs font-bold text-[#1f1a17]">
                           Pemeriksaan Relasi &amp; Normalisasi Database
                         </h4>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <p className="text-xs text-[#5c534c] mt-0.5">
                           Pembakuan kode outlet cabang (HC-XXX), tautan relasi kru, pemulihan batch kosong, dan pembersihan duplikat historis.
                         </p>
                       </div>
@@ -1967,7 +1967,7 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                         type="button"
                         disabled={isRepairingIntegrity}
                         onClick={handleRunIntegrityRepair}
-                        className="px-4 py-2 rounded-xl bg-[#96171B] hover:bg-[#7A1216] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                        className="px-4 py-2 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap shrink-0"
                       >
                         <RefreshCw size={13} className={isRepairingIntegrity ? 'animate-spin' : ''} />
                         <span>
@@ -1976,9 +1976,9 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                       </button>
                     </div>
 
-                    <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl bg-slate-50/50 text-xs">
+                    <div className="divide-y divide-black/6 border border-black/8 rounded-xl bg-[#faf6f1] text-xs">
                       <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
-                        <span className="text-slate-700">Kode outlet kru belum baku (teks bebas → HC-XXX)</span>
+                        <span className="text-[#3d3d3d]">Kode outlet kru belum baku (teks bebas → HC-XXX)</span>
                         <span
                           className={`font-mono font-bold tabular-nums ${
                             integrityReport.nonCanonicalKruOutlets > 0 ? 'text-amber-700' : 'text-emerald-700'
@@ -1988,17 +1988,17 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                         </span>
                       </div>
                       <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
-                        <span className="text-slate-700">Penilaian praktik tanpa tautan kru_id (dapat ditautkan)</span>
+                        <span className="text-[#3d3d3d]">Penilaian praktik tanpa tautan kru_id (dapat ditautkan)</span>
                         <span
                           className={`font-mono font-bold tabular-nums ${
-                            integrityReport.autoLinkablePracticeKruIds > 0 ? 'text-amber-700' : 'text-slate-700'
+                            integrityReport.autoLinkablePracticeKruIds > 0 ? 'text-amber-700' : 'text-[#3d3d3d]'
                           }`}
                         >
                           {integrityReport.autoLinkablePracticeKruIds} siap taut · {integrityReport.unlinkedPracticeKruIds} kosong
                         </span>
                       </div>
                       <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
-                        <span className="text-slate-700">Rekaman penilaian praktik duplikat (batch + kru + produk + tanggal)</span>
+                        <span className="text-[#3d3d3d]">Rekaman penilaian praktik duplikat (batch + kru + produk + tanggal)</span>
                         <span
                           className={`font-mono font-bold tabular-nums ${
                             integrityReport.duplicatePracticeRecords > 0 ? 'text-rose-700' : 'text-emerald-700'
@@ -2008,17 +2008,17 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                         </span>
                       </div>
                       <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
-                        <span className="text-slate-700">Penilaian praktik tanpa batch_id (dapat dipulihkan)</span>
+                        <span className="text-[#3d3d3d]">Penilaian praktik tanpa batch_id (dapat dipulihkan)</span>
                         <span
                           className={`font-mono font-bold tabular-nums ${
-                            integrityReport.recoverablePracticeBatchIds > 0 ? 'text-amber-700' : 'text-slate-700'
+                            integrityReport.recoverablePracticeBatchIds > 0 ? 'text-amber-700' : 'text-[#3d3d3d]'
                           }`}
                         >
                           {integrityReport.recoverablePracticeBatchIds} siap pulih · {integrityReport.missingPracticeBatchIds} kosong
                         </span>
                       </div>
                       <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
-                        <span className="text-slate-700">Kode outlet kru tidak cocok ke master (perlu peninjauan manual)</span>
+                        <span className="text-[#3d3d3d]">Kode outlet kru tidak cocok ke master (perlu peninjauan manual)</span>
                         <span
                           className={`font-mono font-bold tabular-nums ${
                             integrityReport.unmatchedKruOutlets > 0 ? 'text-rose-700' : 'text-emerald-700'
@@ -2028,15 +2028,15 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                         </span>
                       </div>
                       <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
-                        <span className="text-slate-700">Outlet master belum memiliki nama Kepala Outlet</span>
-                        <span className="font-mono font-semibold text-slate-600 tabular-nums">
+                        <span className="text-[#3d3d3d]">Outlet master belum memiliki nama Kepala Outlet</span>
+                        <span className="font-mono font-semibold text-[#5c534c] tabular-nums">
                           {integrityReport.outletsMissingKepala} / {integrityReport.totalOutlets} outlet
                         </span>
                       </div>
                     </div>
 
                     {lastRepairSummary && (
-                      <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
+                      <div className="text-[11px] text-[#5c534c] flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
                         <span>Perbaikan terakhir: {new Date(lastRepairSummary.ranAt).toLocaleString('id-ID')}</span>
                         <span aria-hidden="true">·</span>
                         <span>{lastRepairSummary.normalizedKruOutletCount ?? 0} outlet kru</span>
@@ -2054,13 +2054,13 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
               {(() => {
                 const sopReport = auditSopCatalogAlignment(db.getTable<BankSOP>('bank_sop'));
                 return (
-                  <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <div className="bg-white rounded-xl border border-black/8 p-5 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-black/6 pb-3">
                       <div>
-                        <h3 className="text-sm font-bold text-slate-900">
+                        <h3 className="text-sm font-bold text-[#1f1a17]">
                           Keselarasan Bank SOP &amp; Master Produk
                         </h3>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <p className="text-xs text-[#5c534c] mt-0.5">
                           <span className="tabular-nums">{sopReport.totalBankSop} SOP aktif</span>
                           <span aria-hidden="true"> · </span>
                           <span className="tabular-nums">{sopReport.totalMasterProducts} menu onboarding</span>
@@ -2077,12 +2077,12 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
 
                     {sopReport.latestRevisions.length > 0 && (
                       <div className="space-y-1.5">
-                        <div className="text-xs font-semibold text-slate-700">Revisi SOP Produk Terbaru</div>
-                        <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg bg-slate-50/40 text-xs">
+                        <div className="text-xs font-semibold text-[#3d3d3d]">Revisi SOP Produk Terbaru</div>
+                        <div className="divide-y divide-black/6 border border-black/8 rounded-lg bg-[#faf6f1]/40 text-xs">
                           {sopReport.latestRevisions.slice(0, 5).map((rev) => (
                             <div key={rev.kode_sop} className="px-3.5 py-2 flex items-center justify-between gap-3">
-                              <span className="text-slate-800 truncate">{rev.judul_sop}</span>
-                              <span className="text-[11px] font-mono text-slate-500 whitespace-nowrap shrink-0 tabular-nums">
+                              <span className="text-[#1f1f1f] truncate">{rev.judul_sop}</span>
+                              <span className="text-[11px] font-mono text-[#5c534c] whitespace-nowrap shrink-0 tabular-nums">
                                 {rev.kode_sop} · {rev.effectiveDate}
                               </span>
                             </div>
@@ -2093,14 +2093,14 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
 
                     {sopReport.unmappedProductSops.length > 0 && (
                       <div className="space-y-1.5">
-                        <div className="text-xs font-semibold text-slate-700">
+                        <div className="text-xs font-semibold text-[#3d3d3d]">
                           SOP Produk di Bank SOP Belum Masuk Checklist Onboarding ({sopReport.unmappedProductSops.length})
                         </div>
-                        <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg text-xs">
+                        <div className="divide-y divide-black/6 border border-black/8 rounded-lg text-xs">
                           {sopReport.unmappedProductSops.map((item) => (
                             <div key={item.kode_sop} className="px-3.5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
-                              <span className="font-medium text-slate-800">{item.judul_sop}</span>
-                              <span className="text-[11px] font-mono text-slate-500 whitespace-nowrap shrink-0 tabular-nums">
+                              <span className="font-medium text-[#1f1f1f]">{item.judul_sop}</span>
+                              <span className="text-[11px] font-mono text-[#5c534c] whitespace-nowrap shrink-0 tabular-nums">
                                 {item.kode_sop}{item.effectiveDate ? ` · ${item.effectiveDate}` : ''}
                               </span>
                             </div>
@@ -2113,24 +2113,24 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
               })()}
 
               {/* Audit Log Aktivitas */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4 shadow-2xs">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <div className="bg-white rounded-2xl border border-black/8 p-5 space-y-4 shadow-2xs">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-black/6 pb-3">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                      <Activity size={16} className="text-[#96171B]" />
+                    <h3 className="text-sm font-bold text-[#1f1a17] flex items-center gap-2">
+                      <Activity size={16} className="text-[#7a2426]" />
                       <span>Audit Log Aktivitas ({filteredLogs.length})</span>
                     </h3>
-                    <p className="text-xs text-slate-500">Riwayat transaksi penambahan, perubahan, dan penghapusan data sistem.</p>
+                    <p className="text-xs text-[#5c534c]">Riwayat transaksi penambahan, perubahan, dan penghapusan data sistem.</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="relative min-w-[180px]">
-                      <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#837971]" />
                       <input
                         type="text"
                         value={logSearch}
                         onChange={(e) => setLogSearch(e.target.value)}
                         placeholder="Cari modul atau deskripsi..."
-                        className="w-full pl-8 pr-3 py-2 text-base sm:text-xs bg-slate-50 border border-slate-200 rounded-xl"
+                        className="w-full pl-8 pr-3 py-2 text-base sm:text-xs bg-[#faf6f1] border border-black/8 rounded-xl"
                       />
                     </div>
                     <div className="w-36">
@@ -2149,16 +2149,16 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                     <button
                       type="button"
                       onClick={() => setConfirmClearLogsModal(true)}
-                      className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-bold cursor-pointer"
+                      className="px-3 py-2 rounded-xl bg-[#f4eee6] hover:bg-rose-50 hover:text-rose-700 text-[#5c534c] text-xs font-bold cursor-pointer"
                     >
                       Bersihkan Log
                     </button>
                   </div>
                 </div>
 
-                <div className="max-h-[400px] overflow-y-auto divide-y divide-slate-100 text-xs">
+                <div className="max-h-[400px] overflow-y-auto divide-y divide-black/6 text-xs">
                   {filteredLogs.length === 0 ? (
-                    <div className="py-10 text-center text-slate-400">Belum ada catatan log yang cocok.</div>
+                    <div className="py-10 text-center text-[#837971]">Belum ada catatan log yang cocok.</div>
                   ) : (
                     filteredLogs.slice(0, 120).map((log, i) => (
                       <div key={log.id || i} className="py-2.5 flex items-start justify-between gap-3">
@@ -2175,12 +2175,12 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                             >
                               {log.aksi}
                             </span>
-                            <span className="font-bold text-slate-800">{log.modul}</span>
-                            <span className="text-[11px] text-slate-400">• {log.user_nama || 'Sistem'}</span>
+                            <span className="font-bold text-[#1f1f1f]">{log.modul}</span>
+                            <span className="text-[11px] text-[#837971]">• {log.user_nama || 'Sistem'}</span>
                           </div>
-                          <p className="text-slate-600">{log.deskripsi}</p>
+                          <p className="text-[#5c534c]">{log.deskripsi}</p>
                         </div>
-                        <span className="text-[10.5px] text-slate-400 font-mono shrink-0">
+                        <span className="text-[10.5px] text-[#837971] font-mono shrink-0">
                           {log.waktu ? new Date(log.waktu).toLocaleString('id-ID') : ''}
                         </span>
                       </div>
@@ -2218,11 +2218,11 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
 
       {showResetModal && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#1f1a17]/45 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={() => setShowResetModal(false)}
         >
           <div
-            className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4"
+            className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-black/8 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start gap-3">
@@ -2230,8 +2230,8 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                 <AlertTriangle size={20} />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">Reset Data Pabrik</h3>
-                <p className="text-xs text-slate-500 mt-1">
+                <h3 className="text-sm font-bold text-[#1f1a17]">Reset Data Pabrik</h3>
+                <p className="text-xs text-[#5c534c] mt-1">
                   Ketik <span className="font-mono font-bold text-rose-700">RESET-HARA-2026</span> untuk mengembalikan data lokal ke bawaan awal.
                 </p>
               </div>
@@ -2241,20 +2241,20 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
               value={resetConfirmInput}
               onChange={(e) => setResetConfirmInput(e.target.value)}
               placeholder="Ketik RESET-HARA-2026"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs font-mono"
+              className="w-full px-3 py-2 rounded-xl border border-black/8 text-base sm:text-xs font-mono"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowResetModal(false)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-bold text-[#5c534c] hover:bg-[#f4eee6] cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="button"
                 onClick={handleExecuteReset}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-[#7a2426] hover:bg-[#631c1e] text-white cursor-pointer"
               >
                 Eksekusi Reset
               </button>
@@ -2264,11 +2264,11 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
       )}
       {reauthPending && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#1f1a17]/55 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={() => !reauthLoading && setReauthPending(null)}
         >
           <div
-            className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4"
+            className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-black/8 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start gap-3">
@@ -2276,8 +2276,8 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                 <ShieldCheck size={20} />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">Konfirmasi Ulang Kata Sandi Admin</h3>
-                <p className="text-xs text-slate-500 mt-1">
+                <h3 className="text-sm font-bold text-[#1f1a17]">Konfirmasi Ulang Kata Sandi Admin</h3>
+                <p className="text-xs text-[#5c534c] mt-1">
                   {reauthPending === 'UPDATE_STANDARDS'
                     ? 'Perubahan Bobot Skor atau KKM Nasional adalah aksi kritis. Masukkan ulang kata sandi Admin Anda untuk menyimpan.'
                     : 'Unduhan Backup JSON penuh berisi seluruh data operasional. Masukkan ulang kata sandi Admin Anda untuk melanjutkan.'}
@@ -2297,21 +2297,21 @@ Penanggung Jawab: ${activeUser?.nama || settings.lead_trainer} (${activeUser?.ro
                 value={reauthPassword}
                 onChange={(e) => setReauthPassword(e.target.value)}
                 placeholder="Masukkan kata sandi Admin..."
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-base sm:text-xs focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15"
+                className="w-full px-3 py-2.5 rounded-xl border border-black/8 text-base sm:text-xs focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/15"
               />
               <div className="flex justify-end gap-2 pt-1">
                 <button
                   type="button"
                   disabled={reauthLoading}
                   onClick={() => setReauthPending(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-[#5c534c] hover:bg-[#f4eee6] cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={reauthLoading}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#96171B] hover:bg-[#7A1216] text-white cursor-pointer disabled:opacity-60"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[#7a2426] hover:bg-[#631c1e] text-white cursor-pointer disabled:opacity-60"
                 >
                   {reauthLoading ? 'Memverifikasi...' : 'Verifikasi & Lanjutkan'}
                 </button>

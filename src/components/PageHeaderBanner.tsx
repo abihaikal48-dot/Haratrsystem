@@ -55,24 +55,24 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
 
   if (compact) {
     return (
-      <div className="bg-white rounded-xl border border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white rounded-2xl border border-black/8 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-red-50 text-[#96171B] flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-[#f4eee6] border border-black/6 text-[#7a2426] flex items-center justify-center shrink-0">
             {icon}
           </div>
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-xs font-semibold text-[#96171B] whitespace-nowrap shrink-0">
+            <span className="text-xs font-semibold text-[#837971] whitespace-nowrap shrink-0">
               {kickerLabel}
             </span>
-            <span className="text-slate-300" aria-hidden="true">/</span>
-            <h1 className="text-sm font-bold font-['Outfit'] text-slate-900 leading-none truncate">
+            <span className="text-black/20" aria-hidden="true">/</span>
+            <h1 className="text-sm font-bold text-[#1f1a17] leading-none truncate">
               {title}
             </h1>
           </div>
         </div>
 
         {tabs && tabs.length > 0 && onSelectTab && (
-          <div className="flex items-center gap-1 overflow-x-auto p-1 bg-slate-100 rounded-xl border border-slate-200/80">
+          <div className="flex items-center gap-1 overflow-x-auto p-1 bg-[#f4eee6] rounded-xl border border-black/6">
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
               const Icon = tab.icon;
@@ -81,24 +81,24 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => onSelectTab(tab.id)}
-                  className={`relative flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`relative flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     active
-                      ? 'text-slate-900'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'text-[#7a2426] font-semibold'
+                      : 'text-[#5c534c] font-medium hover:text-[#1f1a17]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId={`phb-compact-${tabGroupId}`}
                       transition={HARA_SPRING}
-                      className="absolute inset-0 rounded-lg bg-white border border-slate-200/80 shadow-2xs"
+                      className="absolute inset-0 rounded-lg bg-white border border-black/6 shadow-2xs"
                       aria-hidden="true"
                     />
                   )}
-                  {Icon && <Icon size={13} className={`relative z-10 ${active ? 'text-[#96171B]' : 'text-slate-400'}`} />}
+                  {Icon && <Icon size={13} className={`relative z-10 ${active ? 'text-[#7a2426]' : 'text-[#837971]'}`} />}
                   <span className="relative z-10">{tab.label}</span>
                   {tab.count !== undefined && (
-                    <span className={`relative z-10 text-[11px] font-mono tabular-nums ${active ? 'text-[#96171B]' : 'text-slate-400'}`}>
+                    <span className={`relative z-10 text-[11px] font-mono-num ${active ? 'text-[#7a2426]/80' : 'text-[#837971]'}`}>
                       {tab.count}
                     </span>
                   )}
@@ -119,21 +119,20 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Clean Editorial Page Header (Zero Heavy Box Clutter) */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-1">
         <div className="flex items-start gap-3.5 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-[#96171B] flex items-center justify-center shrink-0 mt-0.5">
+          <div className="w-10 h-10 rounded-xl bg-white border border-black/8 text-[#7a2426] flex items-center justify-center shrink-0 mt-0.5">
             {icon}
           </div>
-          <div className="space-y-1 min-w-0">
-            <div className="text-xs font-semibold text-[#96171B]">
+          <div className="space-y-0.5 min-w-0">
+            <div className="text-[11px] font-semibold text-[#837971]">
               {kickerLabel}
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold font-['Outfit'] text-slate-900 tracking-tight leading-snug text-balance">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#1f1a17] tracking-tight leading-snug text-balance">
               {title}
             </h1>
             {description && (
-              <p className="text-xs sm:text-sm text-slate-500 max-w-3xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#5c534c] max-w-3xl leading-relaxed">
                 {description}
               </p>
             )}
@@ -147,9 +146,8 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
         )}
       </div>
 
-      {/* Crisp Horizontal Underline Navigation Tabs */}
       {tabs && tabs.length > 0 && onSelectTab ? (
-        <div className="border-b border-slate-200 overflow-x-auto">
+        <div className="border-b border-black/8 overflow-x-auto">
           <div className="flex items-center gap-1 min-w-max">
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
@@ -161,23 +159,23 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
                   onClick={() => onSelectTab(tab.id)}
                   className={`relative flex items-center gap-2 min-h-[40px] px-3.5 py-2.5 text-xs sm:text-[13px] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'text-[#96171B] font-semibold'
-                      : 'text-slate-600 hover:text-slate-900 font-medium'
+                      ? 'text-[#7a2426] font-semibold'
+                      : 'text-[#5c534c] hover:text-[#1f1a17] font-medium'
                   }`}
                 >
-                  {Icon && <Icon size={15} className={active ? 'text-[#96171B]' : 'text-slate-400'} />}
+                  {Icon && <Icon size={15} className={active ? 'text-[#7a2426]' : 'text-[#837971]'} />}
                   <span>{tab.label}</span>
                   {tab.count !== undefined && (
                     <span
-                      className={`text-[11px] font-mono tabular-nums ${
-                        active ? 'text-[#96171B] font-semibold' : 'text-slate-400'
+                      className={`text-[11px] font-mono-num ${
+                        active ? 'text-[#7a2426] font-semibold' : 'text-[#837971]'
                       }`}
                     >
                       {tab.count}
                     </span>
                   )}
                   {tab.badge && (
-                    <span className="text-[11px] text-slate-400 font-normal">
+                    <span className="text-[11px] text-[#837971] font-medium">
                       · {tab.badge}
                     </span>
                   )}
@@ -185,7 +183,7 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
                     <motion.span
                       layoutId={`phb-underline-${tabGroupId}`}
                       transition={HARA_SPRING}
-                      className="absolute bottom-0 inset-x-0 h-0.5 bg-[#96171B] rounded-full"
+                      className="absolute bottom-0 inset-x-0 h-[2px] bg-[#7a2426] rounded-full"
                       aria-hidden="true"
                     />
                   )}
@@ -195,7 +193,7 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
           </div>
         </div>
       ) : (
-        <div className="border-b border-slate-200" />
+        <div className="border-b border-black/8" />
       )}
     </div>
   );

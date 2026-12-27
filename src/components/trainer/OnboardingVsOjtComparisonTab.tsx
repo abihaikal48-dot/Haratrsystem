@@ -437,52 +437,52 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
     <div className="space-y-5">
       {/* 4 Clean Operational Summary Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-xl bg-white border border-slate-200 p-4">
-          <div className="text-xs font-semibold text-slate-500">1. Nilai Praktik Onboarding (TC)</div>
+        <div className="rounded-xl bg-white border border-black/8 p-4">
+          <div className="text-xs font-semibold text-[#5c534c]">1. Nilai Praktik Onboarding (TC)</div>
           <div className="flex items-baseline gap-2 mt-1.5">
-            <span className="text-2xl sm:text-3xl font-black font-mono text-[#96171B] tabular-nums">
+            <span className="text-2xl sm:text-3xl font-black font-mono text-[#7a2426] tabular-nums">
               {comparison.kpi.avgTc}
             </span>
-            <span className="text-xs text-slate-400 font-mono tabular-nums">/ 100</span>
+            <span className="text-xs text-[#837971] font-mono tabular-nums">/ 100</span>
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">
+          <div className="text-[11px] text-[#5c534c] mt-1">
             Rata-rata dari {comparison.kpi.tcCount} kru peserta kelas TC
           </div>
         </div>
 
-        <div className="rounded-xl bg-white border border-slate-200 p-4">
-          <div className="text-xs font-semibold text-slate-500">2. Nilai Uji Lisan SOP (Trainer)</div>
+        <div className="rounded-xl bg-white border border-black/8 p-4">
+          <div className="text-xs font-semibold text-[#5c534c]">2. Nilai Uji Lisan SOP (Trainer)</div>
           <div className="flex items-baseline gap-2 mt-1.5">
             <span className="text-2xl sm:text-3xl font-black font-mono text-blue-700 tabular-nums">
               {comparison.kpi.lisanCount > 0 ? `${comparison.kpi.avgLisan}%` : '—'}
             </span>
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">
+          <div className="text-[11px] text-[#5c534c] mt-1">
             {comparison.kpi.lisanCount} dari {comparison.kpi.totalCrew} kru sudah diuji lisan
           </div>
         </div>
 
-        <div className="rounded-xl bg-white border border-slate-200 p-4">
-          <div className="text-xs font-semibold text-slate-500">3. Nilai Praktik Outlet (KO / SPV)</div>
+        <div className="rounded-xl bg-white border border-black/8 p-4">
+          <div className="text-xs font-semibold text-[#5c534c]">3. Nilai Praktik Outlet (KO / SPV)</div>
           <div className="flex items-baseline gap-2 mt-1.5">
             <span className="text-2xl sm:text-3xl font-black font-mono text-emerald-700 tabular-nums">
               {comparison.kpi.praktikCount > 0 ? `${comparison.kpi.avgPraktik}%` : '—'}
             </span>
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">
+          <div className="text-[11px] text-[#5c534c] mt-1">
             {comparison.kpi.praktikCount} dari {comparison.kpi.totalCrew} kru sudah dinilai di outlet
           </div>
         </div>
 
-        <div className="rounded-xl bg-white border border-slate-200 p-4">
-          <div className="text-xs font-semibold text-slate-500">Status Kesiapan Kru</div>
+        <div className="rounded-xl bg-white border border-black/8 p-4">
+          <div className="text-xs font-semibold text-[#5c534c]">Status Kesiapan Kru</div>
           <div className="flex items-baseline gap-2 mt-1.5">
-            <span className="text-2xl sm:text-3xl font-black font-mono text-slate-900 tabular-nums">
+            <span className="text-2xl sm:text-3xl font-black font-mono text-[#1f1a17] tabular-nums">
               {comparison.kpi.readyCount}
             </span>
             <span className="text-xs font-semibold text-emerald-700">Siap Mandiri</span>
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">
+          <div className="text-[11px] text-[#5c534c] mt-1">
             <strong className="text-rose-700">{comparison.kpi.needCoachingCount}</strong> perlu pendampingan ·{' '}
             <strong className="text-amber-700">{comparison.kpi.waitingCount}</strong> belum lengkap
           </div>
@@ -491,24 +491,24 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
 
       {/* Grouped Comparison Chart + Outlet Readiness Table */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-7 rounded-xl bg-white border border-slate-200 p-4 sm:p-5 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <section className="lg:col-span-7 rounded-xl bg-white border border-black/8 p-4 sm:p-5 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-black/6">
             <div className="flex items-center gap-2">
-              <Store size={16} className="text-[#96171B]" />
+              <Store size={16} className="text-[#7a2426]" />
               <div>
-                <h3 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+                <h3 className="font-bold text-sm sm:text-base text-[#1f1a17]">
                   Perbandingan Nilai Onboarding vs Evaluasi OJT per Outlet
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#5c534c]">
                   Nilai praktik saat di kelas TC dibandingkan dengan nilai Uji Lisan dan Praktik di cabang.
                 </p>
               </div>
             </div>
-            <span className="text-[11px] font-mono text-slate-500 shrink-0">Standar Lulus: 75%</span>
+            <span className="text-[11px] font-mono text-[#5c534c] shrink-0">Standar Lulus: 75%</span>
           </div>
 
           {comparison.outletSummaries.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-400">
+            <div className="py-10 text-center text-xs text-[#837971]">
               Belum ada data evaluasi kru pada outlet ini.
             </div>
           ) : (
@@ -523,8 +523,8 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
                   <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748B' }} />
                   <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <ReferenceLine y={75} stroke="#96171B" strokeDasharray="4 4" />
-                  <Bar dataKey="tcAvg" name="Praktik Onboarding (TC)" fill="#96171B" radius={[4, 4, 0, 0]} maxBarSize={22} />
+                  <ReferenceLine y={75} stroke="#7a2426" strokeDasharray="4 4" />
+                  <Bar dataKey="tcAvg" name="Praktik Onboarding (TC)" fill="#7a2426" radius={[4, 4, 0, 0]} maxBarSize={22} />
                   <Bar dataKey="lisanAvg" name="Uji Lisan (%)" fill="#2563EB" radius={[4, 4, 0, 0]} maxBarSize={22} />
                   <Bar dataKey="praktikAvg" name="Praktik Outlet (%)" fill="#059669" radius={[4, 4, 0, 0]} maxBarSize={22} />
                 </BarChart>
@@ -534,13 +534,13 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
         </section>
 
         {/* Ringkasan Kelengkapan Evaluasi per Outlet */}
-        <section className="lg:col-span-5 rounded-xl bg-white border border-slate-200 p-4 sm:p-5 space-y-3 flex flex-col">
-          <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
+        <section className="lg:col-span-5 rounded-xl bg-white border border-black/8 p-4 sm:p-5 space-y-3 flex flex-col">
+          <div className="flex items-center justify-between pb-2.5 border-b border-black/6">
             <div>
-              <h3 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+              <h3 className="font-bold text-sm sm:text-base text-[#1f1a17]">
                 Kelengkapan Evaluasi per Outlet
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#5c534c]">
                 Klik outlet untuk melihat daftar kru cabang tersebut.
               </p>
             </div>
@@ -548,14 +548,14 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
               <button
                 type="button"
                 onClick={() => setOutletFilter('ALL')}
-                className="text-xs font-semibold text-[#96171B] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-[#7a2426] hover:underline cursor-pointer"
               >
                 Semua Outlet
               </button>
             )}
           </div>
 
-          <div className="overflow-y-auto max-h-[250px] divide-y divide-slate-100">
+          <div className="overflow-y-auto max-h-[250px] divide-y divide-black/6">
             {comparison.outletSummaries.map((o) => {
               const isSelected = outletFilter === o.kode;
               return (
@@ -564,17 +564,17 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
                   type="button"
                   onClick={() => setOutletFilter((prev) => (prev === o.kode ? 'ALL' : o.kode))}
                   className={`w-full text-left py-2.5 px-2.5 rounded-lg transition-colors flex items-center justify-between gap-2 cursor-pointer ${
-                    isSelected ? 'bg-red-50/80' : 'hover:bg-slate-50'
+                    isSelected ? 'bg-[#7a2426]/8' : 'hover:bg-[#faf6f1]'
                   }`}
                 >
                   <div className="min-w-0">
-                    <div className="font-bold text-xs text-slate-900 truncate">{o.fullName}</div>
-                    <div className="text-[11px] text-slate-500 font-mono tabular-nums">
+                    <div className="font-bold text-xs text-[#1f1a17] truncate">{o.fullName}</div>
+                    <div className="text-[11px] text-[#5c534c] font-mono tabular-nums">
                       {o.crewCount} kru · Lisan {o.lisanCnt}/{o.crewCount} · Praktik {o.praktikCnt}/{o.crewCount}
                     </div>
                   </div>
                   <div className="text-right shrink-0 font-mono tabular-nums">
-                    <div className="text-xs font-bold text-slate-800">
+                    <div className="text-xs font-bold text-[#1f1f1f]">
                       TC {o.tcAvg}
                       {o.praktikAvg > 0 ? ` → OJT ${o.praktikAvg}%` : ''}
                     </div>
@@ -594,26 +594,26 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
       </div>
 
       {/* Crew-Level Evaluation & Action Table */}
-      <section className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+      <section className="rounded-xl bg-white border border-black/8 p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-black/6">
           <div>
-            <h3 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+            <h3 className="font-bold text-sm sm:text-base text-[#1f1a17]">
               Daftar Evaluasi Kru Onboarding &amp; OJT ({filteredRows.length} Kru)
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#5c534c]">
               Tabel ini membandingkan nilai kru waktu kelas Onboarding dengan hasil Uji Lisan (Trainer) dan Praktik di Outlet (Kepala Outlet / SPV).
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <div className="relative">
-              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#837971]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari kru / outlet / batch..."
-                className="pl-8 pr-3 py-1.5 min-h-[38px] rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs outline-none focus:bg-white focus:border-[#96171B] w-48"
+                className="pl-8 pr-3 py-1.5 min-h-[38px] rounded-xl bg-[#faf6f1] border border-black/8 text-base sm:text-xs outline-none focus:bg-white focus:border-[#7a2426] w-48"
               />
             </div>
 
@@ -647,7 +647,7 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
               type="button"
               onClick={handleExportCsv}
               disabled={filteredRows.length === 0}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#1f1a17] hover:bg-[#332b26] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Download size={13} />
               <span>Unduh CSV</span>
@@ -655,9 +655,9 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-slate-200 max-h-[540px] overflow-y-auto">
+        <div className="overflow-x-auto rounded-xl border border-black/8 max-h-[540px] overflow-y-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-slate-50 text-slate-600 uppercase text-[10.5px] font-bold sticky top-0 z-10 border-b border-slate-200">
+            <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[10.5px] font-bold sticky top-0 z-10 border-b border-black/8">
               <tr>
                 <th className="py-2.5 px-3">Nama Kru &amp; Cabang</th>
                 <th className="py-2.5 px-3 text-right">1. Praktik TC</th>
@@ -667,20 +667,20 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
                 <th className="py-2.5 px-3 text-right">Input / Perbarui</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-black/6">
               {filteredRows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-slate-400">
+                  <td colSpan={6} className="py-10 text-center text-[#837971]">
                     Tidak ada kru yang sesuai dengan filter pencarian.
                   </td>
                 </tr>
               ) : (
                 filteredRows.map((r) => (
-                  <tr key={r.key} className="hover:bg-slate-50/80 transition-colors">
+                  <tr key={r.key} className="hover:bg-[#faf6f1] transition-colors">
                     <td className="py-2.5 px-3">
-                      <div className="font-bold text-slate-900">{r.namaKru}</div>
-                      <div className="text-[11px] text-slate-500">
-                        {r.outletName} · <span className="text-slate-400">{r.batchName}</span>
+                      <div className="font-bold text-[#1f1a17]">{r.namaKru}</div>
+                      <div className="text-[11px] text-[#5c534c]">
+                        {r.outletName} · <span className="text-[#837971]">{r.batchName}</span>
                       </div>
                     </td>
 
@@ -692,16 +692,16 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
                               r.tcAvg >= 85
                                 ? 'text-emerald-700'
                                 : r.tcAvg >= 70
-                                ? 'text-slate-900'
+                                ? 'text-[#1f1a17]'
                                 : 'text-rose-700'
                             }`}
                           >
                             {r.tcAvg}
                           </span>
-                          <div className="text-[10px] text-slate-400">{r.tcSessions} produk</div>
+                          <div className="text-[10px] text-[#837971]">{r.tcSessions} produk</div>
                         </div>
                       ) : (
-                        <span className="text-slate-400">Belum ada</span>
+                        <span className="text-[#837971]">Belum ada</span>
                       )}
                     </td>
 
@@ -711,7 +711,7 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
                           <span className={`font-bold ${r.lisanPersen >= 75 ? 'text-blue-700' : 'text-rose-700'}`}>
                             {r.lisanPersen}%
                           </span>
-                          <div className="text-[10px] text-slate-500">
+                          <div className="text-[10px] text-[#5c534c]">
                             {r.lisanKeputusan}
                             {r.lisanPenilai ? ` · ${r.lisanPenilai}` : ''}
                           </div>
@@ -727,7 +727,7 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
                           <span className={`font-bold ${r.praktikPersen >= 80 ? 'text-emerald-700' : 'text-amber-700'}`}>
                             {r.praktikPersen}%
                           </span>
-                          <div className="text-[10px] text-slate-500">
+                          <div className="text-[10px] text-[#5c534c]">
                             {r.praktikKeputusan}
                             {r.praktikVerified ? ' · Terverifikasi' : ''}
                           </div>
@@ -753,7 +753,7 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
                           {r.readiness === 'Menunggu Evaluasi Outlet' && <Clock size={13} />}
                           <span>{r.readiness}</span>
                         </span>
-                        <span className="text-[10.5px] text-slate-500">{r.missingItemLabel}</span>
+                        <span className="text-[10.5px] text-[#5c534c]">{r.missingItemLabel}</span>
                       </div>
                     </td>
 
@@ -765,7 +765,7 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
                           className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                             r.lisanPersen === null
                               ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                              : 'bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-800'
+                              : 'bg-[#f4eee6] hover:bg-blue-50 text-[#3d3d3d] hover:text-blue-800'
                           }`}
                           title="Isi atau perbarui Uji Lisan kru ini"
                         >
@@ -777,8 +777,8 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
                           onClick={() => onJumpToPraktikOjt(r.namaKru, r.outletCode)}
                           className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                             r.praktikPersen === null
-                              ? 'bg-[#96171B] hover:bg-[#7A1216] text-white'
-                              : 'bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-[#96171B]'
+                              ? 'bg-[#7a2426] hover:bg-[#631c1e] text-white'
+                              : 'bg-[#f4eee6] hover:bg-red-50 text-[#3d3d3d] hover:text-[#7a2426]'
                           }`}
                           title="Isi atau perbarui Penilaian Praktik Outlet kru ini"
                         >

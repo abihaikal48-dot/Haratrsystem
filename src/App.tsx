@@ -25,7 +25,7 @@ import { runDataIntegrityRepair, resolveCanonicalOutletCode } from './lib/dataIn
 import { getReadableOutletName } from './lib/outletAutoCode';
 import { getRolePermission, canAccessTab } from './lib/rbac';
 import { AppUser, Outlet, BankSOP, Division } from './types';
-import { Store, Users, CheckCircle2 } from 'lucide-react';
+import { Store, Users } from 'lucide-react';
 
 // Route-level & modal code splitting for fast initial mobile load
 const DashboardView = lazy(() => import('./components/DashboardView').then((m) => ({ default: m.DashboardView })));
@@ -46,8 +46,8 @@ const EfektivitasTrainingPage = lazy(() => import('./components/trainer/Efektivi
 const CommandPaletteModal = lazy(() => import('./components/CommandPaletteModal').then((m) => ({ default: m.CommandPaletteModal })));
 
 const ViewLoadingFallback: React.FC = () => (
-  <div className="w-full py-16 flex flex-col items-center justify-center gap-3 text-slate-500">
-    <span className="w-7 h-7 rounded-full border-2 border-slate-200 border-t-[#96171B] animate-spin" />
+  <div className="w-full py-16 flex flex-col items-center justify-center gap-3 text-[#5c534c]">
+    <span className="w-7 h-7 rounded-full border-2 border-black/10 border-t-[#7a2426] animate-spin" />
     <span className="text-xs font-medium">Memuat modul Hara TROS...</span>
   </div>
 );
@@ -255,9 +255,9 @@ export function App() {
   const outletCols: ColumnDef[] = [
     { key: 'nama_outlet', label: 'Nama Outlet' },
     { key: 'kode_outlet', label: 'Kode Otomatis' },
-    { key: 'alamat', label: 'Alamat', render: (val) => val || <span className="text-slate-400">-</span> },
-    { key: 'kepala_outlet', label: 'Kepala Outlet', render: (val) => val ? <span className="text-slate-800">{val}</span> : <span className="text-slate-400">-</span> },
-    { key: 'area_supervisor', label: 'Area SPV', render: (val) => val ? <span className="text-slate-800">{val}</span> : <span className="text-slate-400">-</span> },
+    { key: 'alamat', label: 'Alamat', render: (val) => val || <span className="text-[#837971]">-</span> },
+    { key: 'kepala_outlet', label: 'Kepala Outlet', render: (val) => val ? <span className="text-[#1f1a17]">{val}</span> : <span className="text-[#837971]">-</span> },
+    { key: 'area_supervisor', label: 'Area SPV', render: (val) => val ? <span className="text-[#1f1a17]">{val}</span> : <span className="text-[#837971]">-</span> },
     { key: 'status_aktif', label: 'Status' },
   ];
   const outletFields: FieldDef[] = [
@@ -281,9 +281,9 @@ export function App() {
         const readable = getReadableOutletName(val, outlets);
         return (
           <div className="leading-tight">
-            <div className="font-semibold text-slate-900">{readable}</div>
+            <div className="font-semibold text-[#1f1a17]">{readable}</div>
             {val && val !== readable && (
-              <div className="text-[10px] font-mono text-slate-400">{val}</div>
+              <div className="text-[10px] font-mono text-[#837971]">{val}</div>
             )}
           </div>
         );
@@ -642,7 +642,8 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="relative flex min-h-screen bg-[#F8FAFC] text-[#0F172A] selection:bg-[#96171B] selection:text-white">
+    <div className="h-[2px] w-full hara-accent-top fixed top-0 inset-x-0 z-50 pointer-events-none" aria-hidden="true" />
+    <div className="relative flex min-h-screen pt-[2px] bg-[#faf6f1] text-[#1f1a17] selection:bg-[#7a2426]/15 selection:text-[#1f1a17]">
       {/* Toast Notification */}
       <AnimatePresence>
         {globalToast && (
@@ -652,9 +653,9 @@ export function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-20 sm:bottom-6 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2.5 text-xs font-medium border border-slate-700"
+            className="fixed bottom-20 sm:bottom-6 right-5 z-50 bg-[#1f1a17] text-white px-4 py-2.5 rounded-2xl shadow-lg flex items-center gap-2.5 text-xs font-medium"
           >
-            <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+            <span className="w-2 h-2 rounded-full bg-[#c29238] shrink-0" />
             <span>{globalToast}</span>
           </motion.div>
         )}
@@ -690,7 +691,7 @@ export function App() {
         <OfflineStatusBanner />
 
         {/* Workspace Viewport */}
-        <main className="flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 max-w-[1360px] w-full mx-auto pb-24 md:pb-12">
+        <main className="flex-1 px-4 py-5 sm:px-6 sm:py-6 max-w-7xl w-full mx-auto pb-24 md:pb-12">
           <AnimatePresence mode="wait">
             <motion.div
               key={currentTab}

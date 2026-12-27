@@ -2855,7 +2855,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
             transition={HARA_TRANSITION}
-            className="fixed bottom-20 sm:bottom-6 right-4 sm:right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs font-semibold border border-slate-700"
+            className="fixed bottom-20 sm:bottom-6 right-4 sm:right-5 z-50 bg-[#1f1a17] text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs font-semibold border border-black/20"
           >
             <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
             <span>{toastMsg}</span>
@@ -2866,10 +2866,10 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       {/* ===================================================================
           CLEAN WORKSPACE HEADER: SUB-TABS + ALWAYS-VISIBLE BATCH SELECTOR
           =================================================================== */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="bg-white rounded-xl border border-black/8 overflow-hidden">
         {/* Row 1: Sub-Tab Navigation + Direct Batch Selector + Session Toggle */}
         <div className="px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80 overflow-x-auto no-scrollbar scroll-smooth">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#f4eee6] border border-black/8 overflow-x-auto no-scrollbar scroll-smooth">
             {[
               { id: 'produk' as const, label: 'Penilaian Praktik', icon: UtensilsCrossed, count: null as number | null },
               { id: 'riwayat' as const, label: 'Rekap Nilai', icon: FileText, count: filteredHistoryList.length },
@@ -2884,22 +2884,22 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   onClick={() => setActiveSubTab(t.id)}
                   className={`relative min-h-[38px] shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     isAct
-                      ? 'text-slate-900'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'text-[#1f1a17]'
+                      : 'text-[#5c534c] hover:text-[#1f1a17]'
                   }`}
                 >
                   {isAct && (
                     <motion.span
                       layoutId="onboarding-practice-subtab"
                       transition={HARA_SPRING}
-                      className="absolute inset-0 rounded-lg bg-white border border-slate-200/80 shadow-2xs"
+                      className="absolute inset-0 rounded-lg bg-white border border-black/8 shadow-2xs"
                       aria-hidden="true"
                     />
                   )}
-                  <Icon size={14} className={`relative z-10 ${isAct ? 'text-[#96171B]' : 'text-slate-400'}`} />
+                  <Icon size={14} className={`relative z-10 ${isAct ? 'text-[#7a2426]' : 'text-[#837971]'}`} />
                   <span className="relative z-10">{t.label}</span>
                   {t.count !== null && (
-                    <span className={`relative z-10 font-mono tabular-nums text-[11px] ${isAct ? 'text-[#96171B]' : 'text-slate-400'}`}>
+                    <span className={`relative z-10 font-mono tabular-nums text-[11px] ${isAct ? 'text-[#7a2426]' : 'text-[#837971]'}`}>
                       {t.count}
                     </span>
                   )}
@@ -2911,7 +2911,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {/* Direct Batch Selector right on top bar so trainers never hunt for it */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-bold text-slate-500 hidden md:inline">Batch:</span>
+              <span className="text-[11px] font-bold text-[#5c534c] hidden md:inline">Batch:</span>
               <BatchSearchDropdown
                 batches={batches}
                 selectedBatchId={selectedBatchId}
@@ -2938,8 +2938,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               onClick={() => setShowSessionSettings((prev) => !prev)}
               className={`min-h-[36px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                 showSessionSettings
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                  ? 'bg-[#1f1a17] text-white border-[#1f1a17]'
+                  : 'bg-[#faf6f1] hover:bg-[#f4eee6] text-[#3d3d3d] border-black/8'
               }`}
               title="Pengaturan Trainer, Tanggal, dan Target Waktu SOP"
             >
@@ -2955,7 +2955,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             <button
               type="button"
               onClick={handleSyncCohort}
-              className="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 border border-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#faf6f1] text-[#5c534c] hover:text-[#1f1a17] border border-black/8 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               title="Sinkronkan Data Terbaru dari Cloud"
             >
               <RefreshCw size={13} />
@@ -2966,10 +2966,10 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
         {/* Collapsible Session Settings Strip */}
         {showSessionSettings && (
-          <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="px-4 py-2.5 bg-[#faf6f1] border-t border-black/6 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <div className="flex items-center gap-1.5">
-                <span className="font-semibold text-slate-500 text-[11px]">Penilai:</span>
+                <span className="font-semibold text-[#5c534c] text-[11px]">Penilai:</span>
                 {!isCustomPenilai ? (
                   <HaraSelect
                     value={namaPenilai}
@@ -2994,12 +2994,12 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       value={customPenilai}
                       onChange={(e) => setCustomPenilai(e.target.value)}
                       placeholder="Ketik nama penilai..."
-                      className="min-h-[34px] py-1 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold focus:border-[#96171B] outline-none"
+                      className="min-h-[34px] py-1 px-2.5 rounded-lg border border-black/8 bg-white text-xs font-semibold focus:border-[#7a2426] outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setIsCustomPenilai(false)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 cursor-pointer"
+                      className="p-1.5 rounded-lg text-[#837971] hover:text-[#3d3d3d] hover:bg-[#eae2d6] cursor-pointer"
                       aria-label="Kembali ke daftar trainer"
                     >
                       <X size={13} />
@@ -3009,12 +3009,12 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
 
               <div className="flex items-center gap-1.5">
-                <span className="font-semibold text-slate-500 text-[11px]">Tanggal:</span>
+                <span className="font-semibold text-[#5c534c] text-[11px]">Tanggal:</span>
                 <input
                   type="date"
                   value={tanggalUji}
                   onChange={(e) => setTanggalUji(e.target.value)}
-                  className="min-h-[34px] py-1 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:border-[#96171B] outline-none"
+                  className="min-h-[34px] py-1 px-2.5 rounded-lg border border-black/8 bg-white text-xs font-semibold text-[#1f1f1f] focus:border-[#7a2426] outline-none"
                 />
               </div>
 
@@ -3022,7 +3022,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 <button
                   type="button"
                   onClick={handleOpenEditBatch}
-                  className="min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  className="min-h-[34px] px-2.5 py-1 rounded-lg border border-black/8 bg-white hover:bg-[#f4eee6] text-[#3d3d3d] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Edit3 size={12} />
                   <span>Kelola Peserta Batch</span>
@@ -3043,7 +3043,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 <button
                   type="button"
                   onClick={handleResetActiveDraft}
-                  className="min-h-[34px] px-3 py-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  className="min-h-[34px] px-3 py-1 rounded-xl border border-black/8 bg-white hover:bg-[#f4eee6] text-[#5c534c] hover:text-[#1f1a17] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <RotateCcw size={12} />
                   <span>Reset Form</span>
@@ -3217,12 +3217,12 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             {/* ===============================================================
                 ERGONOMIC CREW ROSTER + PRODUCT SELECTOR PANEL
                 =============================================================== */}
-            <div id="hara-active-grading-cockpit" className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden divide-y divide-slate-100">
+            <div id="hara-active-grading-cockpit" className="bg-white rounded-2xl border border-black/8 shadow-2xs overflow-hidden divide-y divide-black/6">
               {/* Row 1: 1-Click Batch Participant Roster Strip */}
-              <div className="px-4 py-2.5 bg-slate-50/70 space-y-2">
+              <div className="px-4 py-2.5 bg-[#faf6f1] space-y-2">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-1.5 font-bold text-slate-700">
-                    <Users size={13} className="text-[#96171B]" />
+                  <div className="flex items-center gap-1.5 font-bold text-[#3d3d3d]">
+                    <Users size={13} className="text-[#7a2426]" />
                     <span>
                       Peserta Batch ({candidateKrus.length} Kru) — Ketuk Nama untuk Menilai:
                     </span>
@@ -3236,12 +3236,12 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         setCrewPickerFilter('ALL');
                         setIsCrewPickerOpen(true);
                       }}
-                      className="text-[11px] font-semibold text-slate-600 hover:text-[#96171B] inline-flex items-center gap-1 cursor-pointer"
+                      className="text-[11px] font-semibold text-[#5c534c] hover:text-[#7a2426] inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Search size={11} />
                       <span>Cari / Semua Kru</span>
                     </button>
-                    <span className="text-slate-300">·</span>
+                    <span className="text-[#b5aba2]">·</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -3249,7 +3249,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         setBatchCrewFilter('ALL');
                         setBatchCrewModalOpen(true);
                       }}
-                      className="text-[11px] font-semibold text-[#96171B] hover:underline cursor-pointer"
+                      className="text-[11px] font-semibold text-[#7a2426] hover:underline cursor-pointer"
                     >
                       + Multi-Timer Paralel
                     </button>
@@ -3283,12 +3283,12 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         }}
                         className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors shrink-0 inline-flex items-center gap-2 cursor-pointer ${
                           isSelectedCrew
-                            ? 'bg-[#96171B] text-white border-[#96171B] shadow-2xs'
+                            ? 'bg-[#7a2426] text-white border-[#7a2426] shadow-2xs'
                             : openSess?.isTimerRunning
                             ? 'bg-amber-50 text-amber-900 border-amber-300'
                             : doneProdCount > 0
-                            ? 'bg-emerald-50/70 text-slate-800 border-emerald-200 hover:bg-emerald-50'
-                            : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                            ? 'bg-emerald-50/70 text-[#1f1f1f] border-emerald-200 hover:bg-emerald-50'
+                            : 'bg-white text-[#3d3d3d] border-black/8 hover:border-black/10'
                         }`}
                       >
                         <span className="truncate max-w-[145px]">{k.nama_kru}</span>
@@ -3322,19 +3322,19 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   <div className="flex items-center gap-2 min-w-0 flex-1">
                     {!activeSession.isManualName ? (
                       <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        <div className="w-9 h-9 rounded-xl bg-[#96171B] text-white flex items-center justify-center font-bold text-sm shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-[#7a2426] text-white flex items-center justify-center font-bold text-sm shrink-0">
                           {(activeDisplayName || 'K')[0].toUpperCase()}
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-sm text-slate-900 truncate">
+                            <span className="font-bold text-sm text-[#1f1a17] truncate">
                               {activeDisplayName}
                             </span>
-                            <span className="text-[11px] font-semibold text-slate-500">
+                            <span className="text-[11px] font-semibold text-[#5c534c]">
                               ({activePlacement})
                             </span>
                             {crewAllocation && (
-                              <span className="text-[11px] font-bold text-[#96171B]">
+                              <span className="text-[11px] font-bold text-[#7a2426]">
                                 · {crewAllocation.skLabel}
                               </span>
                             )}
@@ -3344,7 +3344,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-[11px] text-[#5c534c]">
                             Pilih produk di kanan atau ketuk chip produk di bawah untuk mulai menilai.
                           </div>
                         </div>
@@ -3362,7 +3362,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                           });
                         }}
                         placeholder="Ketik nama lengkap kru..."
-                        className="min-h-[42px] flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-red-300 text-base sm:text-xs font-bold text-slate-900 bg-red-50/20 focus:border-[#96171B] outline-none"
+                        className="min-h-[42px] flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-red-300 text-base sm:text-xs font-bold text-[#1f1a17] bg-red-50/20 focus:border-[#7a2426] outline-none"
                       />
                     )}
 
@@ -3374,7 +3374,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                           manualNameInput: activeSession.isManualName ? '' : activeSession.namaKru,
                         });
                       }}
-                      className="min-h-[34px] px-2.5 rounded-lg border border-slate-200 text-[11px] text-slate-600 hover:text-[#96171B] hover:bg-red-50 font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                      className="min-h-[34px] px-2.5 rounded-lg border border-black/8 text-[11px] text-[#5c534c] hover:text-[#7a2426] hover:bg-red-50 font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
                     >
                       {activeSession.isManualName ? 'Pilih dari Daftar' : 'Ketik Nama Manual'}
                     </button>
@@ -3387,16 +3387,16 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       setProductSearchQuery('');
                       setIsProductPickerOpen(true);
                     }}
-                    className="min-h-[42px] px-3.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-[#96171B]/50 flex items-center gap-2.5 text-left transition-colors cursor-pointer shrink-0"
+                    className="min-h-[42px] px-3.5 py-1.5 rounded-xl border border-black/8 bg-[#faf6f1] hover:bg-white hover:border-[#7a2426]/50 flex items-center gap-2.5 text-left transition-colors cursor-pointer shrink-0"
                     title="Cari produk SOP atau susun antrean beberapa produk"
                   >
-                    <UtensilsCrossed size={14} className="text-[#96171B] shrink-0" />
+                    <UtensilsCrossed size={14} className="text-[#7a2426] shrink-0" />
                     <div className="min-w-0">
-                      <div className="font-bold text-xs text-slate-900 flex items-center gap-1">
+                      <div className="font-bold text-xs text-[#1f1a17] flex items-center gap-1">
                         <span className="truncate max-w-[180px]">{currentProductDef.nama}</span>
-                        <ChevronDown size={13} className="text-slate-400 shrink-0" />
+                        <ChevronDown size={13} className="text-[#837971] shrink-0" />
                       </div>
-                      <div className="text-[10.5px] text-slate-500 font-mono tabular-nums">
+                      <div className="text-[10.5px] text-[#5c534c] font-mono tabular-nums">
                         {currentProductDef.station} · Target {(currentProductDef.stdDetik / 60).toFixed(1)} mnt
                       </div>
                     </div>
@@ -3406,14 +3406,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 {/* 1-Click Quick Product Strip with Live SK Assignment Filter & Saved Score Badges */}
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
                   {assignedProductsList.length > 0 ? (
-                    <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 shrink-0 mr-1">
+                    <div className="inline-flex rounded-lg border border-black/8 bg-[#faf6f1] p-0.5 shrink-0 mr-1">
                       <button
                         type="button"
                         onClick={() => setMenuStripFilter('sk')}
                         className={`px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
                           showAssignedOnly
-                            ? 'bg-white text-[#96171B] shadow-2xs border border-slate-200'
-                            : 'text-slate-500 hover:text-slate-800 border border-transparent'
+                            ? 'bg-white text-[#7a2426] shadow-2xs border border-black/8'
+                            : 'text-[#5c534c] hover:text-[#1f1f1f] border border-transparent'
                         }`}
                       >
                         Tugas {crewAllocation?.skLabel} ({assignedProductsList.length})
@@ -3423,15 +3423,15 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         onClick={() => setMenuStripFilter('all')}
                         className={`px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
                           !showAssignedOnly
-                            ? 'bg-white text-slate-900 shadow-2xs border border-slate-200'
-                            : 'text-slate-500 hover:text-slate-800 border border-transparent'
+                            ? 'bg-white text-[#1f1a17] shadow-2xs border border-black/8'
+                            : 'text-[#5c534c] hover:text-[#1f1f1f] border border-transparent'
                         }`}
                       >
                         Semua ({allAvailableProducts.length})
                       </button>
                     </div>
                   ) : (
-                    <span className="text-[11px] font-bold text-slate-400 shrink-0 mr-1">
+                    <span className="text-[11px] font-bold text-[#837971] shrink-0 mr-1">
                       Menu SOP:
                     </span>
                   )}
@@ -3448,10 +3448,10 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         }}
                         className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-colors shrink-0 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                           isCurrentProd
-                            ? 'bg-slate-900 text-white border-slate-900'
+                            ? 'bg-[#1f1a17] text-white border-[#1f1a17]'
                             : savedRec
                             ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100/70'
-                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                            : 'bg-white text-[#5c534c] border-black/8 hover:bg-[#faf6f1]'
                         }`}
                       >
                         <span>{prod.nama}</span>
@@ -3500,16 +3500,16 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               {/* LEFT STICKY COLUMN: SINGLE STOPWATCH + CLEAN LIGHT SCORE SUMMARY */}
               <div className="lg:col-span-4 lg:sticky lg:top-20">
-                <div className="p-5 rounded-xl bg-white border border-slate-200 space-y-5">
+                <div className="p-5 rounded-xl bg-white border border-black/8 space-y-5">
                   {/* 1. SINGLE STOPWATCH (SOS) */}
                   <div className="space-y-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-slate-500">
+                      <span className="text-xs font-semibold text-[#5c534c]">
                         Timer Praktik · Target {(currentProductDef.stdDetik / 60).toFixed(1)} mnt
                       </span>
                       <span className="text-xs font-bold shrink-0">
                         {activeSession.timerSeconds === 0 ? (
-                          <span className="text-slate-400 font-medium">Siap</span>
+                          <span className="text-[#837971] font-medium">Siap</span>
                         ) : activeSession.timerSeconds <= currentProductDef.stdDetik ? (
                           <span className="text-emerald-700 inline-flex items-center gap-1">
                             <CheckCircle2 size={13} />
@@ -3531,10 +3531,10 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
                     {/* Clean Timer Display */}
                     <div className="flex items-baseline justify-between gap-2">
-                      <div className="text-4xl sm:text-5xl font-black font-mono tabular-nums tracking-tight text-slate-900 leading-none">
+                      <div className="text-4xl sm:text-5xl font-black font-mono tabular-nums tracking-tight text-[#1f1a17] leading-none">
                         {formatTime(activeSession.timerSeconds)}
                       </div>
-                      <span className="text-xs text-slate-400 font-mono tabular-nums">
+                      <span className="text-xs text-[#837971] font-mono tabular-nums">
                         {(activeSession.timerSeconds / 60).toFixed(1)} / {(currentProductDef.stdDetik / 60).toFixed(1)} mnt
                       </span>
                     </div>
@@ -3561,7 +3561,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         className={`col-span-2 min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold text-white transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                           activeSession.isTimerRunning
                             ? 'bg-amber-600 hover:bg-amber-700'
-                            : 'bg-[#96171B] hover:bg-[#7A1216]'
+                            : 'bg-[#7a2426] hover:bg-[#631c1e]'
                         }`}
                       >
                         {activeSession.isTimerRunning ? <Pause size={15} /> : <Play size={15} />}
@@ -3578,7 +3578,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         type="button"
                         disabled={!activeSession.isTimerRunning && activeSession.timerSeconds === 0}
                         onClick={() => applyTimerAction('stop')}
-                        className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-35 disabled:cursor-not-allowed text-slate-800 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="min-h-[44px] px-3 py-2 rounded-xl bg-[#f4eee6] hover:bg-[#eae2d6] disabled:opacity-35 disabled:cursor-not-allowed text-[#1f1f1f] text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                         title="Hentikan timer dan kunci waktu akhir"
                       >
                         <Square size={11} className="fill-current" />
@@ -3587,11 +3587,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     </div>
 
                     {/* Quiet Quick-Adjust Row */}
-                    <div className="flex items-center justify-between gap-1 text-[11px] text-slate-500">
+                    <div className="flex items-center justify-between gap-1 text-[11px] text-[#5c534c]">
                       <button
                         type="button"
                         onClick={() => applyTimerAction('target')}
-                        className="px-2 py-1 rounded-lg hover:bg-slate-100 hover:text-slate-900 font-semibold transition-colors cursor-pointer"
+                        className="px-2 py-1 rounded-lg hover:bg-[#f4eee6] hover:text-[#1f1a17] font-semibold transition-colors cursor-pointer"
                       >
                         Pas Target
                       </button>
@@ -3599,21 +3599,21 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         <button
                           type="button"
                           onClick={() => applyTimerAction('sub30')}
-                          className="px-2 py-1 rounded-lg hover:bg-slate-100 hover:text-slate-900 font-mono font-semibold transition-colors cursor-pointer"
+                          className="px-2 py-1 rounded-lg hover:bg-[#f4eee6] hover:text-[#1f1a17] font-mono font-semibold transition-colors cursor-pointer"
                         >
                           -30d
                         </button>
                         <button
                           type="button"
                           onClick={() => applyTimerAction('add30')}
-                          className="px-2 py-1 rounded-lg hover:bg-slate-100 hover:text-slate-900 font-mono font-semibold transition-colors cursor-pointer"
+                          className="px-2 py-1 rounded-lg hover:bg-[#f4eee6] hover:text-[#1f1a17] font-mono font-semibold transition-colors cursor-pointer"
                         >
                           +30d
                         </button>
                         <button
                           type="button"
                           onClick={() => applyTimerAction('reset')}
-                          className="px-2 py-1 rounded-lg hover:bg-slate-100 hover:text-slate-900 font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                          className="px-2 py-1 rounded-lg hover:bg-[#f4eee6] hover:text-[#1f1a17] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
                           title="Reset stopwatch ke 00:00"
                         >
                           <RotateCcw size={11} />
@@ -3629,20 +3629,20 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       <div className="text-[11px] font-bold text-amber-950">
                         Paket Gabungan ({currentProductDef.komponenProduk.length} Menu)
                       </div>
-                      <div className="text-[11px] text-slate-700 leading-relaxed">
+                      <div className="text-[11px] text-[#3d3d3d] leading-relaxed">
                         {currentProductDef.komponenProduk.join(' · ')}
                       </div>
                     </div>
                   )}
 
                   {/* 2. CALM COMPACT SCORE SUMMARY (LIGHT SURFACE) */}
-                  <div className="pt-4 border-t border-slate-100 space-y-3">
+                  <div className="pt-4 border-t border-black/6 space-y-3">
                     <div className="flex items-baseline justify-between gap-2">
                       <div>
-                        <div className="text-[11px] font-medium text-slate-500">Skor Akhir · KKM 70</div>
-                        <div className="text-3xl font-bold font-mono tabular-nums text-slate-900 mt-0.5 leading-none">
+                        <div className="text-[11px] font-medium text-[#5c534c]">Skor Akhir · KKM 70</div>
+                        <div className="text-3xl font-bold font-mono tabular-nums text-[#1f1a17] mt-0.5 leading-none">
                           <AnimatedScoreValue value={calculatedScores.skorAkhir} />
-                          <span className="text-xs font-normal text-slate-400 ml-1">/ 100</span>
+                          <span className="text-xs font-normal text-[#837971] ml-1">/ 100</span>
                         </div>
                       </div>
                       <span
@@ -3675,21 +3675,21 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
                     {/* Crisp 3-Column Breakdown */}
                     <div className="grid grid-cols-3 gap-2 text-center">
-                      <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
-                        <div className="text-[10px] text-slate-500 font-medium">SOP 50%</div>
-                        <div className="text-sm font-bold font-mono tabular-nums text-slate-900 mt-0.5">
+                      <div className="p-2 rounded-xl bg-[#faf6f1] border border-black/6">
+                        <div className="text-[10px] text-[#5c534c] font-medium">SOP 50%</div>
+                        <div className="text-sm font-bold font-mono tabular-nums text-[#1f1a17] mt-0.5">
                           {calculatedScores.skorProsedur}
                         </div>
                       </div>
-                      <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
-                        <div className="text-[10px] text-slate-500 font-medium">Waktu 30%</div>
-                        <div className="text-sm font-bold font-mono tabular-nums text-slate-900 mt-0.5">
+                      <div className="p-2 rounded-xl bg-[#faf6f1] border border-black/6">
+                        <div className="text-[10px] text-[#5c534c] font-medium">Waktu 30%</div>
+                        <div className="text-sm font-bold font-mono tabular-nums text-[#1f1a17] mt-0.5">
                           {calculatedScores.skorWaktu}
                         </div>
                       </div>
-                      <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
-                        <div className="text-[10px] text-slate-500 font-medium">Lisan 20%</div>
-                        <div className="text-sm font-bold font-mono tabular-nums text-slate-900 mt-0.5">
+                      <div className="p-2 rounded-xl bg-[#faf6f1] border border-black/6">
+                        <div className="text-[10px] text-[#5c534c] font-medium">Lisan 20%</div>
+                        <div className="text-sm font-bold font-mono tabular-nums text-[#1f1a17] mt-0.5">
                           {calculatedScores.skorKnowledge}
                         </div>
                       </div>
@@ -3698,7 +3698,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     {/* Titik Kritis Violation Notice (only when triggered) */}
                     {calculatedScores.hasTitikKritisViolation && (
                       <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2 leading-relaxed">
-                        <ShieldAlert size={15} className="shrink-0 text-rose-600 mt-0.5" />
+                        <ShieldAlert size={15} className="shrink-0 text-[#a63232] mt-0.5" />
                         <span>
                           Titik Kritis belum tercapai: skor akhir otomatis dibatasi maksimal 69 (Remedial).
                         </span>
@@ -3711,14 +3711,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               {/* RIGHT ASSESSMENT COLUMN: 3 DIRECT, CALM SECTIONS */}
               <div className="lg:col-span-8 space-y-4">
                 {/* SECTION 1: CHECKLIST LANGKAH SOP (50%) */}
-                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-black/8 shadow-2xs space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-black/6">
                     <div>
-                      <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                      <h3 className="font-bold text-base text-[#1f1a17]">
                         1. Checklist Langkah SOP
                       </h3>
-                      <div className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
-                        <span className="font-mono tabular-nums font-semibold text-slate-700">
+                      <div className="text-xs text-[#5c534c] mt-0.5 flex items-center gap-1.5">
+                        <span className="font-mono tabular-nums font-semibold text-[#3d3d3d]">
                           {passedStepsCount}/{activeChecklist.length} sesuai
                         </span>
                         <span aria-hidden="true">·</span>
@@ -3748,7 +3748,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         onClick={() => handleToggleStep(step.nomor)}
                         className={`w-full text-left min-h-[50px] p-3.5 rounded-xl border transition-colors flex items-start gap-3 cursor-pointer ${
                           step.tercapai
-                            ? 'bg-white border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/20'
+                            ? 'bg-white border-black/8 hover:border-emerald-300 hover:bg-emerald-50/20'
                             : 'bg-rose-50/70 border-rose-200'
                         }`}
                       >
@@ -3764,12 +3764,12 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 text-[11px]">
-                            <span className="font-semibold text-slate-500 font-mono tabular-nums">
+                            <span className="font-semibold text-[#5c534c] font-mono tabular-nums">
                               Langkah {step.nomor}
                             </span>
                             {step.isKritis && (
                               <>
-                                <span aria-hidden="true" className="text-slate-300">·</span>
+                                <span aria-hidden="true" className="text-[#b5aba2]">·</span>
                                 <span className="font-bold text-amber-800 inline-flex items-center gap-1">
                                   <ShieldAlert size={11} />
                                   <span>Titik Kritis</span>
@@ -3779,7 +3779,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                           </div>
                           <p
                             className={`mt-0.5 leading-relaxed text-[13px] ${
-                              step.tercapai ? 'text-slate-800 font-medium' : 'text-rose-900 line-through'
+                              step.tercapai ? 'text-[#1f1f1f] font-medium' : 'text-rose-900 line-through'
                             }`}
                           >
                             {step.langkah}
@@ -3796,13 +3796,13 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 </div>
 
                 {/* SECTION 2: UJI LISAN KNOWLEDGE SOP (20%) */}
-                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-black/8 shadow-2xs space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-black/6">
                     <div>
-                      <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                      <h3 className="font-bold text-base text-[#1f1a17]">
                         2. Uji Lisan Knowledge SOP
                       </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">
+                      <p className="text-xs text-[#5c534c] mt-0.5">
                         {passedKnowledgeCount}/{calculatedScores.linkedQuestions.length} paham · Tandai pemahaman peserta
                       </p>
                     </div>
@@ -3826,7 +3826,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                           className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-start justify-between gap-3 transition-colors ${
                             lq.linkedStepFailed
                               ? 'border-rose-200 bg-rose-50/40'
-                              : 'border-slate-200 bg-slate-50/50'
+                              : 'border-black/8 bg-[#faf6f1]'
                           }`}
                         >
                           <div className="flex-1 min-w-0 space-y-1">
@@ -3837,7 +3837,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                                     ? 'text-rose-700 font-semibold'
                                     : lq.isLinkedKritis
                                     ? 'text-amber-800'
-                                    : 'text-slate-500'
+                                    : 'text-[#5c534c]'
                                 }`}
                               >
                                 Langkah #{lq.linkedStepNomor}
@@ -3845,11 +3845,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                                 {lq.linkedStepFailed ? ' · Belum Tercapai di Praktik' : ''}
                               </div>
                             )}
-                            <div className="font-semibold text-slate-900 text-[13px] leading-snug">
+                            <div className="font-semibold text-[#1f1a17] text-[13px] leading-snug">
                               {lq.index + 1}. {lq.tanya}
                             </div>
-                            <div className="text-xs text-slate-600 leading-relaxed">
-                              <span className="font-semibold text-slate-700">Kunci:</span> {lq.kunci}
+                            <div className="text-xs text-[#5c534c] leading-relaxed">
+                              <span className="font-semibold text-[#3d3d3d]">Kunci:</span> {lq.kunci}
                             </div>
                           </div>
 
@@ -3860,7 +3860,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                               className={`min-h-[40px] flex-1 sm:flex-none px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                                 isPassed
                                   ? 'bg-emerald-600 text-white'
-                                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                                  : 'bg-white border border-black/8 text-[#5c534c] hover:bg-[#f4eee6]'
                               }`}
                             >
                               Paham
@@ -3870,8 +3870,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                               onClick={() => handleToggleKnowledgeQuestion(lq.index, false)}
                               className={`min-h-[40px] flex-1 sm:flex-none px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                                 !isPassed
-                                  ? 'bg-rose-600 text-white'
-                                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                                  ? 'bg-[#7a2426] text-white'
+                                  : 'bg-white border border-black/8 text-[#5c534c] hover:bg-[#f4eee6]'
                               }`}
                             >
                               Belum
@@ -3884,15 +3884,15 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 </div>
 
                 {/* SECTION 3: CATATAN EVALUASI MENU (OPSIONAL) */}
-                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3 text-xs">
+                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-black/8 shadow-2xs space-y-3 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
-                      3. Catatan Evaluasi <span className="text-xs font-normal text-slate-400">(Opsional)</span>
+                    <h3 className="font-bold text-base text-[#1f1a17]">
+                      3. Catatan Evaluasi <span className="text-xs font-normal text-[#837971]">(Opsional)</span>
                     </h3>
                     <button
                       type="button"
                       onClick={() => setActiveSubTab('jobdesk')}
-                      className="text-xs font-semibold text-[#96171B] hover:underline cursor-pointer"
+                      className="text-xs font-semibold text-[#7a2426] hover:underline cursor-pointer"
                     >
                       Catatan Kebersihan &amp; Tim →
                     </button>
@@ -3911,15 +3911,15 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     }}
                     placeholder={`Tulis saran atau poin perbaikan untuk praktik ${currentProductDef.nama}...`}
                     rows={3}
-                    className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B] resize-y leading-relaxed"
+                    className="w-full p-3 rounded-xl border border-black/8 bg-[#faf6f1] focus:bg-white text-[13px] text-[#1f1a17] placeholder-[#837971] focus:outline-none focus:border-[#7a2426] resize-y leading-relaxed"
                   />
 
                   {/* Subtle Collapsible Toggle for Quick Inline Kebersihan/Kerjasama Note */}
-                  <div className="pt-1 border-t border-slate-100">
+                  <div className="pt-1 border-t border-black/6">
                     <button
                       type="button"
                       onClick={() => setShowExtraObsNotes((prev) => !prev)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 cursor-pointer py-1"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5c534c] hover:text-[#1f1a17] cursor-pointer py-1"
                     >
                       <ChevronDown
                         size={14}
@@ -3931,7 +3931,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     {(showExtraObsNotes || hasExtraNotes) && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2.5">
                         <div>
-                          <label className="font-semibold text-slate-700 text-xs block mb-1">
+                          <label className="font-semibold text-[#3d3d3d] text-xs block mb-1">
                             Kebersihan Meja &amp; Alat
                           </label>
                           <textarea
@@ -3939,12 +3939,12 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                             value={activeSession.catatanKebersihan || ''}
                             onChange={(e) => updateActiveSession({ catatanKebersihan: e.target.value })}
                             placeholder="Contoh: Meja bersih, peralatan langsung dirapikan..."
-                            className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#96171B] resize-y"
+                            className="w-full p-2.5 rounded-xl border border-black/8 bg-[#faf6f1] focus:bg-white text-xs text-[#1f1f1f] placeholder-[#837971] focus:outline-none focus:border-[#7a2426] resize-y"
                           />
                         </div>
 
                         <div>
-                          <label className="font-semibold text-slate-700 text-xs block mb-1">
+                          <label className="font-semibold text-[#3d3d3d] text-xs block mb-1">
                             Kerjasama di {currentProductDef.station}
                           </label>
                           <textarea
@@ -3952,7 +3952,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                             value={activeSession.catatanKerjasama || ''}
                             onChange={(e) => updateActiveSession({ catatanKerjasama: e.target.value })}
                             placeholder="Contoh: Koordinasi lancar dan saling bantu..."
-                            className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#96171B] resize-y"
+                            className="w-full p-2.5 rounded-xl border border-black/8 bg-[#faf6f1] focus:bg-white text-xs text-[#1f1f1f] placeholder-[#837971] focus:outline-none focus:border-[#7a2426] resize-y"
                           />
                         </div>
                       </div>
@@ -3963,16 +3963,16 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             </div>
 
             {/* CLEAN STICKY SAVE BAR (ANTI-DOBEL INPUT INDICATOR) */}
-            <div className="sticky bottom-16 md:bottom-3 z-30 bg-white border border-slate-200 py-2.5 px-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl">
+            <div className="sticky bottom-16 md:bottom-3 z-30 bg-white border border-black/8 py-2.5 px-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl">
               <div className="flex items-center gap-1.5 flex-wrap text-xs min-w-0">
-                <span className="font-bold text-slate-900 truncate max-w-[160px] sm:max-w-[200px]">
+                <span className="font-bold text-[#1f1a17] truncate max-w-[160px] sm:max-w-[200px]">
                   {activeDisplayName}
                 </span>
-                <span className="text-slate-300" aria-hidden="true">·</span>
-                <span className="font-semibold text-slate-600 truncate max-w-[150px]">
+                <span className="text-[#b5aba2]" aria-hidden="true">·</span>
+                <span className="font-semibold text-[#5c534c] truncate max-w-[150px]">
                   {currentProductDef.nama}
                 </span>
-                <span className="text-slate-300" aria-hidden="true">·</span>
+                <span className="text-[#b5aba2]" aria-hidden="true">·</span>
                 <span
                   className={`font-mono tabular-nums font-bold ${
                     calculatedScores.isLulusKompeten ? 'text-emerald-700' : 'text-rose-700'
@@ -3992,7 +3992,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   <button
                     type="button"
                     onClick={handleSaveAllUnsavedSessions}
-                    className="min-h-[42px] sm:min-h-[40px] flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="min-h-[42px] sm:min-h-[40px] flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-[#1f1a17] hover:bg-[#332b26] text-white font-bold text-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                     title="Simpan semua kru aktif yang belum tersimpan sekaligus"
                   >
                     <Save size={14} />
@@ -4004,7 +4004,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   <button
                     type="button"
                     onClick={handleSaveAssessment}
-                    className="min-h-[42px] sm:min-h-[40px] flex-1 sm:flex-none px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
+                    className="min-h-[42px] sm:min-h-[40px] flex-1 sm:flex-none px-3.5 py-2 rounded-xl border border-black/10 hover:bg-[#faf6f1] text-[#1f1f1f] font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
                     title="Simpan menu ini tanpa berpindah"
                   >
                     {existingSavedForActiveProduct ? 'Perbarui Saja' : 'Simpan Saja'}
@@ -4076,7 +4076,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     };
                     exportPenilaianPraktikProdukPDF(recordToExport);
                   }}
-                  className="min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer inline-flex items-center justify-center"
+                  className="min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-xl border border-black/8 hover:bg-[#faf6f1] text-[#5c534c] hover:text-[#1f1a17] transition-colors cursor-pointer inline-flex items-center justify-center"
                   title="Unduh PDF Lembar Evaluasi Resmi"
                   aria-label="Unduh PDF Lembar Evaluasi"
                 >
@@ -4094,16 +4094,16 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
       {activeSubTab === 'riwayat' && (
         <div className="w-full space-y-5">
           {/* Header Card */}
-          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div className="p-6 rounded-2xl bg-white border border-black/8 shadow-xs space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-black/8 pb-4">
               <div>
-                <span className="text-[11px] font-bold text-[#96171B] uppercase tracking-wider block">
+                <span className="text-[11px] font-bold text-[#7a2426] uppercase tracking-wider block">
                   Rekapitulasi Evaluasi Kru · Standar Bobot 50/30/20 · KKM 70
                 </span>
-                <h3 className="text-lg font-black text-slate-900 tracking-tight mt-0.5">
+                <h3 className="text-lg font-black text-[#1f1a17] tracking-tight mt-0.5">
                   Rekapitulasi Nilai Praktik Produk (Station 1 &amp; Station 2)
                 </h3>
-                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                <p className="text-xs text-[#5c534c] mt-1 leading-relaxed">
                   Menampilkan hasil penilaian Prosedur Kerja (50%), Waktu SOS (30%), dan Knowledge SOP (20%) untuk setiap produk SOP, disertai catatan kebersihan &amp; kerjasama dari trainer.
                 </p>
               </div>
@@ -4136,10 +4136,10 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 <button
                   type="button"
                   onClick={() => setIsSheetLinkModalOpen(true)}
-                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-500 hover:text-slate-900 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#faf6f1] border border-black/8 text-xs font-bold text-[#5c534c] hover:text-[#1f1a17] flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                   title="Tautkan file Google Sheet & Webhook Apps Script"
                 >
-                  <ExternalLink size={13} className="text-[#96171B]" />
+                  <ExternalLink size={13} className="text-[#7a2426]" />
                   <span>Link & Pengaturan Sheet</span>
                 </button>
 
@@ -4164,9 +4164,9 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 <button
                   type="button"
                   onClick={() => exportPenilaianToCSV(filteredHistoryList)}
-                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#faf6f1] border border-black/8 text-xs font-bold text-[#1f1a17] flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                 >
-                  <Download size={14} className="text-[#96171B]" />
+                  <Download size={14} className="text-[#7a2426]" />
                   <span>Ekspor CSV / Excel</span>
                 </button>
 
@@ -4195,15 +4195,15 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
               return (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase block">Total Sesi Ujian</span>
-                    <span className="text-2xl font-black text-slate-900 font-mono mt-0.5 block">{total}</span>
-                    <span className="text-[10px] text-slate-500">Observasi Lapangan</span>
+                  <div className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                    <span className="text-[10px] font-bold text-[#5c534c] uppercase block">Total Sesi Ujian</span>
+                    <span className="text-2xl font-black text-[#1f1a17] font-mono mt-0.5 block">{total}</span>
+                    <span className="text-[10px] text-[#5c534c]">Observasi Lapangan</span>
                   </div>
 
                   <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
                     <span className="text-[10px] font-bold text-amber-900 uppercase block">Rata-rata Komposit</span>
-                    <span className="text-2xl font-black text-[#96171B] font-mono mt-0.5 block">{avgScore}</span>
+                    <span className="text-2xl font-black text-[#7a2426] font-mono mt-0.5 block">{avgScore}</span>
                     <span className="text-[10px] text-amber-800">Skor 50/30/20 (KKM 70)</span>
                   </div>
 
@@ -4226,11 +4226,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           </div>
 
           {/* Table Card with Filter & Search */}
-          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
+          <div className="p-6 rounded-2xl bg-white border border-black/8 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/8 pb-3">
               <div className="flex items-center gap-2 flex-wrap">
-                <FileText size={18} className="text-[#96171B]" />
-                <h4 className="font-bold text-sm text-slate-900">
+                <FileText size={18} className="text-[#7a2426]" />
+                <h4 className="font-bold text-sm text-[#1f1a17]">
                   Data Observasi ({filteredHistoryList.length} Catatan
                   {historyList.length > filteredHistoryList.length ? ` dari ${historyList.length} Total` : ''})
                 </h4>
@@ -4241,7 +4241,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       setHistoryBatchFilter('ALL');
                       setSelectedBatchId('ALL');
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#96171B] border border-red-200 text-[11px] font-bold transition-colors cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#7a2426] border border-red-200 text-[11px] font-bold transition-colors cursor-pointer"
                   >
                     Tampilkan Semua Batch ({historyList.length})
                   </button>
@@ -4256,7 +4256,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={historySearchQuery}
                     onChange={(e) => setHistorySearchQuery(e.target.value)}
                     placeholder="Cari kru / produk..."
-                    className="p-2 pl-7 rounded-lg border border-slate-200 text-base sm:text-xs font-semibold bg-slate-50 focus:bg-white focus:border-[#96171B] w-44 sm:w-56"
+                    className="p-2 pl-7 rounded-lg border border-black/8 text-base sm:text-xs font-semibold bg-[#faf6f1] focus:bg-white focus:border-[#7a2426] w-44 sm:w-56"
                   />
                   <Search size={13} className="absolute left-2.5 top-3 text-neutral-400" />
                 </div>
@@ -4303,7 +4303,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             {/* Mobile Responsive Card List (< md) */}
             <div className="md:hidden space-y-3">
               {filteredHistoryList.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+                <div className="p-8 text-center text-xs text-[#5c534c] border border-dashed border-black/8 rounded-xl">
                   Belum ada riwayat penilaian praktik yang cocok dengan filter.
                 </div>
               ) : (
@@ -4318,16 +4318,16 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   const isPass = comp.skorAkhir >= 70 && !item.gagal_titik_kritis;
 
                   return (
-                    <div key={item.id} className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+                    <div key={item.id} className="p-4 rounded-xl border border-black/8 bg-white space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h5 className="font-bold text-sm text-slate-900 truncate">{item.nama_kru}</h5>
-                          <p className="text-[11px] text-slate-500">
+                          <h5 className="font-bold text-sm text-[#1f1a17] truncate">{item.nama_kru}</h5>
+                          <p className="text-[11px] text-[#5c534c]">
                             {getFullOutletName(item.outlet_penempatan || item.nama_outlet || item.kode_outlet)} · {item.tanggal}
                           </p>
                         </div>
                         <div className="text-right shrink-0">
-                          <span className="text-lg font-black font-mono tabular-nums text-[#96171B] block leading-none">
+                          <span className="text-lg font-black font-mono tabular-nums text-[#7a2426] block leading-none">
                             {comp.skorAkhir}
                           </span>
                           <span
@@ -4340,17 +4340,17 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         </div>
                       </div>
 
-                      <div className="text-xs text-slate-700 font-semibold flex items-center flex-wrap gap-1.5">
+                      <div className="text-xs text-[#3d3d3d] font-semibold flex items-center flex-wrap gap-1.5">
                         <span>{item.produk_nama}</span>
                         {item.tipe_produk === 'gabungan' && (
                           <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold">Gabungan</span>
                         )}
-                        <span className="font-normal text-slate-500 font-mono tabular-nums">
+                        <span className="font-normal text-[#5c534c] font-mono tabular-nums">
                           ({formatDecimalMinutes(item.waktu_detik)} / {formatDecimalMinutes(item.target_detik)})
                         </span>
                       </div>
                       {(item.catatan_kebersihan || item.catatan_kerjasama) && (
-                        <div className="text-[11px] text-slate-600 bg-amber-50/50 border border-amber-100 rounded-lg px-2.5 py-1.5 space-y-0.5">
+                        <div className="text-[11px] text-[#5c534c] bg-amber-50/50 border border-amber-100 rounded-lg px-2.5 py-1.5 space-y-0.5">
                           {item.catatan_kebersihan && (
                             <p><strong className="text-emerald-800">Kebersihan:</strong> {item.catatan_kebersihan}</p>
                           )}
@@ -4360,28 +4360,28 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         </div>
                       )}
 
-                      <div className="grid grid-cols-3 gap-2 text-center bg-slate-50 p-2 rounded-lg border border-slate-100 text-[11px] font-mono tabular-nums">
+                      <div className="grid grid-cols-3 gap-2 text-center bg-[#faf6f1] p-2 rounded-lg border border-black/6 text-[11px] font-mono tabular-nums">
                         <div>
-                          <span className="text-[9.5px] text-slate-500 block font-sans">Prosedur 50%</span>
-                          <strong className="text-slate-900">{comp.skorProsedur}</strong>
+                          <span className="text-[9.5px] text-[#5c534c] block font-sans">Prosedur 50%</span>
+                          <strong className="text-[#1f1a17]">{comp.skorProsedur}</strong>
                         </div>
                         <div>
-                          <span className="text-[9.5px] text-slate-500 block font-sans">Waktu 30%</span>
-                          <strong className="text-slate-900">{comp.skorWaktu}</strong>
+                          <span className="text-[9.5px] text-[#5c534c] block font-sans">Waktu 30%</span>
+                          <strong className="text-[#1f1a17]">{comp.skorWaktu}</strong>
                         </div>
                         <div>
-                          <span className="text-[9.5px] text-slate-500 block font-sans">Know 20%</span>
-                          <strong className="text-slate-900">{comp.skorKnowledge}</strong>
+                          <span className="text-[9.5px] text-[#5c534c] block font-sans">Know 20%</span>
+                          <strong className="text-[#1f1a17]">{comp.skorKnowledge}</strong>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between pt-1 border-t border-slate-100">
-                        <span className="text-[11px] text-slate-500">Penilai: {item.penilai_nama || 'Trainer'}</span>
+                      <div className="flex items-center justify-between pt-1 border-t border-black/6">
+                        <span className="text-[11px] text-[#5c534c]">Penilai: {item.penilai_nama || 'Trainer'}</span>
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => exportPenilaianPraktikProdukPDF(item)}
-                            className="min-h-[40px] px-3 rounded-lg border border-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                            className="min-h-[40px] px-3 rounded-lg border border-black/8 text-[#3d3d3d] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                           >
                             <Download size={13} />
                             <span>PDF</span>
@@ -4389,7 +4389,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                           <button
                             type="button"
                             onClick={() => handleOpenDeleteHistoryModal(item)}
-                            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-rose-200 text-rose-600 cursor-pointer"
+                            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-rose-200 text-[#a63232] cursor-pointer"
                             title="Hapus rekaman"
                           >
                             <Trash2 size={14} />
@@ -4403,9 +4403,9 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             </div>
 
             {/* Desktop Dense Data Table (>= md) */}
-            <div className="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
+            <div className="hidden md:block overflow-x-auto border border-black/8 rounded-xl">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 font-bold text-slate-600 uppercase text-[10px] border-b border-slate-200">
+                <thead className="bg-[#faf6f1] font-bold text-[#5c534c] uppercase text-[10px] border-b border-black/8">
                   <tr>
                     <th className="p-3">Tanggal &amp; Penilai</th>
                     <th className="p-3">Peserta Kru &amp; Batch</th>
@@ -4413,15 +4413,15 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     <th className="p-3">Produk SOP &amp; Waktu</th>
                     <th className="p-3 text-center">Prosedur (50%)</th>
                     <th className="p-3 text-center">Waktu (30%) · Know (20%)</th>
-                    <th className="p-3 text-center bg-red-50/50 text-[#96171B]">Skor Akhir</th>
+                    <th className="p-3 text-center bg-[#7a2426]/5 text-[#7a2426]">Skor Akhir</th>
                     <th className="p-3 text-center">Status Kelulusan</th>
                     <th className="p-3 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200">
+                <tbody className="divide-y divide-black/8">
                   {filteredHistoryList.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="p-8 text-center text-slate-500">
+                      <td colSpan={9} className="p-8 text-center text-[#5c534c]">
                         Belum ada riwayat penilaian praktik yang cocok dengan filter.
                       </td>
                     </tr>
@@ -4437,47 +4437,47 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       const isPass = comp.skorAkhir >= 70 && !item.gagal_titik_kritis;
 
                       return (
-                        <tr key={item.id} className="hover:bg-slate-50 transition-colors">
+                        <tr key={item.id} className="hover:bg-[#faf6f1] transition-colors">
                           <td className="p-3">
-                            <span className="font-bold text-slate-900 font-mono tabular-nums block">{item.tanggal}</span>
-                            <span className="text-[10.5px] text-slate-500">{item.penilai_nama}</span>
+                            <span className="font-bold text-[#1f1a17] font-mono tabular-nums block">{item.tanggal}</span>
+                            <span className="text-[10.5px] text-[#5c534c]">{item.penilai_nama}</span>
                           </td>
                           <td className="p-3">
-                            <span className="font-bold text-slate-900 block">{item.nama_kru}</span>
-                            <span className="text-[10.5px] text-slate-500">{item.nama_batch || 'Onboarding'}</span>
+                            <span className="font-bold text-[#1f1a17] block">{item.nama_kru}</span>
+                            <span className="text-[10.5px] text-[#5c534c]">{item.nama_batch || 'Onboarding'}</span>
                           </td>
                           <td className="p-3">
-                            <span className="font-semibold text-slate-900 block">{getFullOutletName(item.outlet_penempatan || item.nama_outlet || item.kode_outlet)}</span>
-                            <span className="text-[10.5px] text-slate-500">{item.station_label || item.station}</span>
+                            <span className="font-semibold text-[#1f1a17] block">{getFullOutletName(item.outlet_penempatan || item.nama_outlet || item.kode_outlet)}</span>
+                            <span className="text-[10.5px] text-[#5c534c]">{item.station_label || item.station}</span>
                           </td>
                           <td className="p-3">
-                            <span className="font-semibold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                            <span className="font-semibold text-[#1f1a17] flex items-center gap-1.5 flex-wrap">
                               <span>{item.produk_nama}</span>
                               {item.tipe_produk === 'gabungan' && (
                                 <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold">Gabungan</span>
                               )}
                             </span>
-                            <span className="text-[10.5px] font-mono tabular-nums text-slate-500 block">
+                            <span className="text-[10.5px] font-mono tabular-nums text-[#5c534c] block">
                               {formatDecimalMinutes(item.waktu_detik)} / {formatDecimalMinutes(item.target_detik)}
                             </span>
                             {(item.catatan_kebersihan || item.catatan_kerjasama) && (
-                              <span className="text-[10px] text-slate-600 block mt-0.5 truncate max-w-[240px]" title={[item.catatan_kebersihan && `Kebersihan: ${item.catatan_kebersihan}`, item.catatan_kerjasama && `Kerjasama: ${item.catatan_kerjasama}`].filter(Boolean).join(' | ')}>
+                              <span className="text-[10px] text-[#5c534c] block mt-0.5 truncate max-w-[240px]" title={[item.catatan_kebersihan && `Kebersihan: ${item.catatan_kebersihan}`, item.catatan_kerjasama && `Kerjasama: ${item.catatan_kerjasama}`].filter(Boolean).join(' | ')}>
                                 {[item.catatan_kebersihan && `Kebersihan: ${item.catatan_kebersihan}`, item.catatan_kerjasama && `Tim: ${item.catatan_kerjasama}`].filter(Boolean).join(' · ')}
                               </span>
                             )}
                           </td>
                           <td className="p-3 text-center font-mono tabular-nums">
-                            <span className="font-bold text-slate-900 block">{comp.skorProsedur}</span>
-                            <span className="text-[10px] text-slate-500">×50%</span>
+                            <span className="font-bold text-[#1f1a17] block">{comp.skorProsedur}</span>
+                            <span className="text-[10px] text-[#5c534c]">×50%</span>
                           </td>
                           <td className="p-3 text-center font-mono tabular-nums">
-                            <span className="font-bold text-slate-900 block">
+                            <span className="font-bold text-[#1f1a17] block">
                               W {comp.skorWaktu} · K {comp.skorKnowledge}
                             </span>
-                            <span className="text-[10px] text-slate-500">30% · 20%</span>
+                            <span className="text-[10px] text-[#5c534c]">30% · 20%</span>
                           </td>
                           <td className="p-3 text-center font-mono tabular-nums bg-red-50/30">
-                            <span className="font-black text-sm text-[#96171B] block">{comp.skorAkhir}</span>
+                            <span className="font-black text-sm text-[#7a2426] block">{comp.skorAkhir}</span>
                             {item.gagal_titik_kritis && (
                               <span className="text-[9.5px] font-bold text-rose-700 block">Titik Kritis</span>
                             )}
@@ -4498,7 +4498,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                               <button
                                 type="button"
                                 onClick={() => exportPenilaianPraktikProdukPDF(item)}
-                                className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg text-[#5c534c] hover:text-[#1f1a17] hover:bg-[#f4eee6] transition-colors cursor-pointer"
                                 title="Unduh Lembar Evaluasi PDF"
                               >
                                 <Download size={14} />
@@ -4506,7 +4506,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                               <button
                                 type="button"
                                 onClick={() => handleOpenDeleteHistoryModal(item)}
-                                className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg text-[#a63232] hover:bg-rose-50 transition-colors cursor-pointer"
                                 title="Hapus rekaman evaluasi"
                               >
                                 <Trash2 size={14} />
@@ -4741,21 +4741,21 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
         return (
           <div className="w-full space-y-5">
             {/* Header Card */}
-            <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+            <div className="p-6 rounded-2xl bg-white border border-black/8 shadow-xs space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-black/8 pb-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 text-[#96171B] border border-rose-200">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 text-[#7a2426] border border-rose-200">
                       Training Center (TC): Kantor Lempongsari
                     </span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
                       Bobot 50/30/20 · KKM 70
                     </span>
                   </div>
-                  <h3 className="text-xl font-black text-slate-900 tracking-tight">
+                  <h3 className="text-xl font-black text-[#1f1a17] tracking-tight">
                     Analitik Kinerja Onboarding per Outlet Penempatan
                   </h3>
-                  <p className="text-xs text-slate-500 mt-1 leading-relaxed max-w-3xl">
+                  <p className="text-xs text-[#5c534c] mt-1 leading-relaxed max-w-3xl">
                     Pemetaan kesiapan <strong>{totalOutlet} kru onboarding</strong> yang sedang menjalani pelatihan di <strong>Kantor Lempongsari</strong> berdasarkan bobot nilai praktik <strong>Prosedur 50% · Waktu 30% · Knowledge 20%</strong>. Kebersihan &amp; kerjasama tampil sebagai catatan trainer.
                   </p>
                 </div>
@@ -4764,9 +4764,9 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   <button
                     type="button"
                     onClick={handleExportAnalitikCSV}
-                    className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold flex items-center gap-2 shadow-2xs hover:border-[#96171B] transition-colors cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#faf6f1] border border-black/8 text-[#1f1a17] text-xs font-bold flex items-center gap-2 shadow-2xs hover:border-[#7a2426] transition-colors cursor-pointer"
                   >
-                    <Download size={15} className="text-[#96171B]" />
+                    <Download size={15} className="text-[#7a2426]" />
                     <span>Ekspor Analitik CSV / Excel</span>
                   </button>
                 </div>
@@ -4774,13 +4774,13 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
               {/* KPI Summary Cards */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="p-4 rounded-xl bg-[#faf6f1] border border-black/8">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Peserta / Outlet</span>
-                    <Building2 size={16} className="text-slate-500" />
+                    <span className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider">Total Peserta / Outlet</span>
+                    <Building2 size={16} className="text-[#5c534c]" />
                   </div>
-                  <span className="text-2xl font-black text-slate-900 font-mono mt-1 block">{totalOutlet}</span>
-                  <span className="text-[11px] text-slate-500">Lokasi TC: Kantor Lempongsari</span>
+                  <span className="text-2xl font-black text-[#1f1a17] font-mono mt-1 block">{totalOutlet}</span>
+                  <span className="text-[11px] text-[#5c534c]">Lokasi TC: Kantor Lempongsari</span>
                 </div>
 
                 <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
@@ -4797,7 +4797,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 <div className="p-4 rounded-xl bg-rose-50/70 border border-rose-200">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold text-rose-800 uppercase tracking-wider">Butuh Supervisi</span>
-                    <AlertTriangle size={16} className="text-rose-600" />
+                    <AlertTriangle size={16} className="text-[#a63232]" />
                   </div>
                   <span className="text-2xl font-black text-rose-900 font-mono mt-1 block">
                     {totalKurang} <span className="text-xs font-normal text-rose-700">({Math.round((totalKurang / (totalOutlet || 1)) * 100)}%)</span>
@@ -4822,7 +4822,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             <PracticeAnalyticsCharts assessments={filteredHistoryList} />
 
             {/* Tabel Detail Peserta per Outlet */}
-            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+            <div className="p-5 sm:p-6 rounded-2xl bg-white border border-black/8 shadow-xs space-y-4">
               {/* Filter & Search Bar */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <div className="relative flex-1">
@@ -4832,7 +4832,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={outletSearchQuery}
                     onChange={(e) => setOutletSearchQuery(e.target.value)}
                     placeholder="Cari outlet penempatan, nama kru, atau status..."
-                    className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-[#96171B] focus:bg-white transition-all"
+                    className="w-full pl-9 pr-4 py-2.5 bg-[#faf6f1] border border-black/8 rounded-xl text-xs font-medium focus:outline-none focus:border-[#7a2426] focus:bg-white transition-all"
                   />
                   {outletSearchQuery && (
                     <button
@@ -4851,8 +4851,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     onClick={() => setOutletFilterStatus('ALL')}
                     className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       outletFilterStatus === 'ALL'
-                        ? 'bg-slate-900 text-white shadow-2xs'
-                        : 'bg-slate-50 text-slate-500 hover:bg-neutral-200'
+                        ? 'bg-[#1f1a17] text-white shadow-2xs'
+                        : 'bg-[#faf6f1] text-[#5c534c] hover:bg-neutral-200'
                     }`}
                   >
                     Semua ({totalOutlet})
@@ -4874,7 +4874,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     onClick={() => setOutletFilterStatus('NEED_SUPERVISION')}
                     className={`px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                       outletFilterStatus === 'NEED_SUPERVISION'
-                        ? 'bg-rose-600 text-white shadow-2xs'
+                        ? 'bg-[#7a2426] text-white shadow-2xs'
                         : 'bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100'
                     }`}
                   >
@@ -4892,9 +4892,9 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   key={row.id}
                   className={`p-5 rounded-2xl bg-white border transition-all shadow-xs flex flex-col justify-between gap-4 ${
                     row.totalUji === 0
-                      ? 'border-slate-200 hover:border-slate-300'
+                      ? 'border-black/8 hover:border-black/10'
                       : row.isOke
-                      ? 'border-slate-200 hover:border-emerald-400'
+                      ? 'border-black/8 hover:border-emerald-400'
                       : 'border-rose-300 bg-rose-50/20 hover:border-rose-400'
                   }`}
                 >
@@ -4903,18 +4903,18 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wide bg-slate-900 text-white">
+                          <span className="px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wide bg-[#1f1a17] text-white">
                             {row.outlet}
                           </span>
-                          <span className="text-[10px] text-slate-500 font-mono">
+                          <span className="text-[10px] text-[#5c534c] font-mono">
                             {row.totalUji} menu dinilai
                           </span>
                         </div>
-                        <h4 className="text-base font-black text-slate-900 mt-1.5 flex items-center gap-2">
+                        <h4 className="text-base font-black text-[#1f1a17] mt-1.5 flex items-center gap-2">
                           <span>{row.nama}</span>
                         </h4>
-                        <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
-                          <span className="font-semibold text-[#96171B]">Pelatihan TC:</span>
+                        <div className="flex items-center gap-1.5 text-[11px] text-[#5c534c] mt-0.5">
+                          <span className="font-semibold text-[#7a2426]">Pelatihan TC:</span>
                           <span>{row.lokasiTC}</span>
                         </div>
                       </div>
@@ -4924,77 +4924,77 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         <span
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black tracking-wide border shadow-2xs ${
                             row.totalUji === 0
-                              ? 'bg-slate-100 text-slate-600 border-slate-200'
+                              ? 'bg-[#f4eee6] text-[#5c534c] border-black/8'
                               : row.isOke
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                               : 'bg-rose-50 text-rose-800 border-rose-200'
                           }`}
                         >
                           {row.totalUji === 0 ? (
-                            <Clock size={14} className="text-slate-500" />
+                            <Clock size={14} className="text-[#5c534c]" />
                           ) : row.isOke ? (
                             <CheckCircle2 size={14} className="text-emerald-600" />
                           ) : (
-                            <AlertTriangle size={14} className="text-rose-600" />
+                            <AlertTriangle size={14} className="text-[#a63232]" />
                           )}
                           <span>
                             {row.totalUji === 0 ? 'BELUM DIUJI' : row.isOke ? 'OKE / SIAP' : 'KURANG / SUPERVISI'}
                           </span>
                         </span>
-                        <div className="text-[10px] text-slate-500 font-mono mt-1">
-                          Skor: <strong className="text-slate-900 text-xs font-black">{row.totalUji > 0 ? row.skorKomposit : '—'}</strong> / 100
+                        <div className="text-[10px] text-[#5c534c] font-mono mt-1">
+                          Skor: <strong className="text-[#1f1a17] text-xs font-black">{row.totalUji > 0 ? row.skorKomposit : '—'}</strong> / 100
                         </div>
                       </div>
                     </div>
 
                     {/* Breakdown Score 50 / 30 / 20 */}
-                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200">
-                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                        <span className="text-[10px] font-bold text-slate-500 uppercase block">Prosedur (50%)</span>
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-black/8">
+                      <div className="p-2.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                        <span className="text-[10px] font-bold text-[#5c534c] uppercase block">Prosedur (50%)</span>
                         <div className="flex items-baseline justify-between mt-1">
-                          <span className="text-base font-black text-slate-900 font-mono">{row.avgTeknis}</span>
-                          <span className="text-[10px] text-slate-500">{row.totalUji} uji</span>
+                          <span className="text-base font-black text-[#1f1a17] font-mono">{row.avgTeknis}</span>
+                          <span className="text-[10px] text-[#5c534c]">{row.totalUji} uji</span>
                         </div>
                       </div>
 
-                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                        <span className="text-[10px] font-bold text-slate-500 uppercase block">Waktu (30%)</span>
+                      <div className="p-2.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                        <span className="text-[10px] font-bold text-[#5c534c] uppercase block">Waktu (30%)</span>
                         <div className="flex items-baseline justify-between mt-1">
-                          <span className="text-base font-black text-slate-900 font-mono">{row.avg5S}</span>
+                          <span className="text-base font-black text-[#1f1a17] font-mono">{row.avg5S}</span>
                           <span className="text-[10px] text-emerald-700 font-semibold">{row.sosPct}% SOS</span>
                         </div>
                       </div>
 
-                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                        <span className="text-[10px] font-bold text-slate-500 uppercase block">Knowledge (20%)</span>
+                      <div className="p-2.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                        <span className="text-[10px] font-bold text-[#5c534c] uppercase block">Knowledge (20%)</span>
                         <div className="flex items-baseline justify-between mt-1">
-                          <span className="text-base font-black text-slate-900 font-mono">{row.avgTim}</span>
+                          <span className="text-base font-black text-[#1f1a17] font-mono">{row.avgTim}</span>
                           <span className="text-[10px] text-blue-700 font-semibold">SOP</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Catatan Trainer (Kebersihan & Kerjasama) */}
-                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                      <span className="text-[10px] font-bold text-[#96171B] uppercase tracking-wider block mb-0.5">
+                    <div className="p-3 rounded-xl bg-[#faf6f1] border border-black/8 text-xs">
+                      <span className="text-[10px] font-bold text-[#7a2426] uppercase tracking-wider block mb-0.5">
                         Catatan Trainer (Kebersihan &amp; Kerjasama):
                       </span>
-                      <p className="text-slate-900 leading-relaxed text-[11px]">
+                      <p className="text-[#1f1a17] leading-relaxed text-[11px]">
                         {row.rekomendasi}
                       </p>
                     </div>
                   </div>
 
                   {/* Action Button: Jump to Practice Assessment */}
-                  <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
-                    <span className="text-[10px] text-slate-500 font-mono">
+                  <div className="pt-2 border-t border-black/8 flex items-center justify-between">
+                    <span className="text-[10px] text-[#5c534c] font-mono">
                       SOS Compliance: <strong>{row.sosPct}%</strong>
                     </span>
 
                     <button
                       type="button"
                       onClick={() => handleStartAssessmentForCandidate(row)}
-                      className="px-3.5 py-2 rounded-xl bg-[#96171B] hover:bg-[#7D1216] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-[#7a2426] hover:bg-[#7D1216] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer"
                     >
                       <UtensilsCrossed size={13} />
                       <span>Buka Form Penilaian Kru</span>
@@ -5006,10 +5006,10 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             </div>
 
             {filteredOutletRows.length === 0 && (
-              <div className="p-12 text-center rounded-2xl bg-white border border-slate-200 text-slate-500">
-                <Store size={36} className="mx-auto mb-2 opacity-40 text-[#96171B]" />
-                <p className="text-sm font-bold text-slate-900">Tidak ada outlet atau kru yang cocok</p>
-                <p className="text-xs text-slate-500 mt-1">Coba ubah filter status atau kata kunci pencarian</p>
+              <div className="p-12 text-center rounded-2xl bg-white border border-black/8 text-[#5c534c]">
+                <Store size={36} className="mx-auto mb-2 opacity-40 text-[#7a2426]" />
+                <p className="text-sm font-bold text-[#1f1a17]">Tidak ada outlet atau kru yang cocok</p>
+                <p className="text-xs text-[#5c534c] mt-1">Coba ubah filter status atau kata kunci pencarian</p>
               </div>
             )}
           </div>
@@ -5026,40 +5026,40 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           : [activeSession.productNama];
 
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs">
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col text-slate-900 overflow-hidden">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#1f1a17]/45 backdrop-blur-xs">
+            <div className="bg-white rounded-2xl border border-black/8 shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col text-[#1f1a17] overflow-hidden">
               {/* Modal Header */}
-              <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white">
+              <div className="px-5 py-4 border-b border-black/8 flex items-center justify-between shrink-0 bg-white">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-red-50 text-[#96171B] flex items-center justify-center border border-red-100 shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-red-50 text-[#7a2426] flex items-center justify-center border border-[#7a2426]/12 shrink-0">
                     <UtensilsCrossed size={17} />
                   </div>
                   <div>
-                    <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                    <h3 className="font-bold text-base text-[#1f1a17]">
                       Pilih &amp; Atur Menu SOP Praktik
                     </h3>
-                    <p className="text-xs text-slate-500">
-                      Peserta: <strong className="text-slate-800">{activeSession.namaKru}</strong> · Penempatan: <strong className="text-slate-800">{resolveRealOutletName(activeSession.outletCode)}</strong>
+                    <p className="text-xs text-[#5c534c]">
+                      Peserta: <strong className="text-[#1f1f1f]">{activeSession.namaKru}</strong> · Penempatan: <strong className="text-[#1f1f1f]">{resolveRealOutletName(activeSession.outletCode)}</strong>
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsProductPickerOpen(false)}
-                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#837971] hover:text-[#3d3d3d] hover:bg-[#f4eee6] transition-colors cursor-pointer"
                 >
                   <X size={18} />
                 </button>
               </div>
 
               {/* SECTION 1: ANTREAN MENU AKTIF (URUTKAN & HAPUS AMAN) */}
-              <div className="p-4 border-b border-slate-200 bg-slate-50 shrink-0 space-y-2.5">
+              <div className="p-4 border-b border-black/8 bg-[#faf6f1] shrink-0 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
-                    <Layers size={13} className="text-[#96171B]" />
+                  <span className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider flex items-center gap-1.5">
+                    <Layers size={13} className="text-[#7a2426]" />
                     <span>Antrean Aktif ({queue.length} Menu)</span>
                   </span>
-                  <span className="text-[11px] text-slate-500">Gunakan ↑↓ untuk urutkan · Klik untuk aktifkan</span>
+                  <span className="text-[11px] text-[#5c534c]">Gunakan ↑↓ untuk urutkan · Klik untuk aktifkan</span>
                 </div>
 
                 <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
@@ -5073,10 +5073,10 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         key={`${item}-${idx}`}
                         className={`px-3 py-2 rounded-xl text-xs border transition-colors flex items-center justify-between gap-2 ${
                           isCurrent
-                            ? 'bg-slate-900 text-white border-slate-900'
+                            ? 'bg-[#1f1a17] text-white border-[#1f1a17]'
                             : isDone
                             ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
-                            : 'bg-white text-slate-800 border-slate-200'
+                            : 'bg-white text-[#1f1f1f] border-black/8'
                         }`}
                       >
                         <button
@@ -5087,17 +5087,17 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                           <span
                             className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 ${
                               isCurrent
-                                ? 'bg-[#96171B] text-white'
+                                ? 'bg-[#7a2426] text-white'
                                 : isDone
                                 ? 'bg-emerald-600 text-white'
-                                : 'bg-slate-200 text-slate-700'
+                                : 'bg-[#eae2d6] text-[#3d3d3d]'
                             }`}
                           >
                             {isDone ? '✓' : idx + 1}
                           </span>
                           <span className="font-bold truncate">{item}</span>
                           {isCurrent && (
-                            <span className="text-[10px] text-slate-300 font-normal shrink-0">· Aktif</span>
+                            <span className="text-[10px] text-[#b5aba2] font-normal shrink-0">· Aktif</span>
                           )}
                         </button>
 
@@ -5113,7 +5113,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                                     ? 'opacity-30 cursor-not-allowed'
                                     : isCurrent
                                     ? 'hover:bg-white/15 text-white cursor-pointer'
-                                    : 'hover:bg-slate-100 text-slate-600 cursor-pointer'
+                                    : 'hover:bg-[#f4eee6] text-[#5c534c] cursor-pointer'
                                 }`}
                                 title="Geser ke atas"
                               >
@@ -5128,7 +5128,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                                     ? 'opacity-30 cursor-not-allowed'
                                     : isCurrent
                                     ? 'hover:bg-white/15 text-white cursor-pointer'
-                                    : 'hover:bg-slate-100 text-slate-600 cursor-pointer'
+                                    : 'hover:bg-[#f4eee6] text-[#5c534c] cursor-pointer'
                                 }`}
                                 title="Geser ke bawah"
                               >
@@ -5139,8 +5139,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                                 onClick={(e) => handleRemoveProductFromQueue(idx, e)}
                                 className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                                   isCurrent
-                                    ? 'hover:bg-rose-500/30 text-rose-200 hover:text-white'
-                                    : 'hover:bg-rose-50 text-slate-400 hover:text-rose-600'
+                                    ? 'hover:bg-[#a63232]/30 text-rose-200 hover:text-white'
+                                    : 'hover:bg-rose-50 text-[#837971] hover:text-[#a63232]'
                                 }`}
                                 title={`Hapus "${item}" dari antrean`}
                               >
@@ -5156,7 +5156,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
                 {/* 1-Tap Preset Packs (Station 1 & Station 2) */}
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
-                  <span className="text-[10.5px] font-bold text-slate-500 shrink-0">Paket Cepat:</span>
+                  <span className="text-[10.5px] font-bold text-[#5c534c] shrink-0">Paket Cepat:</span>
                   {[
                     { key: 'DAY1' as const, label: '+ Menu Day 1' },
                     { key: 'DAY2' as const, label: '+ Menu Day 2' },
@@ -5167,7 +5167,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       key={preset.key}
                       type="button"
                       onClick={() => handleApplyProductPreset(preset.key)}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white hover:bg-red-50 border border-slate-200 hover:border-[#96171B]/40 text-[11px] font-semibold text-slate-700 hover:text-[#96171B] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white hover:bg-red-50 border border-black/8 hover:border-[#7a2426]/40 text-[11px] font-semibold text-[#3d3d3d] hover:text-[#7a2426] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                     >
                       {preset.label}
                     </button>
@@ -5176,22 +5176,22 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
 
               {/* SECTION 2: SEARCH & FILTER SOP BANK (STATION 1 & 2) */}
-              <div className="p-3.5 border-b border-slate-200 bg-white space-y-2.5 shrink-0">
+              <div className="p-3.5 border-b border-black/8 bg-white space-y-2.5 shrink-0">
                 <div className="relative">
-                  <Search size={15} className="absolute left-3 top-3 text-slate-400" />
+                  <Search size={15} className="absolute left-3 top-3 text-[#837971]" />
                   <input
                     type="text"
                     value={productSearchQuery}
                     onChange={(e) => setProductSearchQuery(e.target.value)}
                     placeholder="Cari nama menu SOP (contoh: Milkshake, Goreng Ayam, Sup Sayur)..."
-                    className="w-full min-h-[42px] pl-9 pr-9 py-2 bg-slate-50 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#96171B] focus:bg-white transition-all"
+                    className="w-full min-h-[42px] pl-9 pr-9 py-2 bg-[#faf6f1] rounded-xl border border-black/8 text-xs font-medium focus:outline-none focus:border-[#7a2426] focus:bg-white transition-all"
                     autoFocus
                   />
                   {productSearchQuery && (
                     <button
                       type="button"
                       onClick={() => setProductSearchQuery('')}
-                      className="absolute right-2.5 top-2.5 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      className="absolute right-2.5 top-2.5 p-1 text-[#837971] hover:text-[#3d3d3d] cursor-pointer"
                     >
                       <X size={14} />
                     </button>
@@ -5212,8 +5212,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         onClick={() => setPickerStationFilter(st.id)}
                         className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                           pickerStationFilter === st.id
-                            ? 'bg-slate-900 text-white'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            ? 'bg-[#1f1a17] text-white'
+                            : 'bg-[#f4eee6] text-[#5c534c] hover:bg-[#eae2d6]'
                         }`}
                       >
                         {st.label}
@@ -5236,11 +5236,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
 
               {/* Scannable Touch-Friendly Product List */}
-              <div className="overflow-y-auto flex-1 divide-y divide-slate-100">
+              <div className="overflow-y-auto flex-1 divide-y divide-black/6">
                 {filteredModalProducts.length === 0 ? (
-                  <div className="text-center py-10 text-slate-500">
-                    <UtensilsCrossed size={28} className="mx-auto mb-2 opacity-30 text-[#96171B]" />
-                    <p className="text-xs font-bold text-slate-700">Menu SOP tidak ditemukan</p>
+                  <div className="text-center py-10 text-[#5c534c]">
+                    <UtensilsCrossed size={28} className="mx-auto mb-2 opacity-30 text-[#7a2426]" />
+                    <p className="text-xs font-bold text-[#3d3d3d]">Menu SOP tidak ditemukan</p>
                     <p className="text-[11px] mt-0.5">Silakan ubah kata kunci atau filter stasiun/hari</p>
                   </div>
                 ) : (
@@ -5253,17 +5253,17 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       <div
                         key={prod.id}
                         className={`px-4 py-3 transition-colors flex items-center justify-between gap-3 ${
-                          isSelected ? 'bg-red-50/50' : 'bg-white hover:bg-slate-50'
+                          isSelected ? 'bg-[#7a2426]/5' : 'bg-white hover:bg-[#faf6f1]'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-sm text-slate-900 leading-snug break-words">
+                            <span className="font-bold text-sm text-[#1f1a17] leading-snug break-words">
                               {prod.nama || prod.kode || 'Produk Standar SOP'}
                             </span>
                           </div>
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[11px] text-slate-500 font-mono tabular-nums">
-                            <span className="font-bold text-slate-700">{prod.station}</span>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[11px] text-[#5c534c] font-mono tabular-nums">
+                            <span className="font-bold text-[#3d3d3d]">{prod.station}</span>
                             <span>·</span>
                             <span>{prod.day}</span>
                             <span>·</span>
@@ -5286,7 +5286,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                                 updateActiveSession({ productQueue: newQueue });
                                 showToast(`"${prod.nama}" ditambahkan ke antrean.`);
                               }}
-                              className="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                              className="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#faf6f1] border border-black/8 hover:bg-[#f4eee6] text-[#1f1f1f] transition-colors cursor-pointer whitespace-nowrap"
                             >
                               + Antrean
                             </button>
@@ -5301,7 +5301,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                             className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                               isSelected
                                 ? 'bg-emerald-600 text-white'
-                                : 'bg-[#96171B] hover:bg-[#7D1216] text-white'
+                                : 'bg-[#7a2426] hover:bg-[#7D1216] text-white'
                             }`}
                           >
                             {isSelected ? 'Sedang Aktif' : 'Pilih & Uji'}
@@ -5314,14 +5314,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
 
               {/* Modal Footer */}
-              <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-600 shrink-0">
+              <div className="px-5 py-3 border-t border-black/8 bg-[#faf6f1] flex items-center justify-between text-xs text-[#5c534c] shrink-0">
                 <span className="tabular-nums">
                   <strong>{queue.length}</strong> menu di antrean · {filteredModalProducts.length} produk tersedia
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsProductPickerOpen(false)}
-                  className="min-h-[38px] px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#1f1a17] hover:bg-[#332b26] text-white text-xs font-bold transition-colors cursor-pointer"
                 >
                   Selesai
                 </button>
@@ -5359,18 +5359,18 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
         });
 
         return (
-          <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-            <div className="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] overflow-hidden flex flex-col shadow-2xl border border-slate-200">
-              <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-white">
+          <div className="fixed inset-0 z-50 bg-[#1f1a17]/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+            <div className="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] overflow-hidden flex flex-col shadow-xl border border-black/8">
+              <div className="px-5 py-4 border-b border-black/8 flex items-center justify-between bg-white">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-red-50 text-[#96171B] border border-red-100 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-red-50 text-[#7a2426] border border-[#7a2426]/12 flex items-center justify-center shrink-0">
                     <UserPlus size={17} />
                   </div>
                   <div>
-                    <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                    <h3 className="font-bold text-base text-[#1f1a17]">
                       {crewPickerMode === 'new_tab' ? 'Buka Tab Peserta Baru' : 'Pilih Peserta untuk Tab Ini'}
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[#5c534c]">
                       Cari berdasarkan nama peserta atau outlet penempatan
                     </p>
                   </div>
@@ -5378,28 +5378,28 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 <button
                   type="button"
                   onClick={() => setIsCrewPickerOpen(false)}
-                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#837971] hover:bg-[#f4eee6] hover:text-[#3d3d3d] cursor-pointer"
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              <div className="p-3.5 border-b border-slate-200 bg-slate-50 space-y-2.5">
+              <div className="p-3.5 border-b border-black/8 bg-[#faf6f1] space-y-2.5">
                 <div className="relative">
-                  <Search size={15} className="absolute left-3 top-3 text-slate-400" />
+                  <Search size={15} className="absolute left-3 top-3 text-[#837971]" />
                   <input
                     type="text"
                     value={crewPickerSearch}
                     onChange={(e) => setCrewPickerSearch(e.target.value)}
                     placeholder="Ketik nama peserta atau outlet penempatan..."
-                    className="w-full min-h-[42px] pl-9 pr-9 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium focus:border-[#96171B] outline-none"
+                    className="w-full min-h-[42px] pl-9 pr-9 py-2 rounded-xl border border-black/8 bg-white text-xs font-medium focus:border-[#7a2426] outline-none"
                     autoFocus
                   />
                   {crewPickerSearch && (
                     <button
                       type="button"
                       onClick={() => setCrewPickerSearch('')}
-                      className="absolute right-2.5 top-2.5 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      className="absolute right-2.5 top-2.5 p-1 text-[#837971] hover:text-[#3d3d3d] cursor-pointer"
                     >
                       <X size={14} />
                     </button>
@@ -5418,8 +5418,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       onClick={() => setCrewPickerFilter(f.id)}
                       className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                         crewPickerFilter === f.id
-                          ? 'bg-slate-900 text-white'
-                          : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                          ? 'bg-[#1f1a17] text-white'
+                          : 'bg-white border border-black/8 text-[#5c534c] hover:bg-[#f4eee6]'
                       }`}
                     >
                       {f.label}
@@ -5430,7 +5430,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
               <div className="p-3.5 overflow-y-auto flex-1 space-y-2">
                 {filteredCandidates.length === 0 ? (
-                  <div className="py-10 text-center text-xs text-slate-500">
+                  <div className="py-10 text-center text-xs text-[#5c534c]">
                     Tidak ada peserta yang cocok dengan pencarian Anda.
                   </div>
                 ) : (
@@ -5445,13 +5445,13 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         key={k.id}
                         className={`p-3 rounded-xl border flex items-center justify-between gap-3 transition-colors ${
                           isCurrent
-                            ? 'bg-red-50/50 border-[#96171B]/50'
-                            : 'bg-white border-slate-200 hover:border-slate-300'
+                            ? 'bg-[#7a2426]/5 border-[#7a2426]/50'
+                            : 'bg-white border-black/8 hover:border-black/10'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
-                          <div className="font-bold text-sm text-slate-900 truncate">{k.nama_kru}</div>
-                          <div className="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
+                          <div className="font-bold text-sm text-[#1f1a17] truncate">{k.nama_kru}</div>
+                          <div className="text-[11px] text-[#5c534c] mt-0.5 flex flex-wrap items-center gap-1.5">
                             <span>{realOut}</span>
                             <span>·</span>
                             <span>{k.divisi}</span>
@@ -5464,7 +5464,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                             {isOpen && (
                               <>
                                 <span>·</span>
-                                <span className="text-slate-700 font-semibold">Tab aktif</span>
+                                <span className="text-[#3d3d3d] font-semibold">Tab aktif</span>
                               </>
                             )}
                           </div>
@@ -5475,7 +5475,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                             <button
                               type="button"
                               onClick={() => handleSelectCrewFromPicker(k, 'new_tab')}
-                              className="min-h-[38px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer whitespace-nowrap"
+                              className="min-h-[38px] px-2.5 py-1.5 rounded-xl border border-black/8 bg-[#faf6f1] hover:bg-[#f4eee6] text-xs font-semibold text-[#3d3d3d] cursor-pointer whitespace-nowrap"
                               title="Buka peserta ini di tab baru tanpa mengganti tab saat ini"
                             >
                               + Tab
@@ -5484,7 +5484,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                           <button
                             type="button"
                             onClick={() => handleSelectCrewFromPicker(k, crewPickerMode)}
-                            className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#96171B] hover:bg-[#7D1216] text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+                            className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#7a2426] hover:bg-[#7D1216] text-white text-xs font-bold cursor-pointer whitespace-nowrap"
                           >
                             {crewPickerMode === 'new_tab'
                               ? isOpen ? 'Buka Tabnya' : 'Buka Tab'
@@ -5497,21 +5497,21 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 )}
               </div>
 
-              <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
+              <div className="px-5 py-3 border-t border-black/8 bg-[#faf6f1] flex items-center justify-between text-xs">
                 <button
                   type="button"
                   onClick={() => {
                     updateActiveSession({ isManualName: true, manualNameInput: '' });
                     setIsCrewPickerOpen(false);
                   }}
-                  className="text-xs font-semibold text-[#96171B] hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-[#7a2426] hover:underline cursor-pointer"
                 >
                   Atau ketik nama peserta manual →
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsCrewPickerOpen(false)}
-                  className="min-h-[38px] px-4 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="min-h-[38px] px-4 py-1.5 rounded-xl border border-black/8 bg-white text-xs font-semibold text-[#3d3d3d] hover:bg-[#f4eee6] cursor-pointer"
                 >
                   Tutup
                 </button>
@@ -5547,18 +5547,18 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
         });
 
         return (
-          <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-            <div className="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] overflow-hidden flex flex-col shadow-2xl border border-slate-200">
-              <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-white">
+          <div className="fixed inset-0 z-50 bg-[#1f1a17]/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+            <div className="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] overflow-hidden flex flex-col shadow-xl border border-black/8">
+              <div className="px-5 py-4 border-b border-black/8 flex items-center justify-between bg-white">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-red-50 text-[#96171B] border border-red-100 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-red-50 text-[#7a2426] border border-[#7a2426]/12 flex items-center justify-center shrink-0">
                     <Users size={18} />
                   </div>
                   <div>
-                    <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                    <h3 className="font-bold text-base text-[#1f1a17]">
                       Buka Penilaian Banyak Kru Sekaligus
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[#5c534c]">
                       Centang peserta yang sedang diobservasi bersamaan di stasiun.
                     </p>
                   </div>
@@ -5566,27 +5566,27 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 <button
                   type="button"
                   onClick={() => setBatchCrewModalOpen(false)}
-                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#837971] hover:text-[#3d3d3d] hover:bg-[#f4eee6] transition-colors cursor-pointer"
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              <div className="p-3.5 bg-slate-50 border-b border-slate-200 space-y-2.5">
+              <div className="p-3.5 bg-[#faf6f1] border-b border-black/8 space-y-2.5">
                 <div className="relative">
-                  <Search size={15} className="absolute left-3 top-3 text-slate-400" />
+                  <Search size={15} className="absolute left-3 top-3 text-[#837971]" />
                   <input
                     type="text"
                     value={batchCrewSearch}
                     onChange={(e) => setBatchCrewSearch(e.target.value)}
                     placeholder="Cari nama peserta atau outlet penempatan..."
-                    className="w-full min-h-[42px] pl-9 pr-9 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium focus:border-[#96171B] outline-none"
+                    className="w-full min-h-[42px] pl-9 pr-9 py-2 rounded-xl border border-black/8 bg-white text-xs font-medium focus:border-[#7a2426] outline-none"
                   />
                   {batchCrewSearch && (
                     <button
                       type="button"
                       onClick={() => setBatchCrewSearch('')}
-                      className="absolute right-2.5 top-2.5 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      className="absolute right-2.5 top-2.5 p-1 text-[#837971] hover:text-[#3d3d3d] cursor-pointer"
                     >
                       <X size={14} />
                     </button>
@@ -5606,8 +5606,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         onClick={() => setBatchCrewFilter(f.id)}
                         className={`min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
                           batchCrewFilter === f.id
-                            ? 'bg-slate-900 text-white'
-                            : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                            ? 'bg-[#1f1a17] text-white'
+                            : 'bg-white border border-black/8 text-[#5c534c] hover:bg-[#f4eee6]'
                         }`}
                       >
                         {f.label}
@@ -5619,14 +5619,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     <button
                       type="button"
                       onClick={() => setSelectedBatchCrewIds(visibleBatchCrews.map(k => k.id))}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer"
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white border border-black/8 text-[11px] font-semibold text-[#1f1f1f] hover:bg-[#f4eee6] cursor-pointer"
                     >
                       Pilih Tampil ({visibleBatchCrews.length})
                     </button>
                     <button
                       type="button"
                       onClick={() => setSelectedBatchCrewIds([])}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white border border-black/8 text-[11px] font-semibold text-[#5c534c] hover:bg-[#f4eee6] cursor-pointer"
                     >
                       Kosongkan
                     </button>
@@ -5636,7 +5636,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
               <div className="p-3.5 overflow-y-auto space-y-2 flex-1">
                 {visibleBatchCrews.length === 0 ? (
-                  <div className="py-10 text-center text-xs text-slate-500">
+                  <div className="py-10 text-center text-xs text-[#5c534c]">
                     Tidak ada peserta pada filter ini.
                   </div>
                 ) : (
@@ -5658,25 +5658,25 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         }}
                         className={`w-full min-h-[52px] p-3 rounded-xl border transition-all flex items-center justify-between gap-3 text-left cursor-pointer ${
                           isSelected
-                            ? 'bg-red-50/50 border-[#96171B]'
+                            ? 'bg-[#7a2426]/5 border-[#7a2426]'
                             : isAlreadyOpen
-                            ? 'bg-slate-50 border-slate-200'
-                            : 'bg-white border-slate-200 hover:border-slate-300'
+                            ? 'bg-[#faf6f1] border-black/8'
+                            : 'bg-white border-black/8 hover:border-black/10'
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
                             isSelected
-                              ? 'bg-[#96171B] text-white border-[#96171B]'
-                              : 'bg-white border-slate-300'
+                              ? 'bg-[#7a2426] text-white border-[#7a2426]'
+                              : 'bg-white border-black/10'
                           }`}>
                             {isSelected && <Check size={12} strokeWidth={3} />}
                           </div>
                           <div className="min-w-0">
-                            <div className="font-bold text-xs text-slate-900 truncate">
+                            <div className="font-bold text-xs text-[#1f1a17] truncate">
                               {kru.nama_kru}
                             </div>
-                            <div className="text-[11px] text-slate-500 truncate">
+                            <div className="text-[11px] text-[#5c534c] truncate">
                               {resolveRealOutletName(kru.kode_outlet)} · {kru.divisi}
                               {doneCount > 0 ? ` · ${doneCount} menu dinilai` : ''}
                               {isAlreadyOpen ? ' · Sudah dibuka' : ''}
@@ -5689,11 +5689,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 )}
               </div>
 
-              <div className="px-5 py-3.5 border-t border-slate-200 flex items-center justify-between bg-slate-50">
+              <div className="px-5 py-3.5 border-t border-black/8 flex items-center justify-between bg-[#faf6f1]">
                 <button
                   type="button"
                   onClick={() => setBatchCrewModalOpen(false)}
-                  className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition-colors cursor-pointer"
+                  className="min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold text-[#5c534c] hover:bg-[#eae2d6]/70 transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
@@ -5703,8 +5703,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   disabled={selectedBatchCrewIds.length === 0}
                   className={`min-h-[42px] px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
                     selectedBatchCrewIds.length > 0
-                      ? 'bg-[#96171B] hover:bg-[#7D1216] text-white cursor-pointer'
-                      : 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                      ? 'bg-[#7a2426] hover:bg-[#7D1216] text-white cursor-pointer'
+                      : 'bg-[#d9cfc4] text-[#5c534c] cursor-not-allowed'
                   }`}
                 >
                   <Users size={14} />
@@ -5739,17 +5739,17 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           =================================================================== */}
       {isBatchModalOpen && editingBatch && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden text-slate-900 animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <div className="bg-white rounded-2xl border border-black/8 shadow-xl max-w-lg w-full overflow-hidden text-[#1f1a17] animate-in fade-in zoom-in-95 duration-150">
+            <div className="p-5 border-b border-black/8 flex items-center justify-between bg-[#faf6f1]">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-red-50 text-[#96171B] flex items-center justify-center border border-red-100">
+                <div className="w-9 h-9 rounded-xl bg-red-50 text-[#7a2426] flex items-center justify-center border border-[#7a2426]/12">
                   <GraduationCap size={18} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900">
+                  <h3 className="font-bold text-sm text-[#1f1a17]">
                     {batchFormMode === 'create' ? 'Buat Batch Onboarding Baru' : 'Edit Batch Onboarding'}
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-[#5c534c]">
                     Kelola kelas pelatihan kru (kapasitas standar 11-17 kru)
                   </p>
                 </div>
@@ -5766,7 +5766,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             <div className="p-5 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
                     Nomor Batch:
                   </label>
                   <input
@@ -5774,12 +5774,12 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={editingBatch.nomor_batch || ''}
                     onChange={(e) => setEditingBatch(prev => prev ? { ...prev, nomor_batch: e.target.value } : null)}
                     placeholder="Contoh: B01, B12"
-                    className="w-full p-2.5 rounded-xl border border-slate-200 font-bold text-slate-900 focus:outline-none focus:border-[#96171B]"
+                    className="w-full p-2.5 rounded-xl border border-black/8 font-bold text-[#1f1a17] focus:outline-none focus:border-[#7a2426]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
                     Status Kelas:
                   </label>
                   <HaraSelect
@@ -5795,7 +5795,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
 
               <div>
-                <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
+                <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
                   Nama Batch Onboarding:
                 </label>
                 <input
@@ -5803,40 +5803,40 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   value={editingBatch.nama_batch || ''}
                   onChange={(e) => setEditingBatch(prev => prev ? { ...prev, nama_batch: e.target.value } : null)}
                   placeholder="Contoh: Batch Onboarding 23-24 Okt 2026"
-                  className="w-full p-2.5 rounded-xl border border-slate-200 font-bold text-slate-900 focus:outline-none focus:border-[#96171B]"
+                  className="w-full p-2.5 rounded-xl border border-black/8 font-bold text-[#1f1a17] focus:outline-none focus:border-[#7a2426]"
                   autoFocus
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
                     Tanggal Mulai:
                   </label>
                   <input
                     type="date"
                     value={editingBatch.tanggal_mulai || ''}
                     onChange={(e) => setEditingBatch(prev => prev ? { ...prev, tanggal_mulai: e.target.value } : null)}
-                    className="w-full p-2.5 rounded-xl border border-slate-200 font-semibold text-slate-900"
+                    className="w-full p-2.5 rounded-xl border border-black/8 font-semibold text-[#1f1a17]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
                     Tanggal Selesai:
                   </label>
                   <input
                     type="date"
                     value={editingBatch.tanggal_selesai || ''}
                     onChange={(e) => setEditingBatch(prev => prev ? { ...prev, tanggal_selesai: e.target.value } : null)}
-                    className="w-full p-2.5 rounded-xl border border-slate-200 font-semibold text-slate-900"
+                    className="w-full p-2.5 rounded-xl border border-black/8 font-semibold text-[#1f1a17]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
                     Lokasi Pelaksanaan TC:
                   </label>
                   <input
@@ -5844,12 +5844,12 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={editingBatch.kode_outlet_lokasi || 'Kantor Lempongsari'}
                     onChange={(e) => setEditingBatch(prev => prev ? { ...prev, kode_outlet_lokasi: e.target.value } : null)}
                     placeholder="Kantor Lempongsari"
-                    className="w-full p-2.5 rounded-xl border border-slate-200 font-bold text-slate-900 bg-slate-50 focus:bg-white focus:border-[#96171B]"
+                    className="w-full p-2.5 rounded-xl border border-black/8 font-bold text-[#1f1a17] bg-[#faf6f1] focus:bg-white focus:border-[#7a2426]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
+                  <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
                     Lead Trainer:
                   </label>
                   <input
@@ -5857,21 +5857,21 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={editingBatch.lead_trainer || ''}
                     onChange={(e) => setEditingBatch(prev => prev ? { ...prev, lead_trainer: e.target.value } : null)}
                     placeholder="Nama trainer"
-                    className="w-full p-2.5 rounded-xl border border-slate-200 font-semibold text-slate-900"
+                    className="w-full p-2.5 rounded-xl border border-black/8 font-semibold text-[#1f1a17]"
                   />
                 </div>
               </div>
 
               {/* DAFTAR PESERTA BATCH MANAGEMENT */}
-              <div className="pt-2 border-t border-slate-200 space-y-3">
+              <div className="pt-2 border-t border-black/8 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-900 uppercase text-[10.5px]">
+                  <span className="font-bold text-[#1f1a17] uppercase text-[10.5px]">
                     Peserta Kelas Batch ({editingBatch.peserta?.length || 0} Peserta)
                   </span>
                   <button
                     type="button"
                     onClick={() => setIsAddingManualParticipant(!isAddingManualParticipant)}
-                    className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#96171B] border border-red-200 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                    className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#7a2426] border border-red-200 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <Plus size={12} />
                     <span>{isAddingManualParticipant ? 'Batal Tambah' : 'Tambah Peserta Manual'}</span>
@@ -5880,21 +5880,21 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
                 {/* Manual Participant Entry Form */}
                 {isAddingManualParticipant && (
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3 animate-in fade-in zoom-in-95">
-                    <span className="font-bold text-xs text-[#96171B] block">Form Tambah Peserta Manual (Pengganti)</span>
+                  <div className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8 space-y-3 animate-in fade-in zoom-in-95">
+                    <span className="font-bold text-xs text-[#7a2426] block">Form Tambah Peserta Manual (Pengganti)</span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-500 mb-1">Nama Lengkap Kru:</label>
+                        <label className="block text-[10px] font-bold text-[#5c534c] mb-1">Nama Lengkap Kru:</label>
                         <input
                           type="text"
                           value={manualNamaInput}
                           onChange={(e) => setManualNamaInput(e.target.value)}
                           placeholder="Nama kru baru..."
-                          className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                          className="w-full p-2.5 rounded-xl border border-black/8 text-xs font-semibold bg-white"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-500 mb-1">Nama Outlet Tujuan (Kode Otomatis):</label>
+                        <label className="block text-[10px] font-bold text-[#5c534c] mb-1">Nama Outlet Tujuan (Kode Otomatis):</label>
                         <OutletNameCombobox
                           value={manualOutletInput}
                           valueMode="name"
@@ -5914,7 +5914,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-500 mb-0.5">Divisi / Posisi:</label>
+                        <label className="block text-[10px] font-bold text-[#5c534c] mb-0.5">Divisi / Posisi:</label>
                         <HaraSelect
                           value={manualDivisiInput}
                           onChange={(val) => setManualDivisiInput(val as Division)}
@@ -5928,7 +5928,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold text-slate-500 mb-0.5">Tipe Status:</label>
+                        <label className="block text-[10px] font-bold text-[#5c534c] mb-0.5">Tipe Status:</label>
                         <HaraSelect
                           value={manualTipeInput}
                           onChange={(val) => setManualTipeInput(val as any)}
@@ -5944,7 +5944,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     <button
                       type="button"
                       onClick={handleAddManualParticipantToBatch}
-                      className="w-full py-2 rounded-lg bg-[#96171B] hover:bg-[#7D1216] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
+                      className="w-full py-2 rounded-lg bg-[#7a2426] hover:bg-[#7D1216] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
                     >
                       + Masukkan Peserta ke Batch (Otomatis Simpan ke Master Kru)
                     </button>
@@ -5952,24 +5952,24 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                 )}
 
                 {/* List of participants in batch */}
-                <div className="max-h-40 overflow-y-auto space-y-1.5 border border-slate-200 rounded-xl p-2 bg-slate-50">
+                <div className="max-h-40 overflow-y-auto space-y-1.5 border border-black/8 rounded-xl p-2 bg-[#faf6f1]">
                   {(!editingBatch.peserta || editingBatch.peserta.length === 0) ? (
-                    <div className="text-center py-4 text-slate-400 italic text-[11px]">
+                    <div className="text-center py-4 text-[#837971] italic text-[11px]">
                       Belum ada peserta di batch ini. Klik tombol di atas untuk menambah peserta.
                     </div>
                   ) : (
                     editingBatch.peserta.map((p, idx) => (
-                      <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200 text-xs">
+                      <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-white border border-black/8 text-xs">
                         <div>
-                          <span className="font-bold text-slate-900 block">{idx + 1}. {p.nama_kru}</span>
-                          <span className="text-[10px] text-slate-500">
+                          <span className="font-bold text-[#1f1a17] block">{idx + 1}. {p.nama_kru}</span>
+                          <span className="text-[10px] text-[#5c534c]">
                             {getFullOutletName(p.kode_outlet)} • {p.divisi} • {p.tipe}
                           </span>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleRemoveParticipantFromBatch(p.nama_kru)}
-                          className="p-1 text-rose-600 hover:bg-rose-50 rounded cursor-pointer transition-colors"
+                          className="p-1 text-[#a63232] hover:bg-rose-50 rounded cursor-pointer transition-colors"
                           title="Hapus dari batch"
                         >
                           <Trash2 size={13} />
@@ -5981,18 +5981,18 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
             </div>
 
-            <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+            <div className="p-4 border-t border-black/8 bg-[#faf6f1] flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => setIsBatchModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-bold text-[#5c534c] hover:text-[#1f1a17] transition-colors"
               >
                 Batal
               </button>
               <button
                 type="button"
                 onClick={handleSaveBatchForm}
-                className="px-5 py-2.5 rounded-xl bg-[#96171B] hover:bg-[#7D1216] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#7a2426] hover:bg-[#7D1216] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
               >
                 <Save size={14} />
                 <span>Simpan Batch</span>
@@ -6007,17 +6007,17 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           =================================================================== */}
       {isSOPTargetModalOpen && sopEditTargetProd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden text-slate-900 animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <div className="bg-white rounded-2xl border border-black/8 shadow-xl max-w-lg w-full overflow-hidden text-[#1f1a17] animate-in fade-in zoom-in-95 duration-150">
+            <div className="p-5 border-b border-black/8 flex items-center justify-between bg-[#faf6f1]">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-900 flex items-center justify-center border border-amber-200">
                   <Clock size={18} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900">
+                  <h3 className="font-bold text-sm text-[#1f1a17]">
                     Standarisasi Target Waktu SOP Realistis
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-[#5c534c]">
                     {sopEditTargetProd.nama} ({sopEditTargetProd.kode})
                   </p>
                 </div>
@@ -6032,59 +6032,59 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             </div>
 
             <div className="p-5 space-y-4 text-xs">
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-500 leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8 text-[11px] text-[#5c534c] leading-relaxed">
                 Waktu pengerjaan disesuaikan dengan SOP logis HARA Chicken: mulai dari persiapan bahan & dusting (misal 3 mnt), proses menggoreng deep fryer (12 mnt), hingga penirisan dan siap warmer (2 mnt).
               </div>
 
               <div className="space-y-3">
                 <div className="grid grid-cols-3 gap-3">
                   <div>
-                    <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
+                    <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
                       1. Dusting / Siap (detik):
                     </label>
                     <input
                       type="number"
                       value={sopEditPersiapanDetik}
                       onChange={(e) => setSopEditPersiapanDetik(Number(e.target.value))}
-                      className="w-full p-2.5 rounded-xl border border-slate-200 font-mono font-bold text-slate-900"
+                      className="w-full p-2.5 rounded-xl border border-black/8 font-mono font-bold text-[#1f1a17]"
                       min="0"
                       step="15"
                     />
-                    <span className="text-[10px] text-slate-500 block mt-0.5">
+                    <span className="text-[10px] text-[#5c534c] block mt-0.5">
                       = {Math.round(sopEditPersiapanDetik / 60 * 10) / 10} menit
                     </span>
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
+                    <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
                       2. Goreng / Masak (detik):
                     </label>
                     <input
                       type="number"
                       value={sopEditMasakDetik}
                       onChange={(e) => setSopEditMasakDetik(Number(e.target.value))}
-                      className="w-full p-2.5 rounded-xl border border-slate-200 font-mono font-bold text-slate-900"
+                      className="w-full p-2.5 rounded-xl border border-black/8 font-mono font-bold text-[#1f1a17]"
                       min="0"
                       step="15"
                     />
-                    <span className="text-[10px] text-slate-500 block mt-0.5">
+                    <span className="text-[10px] text-[#5c534c] block mt-0.5">
                       = {Math.round(sopEditMasakDetik / 60 * 10) / 10} menit
                     </span>
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-500 uppercase text-[10px] mb-1">
+                    <label className="block font-bold text-[#5c534c] uppercase text-[10px] mb-1">
                       3. Tiris / Plating (detik):
                     </label>
                     <input
                       type="number"
                       value={sopEditFinishingDetik}
                       onChange={(e) => setSopEditFinishingDetik(Number(e.target.value))}
-                      className="w-full p-2.5 rounded-xl border border-slate-200 font-mono font-bold text-slate-900"
+                      className="w-full p-2.5 rounded-xl border border-black/8 font-mono font-bold text-[#1f1a17]"
                       min="0"
                       step="15"
                     />
-                    <span className="text-[10px] text-slate-500 block mt-0.5">
+                    <span className="text-[10px] text-[#5c534c] block mt-0.5">
                       = {Math.round(sopEditFinishingDetik / 60 * 10) / 10} menit
                     </span>
                   </div>
@@ -6095,7 +6095,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     <span className="text-[10px] font-bold text-amber-900 uppercase tracking-wider block">
                       Total Akumulasi Waktu Standar:
                     </span>
-                    <span className="text-xl font-black font-mono text-[#96171B]">
+                    <span className="text-xl font-black font-mono text-[#7a2426]">
                       {Number(sopEditPersiapanDetik) + Number(sopEditMasakDetik) + Number(sopEditFinishingDetik)} detik
                     </span>
                   </div>
@@ -6106,18 +6106,18 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
             </div>
 
-            <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+            <div className="p-4 border-t border-black/8 bg-[#faf6f1] flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => setIsSOPTargetModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-bold text-[#5c534c] hover:text-[#1f1a17] transition-colors"
               >
                 Batal
               </button>
               <button
                 type="button"
                 onClick={handleSaveSOPTarget}
-                className="px-5 py-2.5 rounded-xl bg-[#96171B] hover:bg-[#7D1216] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#7a2426] hover:bg-[#7D1216] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
               >
                 <Save size={14} />
                 <span>Simpan Target SOP</span>
@@ -6132,17 +6132,17 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           =================================================================== */}
       {isManageQueueOpen && activeSession && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden text-slate-900 animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
-            <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
+          <div className="bg-white rounded-2xl border border-black/8 shadow-xl max-w-2xl w-full overflow-hidden text-[#1f1a17] animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+            <div className="p-5 border-b border-black/8 flex items-center justify-between bg-[#faf6f1] shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-red-50 text-[#96171B] flex items-center justify-center border border-red-200">
+                <div className="w-9 h-9 rounded-xl bg-red-50 text-[#7a2426] flex items-center justify-center border border-red-200">
                   <Layers size={18} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900">
+                  <h3 className="font-bold text-sm text-[#1f1a17]">
                     Atur Antrean Menu Praktik Kru
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-[#5c534c]">
                     Peserta: <strong>{activeSession.namaKru}</strong> ({activeSession.outletCode})
                   </p>
                 </div>
@@ -6159,7 +6159,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             <div className="p-5 space-y-4 overflow-y-auto flex-1 text-xs">
               {/* CURRENT QUEUE */}
               <div>
-                <label className="block font-bold text-slate-500 uppercase text-[10.5px] mb-1.5">
+                <label className="block font-bold text-[#5c534c] uppercase text-[10.5px] mb-1.5">
                   1. Daftar Menu yang Sedang Ditugaskan (Urutan Pengerjaan):
                 </label>
                 {(() => {
@@ -6168,7 +6168,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     : [activeSession.productNama];
 
                   return (
-                    <div className="space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="space-y-1.5 p-3 rounded-xl bg-[#faf6f1] border border-black/8">
                       {queue.map((item, idx) => {
                         const isCurrent = idx === (activeSession.currentProductIndex || 0);
                         const isDone = (activeSession.completedProducts || []).some(cp => cp.productNama === item);
@@ -6176,17 +6176,17 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                         return (
                           <div
                             key={`${item}-${idx}`}
-                            className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200"
+                            className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-black/8"
                           >
                             <div className="flex items-center gap-2 min-w-0">
                               <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 ${
-                                isCurrent ? 'bg-[#96171B] text-white' : isDone ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'
+                                isCurrent ? 'bg-[#7a2426] text-white' : isDone ? 'bg-emerald-600 text-white' : 'bg-[#eae2d6] text-[#3d3d3d]'
                               }`}>
                                 {isDone ? '✓' : idx + 1}
                               </span>
-                              <span className="font-bold text-slate-900 truncate">{item}</span>
+                              <span className="font-bold text-[#1f1a17] truncate">{item}</span>
                               {isCurrent && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-[#96171B] font-bold shrink-0">
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-[#7a2426] font-bold shrink-0">
                                   Sedang Diuji
                                 </span>
                               )}
@@ -6201,7 +6201,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                               <button
                                 type="button"
                                 onClick={(e) => handleRemoveProductFromQueue(idx, e)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg text-[#837971] hover:text-[#a63232] hover:bg-rose-50 transition-colors cursor-pointer"
                                 title={`Hapus "${item}" dari antrean`}
                               >
                                 <Trash2 size={13} />
@@ -6217,7 +6217,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
 
               {/* ADD MORE PRODUCTS FROM MASTER LIST */}
               <div>
-                <label className="block font-bold text-slate-500 uppercase text-[10.5px] mb-1.5">
+                <label className="block font-bold text-[#5c534c] uppercase text-[10.5px] mb-1.5">
                   2. Tambah Menu Lain ke Antrean Praktik:
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto p-1">
@@ -6230,11 +6230,11 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     return (
                       <div
                         key={p.id}
-                        className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-white hover:border-neutral-400 text-xs transition-colors"
+                        className="flex items-center justify-between p-2.5 rounded-xl border border-black/8 bg-white hover:border-neutral-400 text-xs transition-colors"
                       >
                         <div className="min-w-0 pr-2">
-                          <span className="font-bold text-slate-900 block truncate">{p.nama}</span>
-                          <span className="text-[10.5px] text-slate-500 block truncate">
+                          <span className="font-bold text-[#1f1a17] block truncate">{p.nama}</span>
+                          <span className="text-[10.5px] text-[#5c534c] block truncate">
                             {p.day} • {p.stationLabel} • {Math.round(p.stdDetik / 60)} mnt
                           </span>
                         </div>
@@ -6249,8 +6249,8 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                           }}
                           className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all shrink-0 cursor-pointer ${
                             isInQueue
-                              ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
-                              : 'bg-red-50 hover:bg-red-100 text-[#96171B] border border-red-200'
+                              ? 'bg-[#f4eee6] text-[#837971] cursor-not-allowed border border-black/8'
+                              : 'bg-red-50 hover:bg-red-100 text-[#7a2426] border border-red-200'
                           }`}
                         >
                           {isInQueue ? 'Sudah Ada' : '+ Tambah'}
@@ -6262,14 +6262,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
             </div>
 
-            <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
-              <span className="text-[11px] text-slate-500">
+            <div className="p-4 border-t border-black/8 bg-[#faf6f1] flex items-center justify-between shrink-0">
+              <span className="text-[11px] text-[#5c534c]">
                 {(activeSession.productQueue || [activeSession.productNama]).length} menu siap diujikan berurutan.
               </span>
               <button
                 type="button"
                 onClick={() => setIsManageQueueOpen(false)}
-                className="px-5 py-2 rounded-xl bg-[#96171B] hover:bg-[#7D1216] text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-[#7a2426] hover:bg-[#7D1216] text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
               >
                 Selesai Mengatur
               </button>
@@ -6283,18 +6283,18 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
           =================================================================== */}
       {isSheetLinkModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full max-h-[90vh] flex flex-col text-slate-900 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
+          <div className="bg-white rounded-2xl border border-black/8 shadow-xl max-w-xl w-full max-h-[90vh] flex flex-col text-[#1f1a17] animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
             {/* Modal Header */}
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-emerald-50/50">
+            <div className="px-5 py-4 border-b border-black/8 flex items-center justify-between shrink-0 bg-emerald-50/50">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
                   <FileSpreadsheet size={20} />
                 </div>
                 <div>
-                  <h3 className="font-black text-sm sm:text-base text-slate-900">
+                  <h3 className="font-black text-sm sm:text-base text-[#1f1a17]">
                     Tautan & Pengaturan Google Spreadsheet
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-[#5c534c]">
                     Pusat rekap data penilaian otomatis multi-perangkat HARA TC
                   </p>
                 </div>
@@ -6311,9 +6311,9 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             {/* Modal Body */}
             <div className="p-5 overflow-y-auto space-y-4 text-xs">
               {/* Card Link Dokumen Spreadsheet */}
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div className="p-4 rounded-xl bg-[#faf6f1] border border-black/8 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <label className="font-bold text-slate-900 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                  <label className="font-bold text-[#1f1a17] uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                     <FileSpreadsheet size={14} className="text-emerald-700" />
                     <span>1. Link Dokumen Google Spreadsheet Anda:</span>
                   </label>
@@ -6334,7 +6334,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={sheetDocUrlInput}
                     onChange={(e) => setSheetDocUrlInput(e.target.value)}
                     placeholder="https://docs.google.com/spreadsheets/d/1.../edit"
-                    className="flex-1 p-2.5 rounded-lg border border-slate-200 bg-white text-xs font-mono focus:outline-none focus:border-[#96171B]"
+                    className="flex-1 p-2.5 rounded-lg border border-black/8 bg-white text-xs font-mono focus:outline-none focus:border-[#7a2426]"
                   />
                   <button
                     type="button"
@@ -6342,13 +6342,13 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       saveGoogleSheetDocUrl(sheetDocUrlInput.trim());
                       showToast('Tautan Google Spreadsheet berhasil disimpan!');
                     }}
-                    className="px-4 py-2 bg-[#96171B] hover:bg-[#7D1216] text-white font-bold rounded-lg cursor-pointer"
+                    className="px-4 py-2 bg-[#7a2426] hover:bg-[#7D1216] text-white font-bold rounded-lg cursor-pointer"
                   >
                     Simpan
                   </button>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#5c534c]">
                   <span>Tempel URL spreadsheet tempat data penilaian diarsipkan.</span>
                   {sheetDocUrlInput && (
                     <a
@@ -6365,9 +6365,9 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
 
               {/* Card Webhook Apps Script */}
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div className="p-4 rounded-xl bg-[#faf6f1] border border-black/8 space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="font-bold text-slate-900 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                  <label className="font-bold text-[#1f1a17] uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                     <Zap size={14} className="text-amber-600" />
                     <span>2. URL Webhook Google Apps Script (Otomatisasi Simpan):</span>
                   </label>
@@ -6403,7 +6403,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     value={sheetWebhookUrlInput}
                     onChange={(e) => setSheetWebhookUrlInput(e.target.value)}
                     placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                    className="flex-1 p-2.5 rounded-lg border border-slate-200 bg-white text-xs font-mono focus:outline-none focus:border-[#96171B]"
+                    className="flex-1 p-2.5 rounded-lg border border-black/8 bg-white text-xs font-mono focus:outline-none focus:border-[#7a2426]"
                   />
                   <button
                     type="button"
@@ -6411,7 +6411,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                       saveGoogleSheetWebhookUrl(sheetWebhookUrlInput.trim());
                       showToast('URL Webhook berhasil disimpan!');
                     }}
-                    className="px-4 py-2 bg-[#96171B] hover:bg-[#7D1216] text-white font-bold rounded-lg cursor-pointer"
+                    className="px-4 py-2 bg-[#7a2426] hover:bg-[#7D1216] text-white font-bold rounded-lg cursor-pointer"
                   >
                     Simpan
                   </button>
@@ -6436,7 +6436,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200">
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-black/8">
                 <button
                   type="button"
                   onClick={() => {
@@ -6445,7 +6445,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                     setTimeout(() => setSheetModalCopiedScript(false), 2500);
                     showToast('Kode Google Apps Script berhasil disalin ke clipboard!');
                   }}
-                  className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-[#f4eee6] hover:bg-[#eae2d6] text-[#1f1f1f] border border-black/10 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                 >
                   {sheetModalCopiedScript ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
                   <span>{sheetModalCopiedScript ? 'Script Berhasil Disalin!' : 'Salin Kode Google Apps Script'}</span>
@@ -6455,9 +6455,9 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                   <button
                     type="button"
                     onClick={() => exportPenilaianToCSV(filteredHistoryList)}
-                    className="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#faf6f1] border border-black/8 text-xs font-bold text-[#1f1a17] flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Download size={13} className="text-[#96171B]" />
+                    <Download size={13} className="text-[#7a2426]" />
                     <span>Unduh CSV / Excel Langsung</span>
                   </button>
                   <button
@@ -6474,14 +6474,14 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
             </div>
 
             {/* Modal Footer */}
-            <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
-              <span className="text-[11px] text-slate-500">
+            <div className="px-5 py-3 border-t border-black/8 bg-[#faf6f1] flex items-center justify-between shrink-0">
+              <span className="text-[11px] text-[#5c534c]">
                 {sheetDocUrlInput ? '✅ Tautan Google Sheet aktif' : '⚠️ Belum ada tautan dokumen'}
               </span>
               <button
                 type="button"
                 onClick={() => setIsSheetLinkModalOpen(false)}
-                className="px-5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-900 cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-white border border-black/8 hover:bg-[#f4eee6] text-xs font-bold text-[#1f1a17] cursor-pointer"
               >
                 Tutup
               </button>

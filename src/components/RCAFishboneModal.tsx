@@ -85,11 +85,11 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white w-full max-w-4xl rounded-2xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#1f1a17]/45 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="bg-white w-full max-w-4xl rounded-2xl sm:rounded-2xl shadow-xl border border-black/8 overflow-hidden flex flex-col max-h-[92vh]">
         
         {/* Header */}
-        <div className="px-5 py-4 bg-gradient-to-r from-amber-600 via-orange-600 to-[#96171B] text-white flex items-center justify-between">
+        <div className="px-5 py-4 bg-[#7a2426] text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="p-2 bg-white/20 rounded-xl">
               <AlertTriangle size={20} className="text-amber-200" />
@@ -126,10 +126,10 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                 <span className="inline-block w-2 h-2 rounded-full bg-amber-600" />
                 Problem Statement (Kepala Ikan):
               </span>
-              <h4 className="text-sm font-black text-slate-900 leading-snug">
+              <h4 className="text-sm font-black text-[#1f1a17] leading-snug">
                 "{complaint.deskripsi_keluhan}"
               </h4>
-              <div className="text-[11px] text-slate-500 font-medium flex items-center gap-2">
+              <div className="text-[11px] text-[#5c534c] font-medium flex items-center gap-2">
                 <span>Kategori: <b>{complaint.tipe}</b></span>
                 <span>•</span>
                 <span>Tanggal: <b>{complaint.tanggal_shift}</b></span>
@@ -144,7 +144,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
 
             <button
               onClick={handleConvertToTNA}
-              className="px-4 py-2 bg-[#96171B] hover:bg-[#801216] text-white rounded-xl font-bold flex items-center gap-1.5 shrink-0 shadow-sm cursor-pointer transition-all active:scale-[0.98]"
+              className="px-4 py-2 bg-[#7a2426] hover:bg-[#631c1e] text-white rounded-xl font-bold flex items-center gap-1.5 shrink-0 shadow-sm cursor-pointer transition-all active:scale-[0.98]"
             >
               <Lightbulb size={14} className="text-amber-300" />
               <span>Jadikan Agenda TNA</span>
@@ -154,28 +154,28 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
           {/* 5M Fishbone Grid (The Bones) */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <h4 className="font-black text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                <Layers size={14} className="text-[#96171B]" />
+              <h4 className="font-black text-[#1f1a17] text-xs uppercase tracking-wider flex items-center gap-1.5">
+                <Layers size={14} className="text-[#7a2426]" />
                 <span>5 Cabang Penyebab (5M Framework)</span>
               </h4>
-              <span className="text-[10.5px] text-slate-400">Identifikasi faktor manusia, metode, alat, bahan, dan takaran</span>
+              <span className="text-[10.5px] text-[#837971]">Identifikasi faktor manusia, metode, alat, bahan, dan takaran</span>
             </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               
               {/* 1. Man */}
-              <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                <div className="flex items-center justify-between pb-1 border-b border-slate-200">
-                  <span className="font-black text-slate-900 flex items-center gap-1.5 text-[11px]">
+              <div className="p-3.5 bg-[#faf6f1] rounded-2xl border border-black/8 space-y-2">
+                <div className="flex items-center justify-between pb-1 border-b border-black/8">
+                  <span className="font-black text-[#1f1a17] flex items-center gap-1.5 text-[11px]">
                     <Users size={14} className="text-blue-600" /> 1. Man (SDM / Kru)
                   </span>
-                  <span className="text-[10px] font-bold text-slate-400">{manCauses.length} Poin</span>
+                  <span className="text-[10px] font-bold text-[#837971]">{manCauses.length} Poin</span>
                 </div>
                 <div className="space-y-1.5 min-h-[60px]">
                   {manCauses.map((c, i) => (
-                    <div key={i} className="flex items-start justify-between gap-1 text-[11px] text-slate-700 bg-white p-2 rounded-lg border border-slate-200/80">
+                    <div key={i} className="flex items-start justify-between gap-1 text-[11px] text-[#3d3d3d] bg-white p-2 rounded-lg border border-black/8">
                       <span>• {c}</span>
-                      <button onClick={() => setManCauses(manCauses.filter((_, idx) => idx !== i))} className="text-slate-300 hover:text-rose-500">
+                      <button onClick={() => setManCauses(manCauses.filter((_, idx) => idx !== i))} className="text-[#b5aba2] hover:text-rose-500">
                         <X size={12} />
                       </button>
                     </div>
@@ -187,7 +187,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                     value={newMan}
                     onChange={(e) => setNewMan(e.target.value)}
                     placeholder="Tambah faktor SDM..."
-                    className="w-full px-2 py-1 bg-white border border-slate-200 rounded-lg text-[10.5px]"
+                    className="w-full px-2 py-1 bg-white border border-black/8 rounded-lg text-[10.5px]"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && newMan.trim()) {
                         setManCauses([...manCauses, newMan.trim()]);
@@ -202,7 +202,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                         setNewMan('');
                       }
                     }}
-                    className="p-1 bg-slate-800 text-white rounded-lg hover:bg-slate-900"
+                    className="p-1 bg-[#2c2521] text-white rounded-lg hover:bg-[#1f1a17]"
                   >
                     <Plus size={12} />
                   </button>
@@ -210,18 +210,18 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
               </div>
 
               {/* 2. Method */}
-              <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                <div className="flex items-center justify-between pb-1 border-b border-slate-200">
-                  <span className="font-black text-slate-900 flex items-center gap-1.5 text-[11px]">
+              <div className="p-3.5 bg-[#faf6f1] rounded-2xl border border-black/8 space-y-2">
+                <div className="flex items-center justify-between pb-1 border-b border-black/8">
+                  <span className="font-black text-[#1f1a17] flex items-center gap-1.5 text-[11px]">
                     <BookOpen size={14} className="text-emerald-600" /> 2. Method (SOP & Alur)
                   </span>
-                  <span className="text-[10px] font-bold text-slate-400">{methodCauses.length} Poin</span>
+                  <span className="text-[10px] font-bold text-[#837971]">{methodCauses.length} Poin</span>
                 </div>
                 <div className="space-y-1.5 min-h-[60px]">
                   {methodCauses.map((c, i) => (
-                    <div key={i} className="flex items-start justify-between gap-1 text-[11px] text-slate-700 bg-white p-2 rounded-lg border border-slate-200/80">
+                    <div key={i} className="flex items-start justify-between gap-1 text-[11px] text-[#3d3d3d] bg-white p-2 rounded-lg border border-black/8">
                       <span>• {c}</span>
-                      <button onClick={() => setMethodCauses(methodCauses.filter((_, idx) => idx !== i))} className="text-slate-300 hover:text-rose-500">
+                      <button onClick={() => setMethodCauses(methodCauses.filter((_, idx) => idx !== i))} className="text-[#b5aba2] hover:text-rose-500">
                         <X size={12} />
                       </button>
                     </div>
@@ -233,7 +233,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                     value={newMethod}
                     onChange={(e) => setNewMethod(e.target.value)}
                     placeholder="Tambah faktor SOP..."
-                    className="w-full px-2 py-1 bg-white border border-slate-200 rounded-lg text-[10.5px]"
+                    className="w-full px-2 py-1 bg-white border border-black/8 rounded-lg text-[10.5px]"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && newMethod.trim()) {
                         setMethodCauses([...methodCauses, newMethod.trim()]);
@@ -248,7 +248,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                         setNewMethod('');
                       }
                     }}
-                    className="p-1 bg-slate-800 text-white rounded-lg hover:bg-slate-900"
+                    className="p-1 bg-[#2c2521] text-white rounded-lg hover:bg-[#1f1a17]"
                   >
                     <Plus size={12} />
                   </button>
@@ -256,18 +256,18 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
               </div>
 
               {/* 3. Machine */}
-              <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                <div className="flex items-center justify-between pb-1 border-b border-slate-200">
-                  <span className="font-black text-slate-900 flex items-center gap-1.5 text-[11px]">
+              <div className="p-3.5 bg-[#faf6f1] rounded-2xl border border-black/8 space-y-2">
+                <div className="flex items-center justify-between pb-1 border-b border-black/8">
+                  <span className="font-black text-[#1f1a17] flex items-center gap-1.5 text-[11px]">
                     <Wrench size={14} className="text-amber-600" /> 3. Machine (Peralatan)
                   </span>
-                  <span className="text-[10px] font-bold text-slate-400">{machineCauses.length} Poin</span>
+                  <span className="text-[10px] font-bold text-[#837971]">{machineCauses.length} Poin</span>
                 </div>
                 <div className="space-y-1.5 min-h-[60px]">
                   {machineCauses.map((c, i) => (
-                    <div key={i} className="flex items-start justify-between gap-1 text-[11px] text-slate-700 bg-white p-2 rounded-lg border border-slate-200/80">
+                    <div key={i} className="flex items-start justify-between gap-1 text-[11px] text-[#3d3d3d] bg-white p-2 rounded-lg border border-black/8">
                       <span>• {c}</span>
-                      <button onClick={() => setMachineCauses(machineCauses.filter((_, idx) => idx !== i))} className="text-slate-300 hover:text-rose-500">
+                      <button onClick={() => setMachineCauses(machineCauses.filter((_, idx) => idx !== i))} className="text-[#b5aba2] hover:text-rose-500">
                         <X size={12} />
                       </button>
                     </div>
@@ -279,7 +279,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                     value={newMachine}
                     onChange={(e) => setNewMachine(e.target.value)}
                     placeholder="Tambah faktor mesin..."
-                    className="w-full px-2 py-1 bg-white border border-slate-200 rounded-lg text-[10.5px]"
+                    className="w-full px-2 py-1 bg-white border border-black/8 rounded-lg text-[10.5px]"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && newMachine.trim()) {
                         setMachineCauses([...machineCauses, newMachine.trim()]);
@@ -294,7 +294,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                         setNewMachine('');
                       }
                     }}
-                    className="p-1 bg-slate-800 text-white rounded-lg hover:bg-slate-900"
+                    className="p-1 bg-[#2c2521] text-white rounded-lg hover:bg-[#1f1a17]"
                   >
                     <Plus size={12} />
                   </button>
@@ -302,18 +302,18 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
               </div>
 
               {/* 4. Material */}
-              <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                <div className="flex items-center justify-between pb-1 border-b border-slate-200">
-                  <span className="font-black text-slate-900 flex items-center gap-1.5 text-[11px]">
+              <div className="p-3.5 bg-[#faf6f1] rounded-2xl border border-black/8 space-y-2">
+                <div className="flex items-center justify-between pb-1 border-b border-black/8">
+                  <span className="font-black text-[#1f1a17] flex items-center gap-1.5 text-[11px]">
                     <AlertTriangle size={14} className="text-purple-600" /> 4. Material (Bahan Baku)
                   </span>
-                  <span className="text-[10px] font-bold text-slate-400">{materialCauses.length} Poin</span>
+                  <span className="text-[10px] font-bold text-[#837971]">{materialCauses.length} Poin</span>
                 </div>
                 <div className="space-y-1.5 min-h-[60px]">
                   {materialCauses.map((c, i) => (
-                    <div key={i} className="flex items-start justify-between gap-1 text-[11px] text-slate-700 bg-white p-2 rounded-lg border border-slate-200/80">
+                    <div key={i} className="flex items-start justify-between gap-1 text-[11px] text-[#3d3d3d] bg-white p-2 rounded-lg border border-black/8">
                       <span>• {c}</span>
-                      <button onClick={() => setMaterialCauses(materialCauses.filter((_, idx) => idx !== i))} className="text-slate-300 hover:text-rose-500">
+                      <button onClick={() => setMaterialCauses(materialCauses.filter((_, idx) => idx !== i))} className="text-[#b5aba2] hover:text-rose-500">
                         <X size={12} />
                       </button>
                     </div>
@@ -325,7 +325,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                     value={newMaterial}
                     onChange={(e) => setNewMaterial(e.target.value)}
                     placeholder="Tambah faktor bahan..."
-                    className="w-full px-2 py-1 bg-white border border-slate-200 rounded-lg text-[10.5px]"
+                    className="w-full px-2 py-1 bg-white border border-black/8 rounded-lg text-[10.5px]"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && newMaterial.trim()) {
                         setMaterialCauses([...materialCauses, newMaterial.trim()]);
@@ -340,7 +340,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                         setNewMaterial('');
                       }
                     }}
-                    className="p-1 bg-slate-800 text-white rounded-lg hover:bg-slate-900"
+                    className="p-1 bg-[#2c2521] text-white rounded-lg hover:bg-[#1f1a17]"
                   >
                     <Plus size={12} />
                   </button>
@@ -348,18 +348,18 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
               </div>
 
               {/* 5. Measurement */}
-              <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                <div className="flex items-center justify-between pb-1 border-b border-slate-200">
-                  <span className="font-black text-slate-900 flex items-center gap-1.5 text-[11px]">
-                    <Scale size={14} className="text-rose-600" /> 5. Measurement (Takaran)
+              <div className="p-3.5 bg-[#faf6f1] rounded-2xl border border-black/8 space-y-2">
+                <div className="flex items-center justify-between pb-1 border-b border-black/8">
+                  <span className="font-black text-[#1f1a17] flex items-center gap-1.5 text-[11px]">
+                    <Scale size={14} className="text-[#a63232]" /> 5. Measurement (Takaran)
                   </span>
-                  <span className="text-[10px] font-bold text-slate-400">{measurementCauses.length} Poin</span>
+                  <span className="text-[10px] font-bold text-[#837971]">{measurementCauses.length} Poin</span>
                 </div>
                 <div className="space-y-1.5 min-h-[60px]">
                   {measurementCauses.map((c, i) => (
-                    <div key={i} className="flex items-start justify-between gap-1 text-[11px] text-slate-700 bg-white p-2 rounded-lg border border-slate-200/80">
+                    <div key={i} className="flex items-start justify-between gap-1 text-[11px] text-[#3d3d3d] bg-white p-2 rounded-lg border border-black/8">
                       <span>• {c}</span>
-                      <button onClick={() => setMeasurementCauses(measurementCauses.filter((_, idx) => idx !== i))} className="text-slate-300 hover:text-rose-500">
+                      <button onClick={() => setMeasurementCauses(measurementCauses.filter((_, idx) => idx !== i))} className="text-[#b5aba2] hover:text-rose-500">
                         <X size={12} />
                       </button>
                     </div>
@@ -371,7 +371,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                     value={newMeasurement}
                     onChange={(e) => setNewMeasurement(e.target.value)}
                     placeholder="Tambah faktor takaran..."
-                    className="w-full px-2 py-1 bg-white border border-slate-200 rounded-lg text-[10.5px]"
+                    className="w-full px-2 py-1 bg-white border border-black/8 rounded-lg text-[10.5px]"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && newMeasurement.trim()) {
                         setMeasurementCauses([...measurementCauses, newMeasurement.trim()]);
@@ -386,7 +386,7 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                         setNewMeasurement('');
                       }
                     }}
-                    className="p-1 bg-slate-800 text-white rounded-lg hover:bg-slate-900"
+                    className="p-1 bg-[#2c2521] text-white rounded-lg hover:bg-[#1f1a17]"
                   >
                     <Plus size={12} />
                   </button>
@@ -394,16 +394,16 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
               </div>
 
               {/* Quick Summary Info Box */}
-              <div className="p-3.5 bg-gradient-to-br from-red-50 to-amber-50 rounded-2xl border border-red-200 flex flex-col justify-between">
+              <div className="p-3.5 bg-[#faf6f1] rounded-2xl border border-black/8 flex flex-col justify-between">
                 <div>
                   <span className="font-black text-red-900 text-[11px] flex items-center gap-1.5">
-                    <ShieldAlert size={14} className="text-[#96171B]" /> Ringkasan Diagnosis RCA
+                    <ShieldAlert size={14} className="text-[#7a2426]" /> Ringkasan Diagnosis RCA
                   </span>
-                  <p className="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                  <p className="text-[11px] text-[#5c534c] mt-1 leading-relaxed">
                     Total teridentifikasi <b>{manCauses.length + methodCauses.length + machineCauses.length + materialCauses.length + measurementCauses.length}</b> variabel penyebab pada 5 domain operasional.
                   </p>
                 </div>
-                <div className="pt-2 border-t border-red-200 text-[10.5px] font-bold text-[#96171B]">
+                <div className="pt-2 border-t border-red-200 text-[10.5px] font-bold text-[#7a2426]">
                   Lanjutkan dengan 5-Why Analysis di bawah untuk menemukan akar paling mendasar.
                 </div>
               </div>
@@ -412,13 +412,13 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
           </div>
 
           {/* Section: 5-Why Deep Dive */}
-          <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+          <div className="p-4 bg-[#faf6f1] rounded-2xl border border-black/8 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-black text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                <CornerDownRight size={14} className="text-[#96171B]" />
+              <span className="font-black text-[#1f1a17] text-xs uppercase tracking-wider flex items-center gap-1.5">
+                <CornerDownRight size={14} className="text-[#7a2426]" />
                 <span>Teknik 5-Why (Mengapa Terjadi) Menuju Root Cause</span>
               </span>
-              <span className="text-[10px] font-bold text-slate-400">Edit tiap tahapan deduksi</span>
+              <span className="text-[10px] font-bold text-[#837971]">Edit tiap tahapan deduksi</span>
             </div>
 
             <div className="space-y-2">
@@ -426,8 +426,8 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                 <div key={idx} className="flex items-center gap-2">
                   <span className={`w-16 shrink-0 text-[10px] font-bold px-2 py-1 rounded-md text-center ${
                     idx === whys.length - 1
-                      ? 'bg-[#96171B] text-white'
-                      : 'bg-white text-slate-700 border border-slate-200'
+                      ? 'bg-[#7a2426] text-white'
+                      : 'bg-white text-[#3d3d3d] border border-black/8'
                   }`}>
                     {idx === 0 ? 'Gejala' : idx === whys.length - 1 ? 'Akar Masalah' : `Why #${idx}`}
                   </span>
@@ -441,8 +441,8 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
                     }}
                     className={`w-full px-3 py-1.5 text-xs rounded-xl border ${
                       idx === whys.length - 1
-                        ? 'bg-red-50/70 border-red-300 font-bold text-slate-900'
-                        : 'bg-white border-slate-200 text-slate-800'
+                        ? 'bg-[#7a2426]/6 border-red-300 font-bold text-[#1f1a17]'
+                        : 'bg-white border-black/8 text-[#1f1f1f]'
                     }`}
                   />
                 </div>
@@ -453,20 +453,20 @@ export const RCAFishboneModal: React.FC<RCAFishboneModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-          <div className="text-[11px] text-slate-500 font-medium">
-            Status: <span className="font-bold text-slate-800">{complaint.status}</span>
+        <div className="px-5 py-3.5 bg-[#faf6f1] border-t border-black/8 flex items-center justify-between">
+          <div className="text-[11px] text-[#5c534c] font-medium">
+            Status: <span className="font-bold text-[#1f1f1f]">{complaint.status}</span>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold rounded-xl text-xs cursor-pointer"
+              className="px-4 py-2 bg-white border border-black/8 hover:bg-[#f4eee6] text-[#3d3d3d] font-bold rounded-xl text-xs cursor-pointer"
             >
               Tutup
             </button>
             <button
               onClick={handleConvertToTNA}
-              className="px-4 py-2 bg-[#96171B] hover:bg-[#801216] text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer"
+              className="px-4 py-2 bg-[#7a2426] hover:bg-[#631c1e] text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer"
             >
               <CheckCircle2 size={14} />
               <span>Simpan & Terbitkan Agenda TNA</span>

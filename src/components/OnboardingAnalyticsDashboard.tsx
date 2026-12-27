@@ -25,7 +25,7 @@ interface OnboardingAnalyticsDashboardProps {
 type AnalyticsSubView = 'ringkasan' | 'matriks_cakupan' | 'titik_kritis_sos' | 'komparasi_batch';
 
 const COLORS = {
-  crimson: '#96171B',
+  crimson: '#7a2426',
   amber: '#D97706',
   emerald: '#059669',
   blue: '#2563EB',
@@ -888,16 +888,16 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
       {/* =====================================================================
           MULTI-DIMENSIONAL ANALYST FILTER BAR + SUB-VIEW NAVIGATION
           ===================================================================== */}
-      <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+      <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-black/6">
           <div>
             <div className="flex items-center gap-2">
-              <BarChart3 size={17} className="text-[#96171B]" />
-              <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+              <BarChart3 size={17} className="text-[#7a2426]" />
+              <h3 className="font-bold text-base text-[#1f1a17]">
                 Analitik Praktik &amp; Batch Onboarding
               </h3>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#5c534c] mt-0.5">
               Pantau cakupan produk per kru, titik kritis SOP yang sering gagal, kecepatan masak (SOS), dan komparasi hasil antar batch.
             </p>
           </div>
@@ -918,7 +918,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
               type="button"
               onClick={handleExportCSV}
               disabled={crewDiagnostics.length === 0 && coverageMatrixRows.length === 0}
-              className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-xl bg-[#1f1a17] hover:bg-[#332b26] disabled:opacity-40 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Download size={13} />
               <span>{activeSubView === 'matriks_cakupan' ? 'Unduh Matriks CSV' : 'Unduh Rekap CSV'}</span>
@@ -928,7 +928,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
               <button
                 type="button"
                 onClick={() => onSelectProductForPractice()}
-                className="px-3 py-1.5 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="px-3 py-1.5 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <UtensilsCrossed size={13} />
                 <span>Buka Form Praktik</span>
@@ -938,7 +938,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
         </div>
 
         {/* Sub-view Switcher Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-slate-100 border border-slate-200/80">
+        <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#f4eee6] border border-black/8">
           {[
             {
               id: 'ringkasan' as AnalyticsSubView,
@@ -974,15 +974,15 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                 onClick={() => setActiveSubView(tab.id)}
                 className={`px-3 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#96171B] text-white shadow-xs'
-                    : 'text-slate-700 hover:bg-white/80 hover:text-slate-900'
+                    ? 'bg-[#7a2426] text-white shadow-xs'
+                    : 'text-[#3d3d3d] hover:bg-white/80 hover:text-[#1f1a17]'
                 }`}
               >
                 <Icon size={14} />
                 <span>{tab.label}</span>
                 <span
                   className={`px-1.5 py-0.5 rounded text-[10px] font-mono tabular-nums ${
-                    active ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-600'
+                    active ? 'bg-white/20 text-white' : 'bg-[#eae2d6] text-[#5c534c]'
                   }`}
                 >
                   {tab.badge}
@@ -996,7 +996,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           {/* 1. Batch */}
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Batch</label>
+            <label className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider">Batch</label>
             <BatchSearchDropdown
               batches={rawData.batches}
               selectedBatchId={selectedBatchId}
@@ -1010,7 +1010,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
 
           {/* 2. Outlet */}
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <label className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider">
               Outlet ({allOutletEntries.length})
             </label>
             <HaraSelect
@@ -1028,7 +1028,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
 
           {/* 3. Kru */}
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <label className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider">
               Kru ({allCrewNames.length})
             </label>
             <HaraSelect
@@ -1046,7 +1046,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
 
           {/* 4. Produk SOP */}
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <label className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider">
               Produk SOP ({allProductNames.length})
             </label>
             <HaraSelect
@@ -1064,7 +1064,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
 
           {/* 5. Hari */}
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Hari Praktik</label>
+            <label className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider">Hari Praktik</label>
             <HaraSelect
               value={selectedDay}
               onChange={(val) => setSelectedDay(val as any)}
@@ -1079,7 +1079,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
 
           {/* 6. Stasiun */}
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Stasiun</label>
+            <label className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider">Stasiun</label>
             <HaraSelect
               value={selectedStation}
               onChange={(val) => setSelectedStation(val as any)}
@@ -1094,27 +1094,27 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
 
           {/* 7. Dari Tanggal */}
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+            <label className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider flex items-center gap-1">
               <Calendar size={11} /> Dari Tanggal
             </label>
             <input
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#96171B] font-semibold text-slate-800 outline-none text-base sm:text-xs"
+              className="w-full px-3 py-2 rounded-xl border border-black/8 bg-[#faf6f1] focus:bg-white focus:border-[#7a2426] font-semibold text-[#1f1f1f] outline-none text-base sm:text-xs"
             />
           </div>
 
           {/* 8. Sampai Tanggal */}
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+            <label className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider flex items-center gap-1">
               <Calendar size={11} /> Sampai Tanggal
             </label>
             <input
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#96171B] font-semibold text-slate-800 outline-none text-base sm:text-xs"
+              className="w-full px-3 py-2 rounded-xl border border-black/8 bg-[#faf6f1] focus:bg-white focus:border-[#7a2426] font-semibold text-[#1f1f1f] outline-none text-base sm:text-xs"
             />
           </div>
         </div>
@@ -1124,38 +1124,38 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
           KPI SUMMARY CARDS (ALWAYS VISIBLE ACROSS ALL TABS)
           ===================================================================== */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-          <div className="text-[11px] font-bold text-slate-500 uppercase">Total Sesi Uji</div>
-          <div className="text-2xl font-black font-mono text-slate-900 mt-1 tabular-nums">{kpi.total}</div>
-          <div className="text-[11px] text-slate-500 mt-0.5">{kpi.uniqueCrew} kru · {kpi.uniqueOutlets} outlet</div>
+        <div className="p-4 rounded-2xl bg-white border border-black/8 shadow-2xs">
+          <div className="text-[11px] font-bold text-[#5c534c] uppercase">Total Sesi Uji</div>
+          <div className="text-2xl font-black font-mono text-[#1f1a17] mt-1 tabular-nums">{kpi.total}</div>
+          <div className="text-[11px] text-[#5c534c] mt-0.5">{kpi.uniqueCrew} kru · {kpi.uniqueOutlets} outlet</div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-          <div className="text-[11px] font-bold text-slate-500 uppercase">Rata-rata 50/30/20</div>
-          <div className="text-2xl font-black font-mono text-[#96171B] mt-1 tabular-nums">{kpi.avgScore}</div>
-          <div className="text-[11px] text-slate-500 mt-0.5">P:{kpi.avgProsedur} · W:{kpi.avgWaktu} · K:{kpi.avgKnowledge}</div>
+        <div className="p-4 rounded-2xl bg-white border border-black/8 shadow-2xs">
+          <div className="text-[11px] font-bold text-[#5c534c] uppercase">Rata-rata 50/30/20</div>
+          <div className="text-2xl font-black font-mono text-[#7a2426] mt-1 tabular-nums">{kpi.avgScore}</div>
+          <div className="text-[11px] text-[#5c534c] mt-0.5">P:{kpi.avgProsedur} · W:{kpi.avgWaktu} · K:{kpi.avgKnowledge}</div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-          <div className="text-[11px] font-bold text-slate-500 uppercase">Kelulusan (KKM 70)</div>
+        <div className="p-4 rounded-2xl bg-white border border-black/8 shadow-2xs">
+          <div className="text-[11px] font-bold text-[#5c534c] uppercase">Kelulusan (KKM 70)</div>
           <div className="text-2xl font-black font-mono text-emerald-700 mt-1 tabular-nums">{kpi.passPct}%</div>
-          <div className="text-[11px] text-slate-500 mt-0.5">{kpi.passedCount} lulus · {kpi.remedialCount} remedial</div>
+          <div className="text-[11px] text-[#5c534c] mt-0.5">{kpi.passedCount} lulus · {kpi.remedialCount} remedial</div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-          <div className="text-[11px] font-bold text-slate-500 uppercase">Ketepatan Waktu Masak</div>
+        <div className="p-4 rounded-2xl bg-white border border-black/8 shadow-2xs">
+          <div className="text-[11px] font-bold text-[#5c534c] uppercase">Ketepatan Waktu Masak</div>
           <div className="text-2xl font-black font-mono text-amber-700 mt-1 tabular-nums">{kpi.sosCompliancePct}%</div>
-          <div className="text-[11px] text-slate-500 mt-0.5">Sesuai target durasi SOS</div>
+          <div className="text-[11px] text-[#5c534c] mt-0.5">Sesuai target durasi SOS</div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs col-span-2 lg:col-span-1">
-          <div className="text-[11px] font-bold text-slate-500 uppercase">Station 1 vs 2</div>
+        <div className="p-4 rounded-2xl bg-white border border-black/8 shadow-2xs col-span-2 lg:col-span-1">
+          <div className="text-[11px] font-bold text-[#5c534c] uppercase">Station 1 vs 2</div>
           <div className="flex items-baseline gap-2 mt-1 font-mono tabular-nums">
-            <span className="text-lg font-black text-slate-900">S1: {stationComparison[0].avg}</span>
-            <span className="text-slate-300">|</span>
-            <span className="text-lg font-black text-[#96171B]">S2: {stationComparison[1].avg}</span>
+            <span className="text-lg font-black text-[#1f1a17]">S1: {stationComparison[0].avg}</span>
+            <span className="text-[#b5aba2]">|</span>
+            <span className="text-lg font-black text-[#7a2426]">S2: {stationComparison[1].avg}</span>
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5">
+          <div className="text-[11px] text-[#5c534c] mt-0.5">
             {stationComparison[0].sesi}x S1 · {stationComparison[1].sesi}x S2
           </div>
         </div>
@@ -1165,16 +1165,16 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
           TAB 2: MATRIKS CAKUPAN KRU × PRODUK SOP (BARU)
           ===================================================================== */}
       {activeSubView === 'matriks_cakupan' && (
-        <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-black/6">
             <div>
               <div className="flex items-center gap-2">
-                <Grid size={16} className="text-[#96171B]" />
-                <h4 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+                <Grid size={16} className="text-[#7a2426]" />
+                <h4 className="font-bold text-sm sm:text-base text-[#1f1a17]">
                   Matriks Kelengkapan Praktik Kru × {masterProductColumns.length} Produk SOP
                 </h4>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#5c534c] mt-0.5">
                 Cek produk mana saja yang sudah atau belum dinilai untuk setiap peserta. Klik angka skor atau kolom kosong untuk memfilter.
               </p>
             </div>
@@ -1193,20 +1193,20 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
               />
 
               <div className="relative">
-                <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#837971]" />
                 <input
                   type="text"
                   value={crewTableSearch}
                   onChange={(e) => setCrewTableSearch(e.target.value)}
                   placeholder="Cari nama kru / outlet..."
-                  className="pl-7 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs outline-none focus:bg-white focus:border-[#96171B] w-48"
+                  className="pl-7 pr-3 py-1.5 rounded-xl bg-[#faf6f1] border border-black/8 text-base sm:text-xs outline-none focus:bg-white focus:border-[#7a2426] w-48"
                 />
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70">
-            <span className="font-bold text-slate-800">Keterangan Skor:</span>
+          <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#5c534c] bg-[#faf6f1] px-3 py-2 rounded-xl border border-black/8">
+            <span className="font-bold text-[#1f1f1f]">Keterangan Skor:</span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-xs bg-emerald-600" /> Mahir (≥85)
             </span>
@@ -1214,59 +1214,59 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
               <span className="w-2.5 h-2.5 rounded-xs bg-amber-500" /> Lulus (70–84)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-xs bg-rose-600" /> Remedial (&lt;70 / Gagal Kritis)
+              <span className="w-2.5 h-2.5 rounded-xs bg-[#7a2426]" /> Remedial (&lt;70 / Gagal Kritis)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-xs bg-slate-200 border border-slate-300" /> Belum Dinilai (—)
+              <span className="w-2.5 h-2.5 rounded-xs bg-[#eae2d6] border border-black/10" /> Belum Dinilai (—)
             </span>
           </div>
 
-          <div className="overflow-x-auto max-h-[540px] overflow-y-auto rounded-xl border border-slate-200">
+          <div className="overflow-x-auto max-h-[540px] overflow-y-auto rounded-xl border border-black/8">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-slate-50 text-slate-600 text-[10.5px] font-bold sticky top-0 z-10 border-b border-slate-200">
+              <thead className="bg-[#faf6f1] text-[#5c534c] text-[10.5px] font-bold sticky top-0 z-10 border-b border-black/8">
                 <tr>
-                  <th className="py-2.5 px-3 sticky left-0 bg-slate-50 z-20 border-r border-slate-200 min-w-[175px]">
+                  <th className="py-2.5 px-3 sticky left-0 bg-[#faf6f1] z-20 border-r border-black/8 min-w-[175px]">
                     Nama Kru &amp; Outlet
                   </th>
-                  <th className="py-2.5 px-2.5 text-center border-r border-slate-200 min-w-[78px]">
+                  <th className="py-2.5 px-2.5 text-center border-r border-black/8 min-w-[78px]">
                     Cakupan
                   </th>
-                  <th className="py-2.5 px-2.5 text-center border-r border-slate-200 min-w-[68px]">
+                  <th className="py-2.5 px-2.5 text-center border-r border-black/8 min-w-[68px]">
                     Rata-rata
                   </th>
                   {masterProductColumns.map((col) => (
                     <th
                       key={col.id}
                       title={`${col.name} (${col.station} · ${col.day})`}
-                      className="py-2 px-1.5 text-center border-r border-slate-100 min-w-[66px] max-w-[76px]"
+                      className="py-2 px-1.5 text-center border-r border-black/6 min-w-[66px] max-w-[76px]"
                     >
-                      <div className="truncate font-bold text-slate-800">{col.shortName}</div>
-                      <div className="text-[9px] text-slate-400 font-normal">{col.station === 'Station 1' ? 'S1' : 'S2'}</div>
+                      <div className="truncate font-bold text-[#1f1f1f]">{col.shortName}</div>
+                      <div className="text-[9px] text-[#837971] font-normal">{col.station === 'Station 1' ? 'S1' : 'S2'}</div>
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-black/6">
                 {coverageMatrixRows.length === 0 ? (
                   <tr>
-                    <td colSpan={masterProductColumns.length + 3} className="py-10 text-center text-slate-400">
+                    <td colSpan={masterProductColumns.length + 3} className="py-10 text-center text-[#837971]">
                       Tidak ada peserta yang sesuai dengan filter saat ini.
                     </td>
                   </tr>
                 ) : (
                   coverageMatrixRows.map((row) => (
-                    <tr key={row.nama} className="hover:bg-slate-50/90 transition-colors">
-                      <td className="py-2 px-3 sticky left-0 bg-white z-10 border-r border-slate-200">
-                        <div className="font-bold text-slate-900 truncate max-w-[165px]">{row.nama}</div>
-                        <div className="text-[10px] text-slate-500 truncate max-w-[165px]">{row.outlet}</div>
+                    <tr key={row.nama} className="hover:bg-[#faf6f1] transition-colors">
+                      <td className="py-2 px-3 sticky left-0 bg-white z-10 border-r border-black/8">
+                        <div className="font-bold text-[#1f1a17] truncate max-w-[165px]">{row.nama}</div>
+                        <div className="text-[10px] text-[#5c534c] truncate max-w-[165px]">{row.outlet}</div>
                       </td>
-                      <td className="py-2 px-2.5 text-center font-mono border-r border-slate-200 tabular-nums">
-                        <div className="font-bold text-slate-900">
+                      <td className="py-2 px-2.5 text-center font-mono border-r border-black/8 tabular-nums">
+                        <div className="font-bold text-[#1f1a17]">
                           {row.completedCount}/{row.totalMasterProducts}
                         </div>
-                        <div className="text-[10px] text-slate-500">{row.coveragePct}%</div>
+                        <div className="text-[10px] text-[#5c534c]">{row.coveragePct}%</div>
                       </td>
-                      <td className="py-2 px-2.5 text-center font-mono font-black border-r border-slate-200 tabular-nums">
+                      <td className="py-2 px-2.5 text-center font-mono font-black border-r border-black/8 tabular-nums">
                         {row.completedCount > 0 ? (
                           <span
                             className={
@@ -1280,7 +1280,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                             {row.avgScore}
                           </span>
                         ) : (
-                          <span className="text-slate-300">—</span>
+                          <span className="text-[#b5aba2]">—</span>
                         )}
                       </td>
                       {row.cells.map((cell) => {
@@ -1302,7 +1302,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                                 ? `${row.nama} · ${cell.productName}: Skor ${cell.score}${cell.criticalFail ? ' (Gagal Titik Kritis)' : ''}`
                                 : `${row.nama} belum dinilai pada ${cell.productName}`
                             }
-                            className="py-2 px-1 text-center font-mono tabular-nums border-r border-slate-100 cursor-pointer"
+                            className="py-2 px-1 text-center font-mono tabular-nums border-r border-black/6 cursor-pointer"
                           >
                             {hasScore ? (
                               <span
@@ -1317,7 +1317,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                                 {cell.score}
                               </span>
                             ) : (
-                              <span className="text-slate-300 hover:text-[#96171B] text-[11px]">—</span>
+                              <span className="text-[#b5aba2] hover:text-[#7a2426] text-[11px]">—</span>
                             )}
                           </td>
                         );
@@ -1338,16 +1338,16 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
         <div className="space-y-5">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Left 7 Cols: Top Failed SOP Steps & Critical Points */}
-            <section className="lg:col-span-7 rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <section className="lg:col-span-7 rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-black/6">
                 <div>
                   <div className="flex items-center gap-2">
-                    <ShieldAlert size={16} className="text-[#96171B]" />
-                    <h4 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+                    <ShieldAlert size={16} className="text-[#7a2426]" />
+                    <h4 className="font-bold text-sm sm:text-base text-[#1f1a17]">
                       Langkah SOP &amp; Titik Kritis Paling Sering Terlewat
                     </h4>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-[#5c534c] mt-0.5">
                     Temuan nyata dari daftar periksa langkah praktik kru di lapangan untuk fokus materi evaluasi trainer.
                   </p>
                 </div>
@@ -1357,7 +1357,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
               </div>
 
               {stepFailureAnalytics.topFailedSteps.length === 0 ? (
-                <div className="py-10 text-center text-xs text-slate-400">
+                <div className="py-10 text-center text-xs text-[#837971]">
                   Belum ada catatan kegagalan langkah spesifik pada filter ini.
                 </div>
               ) : (
@@ -1365,23 +1365,23 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                   {stepFailureAnalytics.topFailedSteps.map((item, idx) => (
                     <div
                       key={`${item.produk}-${item.nomor}-${idx}`}
-                      className="p-3 rounded-xl border border-slate-200/80 bg-slate-50/60 flex items-start justify-between gap-3"
+                      className="p-3 rounded-xl border border-black/8 bg-[#faf6f1] flex items-start justify-between gap-3"
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[11px] font-bold text-[#96171B]">{item.produk}</span>
-                          <span className="text-[10.5px] font-mono text-slate-500">Langkah #{item.nomor}</span>
+                          <span className="text-[11px] font-bold text-[#7a2426]">{item.produk}</span>
+                          <span className="text-[10.5px] font-mono text-[#5c534c]">Langkah #{item.nomor}</span>
                           {item.isKritis && (
                             <span className="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">
                               Titik Kritis
                             </span>
                           )}
                         </div>
-                        <p className="text-xs font-semibold text-slate-900 leading-snug">{item.langkah}</p>
+                        <p className="text-xs font-semibold text-[#1f1a17] leading-snug">{item.langkah}</p>
                       </div>
                       <div className="text-right shrink-0 font-mono tabular-nums">
                         <div className="text-sm font-black text-rose-700">{item.failCount}x Gagal</div>
-                        <div className="text-[10.5px] text-slate-500">
+                        <div className="text-[10.5px] text-[#5c534c]">
                           {item.failPct}% dari {item.totalTested} uji
                         </div>
                       </div>
@@ -1392,23 +1392,23 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
             </section>
 
             {/* Right 5 Cols: Top Failed Oral Questions */}
-            <section className="lg:col-span-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <section className="lg:col-span-5 rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-black/6">
                 <div>
                   <div className="flex items-center gap-2">
-                    <HelpCircle size={16} className="text-[#96171B]" />
-                    <h4 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+                    <HelpCircle size={16} className="text-[#7a2426]" />
+                    <h4 className="font-bold text-sm sm:text-base text-[#1f1a17]">
                       Pertanyaan Lisan Produk Sering Salah
                     </h4>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-[#5c534c] mt-0.5">
                     Pertanyaan pengetahuan produk (bobot 20%) yang paling sering belum dijawab tepat oleh kru.
                   </p>
                 </div>
               </div>
 
               {stepFailureAnalytics.topFailedQuestions.length === 0 ? (
-                <div className="py-10 text-center text-xs text-slate-400">
+                <div className="py-10 text-center text-xs text-[#837971]">
                   Belum ada catatan kegagalan pertanyaan lisan pada filter ini.
                 </div>
               ) : (
@@ -1416,15 +1416,15 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                   {stepFailureAnalytics.topFailedQuestions.map((q, idx) => (
                     <div
                       key={`${q.produk}-${idx}`}
-                      className="p-3 rounded-xl border border-slate-200/80 bg-slate-50/60 flex items-start justify-between gap-3"
+                      className="p-3 rounded-xl border border-black/8 bg-[#faf6f1] flex items-start justify-between gap-3"
                     >
                       <div className="min-w-0 space-y-1">
-                        <div className="text-[11px] font-bold text-[#96171B]">{q.produk}</div>
-                        <p className="text-xs font-semibold text-slate-900 leading-snug">{q.question}</p>
+                        <div className="text-[11px] font-bold text-[#7a2426]">{q.produk}</div>
+                        <p className="text-xs font-semibold text-[#1f1a17] leading-snug">{q.question}</p>
                       </div>
                       <div className="text-right shrink-0 font-mono tabular-nums">
                         <div className="text-sm font-black text-amber-700">{q.failCount}x Salah</div>
-                        <div className="text-[10.5px] text-slate-500">{q.failPct}% gagal</div>
+                        <div className="text-[10.5px] text-[#5c534c]">{q.failPct}% gagal</div>
                       </div>
                     </div>
                   ))}
@@ -1434,24 +1434,24 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
           </div>
 
           {/* Speed of Service (SOS) Breakdown Table per Product */}
-          <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-black/6">
               <div>
                 <div className="flex items-center gap-2">
-                  <Clock size={16} className="text-[#96171B]" />
-                  <h4 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+                  <Clock size={16} className="text-[#7a2426]" />
+                  <h4 className="font-bold text-sm sm:text-base text-[#1f1a17]">
                     Evaluasi Kecepatan Masak (Speed of Service) per Produk SOP
                   </h4>
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[#5c534c] mt-0.5">
                   Perbandingan rata-rata waktu penyelesaian aktual dengan target durasi standar SOP di setiap produk.
                 </p>
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-slate-200">
+            <div className="overflow-x-auto rounded-xl border border-black/8">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-slate-50 text-slate-500 uppercase text-[10.5px] font-bold border-b border-slate-200">
+                <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[10.5px] font-bold border-b border-black/8">
                   <tr>
                     <th className="py-2.5 px-3">Produk SOP</th>
                     <th className="py-2.5 px-3 text-center">Total Uji</th>
@@ -1463,15 +1463,15 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                     <th className="py-2.5 px-3 text-center">Rata-rata Skor</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-black/6">
                   {productAnalytics.map((p) => {
                     const isOver = p.deltaDetik > 0;
                     return (
-                      <tr key={p.name} className="hover:bg-slate-50/80">
-                        <td className="py-2.5 px-3 font-bold text-slate-900">{p.name}</td>
+                      <tr key={p.name} className="hover:bg-[#faf6f1]">
+                        <td className="py-2.5 px-3 font-bold text-[#1f1a17]">{p.name}</td>
                         <td className="py-2.5 px-3 text-center font-mono tabular-nums">{p.sesi}x</td>
-                        <td className="py-2.5 px-3 text-center font-mono tabular-nums text-slate-600">{p.avgTarget} dtk</td>
-                        <td className="py-2.5 px-3 text-center font-mono font-bold tabular-nums text-slate-900">
+                        <td className="py-2.5 px-3 text-center font-mono tabular-nums text-[#5c534c]">{p.avgTarget} dtk</td>
+                        <td className="py-2.5 px-3 text-center font-mono font-bold tabular-nums text-[#1f1a17]">
                           {p.avgDurasi} dtk
                         </td>
                         <td className="py-2.5 px-3 text-center font-mono font-bold tabular-nums">
@@ -1487,7 +1487,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                         <td className="py-2.5 px-3 text-center font-mono tabular-nums text-rose-700">
                           {p.overtimeCount} sesi
                         </td>
-                        <td className="py-2.5 px-3 text-center font-mono font-black tabular-nums text-[#96171B]">
+                        <td className="py-2.5 px-3 text-center font-mono font-black tabular-nums text-[#7a2426]">
                           {p.avg}
                         </td>
                       </tr>
@@ -1505,24 +1505,24 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
           ===================================================================== */}
       {activeSubView === 'komparasi_batch' && (
         <div className="space-y-5">
-          <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-black/6">
               <div>
                 <div className="flex items-center gap-2">
-                  <GitCompare size={16} className="text-[#96171B]" />
-                  <h4 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+                  <GitCompare size={16} className="text-[#7a2426]" />
+                  <h4 className="font-bold text-sm sm:text-base text-[#1f1a17]">
                     Tabel Perbandingan Hasil Antar Batch Onboarding ({batchComparison.length} Batch)
                   </h4>
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[#5c534c] mt-0.5">
                   Bandingkan rata-rata skor prosedur, ketepatan waktu masak, pemahaman lisan, dan kelulusan KKM 70 di setiap angkatan batch.
                 </p>
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-slate-200">
+            <div className="overflow-x-auto rounded-xl border border-black/8">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-slate-50 text-slate-500 uppercase text-[10.5px] font-bold border-b border-slate-200">
+                <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[10.5px] font-bold border-b border-black/8">
                   <tr>
                     <th className="py-2.5 px-3">Nama Batch</th>
                     <th className="py-2.5 px-3 text-center">Peserta</th>
@@ -1536,24 +1536,24 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                     <th className="py-2.5 px-3 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-black/6">
                   {batchComparison.map((b) => (
                     <tr
                       key={b.id}
-                      className={`hover:bg-slate-50/90 transition-colors ${
-                        selectedBatchId === b.id ? 'bg-red-50/60' : ''
+                      className={`hover:bg-[#faf6f1] transition-colors ${
+                        selectedBatchId === b.id ? 'bg-[#7a2426]/6' : ''
                       }`}
                     >
                       <td className="py-2.5 px-3">
-                        <div className="font-bold text-slate-900">{b.nama}</div>
-                        <div className="text-[10.5px] text-slate-500 font-mono">
+                        <div className="font-bold text-[#1f1a17]">{b.nama}</div>
+                        <div className="text-[10.5px] text-[#5c534c] font-mono">
                           {b.nomor} {b.tanggalMulai ? `· ${b.tanggalMulai}` : ''}
                         </div>
                       </td>
                       <td className="py-2.5 px-3 text-center font-mono tabular-nums font-semibold">
                         {b.pesertaCount} kru
                       </td>
-                      <td className="py-2.5 px-3 text-center font-mono tabular-nums font-bold text-slate-900">
+                      <td className="py-2.5 px-3 text-center font-mono tabular-nums font-bold text-[#1f1a17]">
                         {b.sesi}
                       </td>
                       <td className="py-2.5 px-3 text-center font-mono tabular-nums">{b.sesi > 0 ? b.avgProsedur : '—'}</td>
@@ -1565,7 +1565,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                       <td className="py-2.5 px-3 text-center font-mono tabular-nums font-bold text-emerald-700">
                         {b.sesi > 0 ? `${b.passPct}%` : '—'}
                       </td>
-                      <td className="py-2.5 px-3 text-center font-mono font-black tabular-nums text-[#96171B]">
+                      <td className="py-2.5 px-3 text-center font-mono font-black tabular-nums text-[#7a2426]">
                         {b.sesi > 0 ? b.avg : '—'}
                       </td>
                       <td className="py-2.5 px-3 text-right">
@@ -1575,7 +1575,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                             setSelectedBatchId(b.id);
                             setActiveSubView('matriks_cakupan');
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#96171B] hover:text-white text-slate-700 text-[11px] font-bold transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-[#f4eee6] hover:bg-[#7a2426] hover:text-white text-[#3d3d3d] text-[11px] font-bold transition-colors cursor-pointer"
                         >
                           Lihat Matriks Kru
                         </button>
@@ -1597,18 +1597,18 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
           {/* DIAGNOSTIK CEPAT: BOTTLENECK PRODUK, KOMPARASI BATCH & PRIORITAS REMEDIAL */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* 1. Produk Bottleneck & Waktu */}
-            <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-black/6">
                 <div className="flex items-center gap-2">
-                  <Clock size={15} className="text-[#96171B]" />
-                  <h4 className="font-['Outfit'] font-bold text-xs sm:text-sm text-slate-900">
+                  <Clock size={15} className="text-[#7a2426]" />
+                  <h4 className="font-bold text-xs sm:text-sm text-[#1f1a17]">
                     Produk Skor Terendah &amp; Waktu Masak
                   </h4>
                 </div>
-                <span className="text-[10.5px] font-mono text-slate-400">Perlu Latihan</span>
+                <span className="text-[10.5px] font-mono text-[#837971]">Perlu Latihan</span>
               </div>
               {bottleneckProducts.length === 0 ? (
-                <div className="py-6 text-center text-xs text-slate-400">Belum ada sesi praktik.</div>
+                <div className="py-6 text-center text-xs text-[#837971]">Belum ada sesi praktik.</div>
               ) : (
                 <div className="space-y-2">
                   {bottleneckProducts.map((p) => (
@@ -1616,11 +1616,11 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                       key={p.name}
                       type="button"
                       onClick={() => setSelectedProduct((prev) => (prev === p.name ? 'ALL' : p.name))}
-                      className="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-red-50/50 border border-slate-100 transition-colors cursor-pointer flex items-center justify-between gap-2"
+                      className="w-full text-left p-2.5 rounded-xl bg-[#faf6f1] hover:bg-[#7a2426]/5 border border-black/6 transition-colors cursor-pointer flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-900 truncate">{p.name}</div>
-                        <div className="text-[10.5px] text-slate-500 font-mono tabular-nums">
+                        <div className="text-xs font-bold text-[#1f1a17] truncate">{p.name}</div>
+                        <div className="text-[10.5px] text-[#5c534c] font-mono tabular-nums">
                           {p.avgDurasi}s / target {p.avgTarget}s · {p.sesi}x uji
                         </div>
                       </div>
@@ -1632,7 +1632,7 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                         >
                           {p.avg}
                         </div>
-                        <div className="text-[10px] text-slate-400 font-mono tabular-nums">{p.passPct}% lulus</div>
+                        <div className="text-[10px] text-[#837971] font-mono tabular-nums">{p.passPct}% lulus</div>
                       </div>
                     </button>
                   ))}
@@ -1641,18 +1641,18 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
             </section>
 
             {/* 2. Komparasi Performa Batch */}
-            <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-black/6">
                 <div className="flex items-center gap-2">
-                  <Layers size={15} className="text-[#96171B]" />
-                  <h4 className="font-['Outfit'] font-bold text-xs sm:text-sm text-slate-900">
+                  <Layers size={15} className="text-[#7a2426]" />
+                  <h4 className="font-bold text-xs sm:text-sm text-[#1f1a17]">
                     Perbandingan Antar Batch
                   </h4>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveSubView('komparasi_batch')}
-                  className="text-[11px] font-bold text-[#96171B] hover:underline cursor-pointer"
+                  className="text-[11px] font-bold text-[#7a2426] hover:underline cursor-pointer"
                 >
                   Lihat Detail
                 </button>
@@ -1665,21 +1665,21 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                     onClick={() => setSelectedBatchId((prev) => (prev === b.id ? 'ALL' : b.id))}
                     className={`w-full text-left p-2.5 rounded-xl border transition-colors cursor-pointer flex items-center justify-between gap-2 ${
                       selectedBatchId === b.id
-                        ? 'bg-red-50/70 border-[#96171B]/40'
-                        : 'bg-slate-50 hover:bg-slate-100/70 border-slate-100'
+                        ? 'bg-[#7a2426]/6 border-[#7a2426]/40'
+                        : 'bg-[#faf6f1] hover:bg-[#f4eee6] border-black/6'
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-slate-900 truncate">{b.nama}</div>
-                      <div className="text-[10.5px] text-slate-500 font-mono tabular-nums">
+                      <div className="text-xs font-bold text-[#1f1a17] truncate">{b.nama}</div>
+                      <div className="text-[10.5px] text-[#5c534c] font-mono tabular-nums">
                         {b.pesertaCount} kru · {b.sesi} sesi · SOS {b.sosPct}%
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="text-sm font-black font-mono text-[#96171B] tabular-nums">
+                      <div className="text-sm font-black font-mono text-[#7a2426] tabular-nums">
                         {b.sesi > 0 ? b.avg : '—'}
                       </div>
-                      <div className="text-[10px] text-slate-500 font-mono tabular-nums">
+                      <div className="text-[10px] text-[#5c534c] font-mono tabular-nums">
                         {b.sesi > 0 ? `${b.passPct}% lulus` : 'Belum uji'}
                       </div>
                     </div>
@@ -1689,15 +1689,15 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
             </section>
 
             {/* 3. Prioritas Remedial TC */}
-            <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-black/6">
                 <div className="flex items-center gap-2">
-                  <AlertTriangle size={15} className="text-rose-600" />
-                  <h4 className="font-['Outfit'] font-bold text-xs sm:text-sm text-slate-900">
+                  <AlertTriangle size={15} className="text-[#a63232]" />
+                  <h4 className="font-bold text-xs sm:text-sm text-[#1f1a17]">
                     Kru Prioritas Pendampingan
                   </h4>
                 </div>
-                <span className="text-[10.5px] font-mono text-rose-600 font-bold tabular-nums">
+                <span className="text-[10.5px] font-mono text-[#a63232] font-bold tabular-nums">
                   {remedialPriorityCrew.length} kru
                 </span>
               </div>
@@ -1715,14 +1715,14 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                       className="w-full text-left p-2.5 rounded-xl bg-rose-50/50 hover:bg-rose-50 border border-rose-100 transition-colors cursor-pointer flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-900 truncate">{c.nama}</div>
-                        <div className="text-[10.5px] text-slate-500 truncate">
+                        <div className="text-xs font-bold text-[#1f1a17] truncate">{c.nama}</div>
+                        <div className="text-[10.5px] text-[#5c534c] truncate">
                           {c.outlet} · {c.sesi}x uji{c.criticalFails > 0 ? ` · ${c.criticalFails} kritis` : ''}
                         </div>
                       </div>
                       <div className="text-right shrink-0">
                         <div className="text-sm font-black font-mono text-rose-700 tabular-nums">{c.avgScore}</div>
-                        <div className="text-[10px] text-rose-600 font-semibold">
+                        <div className="text-[10px] text-[#a63232] font-semibold">
                           {c.avgScore < 70 || c.criticalFails > 0 ? 'Remedial' : 'Pantau'}
                         </div>
                       </div>
@@ -1734,27 +1734,27 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
           </div>
 
           {/* GRAFIK SELURUH OUTLET */}
-          <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-black/6">
               <div>
                 <div className="flex items-center gap-2">
-                  <Store size={16} className="text-[#96171B]" />
-                  <h4 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+                  <Store size={16} className="text-[#7a2426]" />
+                  <h4 className="font-bold text-sm sm:text-base text-[#1f1a17]">
                     Performa Onboarding per Outlet Penempatan ({outletAnalytics.length} Outlet)
                   </h4>
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[#5c534c] mt-0.5">
                   Klik batang outlet mana saja untuk langsung memfilter seluruh grafik &amp; tabel ke outlet tersebut.
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-semibold cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#faf6f1] border border-black/8 text-[#3d3d3d] font-semibold cursor-pointer">
                   <input
                     type="checkbox"
                     checked={includeEmptyOutlets}
                     onChange={(e) => setIncludeEmptyOutlets(e.target.checked)}
-                    className="rounded text-[#96171B] focus:ring-[#96171B]"
+                    className="rounded text-[#7a2426] focus:ring-[#7a2426]"
                   />
                   <span>Tampilkan outlet 0 sesi</span>
                 </label>
@@ -1774,24 +1774,24 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                 />
 
                 <div className="relative">
-                  <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#837971]" />
                   <input
                     type="text"
                     value={outletChartSearch}
                     onChange={(e) => setOutletChartSearch(e.target.value)}
                     placeholder="Cari outlet di grafik..."
-                    className="pl-7 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs outline-none focus:bg-white focus:border-[#96171B] w-44"
+                    className="pl-7 pr-3 py-1.5 rounded-xl bg-[#faf6f1] border border-black/8 text-base sm:text-xs outline-none focus:bg-white focus:border-[#7a2426] w-44"
                   />
                 </div>
               </div>
             </div>
 
             {outletAnalytics.length === 0 ? (
-              <div className="py-10 text-center text-xs text-slate-400">
+              <div className="py-10 text-center text-xs text-[#837971]">
                 Tidak ada data outlet yang sesuai filter saat ini.
               </div>
             ) : (
-              <div className="max-h-[460px] overflow-y-auto pr-2 rounded-xl border border-slate-100 bg-slate-50/40 p-2">
+              <div className="max-h-[460px] overflow-y-auto pr-2 rounded-xl border border-black/6 bg-[#faf6f1]/40 p-2">
                 <div style={{ height: outletChartHeight }}>
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={outletAnalytics} layout="vertical" margin={{ top: 8, right: 32, left: 6, bottom: 8 }}>
@@ -1811,15 +1811,15 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                           if (!active || !payload?.length) return null;
                           const d = payload[0].payload;
                           return (
-                            <div className="bg-white border border-slate-200 rounded-xl shadow-lg p-3 text-xs space-y-1 min-w-[200px]">
-                              <div className="font-bold text-slate-900">{d.nama}</div>
-                              <div className="text-[11px] text-slate-500">Sesi Praktik: <strong>{d.sesi}</strong> · Lulus: <strong>{d.passPct}%</strong></div>
-                              <div className="pt-1 border-t border-slate-100 grid grid-cols-3 gap-2 text-[11px]">
+                            <div className="bg-white border border-black/8 rounded-xl shadow-lg p-3 text-xs space-y-1 min-w-[200px]">
+                              <div className="font-bold text-[#1f1a17]">{d.nama}</div>
+                              <div className="text-[11px] text-[#5c534c]">Sesi Praktik: <strong>{d.sesi}</strong> · Lulus: <strong>{d.passPct}%</strong></div>
+                              <div className="pt-1 border-t border-black/6 grid grid-cols-3 gap-2 text-[11px]">
                                 <div>Prosedur: <strong>{d.prosedur}</strong></div>
                                 <div>Waktu: <strong>{d.waktu}</strong></div>
                                 <div>Lisan: <strong>{d.knowledge}</strong></div>
                               </div>
-                              <div className="font-black text-[#96171B] pt-1">Skor Akhir: {d.avg}/100</div>
+                              <div className="font-black text-[#7a2426] pt-1">Skor Akhir: {d.avg}/100</div>
                             </div>
                           );
                         }}
@@ -1850,31 +1850,31 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
           {/* ROW 2: SELURUH PRODUK SOP + TREN HARIAN & DISTRIBUSI GRADE */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* ALL Products SOP Chart */}
-            <section className="lg:col-span-7 rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <section className="lg:col-span-7 rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-black/6">
                 <div>
                   <div className="flex items-center gap-2">
-                    <Layers size={15} className="text-[#96171B]" />
-                    <h4 className="font-['Outfit'] font-bold text-sm text-slate-900">
+                    <Layers size={15} className="text-[#7a2426]" />
+                    <h4 className="font-bold text-sm text-[#1f1a17]">
                       Skor Praktik per Produk SOP ({productAnalytics.length} Produk)
                     </h4>
                   </div>
-                  <p className="text-[11px] text-slate-500">Klik produk untuk memfilter analitik khusus produk tersebut.</p>
+                  <p className="text-[11px] text-[#5c534c]">Klik produk untuk memfilter analitik khusus produk tersebut.</p>
                 </div>
                 <div className="relative">
-                  <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#837971]" />
                   <input
                     type="text"
                     value={productChartSearch}
                     onChange={(e) => setProductChartSearch(e.target.value)}
                     placeholder="Cari produk..."
-                    className="pl-7 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs outline-none focus:bg-white focus:border-[#96171B] w-40"
+                    className="pl-7 pr-3 py-1.5 rounded-xl bg-[#faf6f1] border border-black/8 text-base sm:text-xs outline-none focus:bg-white focus:border-[#7a2426] w-40"
                   />
                 </div>
               </div>
 
               {productAnalytics.length === 0 ? (
-                <div className="py-10 text-center text-xs text-slate-400">Belum ada data produk pada filter ini.</div>
+                <div className="py-10 text-center text-xs text-[#837971]">Belum ada data produk pada filter ini.</div>
               ) : (
                 <div className="max-h-[380px] overflow-y-auto pr-2">
                   <div style={{ height: productChartHeight }}>
@@ -1895,11 +1895,11 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                             if (!active || !payload?.length) return null;
                             const d = payload[0].payload;
                             return (
-                              <div className="bg-white border border-slate-200 rounded-xl shadow-lg p-3 text-xs space-y-1">
-                                <div className="font-bold text-slate-900">{d.name}</div>
-                                <div>Rata-rata Skor: <strong className="text-[#96171B]">{d.avg}/100</strong></div>
+                              <div className="bg-white border border-black/8 rounded-xl shadow-lg p-3 text-xs space-y-1">
+                                <div className="font-bold text-[#1f1a17]">{d.name}</div>
+                                <div>Rata-rata Skor: <strong className="text-[#7a2426]">{d.avg}/100</strong></div>
                                 <div>Total Uji: <strong>{d.sesi}x</strong> · Lulus KKM 70: <strong>{d.passPct}%</strong></div>
-                                <div className="text-slate-500">Durasi Rata-rata: {d.avgDurasi} dtk (Target: {d.avgTarget} dtk)</div>
+                                <div className="text-[#5c534c]">Durasi Rata-rata: {d.avgDurasi} dtk (Target: {d.avgTarget} dtk)</div>
                               </div>
                             );
                           }}
@@ -1930,15 +1930,15 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
             {/* Right column: Daily Trend + Grade Pie */}
             <div className="lg:col-span-5 space-y-5">
               {/* Daily Trend */}
-              <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-3">
-                <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                  <Clock size={15} className="text-[#96171B]" />
-                  <h4 className="font-['Outfit'] font-bold text-sm text-slate-900">
+              <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-3">
+                <div className="flex items-center gap-2 pb-2 border-b border-black/6">
+                  <Clock size={15} className="text-[#7a2426]" />
+                  <h4 className="font-bold text-sm text-[#1f1a17]">
                     Tren Skor Harian
                   </h4>
                 </div>
                 {dailyTrend.length === 0 ? (
-                  <div className="py-8 text-center text-xs text-slate-400">Belum ada data tanggal.</div>
+                  <div className="py-8 text-center text-xs text-[#837971]">Belum ada data tanggal.</div>
                 ) : (
                   <div className="h-[185px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
@@ -1962,15 +1962,15 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
               </section>
 
               {/* Grade Distribution */}
-              <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-3">
-                <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                  <Award size={15} className="text-[#96171B]" />
-                  <h4 className="font-['Outfit'] font-bold text-sm text-slate-900">
+              <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-3">
+                <div className="flex items-center gap-2 pb-2 border-b border-black/6">
+                  <Award size={15} className="text-[#7a2426]" />
+                  <h4 className="font-bold text-sm text-[#1f1a17]">
                     Distribusi Hasil &amp; Bobot 50/30/20
                   </h4>
                 </div>
                 {gradeDistribution.length === 0 ? (
-                  <div className="py-6 text-center text-xs text-slate-400">Belum ada data evaluasi.</div>
+                  <div className="py-6 text-center text-xs text-[#837971]">Belum ada data evaluasi.</div>
                 ) : (
                   <div className="flex items-center gap-4">
                     <div className="w-28 h-28 shrink-0">
@@ -1988,11 +1988,11 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                     <div className="flex-1 space-y-2 text-xs">
                       {gradeDistribution.map((g) => (
                         <div key={g.name} className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-slate-700 font-medium">
+                          <span className="inline-flex items-center gap-1.5 text-[#3d3d3d] font-medium">
                             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: g.color }} />
                             {g.name}
                           </span>
-                          <span className="font-mono font-bold text-slate-900 tabular-nums">{g.value}</span>
+                          <span className="font-mono font-bold text-[#1f1a17] tabular-nums">{g.value}</span>
                         </div>
                       ))}
                     </div>
@@ -2003,27 +2003,27 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
           </div>
 
           {/* TABEL DIAGNOSTIK SELURUH KRU */}
-          <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-black/6">
               <div>
                 <div className="flex items-center gap-2">
-                  <Users size={16} className="text-[#96171B]" />
-                  <h4 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+                  <Users size={16} className="text-[#7a2426]" />
+                  <h4 className="font-bold text-sm sm:text-base text-[#1f1a17]">
                     Rekap Nilai Praktik per Kru ({crewDiagnostics.length} Peserta)
                   </h4>
                 </div>
-                <p className="text-xs text-slate-500">Klik nama kru untuk memfokuskan seluruh analitik khusus pada kru tersebut.</p>
+                <p className="text-xs text-[#5c534c]">Klik nama kru untuk memfokuskan seluruh analitik khusus pada kru tersebut.</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <div className="relative">
-                  <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#837971]" />
                   <input
                     type="text"
                     value={crewTableSearch}
                     onChange={(e) => setCrewTableSearch(e.target.value)}
                     placeholder="Cari kru / outlet / batch..."
-                    className="pl-7 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs outline-none focus:bg-white focus:border-[#96171B] w-48"
+                    className="pl-7 pr-3 py-1.5 rounded-xl bg-[#faf6f1] border border-black/8 text-base sm:text-xs outline-none focus:bg-white focus:border-[#7a2426] w-48"
                   />
                 </div>
 
@@ -2042,9 +2042,9 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
               </div>
             </div>
 
-            <div className="overflow-x-auto max-h-[420px] overflow-y-auto rounded-xl border border-slate-100">
+            <div className="overflow-x-auto max-h-[420px] overflow-y-auto rounded-xl border border-black/6">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-slate-50 text-slate-500 uppercase text-[10.5px] font-bold sticky top-0 z-10 border-b border-slate-200">
+                <thead className="bg-[#faf6f1] text-[#5c534c] uppercase text-[10.5px] font-bold sticky top-0 z-10 border-b border-black/8">
                   <tr>
                     <th className="py-2.5 px-3">#</th>
                     <th className="py-2.5 px-3">Nama Kru</th>
@@ -2058,10 +2058,10 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                     <th className="py-2.5 px-3 text-center">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-black/6">
                   {crewDiagnostics.length === 0 ? (
                     <tr>
-                      <td colSpan={10} className="py-8 text-center text-slate-400">
+                      <td colSpan={10} className="py-8 text-center text-[#837971]">
                         Tidak ada catatan kru yang sesuai dengan filter.
                       </td>
                     </tr>
@@ -2074,15 +2074,15 @@ export const OnboardingAnalyticsDashboard: React.FC<OnboardingAnalyticsDashboard
                           key={`${c.nama}-${idx}`}
                           onClick={() => setSelectedKru((prev) => (prev === c.nama ? 'ALL' : c.nama))}
                           className={`hover:bg-red-50/40 transition-colors cursor-pointer ${
-                            selectedKru === c.nama ? 'bg-red-50/70' : ''
+                            selectedKru === c.nama ? 'bg-[#7a2426]/6' : ''
                           }`}
                         >
-                          <td className="py-2.5 px-3 font-mono text-slate-400 tabular-nums">{idx + 1}</td>
+                          <td className="py-2.5 px-3 font-mono text-[#837971] tabular-nums">{idx + 1}</td>
                           <td className="py-2.5 px-3">
-                            <div className="font-bold text-slate-900">{c.nama}</div>
-                            <div className="text-[10px] text-slate-400 truncate max-w-[180px]">{c.batch}</div>
+                            <div className="font-bold text-[#1f1a17]">{c.nama}</div>
+                            <div className="text-[10px] text-[#837971] truncate max-w-[180px]">{c.batch}</div>
                           </td>
-                          <td className="py-2.5 px-3 text-slate-700 font-medium">{c.outlet}</td>
+                          <td className="py-2.5 px-3 text-[#3d3d3d] font-medium">{c.outlet}</td>
                           <td className="py-2.5 px-3 text-center font-mono font-semibold tabular-nums">{c.sesi} produk</td>
                           <td className="py-2.5 px-3 text-center font-mono tabular-nums">{c.avgProsedur}</td>
                           <td className="py-2.5 px-3 text-center font-mono tabular-nums">{c.avgWaktu}</td>

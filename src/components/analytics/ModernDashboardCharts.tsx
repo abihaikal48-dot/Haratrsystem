@@ -41,7 +41,7 @@ interface ModernDashboardChartsProps {
 }
 
 const COLORS = {
-  crimson: '#96171B',
+  crimson: '#7a2426',
   amber: '#D97706',
   emerald: '#059669',
   blue: '#2563EB',
@@ -315,16 +315,16 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
           1. VISUALISASI SELURUH OUTLET (SCALABLE UNTUK 100+ CABANG, ZERO CAP!)
           ===================================================================== */}
       {showAllOutletsChart && (
-        <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-black/6">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
-                <Store size={16} className="text-[#96171B]" />
-                <h3 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+                <Store size={16} className="text-[#7a2426]" />
+                <h3 className="font-bold text-sm sm:text-base text-[#1f1a17]">
                   Visualisasi Performa Seluruh Outlet ({outletChartData.length} dari {outletUnifiedStats.length} Cabang)
                 </h3>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#5c534c]">
                 Menampilkan seluruh outlet tanpa pemotongan. Gulir vertikal pada grafik untuk menelusuri seluruh cabang dan klik batang outlet untuk memfilter.
               </p>
             </div>
@@ -332,7 +332,7 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
             {/* Analyst Controls */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {/* Metric Switch */}
-              <div className="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200">
+              <div className="inline-flex rounded-xl bg-[#f4eee6] p-0.5 border border-black/8">
                 {[
                   { id: 'composite' as const, label: 'Gabungan' },
                   { id: 'onboarding' as const, label: 'Onboarding' },
@@ -344,8 +344,8 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
                     onClick={() => setOutletMetric(m.id)}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                       outletMetric === m.id
-                        ? 'bg-white text-[#96171B] shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white text-[#7a2426] shadow-2xs'
+                        : 'text-[#5c534c] hover:text-[#1f1a17]'
                     }`}
                   >
                     {m.label}
@@ -385,20 +385,20 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
 
               {/* Search Outlet */}
               <div className="relative">
-                <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#837971]" />
                 <input
                   type="text"
                   value={outletSearch}
                   onChange={(e) => setOutletSearch(e.target.value)}
                   placeholder="Cari outlet..."
-                  className="pl-7 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#96171B] outline-none w-36 sm:w-44"
+                  className="pl-7 pr-3 py-1.5 rounded-xl bg-[#faf6f1] border border-black/8 text-xs text-[#1f1f1f] placeholder-[#837971] focus:bg-white focus:border-[#7a2426] outline-none w-36 sm:w-44"
                 />
               </div>
             </div>
           </div>
 
           {/* Legend */}
-          <div className="flex flex-wrap items-center gap-4 text-[11px] font-medium text-slate-600">
+          <div className="flex flex-wrap items-center gap-4 text-[11px] font-medium text-[#5c534c]">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm bg-emerald-600" /> Unggul (≥85)
             </span>
@@ -406,20 +406,20 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
               <span className="w-2.5 h-2.5 rounded-sm bg-amber-600" /> Lulus KKM (70–84)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-rose-600" /> Perlu Pembinaan (&lt;70)
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#7a2426]" /> Perlu Pembinaan (&lt;70)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-slate-200" /> Belum Ada Evaluasi (0)
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#eae2d6]" /> Belum Ada Evaluasi (0)
             </span>
-            <span className="ml-auto text-slate-400 font-mono">Garis putus-putus = KKM 70</span>
+            <span className="ml-auto text-[#837971] font-mono">Garis putus-putus = KKM 70</span>
           </div>
 
           {outletChartData.length === 0 ? (
-            <div className="py-12 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
+            <div className="py-12 text-center text-xs text-[#837971] border border-dashed border-black/8 rounded-xl">
               Tidak ada outlet yang cocok dengan filter pencarian saat ini.
             </div>
           ) : (
-            <div className="max-h-[460px] overflow-y-auto pr-2 rounded-xl border border-slate-100 bg-slate-50/40 p-2">
+            <div className="max-h-[460px] overflow-y-auto pr-2 rounded-xl border border-black/6 bg-[#faf6f1]/40 p-2">
               <div style={{ height: outletChartHeight, minWidth: 320 }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
@@ -448,25 +448,25 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
                         if (!active || !payload?.length) return null;
                         const row = payload[0].payload as OutletUnifiedStat & { activeScore: number; activeCount: number };
                         return (
-                          <div className="bg-white border border-slate-200 rounded-xl shadow-lg p-3 text-xs space-y-1.5 min-w-[210px]">
-                            <div className="font-bold text-slate-900">{row.nama}</div>
-                            <div className="text-[10px] font-mono text-slate-400">{row.kode}</div>
-                            <div className="pt-1 border-t border-slate-100 space-y-1">
+                          <div className="bg-white border border-black/8 rounded-xl shadow-lg p-3 text-xs space-y-1.5 min-w-[210px]">
+                            <div className="font-bold text-[#1f1a17]">{row.nama}</div>
+                            <div className="text-[10px] font-mono text-[#837971]">{row.kode}</div>
+                            <div className="pt-1 border-t border-black/6 space-y-1">
                               <div className="flex justify-between">
-                                <span className="text-slate-500">Onboarding (SOP):</span>
-                                <span className="font-bold text-slate-900 tabular-nums">
+                                <span className="text-[#5c534c]">Onboarding (SOP):</span>
+                                <span className="font-bold text-[#1f1a17] tabular-nums">
                                   {row.onboardingCount > 0 ? `${row.onboardingAvg}/100 (${row.onboardingCount}x)` : 'Belum ada'}
                                 </span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-slate-500">Training (Ujian):</span>
-                                <span className="font-bold text-slate-900 tabular-nums">
+                                <span className="text-[#5c534c]">Training (Ujian):</span>
+                                <span className="font-bold text-[#1f1a17] tabular-nums">
                                   {row.trainingCount > 0 ? `${row.trainingAvg}/100 (${row.trainingCount}x)` : 'Belum ada'}
                                 </span>
                               </div>
-                              <div className="flex justify-between pt-1 border-t border-slate-100">
-                                <span className="text-slate-600 font-semibold">Skor Gabungan:</span>
-                                <span className="font-black text-[#96171B] tabular-nums">{row.compositeAvg}/100</span>
+                              <div className="flex justify-between pt-1 border-t border-black/6">
+                                <span className="text-[#5c534c] font-semibold">Skor Gabungan:</span>
+                                <span className="font-black text-[#7a2426] tabular-nums">{row.compositeAvg}/100</span>
                               </div>
                             </div>
                           </div>
@@ -509,12 +509,12 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
           2. TREN WAKTU TERPISAH: ONBOARDING vs TRAINING
           ===================================================================== */}
       {showTrendChart && (
-        <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-black/6">
             <div>
               <div className="flex items-center gap-2">
-                <TrendingUp size={16} className="text-[#96171B]" />
-                <h3 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+                <TrendingUp size={16} className="text-[#7a2426]" />
+                <h3 className="font-bold text-sm sm:text-base text-[#1f1a17]">
                   {domain === 'onboarding'
                     ? 'Tren Skor Praktik Onboarding per Tanggal'
                     : domain === 'training'
@@ -522,14 +522,14 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
                     : 'Tren Harian Terpisah: Onboarding (Praktik SOP) vs Training (Ujian Kru)'}
                 </h3>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#5c534c] mt-0.5">
                 Memantau perkembangan rata-rata skor harian terhadap ambang KKM 70.
               </p>
             </div>
             <div className="flex items-center gap-3 text-[11px] font-semibold">
               {(domain === 'semua' || domain === 'onboarding') && (
-                <span className="inline-flex items-center gap-1.5 text-[#96171B]">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#96171B]" /> Onboarding SOP
+                <span className="inline-flex items-center gap-1.5 text-[#7a2426]">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#7a2426]" /> Onboarding SOP
                 </span>
               )}
               {(domain === 'semua' || domain === 'training') && (
@@ -541,7 +541,7 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
           </div>
 
           {trendData.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-400">
+            <div className="py-10 text-center text-xs text-[#837971]">
               Belum ada data tanggal evaluasi untuk ditampilkan pada grafik tren.
             </div>
           ) : (
@@ -604,10 +604,10 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
       {showOnboardingCharts && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Pilar 50/30/20 + Grade Distribution */}
-          <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
-            <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-              <CheckCircle2 size={16} className="text-[#96171B]" />
-              <h3 className="font-['Outfit'] font-bold text-sm text-slate-900">
+          <div className="lg:col-span-5 rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-4">
+            <div className="flex items-center gap-2 pb-2 border-b border-black/6">
+              <CheckCircle2 size={16} className="text-[#7a2426]" />
+              <h3 className="font-bold text-sm text-[#1f1a17]">
                 Komposisi Pilar 50/30/20 &amp; Distribusi Grade
               </h3>
             </div>
@@ -616,10 +616,10 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
               {onboardingBreakdown.pillars.map((p) => (
                 <div key={p.name} className="space-y-1">
                   <div className="flex justify-between text-xs font-semibold">
-                    <span className="text-slate-700">{p.name}</span>
-                    <span className="font-mono font-bold text-slate-900 tabular-nums">{p.skor}/100</span>
+                    <span className="text-[#3d3d3d]">{p.name}</span>
+                    <span className="font-mono font-bold text-[#1f1a17] tabular-nums">{p.skor}/100</span>
                   </div>
-                  <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                  <div className="h-2.5 w-full bg-[#f4eee6] rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{ width: `${Math.min(100, p.skor)}%`, backgroundColor: p.color }}
@@ -630,7 +630,7 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
             </div>
 
             {onboardingBreakdown.grades.length > 0 && (
-              <div className="pt-3 border-t border-slate-100 flex items-center gap-4">
+              <div className="pt-3 border-t border-black/6 flex items-center gap-4">
                 <div className="w-32 h-32 shrink-0">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
@@ -653,11 +653,11 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
                 <div className="space-y-2 text-xs flex-1">
                   {onboardingBreakdown.grades.map((g) => (
                     <div key={g.name} className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-slate-700 font-medium">
+                      <span className="inline-flex items-center gap-1.5 text-[#3d3d3d] font-medium">
                         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: g.color }} />
                         {g.name}
                       </span>
-                      <span className="font-mono font-bold text-slate-900 tabular-nums">{g.value}</span>
+                      <span className="font-mono font-bold text-[#1f1a17] tabular-nums">{g.value}</span>
                     </div>
                   ))}
                 </div>
@@ -666,31 +666,31 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
           </div>
 
           {/* All SOP Products Performance (Scrollable, zero cap) */}
-          <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
+          <div className="lg:col-span-7 rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-black/6">
               <div>
                 <div className="flex items-center gap-2">
-                  <Layers size={16} className="text-[#96171B]" />
-                  <h3 className="font-['Outfit'] font-bold text-sm text-slate-900">
+                  <Layers size={16} className="text-[#7a2426]" />
+                  <h3 className="font-bold text-sm text-[#1f1a17]">
                     Rata-Rata Skor Seluruh Produk SOP ({productStats.length} Produk)
                   </h3>
                 </div>
-                <p className="text-[11px] text-slate-500">Diurutkan dari skor terendah agar produk rawan remedial terlihat lebih dulu.</p>
+                <p className="text-[11px] text-[#5c534c]">Diurutkan dari skor terendah agar produk rawan remedial terlihat lebih dulu.</p>
               </div>
               <div className="relative">
-                <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#837971]" />
                 <input
                   type="text"
                   value={productSearch}
                   onChange={(e) => setProductSearch(e.target.value)}
                   placeholder="Cari produk SOP..."
-                  className="pl-7 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:bg-white focus:border-[#96171B] w-44"
+                  className="pl-7 pr-3 py-1.5 rounded-xl bg-[#faf6f1] border border-black/8 text-xs outline-none focus:bg-white focus:border-[#7a2426] w-44"
                 />
               </div>
             </div>
 
             {productStats.length === 0 ? (
-              <div className="py-10 text-center text-xs text-slate-400">
+              <div className="py-10 text-center text-xs text-[#837971]">
                 Belum ada riwayat praktik produk untuk filter ini.
               </div>
             ) : (
@@ -731,10 +731,10 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
           4. KHUSUS DOMAIN TRAINING: PERFORMA 4 DIVISI UJIAN KRU
           ===================================================================== */}
       {showTrainingCharts && (
-        <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
-          <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
+        <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-4 sm:p-5 space-y-4">
+          <div className="flex items-center gap-2 pb-2 border-b border-black/6">
             <Layers size={16} className="text-blue-600" />
-            <h3 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+            <h3 className="font-bold text-sm sm:text-base text-[#1f1a17]">
               Performa Ujian Kompetensi Kru per Divisi
             </h3>
           </div>

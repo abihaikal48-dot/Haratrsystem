@@ -266,19 +266,19 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
       if (s === 'Direncanakan' || s === 'Proses' || s === 'Dalam kajian') {
         return <span className="text-xs font-semibold text-amber-700">{s}</span>;
       }
-      return <span className="text-xs font-medium text-slate-500">{s}</span>;
+      return <span className="text-xs font-medium text-[#5c534c]">{s}</span>;
     }
     if (key === 'prioritas') {
       if (s === 'Tinggi') {
         return (
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700">
-            <Flame size={12} className="text-rose-600" />
+            <Flame size={12} className="text-[#a63232]" />
             <span>Tinggi</span>
           </span>
         );
       }
       if (s === 'Sedang') return <span className="text-xs font-semibold text-amber-700">Sedang</span>;
-      return <span className="text-xs font-medium text-slate-500">Rendah</span>;
+      return <span className="text-xs font-medium text-[#5c534c]">Rendah</span>;
     }
     if (key === 'hasil') {
       if (s === 'Sesuai Standar') {
@@ -300,45 +300,45 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
       return <span className="text-xs font-semibold text-rose-700">{s}</span>;
     }
     if (key === 'divisi') {
-      return <span className="text-xs font-semibold text-slate-700">{s}</span>;
+      return <span className="text-xs font-semibold text-[#3c342f]">{s}</span>;
     }
     return s;
   };
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4">
+    <div className="bg-white rounded-2xl border border-black/8 p-4 sm:p-5 space-y-4">
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2 text-xs font-semibold border border-slate-800">
+        <div className="fixed bottom-5 right-5 z-50 bg-[#1f1a17] text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-xs font-semibold">
           <CheckCircle2 size={15} className="text-emerald-400" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Header Toolbar */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-black/8">
         <div className="flex items-center gap-3">
           {icon && (
-            <div className="w-8 h-8 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-center text-sm text-[#96171B] shrink-0">
+            <div className="w-9 h-9 bg-[#faf6f1] border border-black/8 rounded-xl flex items-center justify-center text-sm text-[#7a2426] shrink-0">
               {icon}
             </div>
           )}
           <div>
-            <h2 className="font-['Outfit'] font-bold text-base text-slate-900 flex items-center gap-2">
+            <h2 className="font-bold text-base text-[#1f1a17] flex items-center gap-2">
               <span>{title}</span>
-              <span className="text-xs font-mono font-semibold text-slate-400 tabular-nums">
+              <span className="text-xs font-mono font-semibold text-[#837971] tabular-nums">
                 ({filteredRows.length})
               </span>
             </h2>
-            {description && <p className="text-xs text-slate-500 mt-0.5">{description}</p>}
+            {description && <p className="text-xs text-[#5c534c] mt-0.5">{description}</p>}
           </div>
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-56">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#837971]" size={14} />
             <input
-              className="w-full bg-white border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/10"
+              className="w-full min-h-[42px] sm:min-h-[38px] bg-white border border-black/10 rounded-xl pl-8 pr-3 py-1.5 text-base sm:text-xs text-[#1f1a17] placeholder:text-[#837971] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/12"
               placeholder="Cari data..."
               value={search}
               onChange={(e) => {
@@ -351,7 +351,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
           <button
             onClick={exportCSV}
             title="Ekspor Data ke CSV"
-            className="px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="min-h-[42px] sm:min-h-[38px] px-3 py-2 rounded-xl text-xs font-semibold text-[#3d3d3d] bg-white hover:bg-[#faf6f1] border border-black/10 transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <Download size={13} />
             <span className="hidden md:inline">CSV</span>
@@ -359,7 +359,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
 
           <button
             onClick={openAdd}
-            className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#96171B] hover:bg-[#7A1216] text-white flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+            className="min-h-[42px] sm:min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#7a2426] hover:bg-[#d11b20] text-white flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
           >
             <Plus size={14} />
             <span>Tambah</span>
@@ -369,39 +369,39 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
 
       {/* Table Content */}
       {loading ? (
-        <div className="py-12 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
-          <RefreshCw className="animate-spin text-[#96171B]" size={20} />
+        <div className="py-12 text-center text-xs text-[#5c534c] flex flex-col items-center gap-2">
+          <RefreshCw className="animate-spin text-[#7a2426]" size={20} />
           <span>Memuat data...</span>
         </div>
       ) : !filteredRows.length ? (
-        <div className="py-10 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-lg bg-slate-50/50">
+        <div className="py-10 text-center text-xs text-[#837971] border border-dashed border-black/12 rounded-xl bg-[#faf6f1]">
           Tidak ada data ditemukan untuk kriteria pencarian saat ini.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-slate-200">
+        <div className="overflow-x-auto rounded-xl border border-black/8">
           <table className="w-full text-xs text-left border-collapse">
-            <thead className="bg-slate-50 text-slate-600 font-semibold text-xs border-b border-slate-200">
+            <thead className="bg-[#faf6f1] text-[#5c534c] font-semibold text-xs border-b border-black/8">
               <tr>
                 {columns.map((c) => (
                   <th
                     key={c.key}
                     onClick={() => handleSort(c.key)}
-                    className="py-2.5 px-3.5 cursor-pointer hover:text-slate-900 select-none"
+                    className="py-2.5 px-3.5 cursor-pointer hover:text-[#1f1a17] select-none whitespace-nowrap"
                   >
                     <div className="flex items-center gap-1">
                       <span>{c.label}</span>
-                      <ArrowUpDown size={11} className="text-slate-400" />
+                      <ArrowUpDown size={11} className="text-[#837971]" />
                     </div>
                   </th>
                 ))}
-                <th className="py-2.5 px-3.5 text-right">Aksi</th>
+                <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-black/6">
               {paginatedRows.map((r) => (
-                <tr key={r.id} className="hover:bg-slate-50/70 transition-colors">
+                <tr key={r.id} className="hover:bg-[#faf6f1] transition-colors">
                   {columns.map((c) => (
-                    <td key={c.key} className="py-2.5 px-3.5 align-middle font-medium text-slate-800 text-xs">
+                    <td key={c.key} className="py-2.5 px-3.5 align-middle font-medium text-[#1f1a17] text-xs">
                       {c.render ? (
                         c.render(r[c.key], r)
                       ) : Array.isArray(r[c.key]) ? (
@@ -419,7 +419,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
 
                       <button
                         onClick={() => openEdit(r)}
-                        className="p-1.5 hover:bg-amber-50 text-amber-700 rounded-lg transition-colors cursor-pointer"
+                        className="p-2 sm:p-1.5 hover:bg-[#fef3c7]/70 text-[#b45309] rounded-lg transition-colors cursor-pointer"
                         title="Edit Data"
                       >
                         <Edit3 size={13} />
@@ -428,10 +428,10 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
                       {'status_aktif' in r && (
                         <button
                           onClick={() => toggleActive(r)}
-                          className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                          className={`p-2 sm:p-1.5 rounded-lg transition-colors cursor-pointer ${
                             r.status_aktif === 'Aktif'
-                              ? 'hover:bg-rose-50 text-rose-600'
-                              : 'hover:bg-emerald-50 text-emerald-600'
+                              ? 'hover:bg-[#fee2e2]/70 text-[#dc2626]'
+                              : 'hover:bg-[#d1fae5]/70 text-[#047857]'
                           }`}
                           title={`Ubah Status (Saat ini: ${r.status_aktif})`}
                         >
@@ -441,7 +441,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
 
                       <button
                         onClick={() => setDeleteId(r.id)}
-                        className="p-1.5 hover:bg-rose-50 text-rose-600 rounded-lg transition-colors cursor-pointer"
+                        className="p-2 sm:p-1.5 hover:bg-[#fee2e2]/70 text-[#dc2626] rounded-lg transition-colors cursor-pointer"
                         title="Hapus Data"
                       >
                         <Trash2 size={13} />
@@ -457,15 +457,15 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-1">
-          <div className="text-xs text-slate-500">
-            Halaman <b>{currentPage}</b> dari <b>{totalPages}</b> ({filteredRows.length} entri)
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="text-xs text-[#5c534c] tabular-nums">
+            Halaman <b className="text-[#1f1a17]">{currentPage}</b> dari <b className="text-[#1f1a17]">{totalPages}</b> ({filteredRows.length} entri)
           </div>
           <div className="flex items-center gap-1.5">
             <button
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 cursor-pointer flex items-center gap-1"
+              className="min-h-[38px] sm:min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-semibold border border-black/10 bg-white hover:bg-[#faf6f1] text-[#3d3d3d] disabled:opacity-40 cursor-pointer flex items-center gap-1"
             >
               <ChevronLeft size={13} />
               <span>Sebelumnya</span>
@@ -473,7 +473,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
             <button
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 cursor-pointer flex items-center gap-1"
+              className="min-h-[38px] sm:min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-semibold border border-black/10 bg-white hover:bg-[#faf6f1] text-[#3d3d3d] disabled:opacity-40 cursor-pointer flex items-center gap-1"
             >
               <span>Berikutnya</span>
               <ChevronRight size={13} />
@@ -485,20 +485,20 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
       {/* Form Edit / Add Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-[#1f1a17]/45 backdrop-blur-xs z-50 flex items-center justify-center p-4"
           onClick={() => setModalOpen(false)}
         >
           <div
-            className="bg-white rounded-2xl p-6 w-full max-w-lg max-h-[88vh] overflow-y-auto shadow-xl space-y-4 border border-slate-200"
+            className="bg-white rounded-2xl p-6 w-full max-w-lg max-h-[88vh] overflow-y-auto shadow-xl space-y-4 border border-black/10"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2">
+            <div className="flex items-center justify-between border-b border-black/8 pb-3">
+              <h3 className="font-bold text-sm sm:text-base text-[#1f1a17] flex items-center gap-2">
                 <span>{editId ? 'Edit' : 'Tambah'} {title}</span>
               </h3>
               <button
                 onClick={() => setModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
+                className="p-1.5 text-[#837971] hover:text-[#1f1a17] hover:bg-[#faf6f1] rounded-xl cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -507,8 +507,8 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
             <div className="space-y-3 text-xs">
               {fields.map((f) => (
                 <div key={f.name}>
-                  <label className="block font-bold text-slate-700 mb-1 text-xs">
-                    {f.label} {f.required && <span className="text-red-500">*</span>}
+                  <label className="block font-semibold text-[#3d3d3d] mb-1 text-xs">
+                    {f.label} {f.required && <span className="text-[#dc2626]">*</span>}
                   </label>
 
                   {f.type === 'outletName' ? (
@@ -537,7 +537,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
                     />
                   ) : f.type === 'textarea' || f.type === 'arrayLines' ? (
                     <textarea
-                      className="w-full bg-white border border-slate-200 rounded-lg p-3 text-base sm:text-xs text-slate-800 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/10"
+                      className="w-full bg-white border border-black/10 rounded-xl p-3 text-base sm:text-xs text-[#1f1a17] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/12"
                       rows={f.type === 'arrayLines' ? 3 : 2.5}
                       placeholder={f.type === 'arrayLines' ? 'Tuliskan satu item per baris...' : f.placeholder}
                       value={form[f.name] || ''}
@@ -545,7 +545,7 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
                     />
                   ) : (
                     <input
-                      className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-800 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/10"
+                      className="w-full min-h-[42px] sm:min-h-[38px] bg-white border border-black/10 rounded-xl px-3 py-2 text-base sm:text-xs text-[#1f1a17] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/12"
                       type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'}
                       placeholder={f.placeholder}
                       value={form[f.name] || ''}
@@ -567,15 +567,15 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
               ))}
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-3 border-t border-black/8">
               <button
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold text-[#3d3d3d] bg-white hover:bg-[#faf6f1] border border-black/10 cursor-pointer"
                 onClick={() => setModalOpen(false)}
               >
                 Batal
               </button>
               <button
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-[#96171B] hover:bg-[#801216] text-white shadow-xs cursor-pointer flex items-center gap-1.5"
+                className="min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-[#7a2426] hover:bg-[#d11b20] text-white cursor-pointer flex items-center gap-1.5"
                 onClick={save}
               >
                 <Save size={13} />
@@ -588,26 +588,26 @@ export const CrudSection: React.FC<CrudSectionProps> = ({
 
       {/* Delete Confirmation Modal */}
       {deleteId && (
-        <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-sm text-center shadow-xl space-y-4 border border-slate-200">
-            <div className="w-11 h-11 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mx-auto border border-rose-100">
+        <div className="fixed inset-0 bg-[#1f1a17]/45 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-sm text-center shadow-xl space-y-4 border border-black/10">
+            <div className="w-11 h-11 bg-[#fee2e2]/70 text-[#dc2626] rounded-xl flex items-center justify-center mx-auto border border-[#dc2626]/15">
               <AlertTriangle size={20} />
             </div>
             <div>
-              <h4 className="font-bold text-sm text-slate-900">Konfirmasi Hapus Data</h4>
-              <p className="text-xs text-slate-500 mt-1">
+              <h4 className="font-bold text-sm text-[#1f1a17]">Konfirmasi Hapus Data</h4>
+              <p className="text-xs text-[#5c534c] mt-1">
                 Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.
               </p>
             </div>
             <div className="flex gap-2 pt-1">
               <button
-                className="flex-1 py-2 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="flex-1 min-h-[40px] py-2 px-3 rounded-xl border border-black/10 text-xs font-semibold text-[#3d3d3d] bg-white hover:bg-[#faf6f1] cursor-pointer"
                 onClick={() => setDeleteId(null)}
               >
                 Batal
               </button>
               <button
-                className="flex-1 py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white shadow-xs cursor-pointer"
+                className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-[#dc2626] hover:bg-[#b91c1c] text-xs font-semibold text-white cursor-pointer"
                 onClick={confirmDelete}
               >
                 Ya, Hapus

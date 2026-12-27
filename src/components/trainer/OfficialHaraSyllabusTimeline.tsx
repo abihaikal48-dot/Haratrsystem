@@ -35,22 +35,22 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Sub Header & Tab Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-black/8 shadow-xs">
         <div>
-          <h3 className="font-bold text-slate-900 text-xs flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-red-600" />
+          <h3 className="font-bold text-[#1f1a17] text-xs flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-[#7a2426]" />
             <span>Rancangan & Timeline Pelatihan Pengenalan Crew HARA</span>
           </h3>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-[#5c534c]">
             Standar kurikulum resmi HARA Chicken — Siklus Onboarding In-Class 24 Jam & Pendampingan OJT Outlet 28 Hari
           </p>
         </div>
 
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+        <div className="flex items-center gap-1 bg-[#f4eee6] p-1 rounded-xl">
           <button
             onClick={() => setActiveTab('timeline')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              activeTab === 'timeline' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              activeTab === 'timeline' ? 'bg-white text-[#1f1a17] shadow-xs' : 'text-[#5c534c] hover:text-[#1f1a17]'
             }`}
           >
             Timeline Kalender (31 Hari)
@@ -58,7 +58,7 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
           <button
             onClick={() => setActiveTab('off_job')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              activeTab === 'off_job' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              activeTab === 'off_job' ? 'bg-white text-[#1f1a17] shadow-xs' : 'text-[#5c534c] hover:text-[#1f1a17]'
             }`}
           >
             Off Job In-Class (24 Jam)
@@ -66,7 +66,7 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
           <button
             onClick={() => setActiveTab('on_job')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              activeTab === 'on_job' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              activeTab === 'on_job' ? 'bg-white text-[#1f1a17] shadow-xs' : 'text-[#5c534c] hover:text-[#1f1a17]'
             }`}
           >
             On Job Pendampingan (28 Hari)
@@ -76,12 +76,12 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
 
       {/* VIEW 1: GANTT CHART TIMELINE KALENDER (31 HARI) */}
       {activeTab === 'timeline' && (
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden p-5 space-y-4">
+        <div className="bg-white border border-black/8 rounded-2xl shadow-sm overflow-hidden p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider">
+            <h4 className="font-bold text-[#1f1a17] text-xs uppercase tracking-wider">
               Time line Pelatihan Crew (Gantt Chart 31 Hari Kalender)
             </h4>
-            <div className="flex items-center gap-3 text-[10px] text-slate-500 font-medium">
+            <div className="flex items-center gap-3 text-[10px] text-[#5c534c] font-medium">
               <div className="flex items-center gap-1">
                 <div className="w-3 h-3 rounded bg-amber-600" />
                 <span>Off Job Trainee / In Class</span>
@@ -97,40 +97,40 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
             </div>
           </div>
 
-          <div className="overflow-x-auto border border-slate-200 rounded-xl">
+          <div className="overflow-x-auto border border-black/8 rounded-xl">
             <table className="w-full text-[10.5px] border-collapse">
               <thead>
-                <tr className="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
-                  <th className="p-2 text-left border-r border-slate-200 min-w-[28px]">No</th>
-                  <th className="p-2 text-left border-r border-slate-200 min-w-[200px]">Kegiatan Pelatihan</th>
-                  <th className="p-2 text-left border-r border-slate-200 min-w-[140px]">PIC Penanggung Jawab</th>
-                  <th className="p-2 text-left border-r border-slate-200 min-w-[130px]">Departemen</th>
-                  <th colSpan={31} className="p-1 text-center bg-slate-200 text-slate-800 font-mono text-[10px]">
+                <tr className="bg-[#f4eee6] text-[#3d3d3d] font-bold border-b border-black/8">
+                  <th className="p-2 text-left border-r border-black/8 min-w-[28px]">No</th>
+                  <th className="p-2 text-left border-r border-black/8 min-w-[200px]">Kegiatan Pelatihan</th>
+                  <th className="p-2 text-left border-r border-black/8 min-w-[140px]">PIC Penanggung Jawab</th>
+                  <th className="p-2 text-left border-r border-black/8 min-w-[130px]">Departemen</th>
+                  <th colSpan={31} className="p-1 text-center bg-[#eae2d6] text-[#1f1f1f] font-mono text-[10px]">
                     Hari Kalender (1 - 31)
                   </th>
                 </tr>
-                <tr className="bg-slate-50 text-slate-600 font-mono text-[9px] border-b border-slate-200">
-                  <th colSpan={4} className="border-r border-slate-200"></th>
+                <tr className="bg-[#faf6f1] text-[#5c534c] font-mono text-[9px] border-b border-black/8">
+                  <th colSpan={4} className="border-r border-black/8"></th>
                   {days31.map(d => (
-                    <th key={d} className="p-0.5 w-[20px] text-center border-r border-slate-200 min-w-[19px]">
+                    <th key={d} className="p-0.5 w-[20px] text-center border-r border-black/8 min-w-[19px]">
                       {d}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
+              <tbody className="divide-y divide-black/6 text-xs">
                 {timelineActivities.map(act => (
-                  <tr key={act.no} className="hover:bg-slate-50/70">
-                    <td className="p-2 font-mono text-slate-500 border-r border-slate-200">{act.no}</td>
-                    <td className="p-2 font-semibold text-slate-900 border-r border-slate-200">{act.name}</td>
-                    <td className="p-2 text-slate-600 text-[11px] border-r border-slate-200">{act.pic}</td>
-                    <td className="p-2 text-slate-500 text-[11px] border-r border-slate-200">{act.dept}</td>
+                  <tr key={act.no} className="hover:bg-[#faf6f1]">
+                    <td className="p-2 font-mono text-[#5c534c] border-r border-black/8">{act.no}</td>
+                    <td className="p-2 font-semibold text-[#1f1a17] border-r border-black/8">{act.name}</td>
+                    <td className="p-2 text-[#5c534c] text-[11px] border-r border-black/8">{act.pic}</td>
+                    <td className="p-2 text-[#5c534c] text-[11px] border-r border-black/8">{act.dept}</td>
 
                     {/* 31 Calendar Days Bar */}
                     {days31.map(day => {
                       const isActive = day >= act.startDay && day <= act.endDay;
                       return (
-                        <td key={day} className="p-0 border-r border-slate-100 text-center">
+                        <td key={day} className="p-0 border-r border-black/6 text-center">
                           {isActive && (
                             <div
                               className={`h-4 w-full ${act.color} rounded-xs mx-auto shadow-2xs`}
@@ -154,13 +154,13 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
 
       {/* VIEW 2: OFF JOB IN-CLASS SYLLABUS (24 JAM) */}
       {activeTab === 'off_job' && (
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="bg-white border border-black/8 rounded-2xl shadow-sm overflow-hidden p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-black/6 pb-3">
             <div>
-              <h4 className="font-bold text-slate-900 text-sm">
+              <h4 className="font-bold text-[#1f1a17] text-sm">
                 Training (Off Job Trainee) On Boarding Crew — In Class (Total 24 Jam)
               </h4>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#5c534c]">
                 Pemberian fondasi teori, visi misi, regulasi outlet, food safety, K3, dan cooking lab RnD selama 3 hari
               </p>
             </div>
@@ -172,7 +172,7 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50 text-slate-700 font-bold border-b border-slate-200 text-[11px] uppercase">
+                <tr className="bg-[#faf6f1] text-[#3d3d3d] font-bold border-b border-black/8 text-[11px] uppercase">
                   <th className="p-3">Hari</th>
                   <th className="p-3">Materi Training</th>
                   <th className="p-3">Tujuan Pembelajaran</th>
@@ -182,16 +182,16 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
                   <th className="p-3">Bentuk Evaluasi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-black/6">
                 {OFFICIAL_HARA_OFF_JOB_ONBOARDING.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/70">
-                    <td className="p-3 font-bold font-mono text-slate-700">Hari {item.hari_ke}</td>
-                    <td className="p-3 font-semibold text-slate-900">{item.materi}</td>
-                    <td className="p-3 text-slate-600">{item.tujuan}</td>
-                    <td className="p-3 font-mono font-bold text-slate-800">{item.durasi_jam} Jam</td>
-                    <td className="p-3 text-slate-600">{item.metode}</td>
-                    <td className="p-3 font-medium text-slate-800">{item.trainer_pic}</td>
-                    <td className="p-3 text-slate-600">{item.evaluasi}</td>
+                  <tr key={idx} className="hover:bg-[#faf6f1]">
+                    <td className="p-3 font-bold font-mono text-[#3d3d3d]">Hari {item.hari_ke}</td>
+                    <td className="p-3 font-semibold text-[#1f1a17]">{item.materi}</td>
+                    <td className="p-3 text-[#5c534c]">{item.tujuan}</td>
+                    <td className="p-3 font-mono font-bold text-[#1f1f1f]">{item.durasi_jam} Jam</td>
+                    <td className="p-3 text-[#5c534c]">{item.metode}</td>
+                    <td className="p-3 font-medium text-[#1f1f1f]">{item.trainer_pic}</td>
+                    <td className="p-3 text-[#5c534c]">{item.evaluasi}</td>
                   </tr>
                 ))}
               </tbody>
@@ -202,13 +202,13 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
 
       {/* VIEW 3: ON JOB PENDAMPINGAN CREW (28 HARI) */}
       {activeTab === 'on_job' && (
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="bg-white border border-black/8 rounded-2xl shadow-sm overflow-hidden p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-black/6 pb-3">
             <div>
-              <h4 className="font-bold text-slate-900 text-sm">
+              <h4 className="font-bold text-[#1f1a17] text-sm">
                 Training (On Job Trainee) Pendampingan Crew — Out Class Outlet (28 Hari)
               </h4>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#5c534c]">
                 Kurikulum pendampingan intensif langsung di outlet dengan mentor, supervisor, dan kepala outlet
               </p>
             </div>
@@ -219,9 +219,9 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {OFFICIAL_HARA_ON_JOB_PENDAMPINGAN.map((item) => (
-              <div key={item.no} className="p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-all space-y-2.5">
+              <div key={item.no} className="p-4 rounded-xl border border-black/8 bg-white hover:border-black/10 transition-all space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200">
+                  <span className="font-mono font-bold text-xs px-2 py-0.5 rounded bg-[#f4eee6] text-[#1f1f1f] border border-black/8">
                     {item.hari_range} ({item.durasi_hari} Hari)
                   </span>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
@@ -230,26 +230,26 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
                 </div>
 
                 <div>
-                  <h5 className="font-bold text-sm text-slate-900">{item.materi_kegiatan}</h5>
-                  <p className="text-xs text-slate-600 mt-0.5 font-medium">{item.tujuan_pembelajaran}</p>
+                  <h5 className="font-bold text-sm text-[#1f1a17]">{item.materi_kegiatan}</h5>
+                  <p className="text-xs text-[#5c534c] mt-0.5 font-medium">{item.tujuan_pembelajaran}</p>
                 </div>
 
-                <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-[11px] text-slate-700 space-y-1">
-                  <span className="font-bold text-slate-800 block text-[10px] uppercase">Fokus Pokok Bahasan:</span>
-                  <ul className="list-disc list-inside space-y-0.5 text-slate-600">
+                <div className="bg-[#faf6f1] p-2.5 rounded-lg border border-black/6 text-[11px] text-[#3d3d3d] space-y-1">
+                  <span className="font-bold text-[#1f1f1f] block text-[10px] uppercase">Fokus Pokok Bahasan:</span>
+                  <ul className="list-disc list-inside space-y-0.5 text-[#5c534c]">
                     {item.detail_poin.map((dp, dIdx) => (
                       <li key={dIdx}>{dp}</li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-[10.5px] pt-1 text-slate-500 border-t border-slate-100">
+                <div className="grid grid-cols-2 gap-2 text-[10.5px] pt-1 text-[#5c534c] border-t border-black/6">
                   <div>
-                    <span className="font-bold text-slate-700 block">Penanggung Jawab:</span>
+                    <span className="font-bold text-[#3d3d3d] block">Penanggung Jawab:</span>
                     <span>{item.pic_trainer}</span>
                   </div>
                   <div>
-                    <span className="font-bold text-slate-700 block">Bentuk Evaluasi:</span>
+                    <span className="font-bold text-[#3d3d3d] block">Bentuk Evaluasi:</span>
                     <span>{item.evaluasi_catatan}</span>
                   </div>
                 </div>

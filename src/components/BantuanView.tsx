@@ -122,9 +122,9 @@ export const BantuanView: React.FC = () => {
       />
 
       {/* Global Search Bar for Help & FAQ */}
-      <div className="rounded-xl bg-white border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+      <div className="rounded-xl bg-white border border-black/8 p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="relative flex-1">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#837971]" />
           <input
             type="text"
             value={searchQuery}
@@ -135,14 +135,14 @@ export const BantuanView: React.FC = () => {
               }
             }}
             placeholder="Cari panduan atau kendala... (contoh: KKM 70, batch, install app, sinkron, ganti sandi)"
-            className="w-full pl-10 pr-4 py-2 rounded-lg bg-white border border-slate-200 text-base sm:text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/10 outline-none"
+            className="w-full pl-10 pr-4 py-2 rounded-lg bg-white border border-black/8 text-base sm:text-xs text-[#1f1a17] placeholder:text-[#837971] focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/10 outline-none"
           />
         </div>
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer shrink-0"
+            className="px-3.5 py-2 rounded-lg bg-[#f4eee6] hover:bg-[#eae2d6] text-[#3d3d3d] text-xs font-semibold cursor-pointer shrink-0"
           >
             Bersihkan
           </button>
@@ -185,52 +185,52 @@ export const BantuanView: React.FC = () => {
               return (
                 <div
                   key={card.step}
-                  className="p-5 rounded-xl bg-white border border-slate-200 space-y-3"
+                  className="p-5 rounded-xl bg-white border border-black/8 space-y-3"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="w-8 h-8 rounded-lg bg-slate-50 text-[#96171B] border border-slate-200 flex items-center justify-center">
+                    <span className="w-8 h-8 rounded-lg bg-[#faf6f1] text-[#7a2426] border border-black/8 flex items-center justify-center">
                       <Icon size={16} />
                     </span>
-                    <span className="font-mono text-xs font-semibold text-slate-400 tabular-nums">Langkah {card.step}</span>
+                    <span className="font-mono text-xs font-semibold text-[#837971] tabular-nums">Langkah {card.step}</span>
                   </div>
-                  <h3 className="font-['Outfit'] font-bold text-sm text-slate-900">{card.title}</h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">{card.desc}</p>
+                  <h3 className="font-bold text-sm text-[#1f1a17]">{card.title}</h3>
+                  <p className="text-xs text-[#5c534c] leading-relaxed">{card.desc}</p>
                 </div>
               );
             })}
           </div>
 
           {/* Standard Scoring Reference Card */}
-          <div className="rounded-xl bg-white border border-slate-200 p-5 space-y-4">
-            <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-              <CheckCircle2 size={16} className="text-[#96171B]" />
-              <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+          <div className="rounded-xl bg-white border border-black/8 p-5 space-y-4">
+            <div className="flex items-center gap-2 pb-3 border-b border-black/6">
+              <CheckCircle2 size={16} className="text-[#7a2426]" />
+              <h3 className="font-bold text-base text-[#1f1a17]">
                 Standar Penilaian Baku HARA Chicken (KKM 70)
               </h3>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
               <div className="space-y-1">
-                <div className="font-semibold text-[#96171B]">1. Prosedur Kerja SOP · Bobot 50%</div>
-                <p className="text-slate-600 leading-relaxed">
+                <div className="font-semibold text-[#7a2426]">1. Prosedur Kerja SOP · Bobot 50%</div>
+                <p className="text-[#5c534c] leading-relaxed">
                   Kepatuhan urutan langkah kerja, takaran/gramatur, suhu penggorengan, dan kebersihan penyajian.
                 </p>
               </div>
-              <div className="space-y-1 md:border-l md:border-slate-100 md:pl-5">
+              <div className="space-y-1 md:border-l md:border-black/6 md:pl-5">
                 <div className="font-semibold text-amber-700">2. Waktu Stopwatch · Bobot 30%</div>
-                <p className="text-slate-600 leading-relaxed">
+                <p className="text-[#5c534c] leading-relaxed">
                   Kecepatan eksekusi dibanding target durasi baku SOP masing-masing menu/produk.
                 </p>
               </div>
-              <div className="space-y-1 md:border-l md:border-slate-100 md:pl-5">
+              <div className="space-y-1 md:border-l md:border-black/6 md:pl-5">
                 <div className="font-semibold text-blue-700">3. Pengetahuan SOP · Bobot 20%</div>
-                <p className="text-slate-600 leading-relaxed">
+                <p className="text-[#5c534c] leading-relaxed">
                   Pemahaman standar bahan, masa simpan FIFO, dan penanganan masalah dasar produk.
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t border-slate-100 text-xs">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t border-black/6 text-xs">
               <span className="font-semibold text-emerald-700">Grade A (Mahir): ≥ 85</span>
               <span className="font-semibold text-amber-700">Grade B (Lulus KKM): 70 – 84,9</span>
               <span className="font-semibold text-rose-700">Remedial: &lt; 70 atau Gagal Titik Kritis</span>
@@ -243,25 +243,25 @@ export const BantuanView: React.FC = () => {
           TAB 2: ONBOARDING & PRAKTIK
           ===================================================================== */}
       {activeTab === 'onboarding' && (
-        <div className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-5 sm:p-6 space-y-4">
-          <h3 className="font-['Outfit'] font-bold text-base text-slate-900 flex items-center gap-2">
-            <GraduationCap size={18} className="text-[#96171B]" />
+        <div className="rounded-2xl bg-white border border-black/8 shadow-2xs p-5 sm:p-6 space-y-4">
+          <h3 className="font-bold text-base text-[#1f1a17] flex items-center gap-2">
+            <GraduationCap size={18} className="text-[#7a2426]" />
             <span>Alur Kerja Modul Praktik &amp; Batch Onboarding</span>
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <div className="font-bold text-slate-900">A. Silabus &amp; Batch Kru</div>
-              <ul className="list-disc pl-4 space-y-1.5 text-slate-600 leading-relaxed">
+            <div className="p-4 rounded-xl bg-[#faf6f1] border border-black/8 space-y-2">
+              <div className="font-bold text-[#1f1a17]">A. Silabus &amp; Batch Kru</div>
+              <ul className="list-disc pl-4 space-y-1.5 text-[#5c534c] leading-relaxed">
                 <li><strong>Silabus 3 Hari (10 Sesi / 25 Jam):</strong> Gunakan filter Hari 1–3 untuk meninjau materi &amp; detail SOP tiap sesi.</li>
                 <li><strong>Batch Kru &amp; Peserta:</strong> Ideal 11–17 peserta per batch. Anda dapat menambah kru dari Master Kru atau input manual pengganti.</li>
                 <li><strong>Unduh PDF Batch:</strong> Ekspor daftar peserta, absensi, dan ringkasan batch kapan saja.</li>
               </ul>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <div className="font-bold text-slate-900">B. Penilaian Praktik, Catatan &amp; Rekap</div>
-              <ul className="list-disc pl-4 space-y-1.5 text-slate-600 leading-relaxed">
+            <div className="p-4 rounded-xl bg-[#faf6f1] border border-black/8 space-y-2">
+              <div className="font-bold text-[#1f1a17]">B. Penilaian Praktik, Catatan &amp; Rekap</div>
+              <ul className="list-disc pl-4 space-y-1.5 text-[#5c534c] leading-relaxed">
                 <li><strong>Pemilih Batch Tunggal:</strong> Pilih batch sekali di bar atas, maka Praktik Produk, Catatan Trainer, dan Rekapitulasi Nilai otomatis tersinkron.</li>
                 <li><strong>Catatan Trainer:</strong> Pilih <strong>Station 1</strong> atau <strong>Station 2</strong> untuk mencatat kebersihan individu dan kerjasama tim.</li>
                 <li><strong>Analitik Onboarding:</strong> Filter berdasarkan Batch, Outlet, Kru, Produk, Stasiun, atau Tanggal untuk menganalisis performa seluruh outlet.</li>
@@ -275,8 +275,8 @@ export const BantuanView: React.FC = () => {
           TAB 3: UJIAN KRU & OJT
           ===================================================================== */}
       {activeTab === 'training' && (
-        <div className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-5 sm:p-6 space-y-4">
-          <h3 className="font-['Outfit'] font-bold text-base text-slate-900 flex items-center gap-2">
+        <div className="rounded-2xl bg-white border border-black/8 shadow-2xs p-5 sm:p-6 space-y-4">
+          <h3 className="font-bold text-base text-[#1f1a17] flex items-center gap-2">
             <Target size={18} className="text-blue-700" />
             <span>Panduan Portal Ujian Kru Mandiri &amp; Monitoring OJT 30 Hari</span>
           </h3>
@@ -284,16 +284,16 @@ export const BantuanView: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div className="p-4 rounded-xl bg-blue-50/50 border border-blue-100 space-y-2">
               <div className="font-bold text-blue-950">Portal Ujian Kru Mandiri (Tanpa Login)</div>
-              <ol className="list-decimal pl-4 space-y-1.5 text-slate-700 leading-relaxed">
+              <ol className="list-decimal pl-4 space-y-1.5 text-[#3d3d3d] leading-relaxed">
                 <li>Buka halaman Login lalu klik <strong>Portal Ujian Kru Mandiri</strong> di kanan atas.</li>
                 <li>Pilih <strong>Outlet</strong> penempatan, masukkan <strong>Nama Lengkap Kru</strong>, dan pilih <strong>Divisi</strong>.</li>
                 <li>Kerjakan soal hingga selesai lalu klik Kirim. Skor otomatis tampil dan tersimpan ke database HQ.</li>
               </ol>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <div className="font-bold text-slate-900">Monitoring OJT 30 Hari &amp; TNA</div>
-              <ul className="list-disc pl-4 space-y-1.5 text-slate-600 leading-relaxed">
+            <div className="p-4 rounded-xl bg-[#faf6f1] border border-black/8 space-y-2">
+              <div className="font-bold text-[#1f1a17]">Monitoring OJT 30 Hari &amp; TNA</div>
+              <ul className="list-disc pl-4 space-y-1.5 text-[#5c534c] leading-relaxed">
                 <li>Pantau perkembangan kru baru di outlet selama 30 hari pertama pada menu <strong>Monitoring Training Kru</strong>.</li>
                 <li>Catat gap kompetensi dan susun jadwal pendampingan pada menu <strong>TNA &amp; Rencana Training</strong>.</li>
                 <li>Seluruh data ujian &amp; OJT terpisah rapi pada tab <strong>Training &amp; OJT</strong> di Dashboard Utama.</li>
@@ -308,32 +308,32 @@ export const BantuanView: React.FC = () => {
           ===================================================================== */}
       {activeTab === 'akun_sync' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
+          <div className="p-5 rounded-2xl bg-white border border-black/8 shadow-2xs space-y-2.5">
             <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center">
               <RefreshCw size={17} />
             </div>
-            <h4 className="font-['Outfit'] font-bold text-sm text-slate-900">Sinkronisasi Multi-Perangkat</h4>
-            <p className="text-slate-600 leading-relaxed">
+            <h4 className="font-bold text-sm text-[#1f1a17]">Sinkronisasi Multi-Perangkat</h4>
+            <p className="text-[#5c534c] leading-relaxed">
               Semua penambahan, perubahan, dan penghapusan data langsung dikirim ke cloud Supabase dan tampil di perangkat lain dalam hitungan detik. Tekan tombol <strong>Sinkron</strong> di bar atas untuk penyegaran manual.
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
-            <div className="w-9 h-9 rounded-xl bg-red-50 text-[#96171B] border border-red-100 flex items-center justify-center">
+          <div className="p-5 rounded-2xl bg-white border border-black/8 shadow-2xs space-y-2.5">
+            <div className="w-9 h-9 rounded-xl bg-red-50 text-[#7a2426] border border-[#7a2426]/12 flex items-center justify-center">
               <Smartphone size={17} />
             </div>
-            <h4 className="font-['Outfit'] font-bold text-sm text-slate-900">Install Hara TROS ke HP / Laptop</h4>
-            <p className="text-slate-600 leading-relaxed">
+            <h4 className="font-bold text-sm text-[#1f1a17]">Install Hara TROS ke HP / Laptop</h4>
+            <p className="text-[#5c534c] leading-relaxed">
               Buka halaman Login, lalu tekan <strong>Install Hara TROS</strong> di bawah tombol Masuk. Di Android &amp; Laptop pemasangan berjalan 1-klik; di iPhone (Safari) akan muncul panduan Tambah ke Layar Utama.
             </p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2.5">
-            <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
+          <div className="p-5 rounded-2xl bg-white border border-black/8 shadow-2xs space-y-2.5">
+            <div className="w-9 h-9 rounded-xl bg-[#f4eee6] text-[#3d3d3d] border border-black/8 flex items-center justify-center">
               <Key size={17} />
             </div>
-            <h4 className="font-['Outfit'] font-bold text-sm text-slate-900">Akun &amp; Kata Sandi</h4>
-            <p className="text-slate-600 leading-relaxed">
+            <h4 className="font-bold text-sm text-[#1f1a17]">Akun &amp; Kata Sandi</h4>
+            <p className="text-[#5c534c] leading-relaxed">
               Gunakan <strong>Ubah kata sandi?</strong> di halaman Login untuk mengganti sandi akun sendiri. Admin HQ dapat menambah akun baru atau mengubah peran staf di menu <strong>Manajemen Akun Pengguna</strong>.
             </p>
           </div>
@@ -343,21 +343,21 @@ export const BantuanView: React.FC = () => {
       {/* =====================================================================
           FAQ ACCORDION (TAMPIL DI TAB FAQ & SEMUA TAB TERKAIT)
           ===================================================================== */}
-      <section className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs p-5 sm:p-6 space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-          <h3 className="font-['Outfit'] font-bold text-sm sm:text-base text-slate-900">
+      <section className="rounded-2xl bg-white border border-black/8 shadow-2xs p-5 sm:p-6 space-y-3">
+        <div className="flex items-center justify-between pb-2 border-b border-black/6">
+          <h3 className="font-bold text-sm sm:text-base text-[#1f1a17]">
             Pertanyaan yang Sering Diajukan ({filteredFaqs.length})
           </h3>
-          <span className="text-[11px] text-slate-400">Klik pertanyaan untuk membuka jawaban</span>
+          <span className="text-[11px] text-[#837971]">Klik pertanyaan untuk membuka jawaban</span>
         </div>
 
         {filteredFaqs.length === 0 ? (
-          <div className="py-8 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
-            <AlertCircle size={20} className="text-slate-300" />
+          <div className="py-8 text-center text-xs text-[#837971] flex flex-col items-center gap-2">
+            <AlertCircle size={20} className="text-[#b5aba2]" />
             <span>Tidak ditemukan topik bantuan untuk "{searchQuery}".</span>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-black/6">
             {filteredFaqs.map((faq) => {
               const isOpen = openFaqId === faq.id;
               return (
@@ -367,24 +367,24 @@ export const BantuanView: React.FC = () => {
                     onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
                     className="w-full py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer group"
                   >
-                    <span className="font-semibold text-xs sm:text-sm text-slate-900 group-hover:text-[#96171B] transition-colors">
+                    <span className="font-semibold text-xs sm:text-sm text-[#1f1a17] group-hover:text-[#7a2426] transition-colors">
                       {faq.question}
                     </span>
                     <ChevronDown
                       size={16}
-                      className={`text-slate-400 shrink-0 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-[#96171B]' : ''
+                      className={`text-[#837971] shrink-0 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-[#7a2426]' : ''
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="pb-3 pr-6 text-xs text-slate-600 leading-relaxed space-y-2">
+                    <div className="pb-3 pr-6 text-xs text-[#5c534c] leading-relaxed space-y-2">
                       <p>{faq.answer}</p>
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {faq.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-medium"
+                            className="px-2 py-0.5 rounded-md bg-[#f4eee6] text-[#5c534c] text-[10px] font-medium"
                           >
                             #{tag}
                           </span>
@@ -400,12 +400,12 @@ export const BantuanView: React.FC = () => {
       </section>
 
       {/* Support Footer Card */}
-      <div className="rounded-2xl bg-slate-900 text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-2xl bg-[#1f1a17] text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-300 uppercase tracking-wider">
             <ShieldCheck size={14} /> Dukungan Operasional Hara TROS
           </div>
-          <p className="text-xs text-slate-300 leading-relaxed max-w-xl">
+          <p className="text-xs text-[#b5aba2] leading-relaxed max-w-xl">
             Mengalami kendala teknis, lupa sandi akun, atau butuh penambahan outlet/materi SOP baru? Hubungi Tim Training &amp; Admin HQ di Kantor Lempongsari.
           </p>
         </div>

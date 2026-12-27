@@ -102,23 +102,23 @@ export const LiveMultiTimerDock: React.FC<LiveMultiTimerDockProps> = ({
   };
 
   return (
-    <section className="rounded-2xl bg-white border border-slate-200/95 shadow-2xs overflow-hidden">
+    <section className="rounded-2xl bg-white border border-black/10 shadow-2xs overflow-hidden">
       {/* Top Bar */}
-      <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/75 flex flex-wrap items-center justify-between gap-2.5">
+      <div className="px-4 py-3 border-b border-black/6 bg-[#faf6f1]/75 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-red-50 border border-red-200/80 text-[#96171B] flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-red-50 border border-[#7a2426]/18 text-[#7a2426] flex items-center justify-center shrink-0">
             <Timer size={16} />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-xs sm:text-sm font-bold font-['Outfit'] text-slate-900">
+              <h3 className="text-xs sm:text-sm font-bold text-[#1f1a17]">
                 Papan Multi-Timer Dapur Real-Time
               </h3>
-              <span className="text-[11px] font-mono font-bold tabular-nums text-slate-600 bg-white px-2 py-0.5 rounded-lg border border-slate-200">
+              <span className="text-[11px] font-mono font-bold tabular-nums text-[#5c534c] bg-white px-2 py-0.5 rounded-lg border border-black/8">
                 {runningCount} berjalan · {sessions.length} kru aktif
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 hidden sm:block">
+            <p className="text-[11px] text-[#5c534c] hidden sm:block">
               Pantau banyak kru &amp; produk serentak. Tap <strong>Selesai &amp; Nilai</strong> pada kartu kru mana saja untuk langsung mengisi detail SOP.
             </p>
           </div>
@@ -152,9 +152,9 @@ export const LiveMultiTimerDock: React.FC<LiveMultiTimerDockProps> = ({
           <button
             type="button"
             onClick={onOpenBatchMultiPicker}
-            className="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#f4eee6] text-[#3d3d3d] border border-black/8 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
-            <Users size={13} className="text-slate-500" />
+            <Users size={13} className="text-[#5c534c]" />
             <span className="hidden sm:inline">Pilih Multi-Kru</span>
             <span className="sm:hidden">Multi-Kru</span>
           </button>
@@ -164,8 +164,8 @@ export const LiveMultiTimerDock: React.FC<LiveMultiTimerDockProps> = ({
             onClick={() => setIsQuickAddOpen((v) => !v)}
             className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
               isQuickAddOpen
-                ? 'bg-slate-900 text-white'
-                : 'bg-[#96171B] hover:bg-[#7A1216] text-white'
+                ? 'bg-[#1f1a17] text-white'
+                : 'bg-[#7a2426] hover:bg-[#631c1e] text-white'
             }`}
           >
             {isQuickAddOpen ? <X size={13} /> : <Plus size={13} />}
@@ -176,18 +176,18 @@ export const LiveMultiTimerDock: React.FC<LiveMultiTimerDockProps> = ({
 
       {/* Inline Non-Interruptive Quick Add Crew Bar */}
       {isQuickAddOpen && (
-        <div className="px-4 py-3.5 bg-slate-50 border-b border-slate-200 space-y-3">
+        <div className="px-4 py-3.5 bg-[#faf6f1] border-b border-black/8 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
-              <UserPlus size={14} className="text-[#96171B]" />
+            <div className="flex items-center gap-2 text-xs font-bold text-[#1f1a17]">
+              <UserPlus size={14} className="text-[#7a2426]" />
               <span>Tambah Kru ke Papan Timer (Timer Lain Tetap Berjalan)</span>
             </div>
-            <div className="inline-flex rounded-lg bg-slate-200/70 p-0.5 text-[11px] font-semibold">
+            <div className="inline-flex rounded-lg bg-[#eae2d6]/70 p-0.5 text-[11px] font-semibold">
               <button
                 type="button"
                 onClick={() => setQuickAddMode('list')}
                 className={`px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
-                  quickAddMode === 'list' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
+                  quickAddMode === 'list' ? 'bg-white text-[#1f1a17] shadow-2xs' : 'text-[#5c534c]'
                 }`}
               >
                 Dari Daftar Batch
@@ -196,7 +196,7 @@ export const LiveMultiTimerDock: React.FC<LiveMultiTimerDockProps> = ({
                 type="button"
                 onClick={() => setQuickAddMode('manual')}
                 className={`px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
-                  quickAddMode === 'manual' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
+                  quickAddMode === 'manual' ? 'bg-white text-[#1f1a17] shadow-2xs' : 'text-[#5c534c]'
                 }`}
               >
                 Ketik Nama Baru
@@ -206,7 +206,7 @@ export const LiveMultiTimerDock: React.FC<LiveMultiTimerDockProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
             <div className="sm:col-span-4 space-y-1">
-              <label className="block text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+              <label className="block text-[10.5px] font-bold uppercase tracking-wider text-[#5c534c]">
                 {quickAddMode === 'list' ? 'Pilih Kru' : 'Nama Lengkap Kru'}
               </label>
               {quickAddMode === 'list' ? (
@@ -225,13 +225,13 @@ export const LiveMultiTimerDock: React.FC<LiveMultiTimerDockProps> = ({
                   value={manualCrewName}
                   onChange={(e) => setManualCrewName(e.target.value)}
                   placeholder="Ketik nama kru baru..."
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-base sm:text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl border border-black/8 bg-white text-base sm:text-xs font-semibold text-[#1f1a17] placeholder-[#837971] focus:outline-none focus:border-[#7a2426]"
                 />
               )}
             </div>
 
             <div className="sm:col-span-4 space-y-1">
-              <label className="block text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+              <label className="block text-[10.5px] font-bold uppercase tracking-wider text-[#5c534c]">
                 Produk SOP yang Diuji
               </label>
               <HaraSelect
@@ -246,19 +246,19 @@ export const LiveMultiTimerDock: React.FC<LiveMultiTimerDockProps> = ({
             </div>
 
             <div className="sm:col-span-4 flex flex-wrap sm:flex-nowrap items-center gap-2">
-              <label className="inline-flex items-center gap-1.5 px-2.5 min-h-[38px] rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer shrink-0">
+              <label className="inline-flex items-center gap-1.5 px-2.5 min-h-[38px] rounded-xl bg-white border border-black/8 text-xs font-semibold text-[#3d3d3d] cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   checked={autoStartTimer}
                   onChange={(e) => setAutoStartTimer(e.target.checked)}
-                  className="rounded text-[#96171B] focus:ring-[#96171B]"
+                  className="rounded text-[#7a2426] focus:ring-[#7a2426]"
                 />
                 <span>Langsung Mulai</span>
               </label>
               <button
                 type="button"
                 onClick={handleConfirmQuickAdd}
-                className="flex-1 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                className="flex-1 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
               >
                 <Check size={14} />
                 <span>Masukkan ke Papan</span>
@@ -288,15 +288,15 @@ export const LiveMultiTimerDock: React.FC<LiveMultiTimerDockProps> = ({
             ? 'text-amber-700'
             : sess.isTimerRunning
             ? 'text-emerald-700'
-            : 'text-slate-900';
+            : 'text-[#1f1a17]';
 
           const progressColor = isOvertime
-            ? 'bg-rose-600'
+            ? 'bg-[#7a2426]'
             : isWarning
             ? 'bg-amber-500'
             : sess.isTimerRunning
             ? 'bg-emerald-600'
-            : 'bg-slate-400';
+            : 'bg-[#a89d92]';
 
           return (
             <div
@@ -304,26 +304,26 @@ export const LiveMultiTimerDock: React.FC<LiveMultiTimerDockProps> = ({
               onClick={() => onSelectSession(sess.id)}
               className={`rounded-2xl border p-3.5 transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
                 isActive
-                  ? 'bg-red-50/45 border-[#96171B] ring-2 ring-[#96171B]/12'
+                  ? 'bg-red-50/45 border-[#7a2426] ring-2 ring-[#7a2426]/12'
                   : sess.isTimerRunning
                   ? 'bg-emerald-50/30 border-emerald-200 hover:border-emerald-300'
-                  : 'bg-white border-slate-200 hover:border-slate-300'
+                  : 'bg-white border-black/8 hover:border-black/10'
               }`}
             >
               {/* Top Row: Name + Close */}
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-slate-900 truncate">
+                    <span className="text-xs font-bold text-[#1f1a17] truncate">
                       {displayName}
                     </span>
                     {isActive && (
-                      <span className="text-[10px] font-bold text-[#96171B] bg-white border border-red-200 px-1.5 py-0.2 rounded-md shrink-0">
+                      <span className="text-[10px] font-bold text-[#7a2426] bg-white border border-red-200 px-1.5 py-0.2 rounded-md shrink-0">
                         Aktif
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                  <div className="text-[11px] text-[#5c534c] truncate mt-0.5">
                     {getPlacementLabel(displayName)}
                     {completedCount > 0 && ` · ${completedCount} selesai`}
                   </div>
@@ -336,7 +336,7 @@ export const LiveMultiTimerDock: React.FC<LiveMultiTimerDockProps> = ({
                       e.stopPropagation();
                       onCloseSession(sess.id);
                     }}
-                    className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+                    className="p-1 rounded-lg text-[#837971] hover:text-[#a63232] hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
                     title="Tutup kartu kru ini"
                     aria-label={`Tutup ${displayName}`}
                   >
@@ -348,11 +348,11 @@ export const LiveMultiTimerDock: React.FC<LiveMultiTimerDockProps> = ({
               {/* Active Product + Stopwatch */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="inline-flex items-center gap-1 font-semibold text-slate-700 truncate">
-                    <Layers size={11} className="text-[#96171B] shrink-0" />
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#3d3d3d] truncate">
+                    <Layers size={11} className="text-[#7a2426] shrink-0" />
                     <span className="truncate">{sess.productNama}</span>
                   </span>
-                  <span className="text-[10.5px] font-mono text-slate-500 tabular-nums shrink-0">
+                  <span className="text-[10.5px] font-mono text-[#5c534c] tabular-nums shrink-0">
                     Target {formatClock(targetSec)}
                   </span>
                 </div>
@@ -371,16 +371,16 @@ export const LiveMultiTimerDock: React.FC<LiveMultiTimerDockProps> = ({
                         <Flame size={11} /> Berjalan
                       </span>
                     ) : elapsed > 0 ? (
-                      <span className="text-slate-500">Jeda</span>
+                      <span className="text-[#5c534c]">Jeda</span>
                     ) : (
-                      <span className="text-slate-400 inline-flex items-center gap-1">
+                      <span className="text-[#837971] inline-flex items-center gap-1">
                         <Clock size={10} /> Siap
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div className="h-1.5 w-full rounded-full bg-[#f4eee6] overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${progressColor}`}
                     style={{ width: `${pct}%` }}
@@ -422,8 +422,8 @@ export const LiveMultiTimerDock: React.FC<LiveMultiTimerDockProps> = ({
                   onClick={() => onFinishAndGradeSession(sess.id)}
                   className={`min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors ${
                     isActive
-                      ? 'bg-[#96171B] hover:bg-[#7A1216] text-white'
-                      : 'bg-slate-900 hover:bg-slate-800 text-white'
+                      ? 'bg-[#7a2426] hover:bg-[#631c1e] text-white'
+                      : 'bg-[#1f1a17] hover:bg-[#332b26] text-white'
                   }`}
                   title="Hentikan stopwatch & langsung buka form penilaian detail kru ini"
                 >

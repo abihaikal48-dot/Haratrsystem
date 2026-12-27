@@ -414,7 +414,7 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
             {toastMsg.type === 'ok' ? (
               <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
             ) : (
-              <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
+              <AlertTriangle className="h-4 w-4 text-[#a63232] shrink-0" />
             )}
             <span>{toastMsg.text}</span>
           </div>
@@ -430,37 +430,37 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
 
       {/* Role Access Notice for Non-Trainer/Admin */}
       {!canEdit && (
-        <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
-          <Lock className="h-4 w-4 text-slate-500 mt-0.5 shrink-0" />
+        <div className="flex items-start gap-3 rounded-xl border border-black/8 bg-[#faf6f1] px-4 py-3 text-sm text-[#3d3d3d]">
+          <Lock className="h-4 w-4 text-[#5c534c] mt-0.5 shrink-0" />
           <div>
-            <span className="font-semibold text-slate-900">Mode Lihat &amp; Cetak PDF Resmi</span>
-            <span className="mx-1.5 text-slate-400">·</span>
-            Pengisian skor Uji Lisan SOP v2 dilakukan oleh <strong className="text-slate-900">Trainer / Admin</strong>. Anda dapat meninjau riwayat uji kru dan mengunduh PDF resmi di bawah.
+            <span className="font-semibold text-[#1f1a17]">Mode Lihat &amp; Cetak PDF Resmi</span>
+            <span className="mx-1.5 text-[#837971]">·</span>
+            Pengisian skor Uji Lisan SOP v2 dilakukan oleh <strong className="text-[#1f1a17]">Trainer / Admin</strong>. Anda dapat meninjau riwayat uji kru dan mengunduh PDF resmi di bawah.
           </div>
         </div>
       )}
 
       {/* Sticky Live Score Header */}
-      <div className="sticky top-0 z-20 rounded-xl border border-slate-200 bg-white/95 backdrop-blur px-4 py-3 shadow-sm">
+      <div className="sticky top-0 z-20 rounded-xl border border-black/8 bg-white/95 backdrop-blur px-4 py-3 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5c534c]">
                 Total Skor ({metrics.filledCount}/15 Topik)
               </div>
-              <div className="font-mono text-xl font-bold tabular-nums text-slate-900">
+              <div className="font-mono text-xl font-bold tabular-nums text-[#1f1a17]">
                 {metrics.totalSkor}
-                <span className="text-sm font-medium text-slate-400"> / 75</span>
-                <span className="ml-2 text-sm font-semibold text-[#96171B]">
+                <span className="text-sm font-medium text-[#837971]"> / 75</span>
+                <span className="ml-2 text-sm font-semibold text-[#7a2426]">
                   {metrics.nilaiPersen.toFixed(1)}%
                 </span>
               </div>
             </div>
 
-            <div className="h-8 w-px bg-slate-200 hidden sm:block" />
+            <div className="h-8 w-px bg-[#eae2d6] hidden sm:block" />
 
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5c534c]">
                 5 Item Kritis [K] ≥ 3
               </div>
               <div
@@ -480,16 +480,16 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
               </div>
             </div>
 
-            <div className="h-8 w-px bg-slate-200 hidden sm:block" />
+            <div className="h-8 w-px bg-[#eae2d6] hidden sm:block" />
 
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5c534c]">
                 Keputusan Evaluasi
               </div>
               <div
                 className={`text-sm font-bold ${
                   metrics.filledCount === 0
-                    ? 'text-slate-500'
+                    ? 'text-[#5c534c]'
                     : metrics.keputusan === 'LULUS'
                     ? 'text-emerald-700'
                     : 'text-rose-700'
@@ -510,7 +510,7 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                 <button
                   type="button"
                   onClick={() => resetForm()}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-black/8 bg-white px-3 text-xs font-semibold text-[#3d3d3d] hover:bg-[#faf6f1] whitespace-nowrap"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Uji Baru
@@ -518,7 +518,7 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#96171B] px-4 text-xs font-semibold text-white hover:bg-[#7d1317] whitespace-nowrap"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#7a2426] px-4 text-xs font-semibold text-white hover:bg-[#7d1317] whitespace-nowrap"
                 >
                   <Save className="h-3.5 w-3.5" />
                   {editingId ? 'Simpan Perubahan' : 'Simpan Hasil Uji'}
@@ -528,9 +528,9 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
             <button
               type="button"
               onClick={() => handleExportPdf()}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-black/10 bg-white px-3.5 text-xs font-semibold text-[#1f1f1f] hover:bg-[#faf6f1] whitespace-nowrap"
             >
-              <FileDown className="h-3.5 w-3.5 text-[#96171B]" />
+              <FileDown className="h-3.5 w-3.5 text-[#7a2426]" />
               Cetak PDF Resmi v2
             </button>
           </div>
@@ -538,20 +538,20 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
       </div>
 
       {/* Form Identitas & Paket Soal */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+      <div className="rounded-xl border border-black/8 bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/6">
           <div>
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-base font-bold text-[#1f1a17]">
               Lembar Uji Lisan Kru Training · Revisi v2
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#5c534c] mt-0.5">
               Uji Sampling 15 / 38 Topik · 5 Wajib Kritis [K] + 10 Topik Paket (2 per Kategori A–E) · Ambang Lulus ≥ 57/75 (76%)
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowRubrik((v) => !v)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5c534c] hover:text-[#1f1a17]"
           >
             <Info className="h-3.5 w-3.5" />
             Pedoman Skor 1–5
@@ -560,33 +560,33 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
         </div>
 
         {showRubrik && (
-          <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
+          <div className="mt-4 rounded-lg border border-black/8 bg-[#faf6f1] p-3.5 space-y-2.5">
             <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
               {UJI_LISAN_V2_RUBRIK_SKOR.map((r) => (
-                <div key={r.skor} className="rounded-lg border border-slate-200 bg-white p-2.5">
-                  <div className="font-mono text-xs font-bold text-[#96171B]">
+                <div key={r.skor} className="rounded-lg border border-black/8 bg-white p-2.5">
+                  <div className="font-mono text-xs font-bold text-[#7a2426]">
                     Skor {r.skor} · {r.label}
                   </div>
-                  <p className="text-[11px] leading-relaxed text-slate-600 mt-1">{r.kriteria}</p>
+                  <p className="text-[11px] leading-relaxed text-[#5c534c] mt-1">{r.kriteria}</p>
                 </div>
               ))}
             </div>
-            <p className="text-[11px] text-slate-600 leading-relaxed">
-              <strong className="text-slate-800">Aturan Pelaksanaan:</strong> {UJI_LISAN_V2_META.aturanPelaksanaan}
+            <p className="text-[11px] text-[#5c534c] leading-relaxed">
+              <strong className="text-[#1f1f1f]">Aturan Pelaksanaan:</strong> {UJI_LISAN_V2_META.aturanPelaksanaan}
             </p>
           </div>
         )}
 
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Kru</label>
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">Nama Kru</label>
             <input
               list="uji-lisan-v2-crew-list"
               value={namaKru}
               disabled={!canEdit}
               onChange={(e) => handleCrewPick(e.target.value)}
               placeholder="Pilih atau ketik nama kru..."
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#96171B] focus:outline-none disabled:bg-slate-50"
+              className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm text-[#1f1a17] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
             />
             <datalist id="uji-lisan-v2-crew-list">
               {crewList.map((c) => (
@@ -598,7 +598,7 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Outlet</label>
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">Outlet</label>
             <HaraSelect
               value={kodeOutlet}
               disabled={!canEdit || !!lockedOutletCode}
@@ -618,7 +618,7 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Tipe Outlet</label>
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">Tipe Outlet</label>
             <div className="grid grid-cols-2 gap-1.5">
               {(['Regular', 'Extra'] as TipeOutletV2[]).map((tp) => (
                 <button
@@ -628,8 +628,8 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                   onClick={() => setTipeOutlet(tp)}
                   className={`h-10 rounded-lg border text-xs font-semibold transition-colors ${
                     tipeOutlet === tp
-                      ? 'border-[#96171B] bg-[#96171B] text-white'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#7a2426] bg-[#7a2426] text-white'
+                      : 'border-black/10 bg-white text-[#3d3d3d] hover:bg-[#faf6f1]'
                   } disabled:opacity-60`}
                 >
                   {tp}
@@ -639,7 +639,7 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">
               Paket Soal (15 Topik Aktif)
             </label>
             <div className="grid grid-cols-3 gap-1.5">
@@ -651,8 +651,8 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                   onClick={() => handlePaketChange(pkt)}
                   className={`h-10 rounded-lg border text-xs font-bold transition-colors ${
                     paketSoal === pkt
-                      ? 'border-[#96171B] bg-[#96171B] text-white'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#7a2426] bg-[#7a2426] text-white'
+                      : 'border-black/10 bg-white text-[#3d3d3d] hover:bg-[#faf6f1]'
                   } disabled:opacity-60`}
                 >
                   Paket {pkt}
@@ -662,7 +662,7 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Status Kru</label>
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">Status Kru</label>
             <HaraSelect
               value={statusKru}
               disabled={!canEdit}
@@ -675,37 +675,37 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Tanggal Uji</label>
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">Tanggal Uji</label>
             <input
               type="date"
               value={tanggalUji}
               disabled={!canEdit}
               onChange={(e) => setTanggalUji(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm text-slate-900 focus:border-[#96171B] focus:outline-none disabled:bg-slate-50"
+              className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 font-mono text-sm text-[#1f1a17] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">
               Penguji (Tim Penilai)
             </label>
             <input
               value={penguji}
               disabled={!canEdit}
               onChange={(e) => setPenguji(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#96171B] focus:outline-none disabled:bg-slate-50"
+              className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm text-[#1f1a17] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">
               Mengetahui (SPV Rekrutmen &amp; Training)
             </label>
             <input
               value={spvMengetahui}
               disabled={!canEdit}
               onChange={(e) => setSpvMengetahui(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#96171B] focus:outline-none disabled:bg-slate-50"
+              className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm text-[#1f1a17] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
             />
           </div>
         </div>
@@ -723,14 +723,14 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
           const hasExtraCandidates = allPaketCandidates.length > cat.paketQuota;
 
           return (
-            <div key={cat.kode} className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-3 border-b border-slate-200">
+            <div key={cat.kode} className="rounded-xl border border-black/8 bg-white overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#faf6f1] px-4 py-3 border-b border-black/8">
                 <div>
-                  <span className="text-sm font-bold text-slate-900">
+                  <span className="text-sm font-bold text-[#1f1a17]">
                     {cat.kode}. {cat.label}
                   </span>
-                  <span className="mx-2 text-slate-300">·</span>
-                  <span className="text-xs text-slate-600">
+                  <span className="mx-2 text-[#b5aba2]">·</span>
+                  <span className="text-xs text-[#5c534c]">
                     {cat.rentangNo} · {cat.kuotaLabel}
                   </span>
                 </div>
@@ -741,14 +741,14 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                       onClick={() =>
                         setSwapCategory(swapCategory === cat.kode ? null : cat.kode)
                       }
-                      className="text-xs font-semibold text-[#96171B] hover:underline"
+                      className="text-xs font-semibold text-[#7a2426] hover:underline"
                     >
                       {swapCategory === cat.kode
                         ? 'Tutup Pilihan Topik'
                         : `Pilih 2 dari ${allPaketCandidates.length} Topik Paket ${paketSoal}`}
                     </button>
                   )}
-                  <span className="font-mono text-sm font-bold tabular-nums text-slate-900">
+                  <span className="font-mono text-sm font-bold tabular-nums text-[#1f1a17]">
                     {cat.skor} / {cat.skorMaks}
                   </span>
                 </div>
@@ -770,8 +770,8 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                           onClick={() => handleTogglePaketTopic(cat.kode, cand.no)}
                           className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                             isSelected
-                              ? 'border-[#96171B] bg-[#96171B] text-white'
-                              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                              ? 'border-[#7a2426] bg-[#7a2426] text-white'
+                              : 'border-black/10 bg-white text-[#3d3d3d] hover:bg-[#faf6f1]'
                           }`}
                         >
                           No. {cand.no} · {cand.topik}
@@ -782,7 +782,7 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                 </div>
               )}
 
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-black/6">
                 {cat.activeTopics.map((topic) => {
                   const entry = items[topic.no];
                   const currentScore = entry?.skor || 0;
@@ -801,22 +801,22 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                       <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                         <div className="flex-1 min-w-0 space-y-1.5">
                           <div className="flex flex-wrap items-center gap-2 text-xs">
-                            <span className="font-mono font-bold text-slate-500">
+                            <span className="font-mono font-bold text-[#5c534c]">
                               #{topic.no}
                             </span>
-                            <span className="text-slate-300">·</span>
+                            <span className="text-[#b5aba2]">·</span>
                             {topic.isWajibKritis ? (
-                              <span className="font-bold text-[#96171B]">
+                              <span className="font-bold text-[#7a2426]">
                                 WAJIB KRITIS [K] (Min. Skor 3)
                               </span>
                             ) : (
-                              <span className="font-semibold text-slate-600">
+                              <span className="font-semibold text-[#5c534c]">
                                 Paket {paketSoal}
                               </span>
                             )}
                             {isKillSwitchFail && (
                               <>
-                                <span className="text-slate-300">·</span>
+                                <span className="text-[#b5aba2]">·</span>
                                 <span className="font-bold text-rose-700">
                                   KILL-SWITCH TERPICU (REMEDIAL)
                                 </span>
@@ -824,13 +824,13 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                             )}
                           </div>
 
-                          <div className="text-sm font-bold text-slate-900">{topic.topik}</div>
-                          <p className="text-xs leading-relaxed text-slate-700">
+                          <div className="text-sm font-bold text-[#1f1a17]">{topic.topik}</div>
+                          <p className="text-xs leading-relaxed text-[#3d3d3d]">
                             {topic.parameterKunci}
                           </p>
                           {topic.pertanyaanPendalaman && (
-                            <p className="text-xs leading-relaxed text-slate-600 bg-slate-50 rounded-lg px-3 py-2 border border-slate-100">
-                              <span className="font-semibold text-slate-800">Pendalaman (Skor 5): </span>
+                            <p className="text-xs leading-relaxed text-[#5c534c] bg-[#faf6f1] rounded-lg px-3 py-2 border border-black/6">
+                              <span className="font-semibold text-[#1f1f1f]">Pendalaman (Skor 5): </span>
                               {topic.pertanyaanPendalaman}
                             </p>
                           )}
@@ -846,7 +846,7 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                                   ? 'border-emerald-600 bg-emerald-600 text-white'
                                   : val === 3
                                   ? 'border-amber-500 bg-amber-500 text-white'
-                                  : 'border-rose-600 bg-rose-600 text-white';
+                                  : 'border-rose-600 bg-[#7a2426] text-white';
                               return (
                                 <button
                                   key={val}
@@ -857,7 +857,7 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                                   className={`h-10 flex-1 rounded-lg border font-mono text-sm font-bold tabular-nums transition-colors ${
                                     active
                                       ? activeStyle
-                                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                                      : 'border-black/10 bg-white text-[#3d3d3d] hover:bg-[#faf6f1]'
                                   } disabled:opacity-60`}
                                 >
                                   {val}
@@ -871,7 +871,7 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                             disabled={!canEdit}
                             onChange={(e) => handleSetTopicNote(topic.no, e.target.value)}
                             placeholder="Catatan penguji (opsional)..."
-                            className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-800 focus:border-[#96171B] focus:bg-white focus:outline-none disabled:opacity-70"
+                            className="h-9 w-full rounded-lg border border-black/8 bg-[#faf6f1] px-2.5 text-xs text-[#1f1f1f] focus:border-[#7a2426] focus:bg-white focus:outline-none disabled:opacity-70"
                           />
                         </div>
                       </div>
@@ -885,12 +885,12 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
       </div>
 
       {/* 03. Rekap Nilai & Catatan Remedial */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+      <div className="rounded-xl border border-black/8 bg-white p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="text-sm font-bold text-slate-900">
+          <h4 className="text-sm font-bold text-[#1f1a17]">
             03. Rekap Nilai per Kategori &amp; Keputusan Evaluasi
           </h4>
-          <span className="font-mono text-xs text-slate-500">
+          <span className="font-mono text-xs text-[#5c534c]">
             Rumus: (Total Skor ÷ 75) × 100% · Lulus ≥ 57 (75%) &amp; 5 Item [K] ≥ 3
           </span>
         </div>
@@ -898,7 +898,7 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
+              <tr className="border-b border-black/8 bg-[#faf6f1] text-[#5c534c]">
                 <th className="px-3 py-2.5 font-semibold">Kategori Materi</th>
                 <th className="px-3 py-2.5 font-semibold">Kuota Uji</th>
                 <th className="px-3 py-2.5 font-semibold text-right">Skor Maks</th>
@@ -906,22 +906,22 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                 <th className="px-3 py-2.5 font-semibold text-center">Cek Item [K] ≥ 3</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-black/6">
               {metrics.categoryRecaps.map((c) => (
                 <tr key={c.kode}>
-                  <td className="px-3 py-2.5 font-medium text-slate-900">
-                    {c.kode}. {c.label} <span className="text-slate-400">({c.rentangNo})</span>
+                  <td className="px-3 py-2.5 font-medium text-[#1f1a17]">
+                    {c.kode}. {c.label} <span className="text-[#837971]">({c.rentangNo})</span>
                   </td>
-                  <td className="px-3 py-2.5 text-slate-600">{c.kuotaLabel}</td>
-                  <td className="px-3 py-2.5 text-right font-mono tabular-nums text-slate-600">
+                  <td className="px-3 py-2.5 text-[#5c534c]">{c.kuotaLabel}</td>
+                  <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#5c534c]">
                     {c.skorMaks}
                   </td>
-                  <td className="px-3 py-2.5 text-right font-mono font-bold tabular-nums text-slate-900">
+                  <td className="px-3 py-2.5 text-right font-mono font-bold tabular-nums text-[#1f1a17]">
                     {c.skor}
                   </td>
                   <td className="px-3 py-2.5 text-center font-semibold">
                     {c.kritisOk === null ? (
-                      <span className="text-slate-400">—</span>
+                      <span className="text-[#837971]">—</span>
                     ) : c.kritisOk ? (
                       <span className="text-emerald-700">No. {c.kritisNos.join(', ')}: Ya</span>
                     ) : (
@@ -930,11 +930,11 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                   </td>
                 </tr>
               ))}
-              <tr className="bg-slate-50 font-bold">
-                <td className="px-3 py-2.5 text-slate-900">TOTAL (5 WAJIB [K] + 10 PAKET)</td>
-                <td className="px-3 py-2.5 text-slate-700">15 Topik</td>
+              <tr className="bg-[#faf6f1] font-bold">
+                <td className="px-3 py-2.5 text-[#1f1a17]">TOTAL (5 WAJIB [K] + 10 PAKET)</td>
+                <td className="px-3 py-2.5 text-[#3d3d3d]">15 Topik</td>
                 <td className="px-3 py-2.5 text-right font-mono tabular-nums">75</td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#96171B]">
+                <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#7a2426]">
                   {metrics.totalSkor} / 75
                 </td>
                 <td className="px-3 py-2.5 text-center font-mono tabular-nums">
@@ -950,7 +950,7 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 pt-2">
           <div className="lg:col-span-2">
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">
               Catatan Penguji &amp; Rencana Pendampingan
             </label>
             <textarea
@@ -959,11 +959,11 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
               disabled={!canEdit}
               onChange={(e) => setCatatanPenguji(e.target.value)}
               placeholder="Catat poin SOP yang perlu diperkuat atau apresiasi penguasaan kru..."
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#96171B] focus:outline-none disabled:bg-slate-50"
+              className="w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm text-[#1f1a17] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">
               Jadwal Uji Ulang (Maks. H+14)
             </label>
             <input
@@ -971,9 +971,9 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
               value={jadwalUjiUlang}
               disabled={!canEdit}
               onChange={(e) => setJadwalUjiUlang(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm text-slate-900 focus:border-[#96171B] focus:outline-none disabled:bg-slate-50"
+              className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 font-mono text-sm text-[#1f1a17] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
             />
-            <p className="text-[11px] text-slate-500 mt-1">
+            <p className="text-[11px] text-[#5c534c] mt-1">
               Otomatis diisi H+14 ({addDaysIso(tanggalUji, 14)}) bila status Remedial.
             </p>
           </div>
@@ -981,25 +981,25 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
       </div>
 
       {/* Saved History */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+      <div className="rounded-xl border border-black/8 bg-white p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h4 className="text-sm font-bold text-slate-900">
+            <h4 className="text-sm font-bold text-[#1f1a17]">
               Riwayat Uji Lisan SOP v2 ({filteredHistory.length})
             </h4>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#5c534c]">
               Klik baris untuk meninjau/mengubah nilai atau cetak PDF resmi format v2.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-3.5 w-3.5 text-[#837971] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchHistory}
                 onChange={(e) => setSearchHistory(e.target.value)}
                 placeholder="Cari kru, outlet, penguji..."
-                className="h-9 w-56 rounded-lg border border-slate-300 bg-white pl-8 pr-3 text-xs text-slate-900 focus:border-[#96171B] focus:outline-none"
+                className="h-9 w-56 rounded-lg border border-black/10 bg-white pl-8 pr-3 text-xs text-[#1f1a17] focus:border-[#7a2426] focus:outline-none"
               />
             </div>
             <HaraSelect
@@ -1017,14 +1017,14 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
         </div>
 
         {filteredHistory.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-200 py-8 text-center text-xs text-slate-500">
+          <div className="rounded-lg border border-dashed border-black/8 py-8 text-center text-xs text-[#5c534c]">
             Belum ada data Uji Lisan SOP v2 tersimpan.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <tr className="border-b border-black/8 bg-[#faf6f1] text-[#5c534c]">
                   <th className="px-3 py-2.5 font-semibold">Tanggal</th>
                   <th className="px-3 py-2.5 font-semibold">Kru &amp; Outlet</th>
                   <th className="px-3 py-2.5 font-semibold">Paket</th>
@@ -1034,25 +1034,25 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                   <th className="px-3 py-2.5 font-semibold text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-black/6">
                 {filteredHistory.map((rec) => (
                   <tr
                     key={rec.id}
-                    className={`hover:bg-slate-50 ${editingId === rec.id ? 'bg-rose-50/40' : ''}`}
+                    className={`hover:bg-[#faf6f1] ${editingId === rec.id ? 'bg-rose-50/40' : ''}`}
                   >
-                    <td className="px-3 py-2.5 font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                    <td className="px-3 py-2.5 font-mono tabular-nums text-[#5c534c] whitespace-nowrap">
                       {rec.tanggal_uji}
                     </td>
                     <td className="px-3 py-2.5">
-                      <div className="font-semibold text-slate-900">{rec.nama_kru}</div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="font-semibold text-[#1f1a17]">{rec.nama_kru}</div>
+                      <div className="text-[11px] text-[#5c534c]">
                         {rec.nama_outlet || rec.kode_outlet} · {rec.tipe_outlet} · Penguji: {rec.penguji}
                       </div>
                     </td>
-                    <td className="px-3 py-2.5 font-mono font-semibold text-slate-700">
+                    <td className="px-3 py-2.5 font-mono font-semibold text-[#3d3d3d]">
                       Paket {rec.paket_soal}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono font-bold tabular-nums text-slate-900 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-right font-mono font-bold tabular-nums text-[#1f1a17] whitespace-nowrap">
                       {rec.total_skor}/75 ({rec.nilai_persen.toFixed(1)}%)
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
@@ -1080,14 +1080,14 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                         <button
                           type="button"
                           onClick={() => loadRecordIntoForm(rec)}
-                          className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                          className="rounded-md border border-black/8 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#3d3d3d] hover:bg-[#faf6f1]"
                         >
                           {canEdit ? 'Buka / Edit' : 'Lihat'}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleExportPdf(rec)}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#96171B] hover:bg-rose-50"
+                          className="inline-flex items-center gap-1 rounded-md border border-black/8 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#7a2426] hover:bg-rose-50"
                         >
                           <FileDown className="h-3 w-3" />
                           PDF
@@ -1097,7 +1097,7 @@ export const UjiLisanV2Tab: React.FC<UjiLisanV2TabProps> = ({
                             type="button"
                             onClick={() => handleDelete(rec)}
                             title="Hapus"
-                            className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50"
+                            className="rounded-md border border-black/8 bg-white p-1.5 text-[#5c534c] hover:text-[#a63232] hover:bg-rose-50"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>

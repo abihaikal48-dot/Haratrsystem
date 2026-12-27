@@ -174,7 +174,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
     if (!activeBatch || isSimulationMode) return map;
 
     const batchRecords = practiceRecords
-      .filter((r) => matchesSelectedBatch(r, activeBatch.id, activeBatch))
+      .filter((r) => matchesSelectedBatch(r, activeBatch.id, batches))
       .sort((a, b) => String(b.created_at || b.tanggal || '').localeCompare(String(a.created_at || a.tanggal || '')));
 
     batchRecords.forEach((r) => {
@@ -191,7 +191,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
       }
     });
     return map;
-  }, [practiceRecords, activeBatch, isSimulationMode]);
+  }, [practiceRecords, activeBatch, batches, isSimulationMode]);
 
   const getScoreForTask = (
     p: ParticipantAllocationResult,
@@ -405,9 +405,9 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
   const activeKillSwitches = dayActive === 'Day I' ? plan.killSwitchesDay1 : plan.killSwitchesDay2;
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+    <div className="bg-white border border-black/8 rounded-xl overflow-hidden">
       {/* Top Toolbar */}
-      <div className="px-4 sm:px-5 py-4 border-b border-slate-200 space-y-3">
+      <div className="px-4 sm:px-5 py-4 border-b border-black/8 space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 min-w-0">
             <BatchSearchDropdown
@@ -418,7 +418,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
             />
 
             {/* Simple Day Toggle */}
-            <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 self-start">
+            <div className="inline-flex rounded-lg border border-black/8 p-0.5 bg-[#faf6f1] self-start">
               {(['Day I', 'Day II'] as AllocatorDay[]).map((d) => (
                 <button
                   key={d}
@@ -426,8 +426,8 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                   onClick={() => setDayActive(d)}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                     dayActive === d
-                      ? 'bg-white text-slate-900 shadow-2xs border border-slate-200'
-                      : 'text-slate-600 hover:text-slate-900 border border-transparent'
+                      ? 'bg-white text-[#1f1a17] shadow-2xs border border-black/8'
+                      : 'text-[#5c534c] hover:text-[#1f1a17] border border-transparent'
                   }`}
                 >
                   {d}
@@ -448,34 +448,34 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
               type="button"
               onClick={handleAutoBalance}
               disabled={plan.presentCount === 0}
-              className="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3 rounded-lg border border-black/8 bg-white hover:bg-[#faf6f1] disabled:opacity-40 text-xs font-semibold text-[#3d3d3d] inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Scale size={14} className="text-slate-500" />
+              <Scale size={14} className="text-[#5c534c]" />
               <span>Auto-Balance</span>
             </button>
             <button
               type="button"
               onClick={handleCopyWhatsApp}
               disabled={plan.presentCount === 0}
-              className="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3 rounded-lg border border-black/8 bg-white hover:bg-[#faf6f1] disabled:opacity-40 text-xs font-semibold text-[#3d3d3d] inline-flex items-center gap-1.5 cursor-pointer"
             >
-              {copiedWA ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} className="text-slate-500" />}
+              {copiedWA ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} className="text-[#5c534c]" />}
               <span>{copiedWA ? 'Tersalin' : 'Salin WA'}</span>
             </button>
             <button
               type="button"
               onClick={handleExportPdf}
               disabled={plan.presentCount === 0}
-              className="h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3 rounded-lg border border-black/8 bg-white hover:bg-[#faf6f1] disabled:opacity-40 text-xs font-semibold text-[#3d3d3d] inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Printer size={14} className="text-slate-500" />
+              <Printer size={14} className="text-[#5c534c]" />
               <span>Cetak PDF</span>
             </button>
             <button
               type="button"
               onClick={() => persistSnapshotToBatch(false)}
               disabled={plan.presentCount === 0 || isSimulationMode}
-              className="h-9 px-3.5 rounded-lg bg-[#96171B] hover:bg-[#7A1115] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3.5 rounded-lg bg-[#7a2426] hover:bg-[#7A1115] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Save size={14} />
               <span>{hasUnsavedChanges ? 'Simpan*' : 'Simpan'}</span>
@@ -484,35 +484,35 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
         </div>
 
         {/* Plain Single-Line Operational Summary */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5c534c]">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>
-              Hadir: <strong className="text-slate-900 font-mono tabular-nums">{plan.presentCount}/{plan.totalCount}</strong>
+              Hadir: <strong className="text-[#1f1a17] font-mono tabular-nums">{plan.presentCount}/{plan.totalCount}</strong>
             </span>
-            <span className="text-slate-300">|</span>
+            <span className="text-[#b5aba2]">|</span>
             <span>
-              Formasi: <strong className="text-slate-900 font-mono tabular-nums">{plan.ratioLabel}</strong>
+              Formasi: <strong className="text-[#1f1a17] font-mono tabular-nums">{plan.ratioLabel}</strong>
             </span>
-            <span className="text-slate-300">|</span>
+            <span className="text-[#b5aba2]">|</span>
             <span>
               {dayActive === 'Day I' ? (
                 <>
-                  Bag. II: <strong className="text-slate-900 font-mono tabular-nums">{plan.day1Bag2Total} porsi</strong>
+                  Bag. II: <strong className="text-[#1f1a17] font-mono tabular-nums">{plan.day1Bag2Total} porsi</strong>
                 </>
               ) : (
                 <>
-                  Minuman: <strong className="text-slate-900 font-mono tabular-nums">{plan.day2DrinksTotal} gelas</strong>
+                  Minuman: <strong className="text-[#1f1a17] font-mono tabular-nums">{plan.day2DrinksTotal} gelas</strong>
                 </>
               )}
               {hasManualOverrides && <span className="text-amber-700 ml-1">(Manual)</span>}
             </span>
             {!isSimulationMode && dayProgress.total > 0 && (
               <>
-                <span className="text-slate-300">|</span>
+                <span className="text-[#b5aba2]">|</span>
                 <span className="inline-flex items-center gap-1">
                   <ClipboardCheck size={13} className="text-emerald-600" />
                   Dinilai:{' '}
-                  <strong className="text-slate-900 font-mono tabular-nums">
+                  <strong className="text-[#1f1a17] font-mono tabular-nums">
                     {dayProgress.graded}/{dayProgress.total}
                   </strong>
                 </span>
@@ -549,7 +549,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
       )}
 
       {/* Clean Underline Sub-Navigation */}
-      <div className="px-4 sm:px-5 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between gap-4 overflow-x-auto">
+      <div className="px-4 sm:px-5 border-b border-black/8 bg-[#faf6f1] flex items-center justify-between gap-4 overflow-x-auto">
         <div className="flex items-center gap-5">
           {(
             [
@@ -566,8 +566,8 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                 onClick={() => setSubView(tab.id)}
                 className={`py-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
                   active
-                    ? 'border-[#96171B] text-[#96171B]'
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
+                    ? 'border-[#7a2426] text-[#7a2426]'
+                    : 'border-transparent text-[#5c534c] hover:text-[#1f1a17]'
                 }`}
               >
                 {tab.label}
@@ -576,7 +576,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
           })}
         </div>
 
-        <span className="text-[11px] font-mono text-slate-400 hidden sm:inline shrink-0">
+        <span className="text-[11px] font-mono text-[#837971] hidden sm:inline shrink-0">
           HC-SOP-11-PKP
         </span>
       </div>
@@ -584,10 +584,10 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
       {/* Empty State */}
       {participants.length === 0 ? (
         <div className="px-6 py-14 text-center space-y-3">
-          <Users size={24} className="text-slate-400 mx-auto" />
+          <Users size={24} className="text-[#837971] mx-auto" />
           <div className="space-y-1">
-            <h3 className="text-sm font-bold text-slate-900">Batch belum memiliki peserta</h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            <h3 className="text-sm font-bold text-[#1f1a17]">Batch belum memiliki peserta</h3>
+            <p className="text-xs text-[#5c534c] max-w-sm mx-auto">
               Tambahkan peserta di tab Batch &amp; Peserta agar pembagian SK dan daftar penilaian terbentuk otomatis.
             </p>
           </div>
@@ -596,7 +596,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenBatchesTab}
-                className="h-9 px-4 rounded-lg bg-[#96171B] hover:bg-[#7A1115] text-white text-xs font-semibold cursor-pointer"
+                className="h-9 px-4 rounded-lg bg-[#7a2426] hover:bg-[#7A1115] text-white text-xs font-semibold cursor-pointer"
               >
                 Buka Batch &amp; Peserta
               </button>
@@ -604,7 +604,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
             <button
               type="button"
               onClick={handleEnableSimulation}
-              className="h-9 px-4 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer"
+              className="h-9 px-4 rounded-lg border border-black/8 bg-white hover:bg-[#faf6f1] text-[#3d3d3d] text-xs font-semibold cursor-pointer"
             >
               Simulasi 8 Kru
             </button>
@@ -614,14 +614,14 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
         <>
           {/* ================= VIEW 1: PEMBAGIAN TUGAS (TERINTEGRASI PENILAIAN) ================= */}
           {subView === 'tugas' && (
-            <div className="divide-y divide-slate-200">
+            <div className="divide-y divide-black/8">
               {plan.presentCount === 0 ? (
-                <div className="px-5 py-12 text-center text-xs text-slate-500">
+                <div className="px-5 py-12 text-center text-xs text-[#5c534c]">
                   Belum ada peserta berstatus Hadir. Atur kehadiran di tab{' '}
                   <button
                     type="button"
                     onClick={() => setSubView('peserta')}
-                    className="text-[#96171B] font-semibold underline cursor-pointer"
+                    className="text-[#7a2426] font-semibold underline cursor-pointer"
                   >
                     Peserta &amp; Porsi
                   </button>
@@ -671,18 +671,18 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
 
           {/* ================= VIEW 2: PESERTA, OVERRIDE PORSI & KAPASITAS ALAT ================= */}
           {subView === 'peserta' && (
-            <div className="divide-y divide-slate-200">
+            <div className="divide-y divide-black/8">
               {/* Attendance & SK table */}
               <div>
-                <div className="px-4 sm:px-5 py-3 bg-slate-50/70 border-b border-slate-200 flex items-center justify-between gap-2">
+                <div className="px-4 sm:px-5 py-3 bg-[#faf6f1] border-b border-black/8 flex items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-xs font-bold text-slate-900">Daftar Hadir &amp; Penempatan SK</h3>
-                    <p className="text-[11px] text-slate-500">Perubahan langsung menghitung ulang pembagian tugas dan porsi.</p>
+                    <h3 className="text-xs font-bold text-[#1f1a17]">Daftar Hadir &amp; Penempatan SK</h3>
+                    <p className="text-[11px] text-[#5c534c]">Perubahan langsung menghitung ulang pembagian tugas dan porsi.</p>
                   </div>
                   <button
                     type="button"
                     onClick={handleAutoBalance}
-                    className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700 cursor-pointer"
+                    className="h-8 px-2.5 rounded-lg border border-black/8 bg-white hover:bg-[#faf6f1] text-[11px] font-semibold text-[#3d3d3d] cursor-pointer"
                   >
                     Auto-Balance
                   </button>
@@ -690,20 +690,20 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500 bg-white">
+                      <tr className="border-b border-black/8 text-[11px] font-semibold text-[#5c534c] bg-white">
                         <th className="py-2.5 px-4 sm:px-5">Nama Kru</th>
                         <th className="py-2.5 px-3">Outlet</th>
                         <th className="py-2.5 px-3 text-center">Kehadiran</th>
                         <th className="py-2.5 px-4 sm:px-5 text-right">Station</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-black/6">
                       {participants.map((p) => (
-                        <tr key={p.kru_id} className={p.hadir ? 'bg-white' : 'bg-slate-50/60 text-slate-400'}>
-                          <td className="py-2.5 px-4 sm:px-5 font-semibold text-slate-900 whitespace-nowrap">
+                        <tr key={p.kru_id} className={p.hadir ? 'bg-white' : 'bg-[#faf6f1] text-[#837971]'}>
+                          <td className="py-2.5 px-4 sm:px-5 font-semibold text-[#1f1a17] whitespace-nowrap">
                             {p.nama_kru}
                           </td>
-                          <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
+                          <td className="py-2.5 px-3 text-[#5c534c] whitespace-nowrap">
                             {p.kode_outlet}
                           </td>
                           <td className="py-2.5 px-3 text-center">
@@ -724,7 +724,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                               type="button"
                               onClick={() => handleSwapSK(p.kru_id)}
                               disabled={!p.hadir || plan.isMergedSingleSK}
-                              className="h-7 px-2.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-[11px] font-mono font-semibold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
+                              className="h-7 px-2.5 rounded-md border border-black/8 bg-white hover:bg-[#faf6f1] disabled:opacity-40 text-[11px] font-mono font-semibold text-[#3d3d3d] inline-flex items-center gap-1 cursor-pointer"
                             >
                               <span>{plan.isMergedSingleSK && p.hadir ? '1 SK' : p.sk}</span>
                               <ArrowLeftRight size={11} />
@@ -739,12 +739,12 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
 
               {/* Category 3 Override table */}
               <div>
-                <div className="px-4 sm:px-5 py-3 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div className="px-4 sm:px-5 py-3 bg-[#faf6f1] border-b border-black/8 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-xs font-bold text-slate-900">
+                    <h3 className="text-xs font-bold text-[#1f1a17]">
                       Override Porsi {dayActive === 'Day I' ? 'Day I Bag. II (12 Menu)' : 'Day II Minuman (5 Menu)'}
                     </h3>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-[#5c534c]">
                       Tier saat ini: {plan.autoScaleTierLabel}
                     </p>
                   </div>
@@ -758,8 +758,8 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                         }}
                         className={`h-8 px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${
                           full18Day1Bag2
-                            ? 'bg-[#96171B] text-white border-[#96171B]'
-                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                            ? 'bg-[#7a2426] text-white border-[#7a2426]'
+                            : 'bg-white text-[#3d3d3d] border-black/8 hover:bg-[#faf6f1]'
                         }`}
                       >
                         {full18Day1Bag2 ? 'Full 18 Aktif' : 'Mode Full 18'}
@@ -769,7 +769,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                       type="button"
                       onClick={handleResetAutoScale}
                       disabled={!hasManualOverrides && !full18Day1Bag2}
-                      className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-[11px] font-semibold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
+                      className="h-8 px-2.5 rounded-lg border border-black/8 bg-white hover:bg-[#faf6f1] disabled:opacity-40 text-[11px] font-semibold text-[#3d3d3d] inline-flex items-center gap-1 cursor-pointer"
                     >
                       <RotateCcw size={12} />
                       <span>Reset Auto</span>
@@ -779,13 +779,13 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500 bg-white">
+                      <tr className="border-b border-black/8 text-[11px] font-semibold text-[#5c534c] bg-white">
                         <th className="py-2.5 px-4 sm:px-5">Menu</th>
                         <th className="py-2.5 px-3 text-center">Rumus Auto</th>
                         <th className="py-2.5 px-4 sm:px-5 text-right">Target Aktif</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-black/6">
                       {activeScaleIds.map((id) => {
                         const meta = PRODUCT_BY_ID[id];
                         const qty = plan.quantities[id] ?? 0;
@@ -793,11 +793,11 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                         const modified = manualOverrides[id] !== undefined && qty !== baseQty;
                         return (
                           <tr key={id} className={modified ? 'bg-amber-50/40' : 'bg-white'}>
-                            <td className="py-2 px-4 sm:px-5 font-medium text-slate-900">
+                            <td className="py-2 px-4 sm:px-5 font-medium text-[#1f1a17]">
                               {meta.name}
                               {modified && <span className="text-[11px] text-amber-700 ml-2">(manual)</span>}
                             </td>
-                            <td className="py-2 px-3 text-center font-mono tabular-nums text-slate-500">
+                            <td className="py-2 px-3 text-center font-mono tabular-nums text-[#5c534c]">
                               {baseQty}
                             </td>
                             <td className="py-2 px-4 sm:px-5">
@@ -806,18 +806,18 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                                   type="button"
                                   onClick={() => handleAdjustOverride(id, -1)}
                                   disabled={qty <= 0}
-                                  className="w-7 h-7 rounded border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-35 flex items-center justify-center text-slate-700 cursor-pointer"
+                                  className="w-7 h-7 rounded border border-black/8 bg-white hover:bg-[#faf6f1] disabled:opacity-35 flex items-center justify-center text-[#3d3d3d] cursor-pointer"
                                   aria-label={`Kurangi ${meta.name}`}
                                 >
                                   <Minus size={12} />
                                 </button>
-                                <span className="w-7 text-center font-mono tabular-nums font-bold text-slate-900">
+                                <span className="w-7 text-center font-mono tabular-nums font-bold text-[#1f1a17]">
                                   {qty}
                                 </span>
                                 <button
                                   type="button"
                                   onClick={() => handleAdjustOverride(id, 1)}
-                                  className="w-7 h-7 rounded border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-700 cursor-pointer"
+                                  className="w-7 h-7 rounded border border-black/8 bg-white hover:bg-[#faf6f1] flex items-center justify-center text-[#3d3d3d] cursor-pointer"
                                   aria-label={`Tambah ${meta.name}`}
                                 >
                                   <Plus size={12} />
@@ -834,14 +834,14 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
 
               {/* Equipment Capacity */}
               <div>
-                <div className="px-4 sm:px-5 py-3 bg-slate-50/70 border-b border-slate-200">
-                  <h3 className="text-xs font-bold text-slate-900">Kapasitas Alat Dapur Training</h3>
-                  <p className="text-[11px] text-slate-500">Menyesuaikan jumlah kloter Deep Fryer dan tungku aktif.</p>
+                <div className="px-4 sm:px-5 py-3 bg-[#faf6f1] border-b border-black/8">
+                  <h3 className="text-xs font-bold text-[#1f1a17]">Kapasitas Alat Dapur Training</h3>
+                  <p className="text-[11px] text-[#5c534c]">Menyesuaikan jumlah kloter Deep Fryer dan tungku aktif.</p>
                 </div>
                 <div className="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                   {EQUIPMENT_FIELDS.map((field) => (
                     <label key={field.key} className="space-y-1">
-                      <span className="block text-[11px] font-medium text-slate-600">{field.label}</span>
+                      <span className="block text-[11px] font-medium text-[#5c534c]">{field.label}</span>
                       <div className="flex items-center gap-1.5">
                         <input
                           type="number"
@@ -849,9 +849,9 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                           max={12}
                           value={equipmentCapacity[field.key]}
                           onChange={(e) => handleEquipmentChange(field.key, e.target.value)}
-                          className="w-full h-9 px-2.5 rounded-lg border border-slate-200 font-mono tabular-nums text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#96171B]"
+                          className="w-full h-9 px-2.5 rounded-lg border border-black/8 font-mono tabular-nums text-sm font-semibold text-[#1f1a17] focus:outline-none focus:border-[#7a2426]"
                         />
-                        <span className="text-[11px] text-slate-500 shrink-0">{field.unit}</span>
+                        <span className="text-[11px] text-[#5c534c] shrink-0">{field.unit}</span>
                       </div>
                     </label>
                   ))}
@@ -862,18 +862,18 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
 
           {/* ================= VIEW 3: URUTAN ALAT & KILL-SWITCH SOP ================= */}
           {subView === 'alat' && (
-            <div className="divide-y divide-slate-200">
+            <div className="divide-y divide-black/8">
               {/* Deep Fryer sequence */}
               <div>
-                <div className="px-4 sm:px-5 py-3 bg-slate-50/70 border-b border-slate-200">
-                  <h3 className="text-xs font-bold text-slate-900">
+                <div className="px-4 sm:px-5 py-3 bg-[#faf6f1] border-b border-black/8">
+                  <h3 className="text-xs font-bold text-[#1f1a17]">
                     Urutan Deep Fryer ({dayActive}) · {equipmentCapacity.deep_fryer} Unit Aktif
                   </h3>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                      <tr className="border-b border-black/8 text-[11px] font-semibold text-[#5c534c]">
                         <th className="py-2.5 px-4 sm:px-5 w-12">Urut</th>
                         <th className="py-2.5 px-3">Menu / Kloter</th>
                         <th className="py-2.5 px-3 whitespace-nowrap">Suhu / Zona</th>
@@ -881,14 +881,14 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                         <th className="py-2.5 px-4 sm:px-5">Catatan Teknis</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-black/6">
                       {activeFryerTimeline.map((s) => (
                         <tr key={s.order} className={s.isCritical ? 'bg-red-50/30' : 'bg-white'}>
-                          <td className="py-2.5 px-4 sm:px-5 font-mono font-bold text-slate-700">{s.order}</td>
-                          <td className="py-2.5 px-3 font-semibold text-slate-900">{s.title}</td>
-                          <td className="py-2.5 px-3 text-slate-700 whitespace-nowrap">{s.tempOrZone}</td>
-                          <td className="py-2.5 px-3 font-mono tabular-nums text-slate-700 whitespace-nowrap">{s.duration}</td>
-                          <td className="py-2.5 px-4 sm:px-5 text-slate-600">{s.detail}</td>
+                          <td className="py-2.5 px-4 sm:px-5 font-mono font-bold text-[#3d3d3d]">{s.order}</td>
+                          <td className="py-2.5 px-3 font-semibold text-[#1f1a17]">{s.title}</td>
+                          <td className="py-2.5 px-3 text-[#3d3d3d] whitespace-nowrap">{s.tempOrZone}</td>
+                          <td className="py-2.5 px-3 font-mono tabular-nums text-[#3d3d3d] whitespace-nowrap">{s.duration}</td>
+                          <td className="py-2.5 px-4 sm:px-5 text-[#5c534c]">{s.detail}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -899,34 +899,34 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
               {/* Day II Blender waves */}
               {dayActive === 'Day II' && (
                 <div>
-                  <div className="px-4 sm:px-5 py-3 bg-slate-50/70 border-b border-slate-200">
-                    <h3 className="text-xs font-bold text-slate-900">
+                  <div className="px-4 sm:px-5 py-3 bg-[#faf6f1] border-b border-black/8">
+                    <h3 className="text-xs font-bold text-[#1f1a17]">
                       Antrean {equipmentCapacity.blender} Blender (3 Gelombang · 2× Bilas)
                     </h3>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                        <tr className="border-b border-black/8 text-[11px] font-semibold text-[#5c534c]">
                           <th className="py-2.5 px-4 sm:px-5 w-28">Gelombang</th>
                           <th className="py-2.5 px-3 w-28">Rasa</th>
                           <th className="py-2.5 px-3">Peserta</th>
                           <th className="py-2.5 px-4 sm:px-5 w-32 text-right">Langkah Berikut</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-black/6">
                         {plan.blenderWaves.map((w) => (
                           <tr key={w.wave} className="bg-white">
-                            <td className="py-2.5 px-4 sm:px-5 font-mono font-semibold text-slate-700">
+                            <td className="py-2.5 px-4 sm:px-5 font-mono font-semibold text-[#3d3d3d]">
                               Gelombang {w.wave}
                             </td>
-                            <td className="py-2.5 px-3 font-semibold text-slate-900">{w.flavor}</td>
-                            <td className="py-2.5 px-3 text-slate-700">
+                            <td className="py-2.5 px-3 font-semibold text-[#1f1a17]">{w.flavor}</td>
+                            <td className="py-2.5 px-3 text-[#3d3d3d]">
                               {w.assignments.length > 0
                                 ? w.assignments.map((a) => `${a.nama_kru} (${a.sk}, ${a.qty}×)`).join(', ')
                                 : '—'}
                             </td>
-                            <td className="py-2.5 px-4 sm:px-5 text-right font-medium text-slate-600">
+                            <td className="py-2.5 px-4 sm:px-5 text-right font-medium text-[#5c534c]">
                               {w.rizeAfterLabel || 'Selesai'}
                             </td>
                           </tr>
@@ -939,15 +939,15 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
 
               {/* Stove, Rice Cooker Miyako & Sink */}
               <div>
-                <div className="px-4 sm:px-5 py-3 bg-slate-50/70 border-b border-slate-200">
-                  <h3 className="text-xs font-bold text-slate-900">Alur Kompor, Rice Cooker Miyako &amp; Wastafel</h3>
+                <div className="px-4 sm:px-5 py-3 bg-[#faf6f1] border-b border-black/8">
+                  <h3 className="text-xs font-bold text-[#1f1a17]">Alur Kompor, Rice Cooker Miyako &amp; Wastafel</h3>
                 </div>
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-black/6">
                   {activeStoveSink.map((s) => (
                     <div key={s.order} className="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 text-xs">
-                      <div className="sm:w-56 shrink-0 font-semibold text-slate-900">{s.title}</div>
-                      <div className="sm:w-40 shrink-0 text-slate-600 font-mono text-[11px]">{s.tempOrZone} · {s.duration}</div>
-                      <div className="text-slate-600">{s.detail}</div>
+                      <div className="sm:w-56 shrink-0 font-semibold text-[#1f1a17]">{s.title}</div>
+                      <div className="sm:w-40 shrink-0 text-[#5c534c] font-mono text-[11px]">{s.tempOrZone} · {s.duration}</div>
+                      <div className="text-[#5c534c]">{s.detail}</div>
                     </div>
                   ))}
                 </div>
@@ -955,10 +955,10 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
 
               {/* Kill-Switch Checklist */}
               <div>
-                <div className="px-4 sm:px-5 py-3 bg-slate-50/70 border-b border-slate-200">
-                  <h3 className="text-xs font-bold text-slate-900">Kill-Switch SOP {dayActive} (HC-SOP-11-PKP)</h3>
+                <div className="px-4 sm:px-5 py-3 bg-[#faf6f1] border-b border-black/8">
+                  <h3 className="text-xs font-bold text-[#1f1a17]">Kill-Switch SOP {dayActive} (HC-SOP-11-PKP)</h3>
                 </div>
-                <ol className="px-4 sm:px-5 py-3.5 space-y-2 list-decimal list-inside text-xs text-slate-700 leading-relaxed">
+                <ol className="px-4 sm:px-5 py-3.5 space-y-2 list-decimal list-inside text-xs text-[#3d3d3d] leading-relaxed">
                   {activeKillSwitches.map((rule, idx) => (
                     <li key={idx}>{rule}</li>
                   ))}
@@ -1000,12 +1000,12 @@ const StationTable: React.FC<StationTableProps> = ({
 }) => {
   return (
     <div>
-      <div className="px-4 sm:px-5 py-3 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-baseline justify-between gap-2">
+      <div className="px-4 sm:px-5 py-3 bg-[#faf6f1] border-b border-black/8 flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">{title}</h3>
-          <p className="text-xs text-slate-500">{subtitle}</p>
+          <h3 className="text-sm font-bold text-[#1f1a17]">{title}</h3>
+          <p className="text-xs text-[#5c534c]">{subtitle}</p>
         </div>
-        <span className="text-xs font-mono tabular-nums font-semibold text-slate-600">
+        <span className="text-xs font-mono tabular-nums font-semibold text-[#5c534c]">
           {participants.length} kru
         </span>
       </div>
@@ -1013,13 +1013,13 @@ const StationTable: React.FC<StationTableProps> = ({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500 bg-white">
+            <tr className="border-b border-black/8 text-[11px] font-semibold text-[#5c534c] bg-white">
               <th className="py-2.5 px-4 sm:px-5 w-52">Peserta</th>
               <th className="py-2.5 px-3">Tugas {dayActive} (klik nama menu untuk langsung menilai)</th>
               <th className="py-2.5 px-4 sm:px-5 w-36 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200/80">
+          <tbody className="divide-y divide-black/8">
             {participants.map((p) => {
               const allItems: AssignedTaskItem[] =
                 dayActive === 'Day I'
@@ -1034,15 +1034,15 @@ const StationTable: React.FC<StationTableProps> = ({
               ).length;
 
               return (
-                <tr key={p.kru_id} className="align-top bg-white hover:bg-slate-50/40">
+                <tr key={p.kru_id} className="align-top bg-white hover:bg-[#faf6f1]/40">
                   {/* Crew Identity & Progress */}
                   <td className="py-3.5 px-4 sm:px-5">
-                    <div className="font-bold text-sm text-slate-900 leading-snug">{p.nama_kru}</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">{p.kode_outlet}</div>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-mono tabular-nums text-slate-600">
+                    <div className="font-bold text-sm text-[#1f1a17] leading-snug">{p.nama_kru}</div>
+                    <div className="text-[11px] text-[#5c534c] mt-0.5">{p.kode_outlet}</div>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-mono tabular-nums text-[#5c534c]">
                       <span>{activeMinutes} mnt</span>
                       {!isSimulationMode && queue.length > 0 && (
-                        <span className={gradedCount === queue.length ? 'text-emerald-700 font-semibold' : 'text-slate-600'}>
+                        <span className={gradedCount === queue.length ? 'text-emerald-700 font-semibold' : 'text-[#5c534c]'}>
                           {gradedCount}/{queue.length} dinilai
                         </span>
                       )}
@@ -1095,7 +1095,7 @@ const StationTable: React.FC<StationTableProps> = ({
                             ? 'Tambahkan peserta ke batch untuk menilai'
                             : 'Buka Penilaian Praktik pada tugas yang belum dinilai'
                         }
-                        className="h-8 px-3 rounded-lg bg-[#96171B] hover:bg-[#7A1115] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        className="h-8 px-3 rounded-lg bg-[#7a2426] hover:bg-[#7A1115] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <span>{gradedCount === queue.length && queue.length > 0 && !isSimulationMode ? 'Lihat Nilai' : 'Nilai'}</span>
                         <ArrowRight size={12} />
@@ -1105,7 +1105,7 @@ const StationTable: React.FC<StationTableProps> = ({
                           type="button"
                           onClick={() => onSwapSK(p.kru_id)}
                           title="Pindah ke SK sebelah"
-                          className="h-8 w-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 inline-flex items-center justify-center cursor-pointer"
+                          className="h-8 w-8 rounded-lg border border-black/8 bg-white hover:bg-[#faf6f1] text-[#5c534c] inline-flex items-center justify-center cursor-pointer"
                         >
                           <ArrowLeftRight size={13} />
                         </button>
@@ -1136,7 +1136,7 @@ const TaskLineGroup: React.FC<{
   if (items.length === 0) return null;
   return (
     <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-      <span className="text-[11px] font-semibold text-slate-500 sm:w-16 shrink-0">{label}</span>
+      <span className="text-[11px] font-semibold text-[#5c534c] sm:w-16 shrink-0">{label}</span>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {items.map((item) => {
           const score = isSimulationMode ? null : getScoreForTask(participant, item.productId);
@@ -1153,15 +1153,15 @@ const TaskLineGroup: React.FC<{
               }
               className={`group inline-flex items-center gap-1.5 text-left text-xs transition-colors ${
                 isSimulationMode
-                  ? 'cursor-default text-slate-800'
-                  : 'cursor-pointer hover:text-[#96171B] hover:underline text-slate-800'
+                  ? 'cursor-default text-[#1f1f1f]'
+                  : 'cursor-pointer hover:text-[#7a2426] hover:underline text-[#1f1f1f]'
               }`}
             >
-              <span className={score ? 'font-medium text-slate-900' : 'font-medium'}>
+              <span className={score ? 'font-medium text-[#1f1a17]' : 'font-medium'}>
                 {item.shortName}
                 {item.qty > 1 ? ` ×${item.qty}` : ''}
                 {item.isFirstMandatoryDay2 ? (
-                  <span className="text-[#96171B] font-semibold"> (Pertama)</span>
+                  <span className="text-[#7a2426] font-semibold"> (Pertama)</span>
                 ) : null}
               </span>
               {score && (

@@ -34,17 +34,17 @@ export const OfflineStatusBanner: React.FC = () => {
     <div
       className={`w-full px-4 py-2 text-xs font-medium flex flex-wrap items-center justify-between gap-2 border-b ${
         !isOnline
-          ? 'bg-amber-50 text-amber-950 border-amber-200'
-          : 'bg-blue-50 text-blue-950 border-blue-200'
+          ? 'bg-[#fef3c7]/80 text-[#78350f] border-[#b45309]/20'
+          : 'bg-[#dbeafe]/65 text-[#1e3a8a] border-[#1d4ed8]/20'
       }`}
       role="status"
       aria-live="polite"
     >
       <div className="flex items-center gap-2 min-w-0">
         {!isOnline ? (
-          <WifiOff size={14} className="text-amber-700 shrink-0" />
+          <WifiOff size={14} className="text-[#b45309] shrink-0" />
         ) : (
-          <CloudUpload size={14} className="text-blue-700 shrink-0" />
+          <CloudUpload size={14} className="text-[#1d4ed8] shrink-0" />
         )}
         <span className="leading-snug">
           {!isOnline
@@ -60,7 +60,7 @@ export const OfflineStatusBanner: React.FC = () => {
           type="button"
           onClick={handleFlush}
           disabled={isFlushing}
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1d4ed8] hover:bg-[#1e40af] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
         >
           <RefreshCw size={12} className={isFlushing ? 'animate-spin' : ''} />
           <span>{isFlushing ? 'Mengirim...' : 'Kirim Sekarang'}</span>

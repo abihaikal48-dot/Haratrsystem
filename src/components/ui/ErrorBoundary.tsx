@@ -69,15 +69,15 @@ export class ErrorBoundary extends ReactComponentBase<ErrorBoundaryProps, ErrorB
         role="alert"
         className="w-full min-h-[260px] flex items-center justify-center p-6"
       >
-        <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-6 text-center space-y-4">
-          <div className="w-11 h-11 rounded-lg bg-red-50 border border-red-200 text-[#96171B] flex items-center justify-center mx-auto">
+        <div className="max-w-md w-full bg-white border border-black/8 rounded-xl p-6 text-center space-y-4">
+          <div className="w-11 h-11 rounded-lg bg-red-50 border border-red-200 text-[#7a2426] flex items-center justify-center mx-auto">
             <AlertTriangle size={22} />
           </div>
           <div className="space-y-1.5">
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-[#1f1a17]">
               {this.props.fallbackTitle || 'Halaman tidak dapat ditampilkan'}
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-[#5c534c] leading-relaxed">
               {this.state.message}
             </p>
           </div>

@@ -449,7 +449,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
             {toastMsg.type === 'ok' ? (
               <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
             ) : (
-              <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
+              <AlertTriangle className="h-4 w-4 text-[#a63232] shrink-0" />
             )}
             <span>{toastMsg.text}</span>
           </div>
@@ -465,53 +465,53 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
 
       {/* Role notice if read-only */}
       {!canEdit && (
-        <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
-          <Lock className="h-4 w-4 text-slate-500 mt-0.5 shrink-0" />
+        <div className="flex items-start gap-3 rounded-xl border border-black/8 bg-[#faf6f1] px-4 py-3 text-sm text-[#3d3d3d]">
+          <Lock className="h-4 w-4 text-[#5c534c] mt-0.5 shrink-0" />
           <div>
-            <span className="font-semibold text-slate-900">Mode Lihat &amp; Cetak PDF</span>
-            <span className="mx-1.5 text-slate-400">·</span>
+            <span className="font-semibold text-[#1f1a17]">Mode Lihat &amp; Cetak PDF</span>
+            <span className="mx-1.5 text-[#837971]">·</span>
             Ceklis Praktik OJT 97 item diisi oleh Kepala Outlet, Area Supervisor, Trainer, atau Admin.
           </div>
         </div>
       )}
 
       {/* Sticky Live Progress Header */}
-      <div className="sticky top-0 z-20 rounded-xl border border-slate-200 bg-white/95 backdrop-blur px-4 py-3 shadow-sm">
+      <div className="sticky top-0 z-20 rounded-xl border border-black/8 bg-white/95 backdrop-blur px-4 py-3 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5c534c]">
                 Capaian Praktik (Lulus ≥ 75%)
               </div>
-              <div className="font-mono text-xl font-bold tabular-nums text-slate-900">
+              <div className="font-mono text-xl font-bold tabular-nums text-[#1f1a17]">
                 {metrics.capaianPersen.toFixed(1)}%
-                <span className="ml-2 text-xs font-medium text-slate-500">
+                <span className="ml-2 text-xs font-medium text-[#5c534c]">
                   {metrics.terlaksana} / {metrics.totalBerlaku} berlaku
                 </span>
               </div>
             </div>
 
-            <div className="h-8 w-px bg-slate-200 hidden sm:block" />
+            <div className="h-8 w-px bg-[#eae2d6] hidden sm:block" />
 
             <div className="flex items-center gap-4 text-xs font-mono tabular-nums">
               <div>
-                <div className="text-[10px] font-sans uppercase text-slate-500">Terlaksana</div>
+                <div className="text-[10px] font-sans uppercase text-[#5c534c]">Terlaksana</div>
                 <div className="font-bold text-emerald-700">{metrics.terlaksana}</div>
               </div>
               <div>
-                <div className="text-[10px] font-sans uppercase text-slate-500">Belum</div>
-                <div className="font-bold text-slate-700">{metrics.belum}</div>
+                <div className="text-[10px] font-sans uppercase text-[#5c534c]">Belum</div>
+                <div className="font-bold text-[#3d3d3d]">{metrics.belum}</div>
               </div>
               <div>
-                <div className="text-[10px] font-sans uppercase text-slate-500">N/A</div>
+                <div className="text-[10px] font-sans uppercase text-[#5c534c]">N/A</div>
                 <div className="font-bold text-amber-700">{metrics.na}</div>
               </div>
             </div>
 
-            <div className="h-8 w-px bg-slate-200 hidden sm:block" />
+            <div className="h-8 w-px bg-[#eae2d6] hidden sm:block" />
 
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5c534c]">
                 Keputusan Praktik
               </div>
               <div
@@ -532,7 +532,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                 <button
                   type="button"
                   onClick={() => resetForm()}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-black/8 bg-white px-3 text-xs font-semibold text-[#3d3d3d] hover:bg-[#faf6f1] whitespace-nowrap"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Form Baru
@@ -540,7 +540,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#96171B] px-4 text-xs font-semibold text-white hover:bg-[#7d1317] whitespace-nowrap"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#7a2426] px-4 text-xs font-semibold text-white hover:bg-[#7d1317] whitespace-nowrap"
                 >
                   <Save className="h-3.5 w-3.5" />
                   {editingId ? 'Simpan Progres' : 'Simpan Formulir'}
@@ -550,9 +550,9 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
             <button
               type="button"
               onClick={() => handleExportPdf()}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-black/10 bg-white px-3.5 text-xs font-semibold text-[#1f1f1f] hover:bg-[#faf6f1] whitespace-nowrap"
             >
-              <FileDown className="h-3.5 w-3.5 text-[#96171B]" />
+              <FileDown className="h-3.5 w-3.5 text-[#7a2426]" />
               Cetak PDF Resmi v2
             </button>
           </div>
@@ -560,13 +560,13 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
       </div>
 
       {/* Identitas Kru & Setting Penilai */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+      <div className="rounded-xl border border-black/8 bg-white p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-black/6">
           <div>
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-base font-bold text-[#1f1a17]">
               Formulir Praktik Kru Training (OJT) · 97 Item Revisi v2
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#5c534c] mt-0.5">
               Diisi bertahap oleh Kepala Outlet / SPV selama masa OJT · Verifikasi akhir oleh Tim Penilai (Trainer) · Lulus ≥ 75% item berlaku.
             </p>
           </div>
@@ -584,14 +584,14 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Kru</label>
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">Nama Kru</label>
             <input
               list="praktik-ojt-v2-crew-list"
               value={namaKru}
               disabled={!canEdit}
               onChange={(e) => handleCrewPick(e.target.value)}
               placeholder="Pilih atau ketik nama kru..."
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#96171B] focus:outline-none disabled:bg-slate-50"
+              className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm text-[#1f1a17] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
             />
             <datalist id="praktik-ojt-v2-crew-list">
               {crewList.map((c) => (
@@ -603,7 +603,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Outlet</label>
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">Outlet</label>
             <HaraSelect
               value={kodeOutlet}
               disabled={!canEdit || !!lockedOutletCode}
@@ -623,7 +623,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Tipe Outlet</label>
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">Tipe Outlet</label>
             <div className="grid grid-cols-2 gap-1.5">
               {(['Regular', 'Extra'] as TipeOutletV2[]).map((tp) => (
                 <button
@@ -633,8 +633,8 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                   onClick={() => setTipeOutlet(tp)}
                   className={`h-10 rounded-lg border text-xs font-semibold transition-colors ${
                     tipeOutlet === tp
-                      ? 'border-[#96171B] bg-[#96171B] text-white'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#7a2426] bg-[#7a2426] text-white'
+                      : 'border-black/10 bg-white text-[#3d3d3d] hover:bg-[#faf6f1]'
                   } disabled:opacity-60`}
                 >
                   {tp}
@@ -644,7 +644,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">
               Batas Evaluasi
             </label>
             <div className="grid grid-cols-2 gap-1.5">
@@ -656,8 +656,8 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                   onClick={() => setBatasEvaluasi(b)}
                   className={`h-10 rounded-lg border font-mono text-xs font-bold transition-colors ${
                     batasEvaluasi === b
-                      ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#1f1a17] bg-[#1f1a17] text-white'
+                      : 'border-black/10 bg-white text-[#3d3d3d] hover:bg-[#faf6f1]'
                   } disabled:opacity-60`}
                 >
                   {b}
@@ -667,18 +667,18 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Mulai OJT</label>
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">Mulai OJT</label>
             <input
               type="date"
               value={mulaiOjt}
               disabled={!canEdit}
               onChange={(e) => setMulaiOjt(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm text-slate-900 focus:border-[#96171B] focus:outline-none disabled:bg-slate-50"
+              className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 font-mono text-sm text-[#1f1a17] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Status Kru</label>
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">Status Kru</label>
             <HaraSelect
               value={statusKru}
               disabled={!canEdit}
@@ -691,19 +691,19 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">
               Penilai (Kepala Outlet / SPV)
             </label>
             <input
               value={penilaiNama}
               disabled={!canEdit}
               onChange={(e) => setPenilaiNama(e.target.value)}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#96171B] focus:outline-none disabled:bg-slate-50"
+              className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 text-sm text-[#1f1a17] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">
               Inisial Paraf Otomatis
             </label>
             <input
@@ -712,27 +712,27 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
               maxLength={6}
               onChange={(e) => setDefaultParaf(e.target.value.toUpperCase())}
               placeholder="Mis. KO / AS"
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm uppercase text-slate-900 focus:border-[#96171B] focus:outline-none disabled:bg-slate-50"
+              className="h-10 w-full rounded-lg border border-black/10 bg-white px-3 font-mono text-sm uppercase text-[#1f1a17] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
             />
           </div>
         </div>
       </div>
 
       {/* 7 Section Filter Strip */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+      <div className="rounded-xl border border-black/8 bg-white p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-600">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#5c534c]">
             Navigasi 7 Bagian Ceklis (97 Item)
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-3.5 w-3.5 text-[#837971] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchItem}
                 onChange={(e) => setSearchItem(e.target.value)}
                 placeholder="Cari item / nomor..."
-                className="h-9 w-48 rounded-lg border border-slate-300 bg-white pl-8 pr-3 text-xs text-slate-900 focus:border-[#96171B] focus:outline-none"
+                className="h-9 w-48 rounded-lg border border-black/10 bg-white pl-8 pr-3 text-xs text-[#1f1a17] focus:border-[#7a2426] focus:outline-none"
               />
             </div>
             <HaraSelect
@@ -766,8 +766,8 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
             onClick={() => setActiveSection('ALL')}
             className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
               activeSection === 'ALL'
-                ? 'border-[#96171B] bg-[#96171B] text-white'
-                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                ? 'border-[#7a2426] bg-[#7a2426] text-white'
+                : 'border-black/8 bg-[#faf6f1] text-[#3d3d3d] hover:bg-[#f4eee6]'
             }`}
           >
             Semua (97)
@@ -781,8 +781,8 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                 onClick={() => setActiveSection(sec.kode)}
                 className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                   isSelected
-                    ? 'border-[#96171B] bg-[#96171B] text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-[#7a2426] bg-[#7a2426] text-white'
+                    : 'border-black/8 bg-white text-[#3d3d3d] hover:bg-[#faf6f1]'
                 }`}
               >
                 <span>
@@ -790,7 +790,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                 </span>
                 <span
                   className={`ml-1.5 font-mono tabular-nums ${
-                    isSelected ? 'text-white/90' : 'text-slate-500'
+                    isSelected ? 'text-white/90' : 'text-[#5c534c]'
                   }`}
                 >
                   {sec.terlaksana}/{sec.berlaku}
@@ -802,13 +802,13 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
       </div>
 
       {/* Checklist Items Table */}
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+      <div className="rounded-xl border border-black/8 bg-white overflow-hidden">
         {visibleItems.length === 0 ? (
-          <div className="py-10 text-center text-xs text-slate-500">
+          <div className="py-10 text-center text-xs text-[#5c534c]">
             Tidak ada item yang cocok dengan filter saat ini.
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-black/6">
             {visibleItems.map((item, idx) => {
               const prevItem = idx > 0 ? visibleItems[idx - 1] : null;
               const showSectionBanner = !prevItem || prevItem.bagianKode !== item.bagianKode;
@@ -820,12 +820,12 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
               return (
                 <React.Fragment key={item.no}>
                   {showSectionBanner && (
-                    <div className="bg-slate-100/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-[#96171B] border-y border-slate-200 first:border-t-0">
+                    <div className="bg-[#f4eee6] px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-[#7a2426] border-y border-black/8 first:border-t-0">
                       {item.bagianKode}. {item.bagianLabel}
                     </div>
                   )}
                   {showSubBanner && (
-                    <div className="bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 border-b border-slate-100">
+                    <div className="bg-[#faf6f1] px-4 py-2 text-xs font-semibold text-[#3d3d3d] border-b border-black/6">
                       {item.subBagian}
                     </div>
                   )}
@@ -841,27 +841,27 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                     <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="font-mono font-bold text-slate-500">#{item.no}</span>
-                          <span className="font-bold text-slate-900">{item.judul}</span>
+                          <span className="font-mono font-bold text-[#5c534c]">#{item.no}</span>
+                          <span className="font-bold text-[#1f1a17]">{item.judul}</span>
                           {item.isKhususExtra && (
                             <span className="text-[11px] font-semibold text-amber-700">
                               · Khusus Extra
                             </span>
                           )}
                           {item.isOpsionalAlat && (
-                            <span className="text-[11px] font-semibold text-slate-500">
+                            <span className="text-[11px] font-semibold text-[#5c534c]">
                               · Opsional (Bila Ada)
                             </span>
                           )}
                         </div>
-                        <p className="text-xs leading-relaxed text-slate-600 mt-1">
+                        <p className="text-xs leading-relaxed text-[#5c534c] mt-1">
                           {item.deskripsi}
                         </p>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 xl:w-[440px] shrink-0 justify-end">
                         {/* 3-State Toggle */}
-                        <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden bg-white">
+                        <div className="inline-flex rounded-lg border border-black/10 overflow-hidden bg-white">
                           <button
                             type="button"
                             disabled={!canEdit}
@@ -869,7 +869,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                             className={`h-9 px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
                               st === 'terlaksana'
                                 ? 'bg-emerald-600 text-white'
-                                : 'text-slate-700 hover:bg-slate-50'
+                                : 'text-[#3d3d3d] hover:bg-[#faf6f1]'
                             } disabled:opacity-60`}
                           >
                             ✓ Terlaksana
@@ -878,10 +878,10 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                             type="button"
                             disabled={!canEdit}
                             onClick={() => setItemStatus(item.no, 'belum')}
-                            className={`h-9 px-2.5 text-xs font-semibold border-x border-slate-200 transition-colors whitespace-nowrap ${
+                            className={`h-9 px-2.5 text-xs font-semibold border-x border-black/8 transition-colors whitespace-nowrap ${
                               st === 'belum'
-                                ? 'bg-slate-800 text-white'
-                                : 'text-slate-600 hover:bg-slate-50'
+                                ? 'bg-[#2c2521] text-white'
+                                : 'text-[#5c534c] hover:bg-[#faf6f1]'
                             } disabled:opacity-60`}
                           >
                             Belum
@@ -893,7 +893,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                             className={`h-9 px-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                               st === 'na'
                                 ? 'bg-amber-500 text-white'
-                                : 'text-slate-600 hover:bg-slate-50'
+                                : 'text-[#5c534c] hover:bg-[#faf6f1]'
                             } disabled:opacity-60`}
                           >
                             N/A
@@ -905,7 +905,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                           value={entry?.tanggal || ''}
                           disabled={!canEdit}
                           onChange={(e) => updateItemField(item.no, 'tanggal', e.target.value)}
-                          className="h-9 w-32 rounded-lg border border-slate-200 bg-white px-2 font-mono text-[11px] text-slate-700 focus:border-[#96171B] focus:outline-none disabled:bg-slate-50"
+                          className="h-9 w-32 rounded-lg border border-black/8 bg-white px-2 font-mono text-[11px] text-[#3d3d3d] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
                         />
                         <input
                           type="text"
@@ -916,7 +916,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                             updateItemField(item.no, 'paraf', e.target.value.toUpperCase())
                           }
                           placeholder="Paraf"
-                          className="h-9 w-16 rounded-lg border border-slate-200 bg-white px-2 text-center font-mono text-[11px] uppercase text-slate-700 focus:border-[#96171B] focus:outline-none disabled:bg-slate-50"
+                          className="h-9 w-16 rounded-lg border border-black/8 bg-white px-2 text-center font-mono text-[11px] uppercase text-[#3d3d3d] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
                         />
                         <input
                           type="text"
@@ -924,7 +924,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                           disabled={!canEdit}
                           onChange={(e) => updateItemField(item.no, 'keterangan', e.target.value)}
                           placeholder="Ket. / Alasan N/A..."
-                          className="h-9 w-full xl:w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-700 focus:border-[#96171B] focus:bg-white focus:outline-none disabled:opacity-70"
+                          className="h-9 w-full xl:w-full rounded-lg border border-black/8 bg-[#faf6f1] px-2.5 text-xs text-[#3d3d3d] focus:border-[#7a2426] focus:bg-white focus:outline-none disabled:opacity-70"
                         />
                       </div>
                     </div>
@@ -937,12 +937,12 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
       </div>
 
       {/* 08. Rekap 7 Bagian & Verifikasi Tim Penilai */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+      <div className="rounded-xl border border-black/8 bg-white p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="text-sm font-bold text-slate-900">
+          <h4 className="text-sm font-bold text-[#1f1a17]">
             08. Rekap Penilaian 7 Bagian &amp; Pengesahan
           </h4>
-          <span className="font-mono text-xs text-slate-500">
+          <span className="font-mono text-xs text-[#5c534c]">
             Capaian (%) = [ Terlaksana ÷ (97 − N/A) ] × 100% · Lulus ≥ 75%
           </span>
         </div>
@@ -950,7 +950,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
+              <tr className="border-b border-black/8 bg-[#faf6f1] text-[#5c534c]">
                 <th className="px-3 py-2.5 font-semibold">Bagian / Stasiun Evaluasi Praktik</th>
                 <th className="px-3 py-2.5 font-semibold text-right">Target Item</th>
                 <th className="px-3 py-2.5 font-semibold text-right">Terlaksana (✓)</th>
@@ -958,13 +958,13 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                 <th className="px-3 py-2.5 font-semibold text-right">Capaian (%)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-black/6">
               {metrics.sectionRecaps.map((sec) => (
                 <tr key={sec.kode}>
-                  <td className="px-3 py-2 font-medium text-slate-900">
+                  <td className="px-3 py-2 font-medium text-[#1f1a17]">
                     {sec.kode}. {sec.label}
                   </td>
-                  <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-600">
+                  <td className="px-3 py-2 text-right font-mono tabular-nums text-[#5c534c]">
                     {sec.targetItem}
                   </td>
                   <td className="px-3 py-2 text-right font-mono font-semibold tabular-nums text-emerald-700">
@@ -973,13 +973,13 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                   <td className="px-3 py-2 text-right font-mono tabular-nums text-amber-700">
                     {sec.na}
                   </td>
-                  <td className="px-3 py-2 text-right font-mono font-bold tabular-nums text-slate-900">
+                  <td className="px-3 py-2 text-right font-mono font-bold tabular-nums text-[#1f1a17]">
                     {sec.capaianPersen.toFixed(1)}%
                   </td>
                 </tr>
               ))}
-              <tr className="bg-slate-50 font-bold">
-                <td className="px-3 py-2.5 text-slate-900">TOTAL (97 ITEM)</td>
+              <tr className="bg-[#faf6f1] font-bold">
+                <td className="px-3 py-2.5 text-[#1f1a17]">TOTAL (97 ITEM)</td>
                 <td className="px-3 py-2.5 text-right font-mono tabular-nums">97</td>
                 <td className="px-3 py-2.5 text-right font-mono tabular-nums text-emerald-700">
                   {metrics.terlaksana}
@@ -987,7 +987,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                 <td className="px-3 py-2.5 text-right font-mono tabular-nums text-amber-700">
                   {metrics.na}
                 </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#96171B]">
+                <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#7a2426]">
                   {metrics.capaianPersen.toFixed(1)}% · {metrics.keputusan}
                 </td>
               </tr>
@@ -997,7 +997,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">
               Catatan Evaluasi Kepala Outlet / SPV
             </label>
             <textarea
@@ -1006,19 +1006,19 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
               disabled={!canEdit}
               onChange={(e) => setCatatanEvaluasi(e.target.value)}
               placeholder="Catat perkembangan praktik kru di outlet, kendala stasiun, atau rekomendasi..."
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#96171B] focus:outline-none disabled:bg-slate-50"
+              className="w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm text-[#1f1a17] focus:border-[#7a2426] focus:outline-none disabled:bg-[#faf6f1]"
             />
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
+          <div className="rounded-xl border border-black/8 bg-[#faf6f1] p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                <ShieldCheck className="h-4 w-4 text-[#96171B]" />
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#1f1a17]">
+                <ShieldCheck className="h-4 w-4 text-[#7a2426]" />
                 Verifikasi Tim Penilai (Trainer / Admin)
               </div>
               <span
                 className={`text-xs font-bold ${
-                  verifikasiStatus === 'Terverifikasi' ? 'text-emerald-700' : 'text-slate-500'
+                  verifikasiStatus === 'Terverifikasi' ? 'text-emerald-700' : 'text-[#5c534c]'
                 }`}
               >
                 {verifikasiStatus}
@@ -1027,18 +1027,18 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                <label className="block text-[11px] font-semibold text-[#5c534c] mb-1">
                   Tim Verifikator
                 </label>
                 <input
                   value={verifikatorNama}
                   disabled={!canVerify}
                   onChange={(e) => setVerifikatorNama(e.target.value)}
-                  className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 disabled:bg-slate-100"
+                  className="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-xs text-[#1f1a17] disabled:bg-[#f4eee6]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                <label className="block text-[11px] font-semibold text-[#5c534c] mb-1">
                   Status Verifikasi
                 </label>
                 <HaraSelect
@@ -1065,44 +1065,44 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
               disabled={!canVerify}
               onChange={(e) => setVerifikasiCatatan(e.target.value)}
               placeholder="Catatan verifikasi Tim Penilai (khusus Trainer/Admin)..."
-              className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 disabled:bg-slate-100"
+              className="h-9 w-full rounded-lg border border-black/10 bg-white px-2.5 text-xs text-[#1f1a17] disabled:bg-[#f4eee6]"
             />
           </div>
         </div>
       </div>
 
       {/* Saved History */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+      <div className="rounded-xl border border-black/8 bg-white p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h4 className="text-sm font-bold text-slate-900">
+            <h4 className="text-sm font-bold text-[#1f1a17]">
               Daftar Formulir Praktik OJT v2 ({filteredHistory.length})
             </h4>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#5c534c]">
               Pilih kru untuk melanjutkan pengisian progres 97 item atau cetak PDF resmi v2.
             </p>
           </div>
           <div className="relative">
-            <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-3.5 w-3.5 text-[#837971] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchHistory}
               onChange={(e) => setSearchHistory(e.target.value)}
               placeholder="Cari kru, outlet, penilai..."
-              className="h-9 w-56 rounded-lg border border-slate-300 bg-white pl-8 pr-3 text-xs text-slate-900 focus:border-[#96171B] focus:outline-none"
+              className="h-9 w-56 rounded-lg border border-black/10 bg-white pl-8 pr-3 text-xs text-[#1f1a17] focus:border-[#7a2426] focus:outline-none"
             />
           </div>
         </div>
 
         {filteredHistory.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-200 py-8 text-center text-xs text-slate-500">
+          <div className="rounded-lg border border-dashed border-black/8 py-8 text-center text-xs text-[#5c534c]">
             Belum ada Formulir Praktik OJT v2 tersimpan.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <tr className="border-b border-black/8 bg-[#faf6f1] text-[#5c534c]">
                   <th className="px-3 py-2.5 font-semibold">Kru &amp; Outlet</th>
                   <th className="px-3 py-2.5 font-semibold">Mulai / Batas</th>
                   <th className="px-3 py-2.5 font-semibold text-right">Progres Item</th>
@@ -1111,25 +1111,25 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                   <th className="px-3 py-2.5 font-semibold text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-black/6">
                 {filteredHistory.map((rec) => (
                   <tr
                     key={rec.id}
-                    className={`hover:bg-slate-50 ${editingId === rec.id ? 'bg-rose-50/40' : ''}`}
+                    className={`hover:bg-[#faf6f1] ${editingId === rec.id ? 'bg-rose-50/40' : ''}`}
                   >
                     <td className="px-3 py-2.5">
-                      <div className="font-semibold text-slate-900">{rec.nama_kru}</div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="font-semibold text-[#1f1a17]">{rec.nama_kru}</div>
+                      <div className="text-[11px] text-[#5c534c]">
                         {rec.nama_outlet || rec.kode_outlet} · {rec.tipe_outlet} · Penilai: {rec.penilai_nama}
                       </div>
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-slate-600 whitespace-nowrap">
+                    <td className="px-3 py-2.5 font-mono text-[#5c534c] whitespace-nowrap">
                       {rec.mulai_ojt} · {rec.batas_evaluasi}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#3d3d3d] whitespace-nowrap">
                       {rec.total_terlaksana}/{rec.total_berlaku} (N/A {rec.total_na})
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono font-bold tabular-nums text-slate-900 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-right font-mono font-bold tabular-nums text-[#1f1a17] whitespace-nowrap">
                       {rec.capaian_persen.toFixed(1)}%
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
@@ -1140,12 +1140,12 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                       >
                         {rec.keputusan}
                       </span>
-                      <span className="mx-1.5 text-slate-300">·</span>
+                      <span className="mx-1.5 text-[#b5aba2]">·</span>
                       <span
                         className={
                           rec.verifikasi_status === 'Terverifikasi'
                             ? 'text-emerald-700 font-semibold'
-                            : 'text-slate-500'
+                            : 'text-[#5c534c]'
                         }
                       >
                         {rec.verifikasi_status || 'Belum Diverifikasi'}
@@ -1156,14 +1156,14 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                         <button
                           type="button"
                           onClick={() => loadRecordIntoForm(rec)}
-                          className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                          className="rounded-md border border-black/8 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#3d3d3d] hover:bg-[#faf6f1]"
                         >
                           {canEdit ? 'Lanjutkan' : 'Lihat'}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleExportPdf(rec)}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#96171B] hover:bg-rose-50"
+                          className="inline-flex items-center gap-1 rounded-md border border-black/8 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#7a2426] hover:bg-rose-50"
                         >
                           <FileDown className="h-3 w-3" />
                           PDF
@@ -1173,7 +1173,7 @@ export const PraktikOJTV2Tab: React.FC<PraktikOJTV2TabProps> = ({
                             type="button"
                             onClick={() => handleDelete(rec)}
                             title="Hapus"
-                            className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50"
+                            className="rounded-md border border-black/8 bg-white p-1.5 text-[#5c534c] hover:text-[#a63232] hover:bg-rose-50"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>

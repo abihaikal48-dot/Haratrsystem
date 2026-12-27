@@ -55,7 +55,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   return (
     <nav
       aria-label="Navigasi Utama Mobile"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 pt-1 pb-[calc(env(safe-area-inset-bottom)+0.25rem)] select-none print:hidden"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#faf6f1]/95 backdrop-blur-md border-t border-black/8 px-2 pt-1 pb-[calc(env(safe-area-inset-bottom)+0.25rem)] select-none print:hidden"
     >
       <div className={`max-w-lg mx-auto grid ${gridColsClass} gap-1`}>
         {navItems.map((item) => {
@@ -71,18 +71,18 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               key={item.id}
               type="button"
               onClick={() => onSelectTab(item.id)}
-              className={`relative min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 text-[10.5px] font-medium transition-colors cursor-pointer ${
+              className={`relative min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 text-[10.5px] transition-colors cursor-pointer ${
                 isActive
-                  ? 'text-[#96171B] font-bold bg-red-50/70'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  ? 'text-[#7a2426] font-semibold bg-[#7a2426]/8'
+                  : 'text-[#5c534c] font-medium hover:text-[#7a2426] hover:bg-white/60'
               }`}
             >
               {isActive && (
-                <span className="absolute top-0 inset-x-3 h-0.5 bg-[#96171B] rounded-full" />
+                <span className="absolute top-0 inset-x-3 h-[2px] bg-[#7a2426] rounded-full" />
               )}
               <Icon
                 size={19}
-                className={`mb-0.5 ${isActive ? 'stroke-[2.25]' : 'stroke-[1.75]'}`}
+                className={`mb-0.5 ${isActive ? 'text-[#7a2426] stroke-[2.1]' : 'stroke-[1.75]'}`}
               />
               <span className="truncate max-w-full leading-tight">{item.label}</span>
             </button>
@@ -93,7 +93,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         <button
           type="button"
           onClick={onOpenMenu}
-          className="min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 text-[10.5px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
+          className="min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 text-[10.5px] font-medium text-[#5c534c] hover:text-[#7a2426] hover:bg-white/60 transition-colors cursor-pointer"
           title="Buka Menu Lengkap"
         >
           <Menu size={19} className="mb-0.5 stroke-[1.75]" />

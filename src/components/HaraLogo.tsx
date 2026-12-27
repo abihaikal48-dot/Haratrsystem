@@ -34,7 +34,7 @@ export const HaraLogo: React.FC<HaraLogoProps> = ({
       className={`relative inline-flex items-center justify-center shrink-0 rounded-xl select-none transition-transform duration-200 ${
         darkBg
           ? 'bg-white p-1 shadow-xs ring-1 ring-white/25'
-          : 'bg-white p-0.5 border border-slate-200/80 shadow-2xs'
+          : 'bg-white p-0.5 border border-black/10 shadow-2xs'
       }`}
     >
       <img
@@ -67,31 +67,31 @@ export const HaraLogo: React.FC<HaraLogoProps> = ({
         <div className="flex items-center gap-1.5 flex-wrap">
           <span
             className={`font-black tracking-tight whitespace-nowrap ${
-              isDark ? 'text-white' : 'text-[#96171B]'
+              isDark ? 'text-white' : 'text-[#7a2426]'
             }`}
             style={{
               fontSize: `${dim.titleSize}px`,
               lineHeight: 1.05,
               letterSpacing: '-0.025em',
-              fontFamily: '"Outfit", "Plus Jakarta Sans", -apple-system, sans-serif',
+              fontFamily: '"Poppins", -apple-system, sans-serif',
               fontWeight: 900,
             }}
           >
             <span>HARA</span>
-            <span className="text-[#D48B1E] ml-1">CHICKEN</span>
+            <span className="text-[#c88a2b] ml-1">CHICKEN</span>
           </span>
 
           <span
             className={`font-extrabold uppercase tracking-wider rounded-md border shrink-0 ${
               isDark
-                ? 'bg-amber-400/15 text-amber-300 border-amber-400/30'
-                : 'bg-red-50 text-[#96171B] border-red-200/90'
+                ? 'bg-amber-400/15 text-amber-200 border-amber-300/30'
+                : 'bg-[#7a2426]/8 text-[#7a2426] border-[#7a2426]/20'
             }`}
             style={{
               fontSize: `${dim.badgeSize}px`,
               padding: '2px 6px',
               lineHeight: 1.1,
-              fontFamily: '"Outfit", sans-serif',
+              fontFamily: '"Poppins", sans-serif',
               letterSpacing: '0.08em',
             }}
           >
@@ -103,11 +103,11 @@ export const HaraLogo: React.FC<HaraLogoProps> = ({
           <div className="flex items-center gap-1.5 mt-1">
             <span
               className={`font-semibold uppercase tracking-[0.11em] truncate ${
-                isDark ? 'text-amber-200/90' : 'text-slate-500'
+                isDark ? 'text-amber-100/90' : 'text-[#5c534c]'
               }`}
               style={{
                 fontSize: `${dim.subSize}px`,
-                fontFamily: '"Plus Jakarta Sans", sans-serif',
+                fontFamily: '"Poppins", sans-serif',
               }}
             >
               TRAINER &amp; OPERATIONS SYSTEM

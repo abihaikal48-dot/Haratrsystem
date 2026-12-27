@@ -73,14 +73,14 @@ export const EfektivitasTrainingPage: React.FC<EfektivitasTrainingPageProps> = (
         ]}
         activeTab={activeTab}
         onSelectTab={(id) => setActiveTab(id as EfektivitasSubTab)}
-        actions={
+        rightElement={
           onOpenRaporKru ? (
             <button
               type="button"
               onClick={() => onOpenRaporKru('')}
-              className="btn-secondary-enterprise text-xs"
+              className="btn-enterprise-secondary text-xs min-h-[40px]"
             >
-              <FileCheck size={14} className="text-[#96171B]" />
+              <FileCheck size={14} />
               <span>Unduh Rapor &amp; Sertifikat</span>
             </button>
           ) : undefined
@@ -88,30 +88,30 @@ export const EfektivitasTrainingPage: React.FC<EfektivitasTrainingPageProps> = (
       />
 
       {/* Clean Operational Role Authority Info */}
-      <div className="rounded-xl bg-white border border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2 min-w-0 text-slate-600">
-          <ShieldCheck size={15} className="text-[#96171B] shrink-0" />
+      <div className="rounded-2xl bg-[#faf6f1] border border-black/8 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex items-center gap-2 min-w-0 text-[#5c534c]">
+          <ShieldCheck size={15} className="text-[#7a2426] shrink-0" />
           <span className="truncate">
-            Akses <strong className="text-slate-900">{currentUser.role}</strong>: {rolePerm.jobdeskSummary}
+            Akses <strong className="text-[#1f1a17]">{currentUser.role}</strong>: {rolePerm.jobdeskSummary}
           </span>
         </div>
-        <div className="flex items-center gap-3 text-[11px] font-medium text-slate-500 shrink-0">
+        <div className="flex items-center gap-2.5 text-[11px] font-medium text-[#5c534c] shrink-0">
           <span>
             Uji Lisan:{' '}
-            <strong className={rolePerm.canFillUjiLisanV2 ? 'text-blue-700' : 'text-slate-700'}>
+            <strong className={rolePerm.canFillUjiLisanV2 ? 'text-[#1d4ed8]' : 'text-[#3d3d3d]'}>
               {rolePerm.canFillUjiLisanV2 ? 'Penilai' : 'Lihat Saja'}
             </strong>
           </span>
-          <span className="text-slate-300">·</span>
+          <span className="text-black/20">·</span>
           <span>
             Praktik Outlet:{' '}
             <strong
               className={
                 rolePerm.canFillPraktikOjtV2
-                  ? 'text-emerald-700'
+                  ? 'text-[#047857]'
                   : rolePerm.canVerifyPraktikOjtV2
-                  ? 'text-amber-700'
-                  : 'text-slate-700'
+                  ? 'text-[#b45309]'
+                  : 'text-[#3d3d3d]'
               }
             >
               {rolePerm.canFillPraktikOjtV2

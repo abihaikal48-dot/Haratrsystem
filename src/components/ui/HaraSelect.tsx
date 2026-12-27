@@ -179,24 +179,24 @@ export const HaraSelect: React.FC<HaraSelectProps> = ({
               left: menuPos.left,
               width: menuPos.width,
             }}
-            className="z-[9999] bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden text-slate-900"
+            className="z-[9999] bg-white rounded-2xl border border-black/10 shadow-lg overflow-hidden text-[#1f1a17]"
           >
             {showSearch && (
-              <div className="p-2.5 border-b border-slate-100 bg-slate-50/90">
+              <div className="p-2.5 border-b border-black/8 bg-[#faf6f1]">
                 <div className="relative">
-                  <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#837971]" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={searchPlaceholder}
-                    className="w-full pl-8 pr-7 py-1.5 rounded-xl border border-slate-200 bg-white text-base sm:text-xs font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B]"
+                    className="w-full pl-8 pr-7 py-1.5 rounded-xl border border-black/10 bg-white text-base sm:text-xs font-medium text-[#1f1a17] placeholder-[#837971] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/12"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#837971] hover:text-[#1f1a17] cursor-pointer"
                       aria-label="Hapus pencarian"
                     >
                       <X size={12} />
@@ -211,14 +211,14 @@ export const HaraSelect: React.FC<HaraSelectProps> = ({
               className="overflow-y-auto overscroll-contain py-1"
             >
               {filteredOptions.length === 0 ? (
-                <div className="px-3.5 py-5 text-center text-xs text-slate-400">
+                <div className="px-3.5 py-5 text-center text-xs text-[#837971]">
                   Tidak ada opsi yang cocok.
                 </div>
               ) : (
                 groupedOptions.map((grp) => (
                   <div key={grp.group || 'default'}>
                     {grp.group && (
-                      <div className="px-3.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50/70 border-y border-slate-100 first:border-t-0">
+                      <div className="px-3.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#837971] bg-[#faf6f1] border-y border-black/6 first:border-t-0">
                         {grp.group}
                       </div>
                     )}
@@ -236,23 +236,23 @@ export const HaraSelect: React.FC<HaraSelectProps> = ({
                             onChange(opt.value);
                             setIsOpen(false);
                           }}
-                          className={`w-full min-h-[42px] px-3.5 py-2 text-left flex items-center justify-between gap-2.5 text-xs transition-colors ${
+                          className={`w-full min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-left flex items-center justify-between gap-2.5 text-xs transition-colors ${
                             opt.disabled
-                              ? 'opacity-45 cursor-not-allowed text-slate-400'
+                              ? 'opacity-45 cursor-not-allowed text-[#837971]'
                               : isSelected
-                              ? 'bg-red-50/85 text-[#96171B] font-bold cursor-pointer'
-                              : 'text-slate-800 hover:bg-slate-50 font-medium cursor-pointer'
+                              ? 'bg-[#7a2426]/8 text-[#7a2426] font-bold cursor-pointer'
+                              : 'text-[#1f1a17] hover:bg-[#faf6f1] font-medium cursor-pointer'
                           }`}
                         >
                           <div className="min-w-0 flex-1">
                             <div className="truncate leading-snug">{opt.label}</div>
                             {opt.sublabel && (
-                              <div className="text-[11px] text-slate-500 font-normal truncate mt-0.5">
+                              <div className="text-[11px] text-[#5c534c] font-normal truncate mt-0.5">
                                 {opt.sublabel}
                               </div>
                             )}
                           </div>
-                          {isSelected && <Check size={14} className="text-[#96171B] shrink-0" />}
+                          {isSelected && <Check size={14} className="text-[#7a2426] shrink-0" />}
                         </button>
                       );
                     })}
@@ -276,20 +276,20 @@ export const HaraSelect: React.FC<HaraSelectProps> = ({
         aria-label={ariaLabel}
         onClick={handleToggle}
         className={`w-full ${
-          compact ? 'min-h-[38px] px-2.5 py-1.5' : 'min-h-[42px] px-3 py-2'
+          compact ? 'min-h-[40px] sm:min-h-[38px] px-2.5 py-1.5' : 'min-h-[44px] sm:min-h-[40px] px-3 py-2'
         } rounded-xl border bg-white text-left flex items-center justify-between gap-2 text-xs transition-colors ${
           disabled
-            ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+            ? 'bg-[#f5efe6] border-black/8 text-[#837971] cursor-not-allowed'
             : isOpen
-            ? 'border-[#96171B] ring-2 ring-[#96171B]/15 text-slate-900 cursor-pointer'
-            : 'border-slate-200 hover:border-slate-300 text-slate-800 cursor-pointer'
+            ? 'border-[#7a2426] ring-2 ring-[#7a2426]/12 text-[#1f1a17] cursor-pointer'
+            : 'border-black/10 hover:border-black/20 text-[#1f1a17] cursor-pointer'
         } ${triggerClassName}`}
       >
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          {icon && <span className="shrink-0 text-slate-400 flex items-center">{icon}</span>}
+          {icon && <span className="shrink-0 text-[#837971] flex items-center">{icon}</span>}
           <span
             className={`truncate ${
-              selectedOption ? 'font-semibold text-slate-900' : 'text-slate-400 font-normal'
+              selectedOption ? 'font-semibold text-[#1f1a17]' : 'text-[#837971] font-normal'
             }`}
           >
             {selectedOption ? selectedOption.label : placeholder}
@@ -298,7 +298,7 @@ export const HaraSelect: React.FC<HaraSelectProps> = ({
         <ChevronDown
           size={14}
           className={`shrink-0 transition-transform duration-150 ${
-            isOpen ? 'rotate-180 text-[#96171B]' : 'text-slate-400'
+            isOpen ? 'rotate-180 text-[#7a2426]' : 'text-[#837971]'
           }`}
         />
       </button>

@@ -98,7 +98,7 @@ export const CrewRadarChart: React.FC<CrewRadarChartProps> = ({
           <polygon
             key={idx}
             points={points}
-            fill={idx === 3 ? '#F8FAFC' : 'none'}
+            fill={idx === 3 ? '#faf6f1' : 'none'}
             stroke="#E2E8F0"
             strokeWidth={1}
             strokeDasharray={idx < 3 ? '2 2' : 'none'}
@@ -134,7 +134,7 @@ export const CrewRadarChart: React.FC<CrewRadarChartProps> = ({
         <polygon
           points={scorePoints}
           fill="rgba(150, 23, 27, 0.18)"
-          stroke="#96171B"
+          stroke="#7a2426"
           strokeWidth={2.5}
         />
 
@@ -147,7 +147,7 @@ export const CrewRadarChart: React.FC<CrewRadarChartProps> = ({
                 cx={x}
                 cy={y}
                 r={4.5}
-                fill="#96171B"
+                fill="#7a2426"
                 stroke="#FFFFFF"
                 strokeWidth={2}
                 className="drop-shadow-xs"
@@ -185,13 +185,13 @@ export const CrewRadarChart: React.FC<CrewRadarChartProps> = ({
       </svg>
 
       {/* Legend */}
-      <div className="flex items-center gap-4 mt-2 text-[10px] font-semibold text-slate-500">
+      <div className="flex items-center gap-4 mt-2 text-[10px] font-semibold text-[#5c534c]">
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#96171B]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#7a2426]" />
           <span>Skor Aktual Kru</span>
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-0.5 border-t-2 border-dashed border-slate-400" />
+          <span className="w-3 h-0.5 border-t-2 border-dashed border-black/25" />
           <span>Standar Minimum (80%)</span>
         </span>
       </div>

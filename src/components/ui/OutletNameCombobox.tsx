@@ -144,7 +144,7 @@ export const OutletNameCombobox: React.FC<OutletNameComboboxProps> = ({
     }
   };
 
-  const heightCls = size === 'md' ? 'min-h-[42px] px-3 py-2 text-xs' : 'min-h-[38px] px-3 py-1.5 text-xs';
+  const heightCls = size === 'md' ? 'min-h-[44px] sm:min-h-[42px] px-3 py-2 text-xs' : 'min-h-[40px] sm:min-h-[38px] px-3 py-1.5 text-xs';
 
   return (
     <div ref={containerRef} className="relative w-full">
@@ -159,40 +159,40 @@ export const OutletNameCombobox: React.FC<OutletNameComboboxProps> = ({
         }}
         className={`w-full ${heightCls} rounded-xl border bg-white text-left flex items-center justify-between gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
           isOpen
-            ? 'border-[#96171B] ring-2 ring-[#96171B]/15'
-            : 'border-slate-200 hover:border-slate-300'
+            ? 'border-[#7a2426] ring-2 ring-[#7a2426]/12'
+            : 'border-black/10 hover:border-black/20'
         }`}
       >
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <Store size={14} className="text-slate-400 shrink-0" />
+          <Store size={14} className="text-[#837971] shrink-0" />
           {displayLabel ? (
             <div className="min-w-0 flex-1 flex items-center gap-1.5">
-              <span className="font-semibold text-slate-900 truncate">{displayLabel}</span>
+              <span className="font-semibold text-[#1f1a17] truncate">{displayLabel}</span>
               {selectedOutlet?.kode_outlet && (
-                <span className="text-[11px] font-mono tabular-nums text-slate-400 shrink-0">
+                <span className="text-[11px] font-mono tabular-nums text-[#837971] shrink-0">
                   · {selectedOutlet.kode_outlet}
                 </span>
               )}
             </div>
           ) : (
-            <span className="text-slate-400 truncate font-medium">{placeholder}</span>
+            <span className="text-[#837971] truncate font-medium">{placeholder}</span>
           )}
         </div>
         <ChevronDown
           size={14}
-          className={`text-slate-400 shrink-0 transition-transform duration-150 ${isOpen ? 'rotate-180 text-[#96171B]' : ''}`}
+          className={`text-[#837971] shrink-0 transition-transform duration-150 ${isOpen ? 'rotate-180 text-[#7a2426]' : ''}`}
         />
       </button>
 
       {helperText && (
-        <p className="mt-1 text-[11px] text-slate-500 leading-snug">{helperText}</p>
+        <p className="mt-1 text-[11px] text-[#5c534c] leading-snug">{helperText}</p>
       )}
 
       {isOpen && (
-        <div className="absolute left-0 right-0 mt-1.5 z-50 bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
-          <div className="p-2.5 border-b border-slate-100 bg-slate-50/70">
+        <div className="absolute left-0 right-0 mt-1.5 z-50 bg-white rounded-2xl border border-black/10 shadow-lg overflow-hidden">
+          <div className="p-2.5 border-b border-black/8 bg-[#faf6f1]">
             <div className="relative">
-              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#837971]" />
               <input
                 ref={inputRef}
                 type="text"
@@ -203,13 +203,13 @@ export const OutletNameCombobox: React.FC<OutletNameComboboxProps> = ({
                 }}
                 onKeyDown={handleKeyDown}
                 placeholder="Cari atau ketik nama outlet baru..."
-                className="w-full pl-8 pr-7 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B]"
+                className="w-full pl-8 pr-7 py-2 rounded-xl border border-black/10 bg-white text-base sm:text-xs font-medium text-[#1f1a17] placeholder-[#837971] focus:outline-none focus:border-[#7a2426]"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#837971] hover:text-[#1f1a17] cursor-pointer"
                   aria-label="Bersihkan pencarian"
                 >
                   <X size={12} />
@@ -228,41 +228,41 @@ export const OutletNameCombobox: React.FC<OutletNameComboboxProps> = ({
                   type="button"
                   onClick={() => handleSelectExisting(o)}
                   onMouseEnter={() => setActiveIndex(idx)}
-                  className={`w-full min-h-[40px] px-3 py-2 text-left flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
+                  className={`w-full min-h-[42px] sm:min-h-[40px] px-3 py-2 text-left flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-red-50/80 text-[#96171B] font-bold'
+                      ? 'bg-[#7a2426]/8 text-[#7a2426] font-bold'
                       : isActive
-                      ? 'bg-slate-50 text-slate-900'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#faf6f1] text-[#1f1a17]'
+                      : 'text-[#3d3d3d] hover:bg-[#faf6f1]'
                   }`}
                 >
                   <div className="min-w-0">
                     <div className="truncate font-semibold">{o.nama_outlet}</div>
-                    <div className="text-[11px] text-slate-400 font-mono tabular-nums">
+                    <div className="text-[11px] text-[#837971] font-mono tabular-nums">
                       Kode otomatis: {o.kode_outlet}
                     </div>
                   </div>
-                  {isSelected && <Check size={14} className="text-[#96171B] shrink-0" />}
+                  {isSelected && <Check size={14} className="text-[#7a2426] shrink-0" />}
                 </button>
               );
             })}
 
             {filteredOutlets.length === 0 && !canCreateNew && (
-              <div className="px-3 py-4 text-center text-xs text-slate-400">
+              <div className="px-3 py-4 text-center text-xs text-[#837971]">
                 Outlet tidak ditemukan. Ketik minimal 2 huruf untuk mendaftarkan outlet baru.
               </div>
             )}
 
             {canCreateNew && (
-              <div className="p-1.5 border-t border-slate-100 bg-slate-50/60">
+              <div className="p-1.5 border-t border-black/8 bg-[#faf6f1]">
                 <button
                   type="button"
                   onClick={handleCreateAndSelect}
                   onMouseEnter={() => setActiveIndex(filteredOutlets.length)}
                   className={`w-full min-h-[42px] px-3 py-2 rounded-xl text-left flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
                     activeIndex === filteredOutlets.length
-                      ? 'bg-[#96171B] text-white'
-                      : 'bg-white border border-red-200 text-[#96171B] hover:bg-red-50'
+                      ? 'bg-[#7a2426] text-white'
+                      : 'bg-white border border-[#7a2426]/25 text-[#7a2426] hover:bg-[#7a2426]/6'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
@@ -273,7 +273,7 @@ export const OutletNameCombobox: React.FC<OutletNameComboboxProps> = ({
                       </div>
                       <div
                         className={`text-[10.5px] font-mono tabular-nums ${
-                          activeIndex === filteredOutlets.length ? 'text-red-100' : 'text-slate-500'
+                          activeIndex === filteredOutlets.length ? 'text-white/80' : 'text-[#5c534c]'
                         }`}
                       >
                         Kode dibuat otomatis: {autoCodePreview} · Kepala Outlet kosong

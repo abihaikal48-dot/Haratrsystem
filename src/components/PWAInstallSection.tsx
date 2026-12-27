@@ -112,7 +112,7 @@ export const PWAInstallSection: React.FC<PWAInstallSectionProps> = ({
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/45 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#1f1a17]/45 backdrop-blur-xs"
           onClick={handleClose}
         >
           <motion.div
@@ -121,11 +121,11 @@ export const PWAInstallSection: React.FC<PWAInstallSectionProps> = ({
             exit={{ opacity: 0, y: 20, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white border border-slate-200 rounded-t-3xl sm:rounded-2xl w-full sm:max-w-[400px] text-[#0F172A] shadow-2xl overflow-hidden max-h-[88dvh] flex flex-col"
+            className="bg-white border border-black/8 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-[400px] text-[#1f1a17] shadow-xl overflow-hidden max-h-[88dvh] flex flex-col"
           >
             {/* Mobile Drag Indicator */}
             <div className="sm:hidden pt-3 pb-1 flex justify-center">
-              <div className="w-10 h-1 rounded-full bg-slate-300" />
+              <div className="w-10 h-1 rounded-full bg-[#d9cfc4]" />
             </div>
 
             {justInstalled ? (
@@ -134,17 +134,17 @@ export const PWAInstallSection: React.FC<PWAInstallSectionProps> = ({
                   <CheckCircle2 size={24} />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="font-['Outfit'] font-bold text-base text-slate-900">
+                  <h3 className="font-bold text-base text-[#1f1a17]">
                     Hara TROS Berhasil Terpasang
                   </h3>
-                  <p className="text-xs text-slate-500 leading-relaxed">
+                  <p className="text-xs text-[#5c534c] leading-relaxed">
                     Anda kini dapat membuka <strong>Hara TROS</strong> langsung dari layar utama perangkat.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="w-full py-2.5 rounded-xl bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-bold transition-colors cursor-pointer"
                 >
                   Lanjut Masuk
                 </button>
@@ -152,20 +152,20 @@ export const PWAInstallSection: React.FC<PWAInstallSectionProps> = ({
             ) : (
               <>
                 {/* Header */}
-                <div className="px-5 pt-4 sm:pt-5 pb-3.5 border-b border-slate-100 flex items-start justify-between gap-3">
+                <div className="px-5 pt-4 sm:pt-5 pb-3.5 border-b border-black/6 flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <img
                       src="/pwa-192x192.png"
                       alt="Ikon Hara TROS"
                       width={44}
                       height={44}
-                      className="w-11 h-11 rounded-xl shrink-0 shadow-xs border border-slate-200 bg-white object-contain p-0.5"
+                      className="w-11 h-11 rounded-xl shrink-0 shadow-xs border border-black/8 bg-white object-contain p-0.5"
                     />
                     <div className="min-w-0">
-                      <h3 className="font-['Outfit'] font-bold text-base text-slate-900 leading-tight">
+                      <h3 className="font-bold text-base text-[#1f1a17] leading-tight">
                         Pasang Aplikasi Hara TROS
                       </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">
+                      <p className="text-xs text-[#5c534c] mt-0.5">
                         Akses lebih cepat langsung dari layar utama
                       </p>
                     </div>
@@ -173,7 +173,7 @@ export const PWAInstallSection: React.FC<PWAInstallSectionProps> = ({
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                    className="p-1.5 rounded-xl text-[#837971] hover:text-[#3d3d3d] hover:bg-[#f4eee6] transition-colors cursor-pointer shrink-0"
                     aria-label="Tutup popup install"
                   >
                     <X size={17} />
@@ -193,7 +193,7 @@ export const PWAInstallSection: React.FC<PWAInstallSectionProps> = ({
 
                   {!showManualSteps ? (
                     <div className="space-y-3">
-                      <p className="text-xs text-slate-600 leading-relaxed">
+                      <p className="text-xs text-[#5c534c] leading-relaxed">
                         Install <strong>Hara TROS</strong> ke HP atau laptop Anda agar bisa dibuka layar penuh tanpa perlu mengetik alamat web berulang kali.
                       </p>
 
@@ -202,7 +202,7 @@ export const PWAInstallSection: React.FC<PWAInstallSectionProps> = ({
                           type="button"
                           onClick={handlePrimaryInstall}
                           disabled={isPrompting}
-                          className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#96171B] hover:bg-[#7A1216] disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+                          className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
                         >
                           <Download size={14} />
                           <span>
@@ -216,7 +216,7 @@ export const PWAInstallSection: React.FC<PWAInstallSectionProps> = ({
                         <button
                           type="button"
                           onClick={handleClose}
-                          className="sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+                          className="sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-[#f4eee6] hover:bg-[#eae2d6] text-[#3d3d3d] text-xs font-semibold transition-colors cursor-pointer"
                         >
                           Nanti Saja
                         </button>
@@ -225,7 +225,7 @@ export const PWAInstallSection: React.FC<PWAInstallSectionProps> = ({
                   ) : (
                     <div className="space-y-3.5">
                       {/* Platform Tabs */}
-                      <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/70">
+                      <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#f4eee6] border border-black/8">
                         {(
                           [
                             { id: 'ios' as PWAPlatform, label: 'iPhone', icon: Smartphone },
@@ -242,8 +242,8 @@ export const PWAInstallSection: React.FC<PWAInstallSectionProps> = ({
                               onClick={() => setSelectedGuideTab(tab.id)}
                               className={`py-1.5 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all cursor-pointer ${
                                 active
-                                  ? 'bg-white text-[#96171B] shadow-2xs'
-                                  : 'text-slate-600 hover:text-slate-900'
+                                  ? 'bg-white text-[#7a2426] shadow-2xs'
+                                  : 'text-[#5c534c] hover:text-[#1f1a17]'
                               }`}
                             >
                               <Icon size={12} />
@@ -254,39 +254,39 @@ export const PWAInstallSection: React.FC<PWAInstallSectionProps> = ({
                       </div>
 
                       {selectedGuideTab === 'ios' && (
-                        <ol className="space-y-2 text-xs text-slate-700">
-                          <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                            <span className="w-5 h-5 rounded-md bg-[#96171B] text-white font-bold text-[11px] flex items-center justify-center shrink-0">1</span>
-                            <span>Buka web ini di <strong>Safari</strong>, lalu ketuk ikon <Share size={12} className="inline text-[#96171B]" /> <strong>Bagikan</strong>.</span>
+                        <ol className="space-y-2 text-xs text-[#3d3d3d]">
+                          <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                            <span className="w-5 h-5 rounded-md bg-[#7a2426] text-white font-bold text-[11px] flex items-center justify-center shrink-0">1</span>
+                            <span>Buka web ini di <strong>Safari</strong>, lalu ketuk ikon <Share size={12} className="inline text-[#7a2426]" /> <strong>Bagikan</strong>.</span>
                           </li>
-                          <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                            <span className="w-5 h-5 rounded-md bg-[#96171B] text-white font-bold text-[11px] flex items-center justify-center shrink-0">2</span>
-                            <span>Pilih <PlusSquare size={12} className="inline text-[#96171B]" /> <strong>Tambah ke Layar Utama</strong>, lalu ketuk <strong>Tambah</strong>.</span>
+                          <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                            <span className="w-5 h-5 rounded-md bg-[#7a2426] text-white font-bold text-[11px] flex items-center justify-center shrink-0">2</span>
+                            <span>Pilih <PlusSquare size={12} className="inline text-[#7a2426]" /> <strong>Tambah ke Layar Utama</strong>, lalu ketuk <strong>Tambah</strong>.</span>
                           </li>
                         </ol>
                       )}
 
                       {selectedGuideTab === 'android' && (
-                        <ol className="space-y-2 text-xs text-slate-700">
-                          <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                            <span className="w-5 h-5 rounded-md bg-[#96171B] text-white font-bold text-[11px] flex items-center justify-center shrink-0">1</span>
-                            <span>Buka di <strong>Chrome</strong>, lalu ketuk ikon <MoreVertical size={12} className="inline text-[#96171B]" /> di pojok kanan atas.</span>
+                        <ol className="space-y-2 text-xs text-[#3d3d3d]">
+                          <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                            <span className="w-5 h-5 rounded-md bg-[#7a2426] text-white font-bold text-[11px] flex items-center justify-center shrink-0">1</span>
+                            <span>Buka di <strong>Chrome</strong>, lalu ketuk ikon <MoreVertical size={12} className="inline text-[#7a2426]" /> di pojok kanan atas.</span>
                           </li>
-                          <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                            <span className="w-5 h-5 rounded-md bg-[#96171B] text-white font-bold text-[11px] flex items-center justify-center shrink-0">2</span>
+                          <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                            <span className="w-5 h-5 rounded-md bg-[#7a2426] text-white font-bold text-[11px] flex items-center justify-center shrink-0">2</span>
                             <span>Pilih <strong>Instal aplikasi</strong> atau <strong>Tambahkan ke layar utama</strong>.</span>
                           </li>
                         </ol>
                       )}
 
                       {selectedGuideTab === 'desktop' && (
-                        <ol className="space-y-2 text-xs text-slate-700">
-                          <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                            <span className="w-5 h-5 rounded-md bg-[#96171B] text-white font-bold text-[11px] flex items-center justify-center shrink-0">1</span>
-                            <span>Buka di <strong>Chrome / Edge</strong>, lalu klik ikon <Download size={12} className="inline text-[#96171B]" /> di kanan bilah alamat.</span>
+                        <ol className="space-y-2 text-xs text-[#3d3d3d]">
+                          <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                            <span className="w-5 h-5 rounded-md bg-[#7a2426] text-white font-bold text-[11px] flex items-center justify-center shrink-0">1</span>
+                            <span>Buka di <strong>Chrome / Edge</strong>, lalu klik ikon <Download size={12} className="inline text-[#7a2426]" /> di kanan bilah alamat.</span>
                           </li>
-                          <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                            <span className="w-5 h-5 rounded-md bg-[#96171B] text-white font-bold text-[11px] flex items-center justify-center shrink-0">2</span>
+                          <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#faf6f1] border border-black/8">
+                            <span className="w-5 h-5 rounded-md bg-[#7a2426] text-white font-bold text-[11px] flex items-center justify-center shrink-0">2</span>
                             <span>Klik <strong>Instal</strong> agar ikon <strong>Hara TROS</strong> muncul di Desktop.</span>
                           </li>
                         </ol>
@@ -295,7 +295,7 @@ export const PWAInstallSection: React.FC<PWAInstallSectionProps> = ({
                       <button
                         type="button"
                         onClick={handleClose}
-                        className="w-full min-h-[42px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer"
+                        className="w-full min-h-[42px] rounded-xl bg-[#1f1a17] hover:bg-[#332b26] text-white text-xs font-bold transition-colors cursor-pointer"
                       >
                         Mengerti &amp; Lanjut Login
                       </button>

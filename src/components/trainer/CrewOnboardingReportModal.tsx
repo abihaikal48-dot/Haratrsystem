@@ -94,23 +94,23 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 15 }}
         transition={{ duration: 0.2 }}
-        className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col text-slate-900"
+        className="bg-white rounded-2xl border border-black/8 shadow-xl max-w-4xl w-full max-h-[92vh] flex flex-col text-[#1f1a17]"
       >
         {/* Header Bar */}
-        <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 border-b border-black/8 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-red-50 text-[#96171B] flex items-center justify-center font-bold border border-red-100 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-red-50 text-[#7a2426] flex items-center justify-center font-bold border border-[#7a2426]/12 shrink-0">
               <FileText size={20} />
             </div>
             <div>
-              <h3 className="font-bold text-base font-['Outfit'] text-slate-900">Laporan Praktik Onboarding Kru</h3>
-              <p className="text-xs text-slate-500">Standar Bobot 50/30/20 (Prosedur Kerja, Waktu SOS, Knowledge SOP)</p>
+              <h3 className="font-bold text-base text-[#1f1a17]">Laporan Praktik Onboarding Kru</h3>
+              <p className="text-xs text-[#5c534c]">Standar Bobot 50/30/20 (Prosedur Kerja, Waktu SOS, Knowledge SOP)</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#5c534c] hover:text-[#1f1a17] hover:bg-[#f4eee6] transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -119,11 +119,11 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
         {/* Scrollable Report Content */}
         <div id="printable-crew-report" className="p-4 sm:p-6 space-y-6 overflow-y-auto flex-1 text-xs">
           {/* Executive Header Box */}
-          <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+          <div className="p-4 sm:p-5 rounded-xl bg-[#faf6f1] border border-black/8 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
             <div className="space-y-1">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Identitas Peserta</span>
-              <h2 className="text-lg font-extrabold font-['Outfit'] text-[#96171B]">{kruNama}</h2>
-              <div className="text-[11px] text-slate-600 flex items-center gap-2 flex-wrap">
+              <span className="text-[10px] font-bold text-[#5c534c] uppercase tracking-wider">Identitas Peserta</span>
+              <h2 className="text-lg font-extrabold text-[#7a2426]">{kruNama}</h2>
+              <div className="text-[11px] text-[#5c534c] flex items-center gap-2 flex-wrap">
                 <Store size={13} />
                 <span>{kodeOutlet}</span>
                 <span>·</span>
@@ -132,18 +132,18 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-center">
-              <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <span className="block text-[10px] text-slate-500 uppercase font-bold">Total Sesi Uji</span>
-                <span className="text-base font-black font-mono tabular-nums text-slate-900">{totalSesi} Produk</span>
+              <div className="p-2.5 rounded-lg bg-white border border-black/8">
+                <span className="block text-[10px] text-[#5c534c] uppercase font-bold">Total Sesi Uji</span>
+                <span className="text-base font-black font-mono tabular-nums text-[#1f1a17]">{totalSesi} Produk</span>
               </div>
-              <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <span className="block text-[10px] text-slate-500 uppercase font-bold">Rata-Rata Skor</span>
-                <span className="text-base font-black font-mono tabular-nums text-slate-900">{avgSkor.toFixed(1)}</span>
+              <div className="p-2.5 rounded-lg bg-white border border-black/8">
+                <span className="block text-[10px] text-[#5c534c] uppercase font-bold">Rata-Rata Skor</span>
+                <span className="text-base font-black font-mono tabular-nums text-[#1f1a17]">{avgSkor.toFixed(1)}</span>
               </div>
             </div>
 
-            <div className="sm:text-right sm:border-l sm:border-slate-200 sm:pl-4">
-              <span className="block text-[10px] text-slate-500 uppercase font-bold">Status Kelulusan</span>
+            <div className="sm:text-right sm:border-l sm:border-black/8 sm:pl-4">
+              <span className="block text-[10px] text-[#5c534c] uppercase font-bold">Status Kelulusan</span>
               <span
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold mt-1 ${
                   statusLulus === 'KOMPETEN MANDIRI'
@@ -157,7 +157,7 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
                 {statusLulus}
               </span>
               {hasCriticalFail && (
-                <p className="text-[10px] text-rose-600 font-semibold mt-1">
+                <p className="text-[10px] text-[#a63232] font-semibold mt-1">
                   Terdapat kegagalan pada titik kritis SOP
                 </p>
               )}
@@ -166,28 +166,28 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
 
           {/* 3 Pilar Inti 50/30/20 */}
           <div>
-            <h4 className="font-bold text-xs text-slate-900 mb-2 uppercase tracking-wider">
+            <h4 className="font-bold text-xs text-[#1f1a17] mb-2 uppercase tracking-wider">
               Profil Capaian Penilaian Praktik (Bobot 50 / 30 / 20)
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center">
-              <div className="p-3 rounded-xl bg-white border border-slate-200">
-                <span className="text-[10px] text-slate-500 block">Prosedur Keterampilan Kerja (50%)</span>
-                <span className="text-base font-bold font-mono tabular-nums text-slate-900 mt-0.5 block">{avgProsedur}</span>
-                <div className="w-full bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
-                  <div className="bg-[#96171B] h-full" style={{ width: `${Math.min(100, avgProsedur)}%` }} />
+              <div className="p-3 rounded-xl bg-white border border-black/8">
+                <span className="text-[10px] text-[#5c534c] block">Prosedur Keterampilan Kerja (50%)</span>
+                <span className="text-base font-bold font-mono tabular-nums text-[#1f1a17] mt-0.5 block">{avgProsedur}</span>
+                <div className="w-full bg-[#f4eee6] h-1.5 rounded-full mt-1.5 overflow-hidden">
+                  <div className="bg-[#7a2426] h-full" style={{ width: `${Math.min(100, avgProsedur)}%` }} />
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-white border border-slate-200">
-                <span className="text-[10px] text-slate-500 block">Kecepatan Waktu SOS (30%)</span>
-                <span className="text-base font-bold font-mono tabular-nums text-slate-900 mt-0.5 block">{avgWaktu}</span>
-                <div className="w-full bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
+              <div className="p-3 rounded-xl bg-white border border-black/8">
+                <span className="text-[10px] text-[#5c534c] block">Kecepatan Waktu SOS (30%)</span>
+                <span className="text-base font-bold font-mono tabular-nums text-[#1f1a17] mt-0.5 block">{avgWaktu}</span>
+                <div className="w-full bg-[#f4eee6] h-1.5 rounded-full mt-1.5 overflow-hidden">
                   <div className="bg-amber-600 h-full" style={{ width: `${Math.min(100, avgWaktu)}%` }} />
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-white border border-slate-200">
-                <span className="text-[10px] text-slate-500 block">Knowledge SOP (20%)</span>
-                <span className="text-base font-bold font-mono tabular-nums text-slate-900 mt-0.5 block">{avgKnowledge}</span>
-                <div className="w-full bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
+              <div className="p-3 rounded-xl bg-white border border-black/8">
+                <span className="text-[10px] text-[#5c534c] block">Knowledge SOP (20%)</span>
+                <span className="text-base font-bold font-mono tabular-nums text-[#1f1a17] mt-0.5 block">{avgKnowledge}</span>
+                <div className="w-full bg-[#f4eee6] h-1.5 rounded-full mt-1.5 overflow-hidden">
                   <div className="bg-purple-600 h-full" style={{ width: `${Math.min(100, avgKnowledge)}%` }} />
                 </div>
               </div>
@@ -196,26 +196,26 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
 
           {/* Section: Sesi Praktik Hari ke-1 (Day 1) */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between pb-1.5 border-b border-slate-200">
+            <div className="flex items-center justify-between pb-1.5 border-b border-black/8">
               <div className="flex items-center gap-2">
-                <UtensilsCrossed size={15} className="text-[#96171B]" />
-                <h4 className="font-bold text-xs text-slate-900">
+                <UtensilsCrossed size={15} className="text-[#7a2426]" />
+                <h4 className="font-bold text-xs text-[#1f1a17]">
                   Praktik Hari Ke-1 (Day 1) — Batch 1 & Batch 2
                 </h4>
               </div>
-              <span className="text-[11px] text-slate-500 font-mono">
+              <span className="text-[11px] text-[#5c534c] font-mono">
                 {day1Records.length} Sesi Teruji
               </span>
             </div>
 
             {day1Records.length === 0 ? (
-              <p className="text-xs text-slate-500 italic p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <p className="text-xs text-[#5c534c] italic p-3 rounded-lg bg-[#faf6f1] border border-black/8">
                 Belum ada rekaman sesi uji produk Day 1 untuk peserta ini.
               </p>
             ) : (
-              <div className="overflow-x-auto border border-slate-200 rounded-xl">
+              <div className="overflow-x-auto border border-black/8 rounded-xl">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] uppercase font-bold">
+                  <thead className="bg-[#faf6f1] border-b border-black/8 text-[#5c534c] text-[10px] uppercase font-bold">
                     <tr>
                       <th className="py-2.5 px-3">Produk</th>
                       <th className="py-2.5 px-3">Station</th>
@@ -225,19 +225,19 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
                       <th className="py-2.5 px-3 text-right">Skor</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-black/8">
                     {day1Records.map((r) => (
-                      <tr key={r.id} className="hover:bg-slate-50 transition-colors">
-                        <td className="py-2.5 px-3 font-semibold text-slate-900">
+                      <tr key={r.id} className="hover:bg-[#faf6f1] transition-colors">
+                        <td className="py-2.5 px-3 font-semibold text-[#1f1a17]">
                           {r.produk_nama}
                           {r.tipe_produk === 'gabungan' && (
                             <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold">Gabungan</span>
                           )}
                         </td>
-                        <td className="py-2.5 px-3 text-slate-500">{(r.station_label || r.station || '-').replace(/Station\s*3/gi, 'Station 2')}</td>
+                        <td className="py-2.5 px-3 text-[#5c534c]">{(r.station_label || r.station || '-').replace(/Station\s*3/gi, 'Station 2')}</td>
                         <td className="py-2.5 px-3 font-mono">
                           {r.waktu_detik || r.durasi_detik || 0}s{' '}
-                          <span className="text-slate-500 text-[10px]">/ {r.target_detik || r.standar_durasi_detik || 0}s</span>
+                          <span className="text-[#5c534c] text-[10px]">/ {r.target_detik || r.standar_durasi_detik || 0}s</span>
                         </td>
                         <td className="py-2.5 px-3">
                           {r.gramatur_aktual ? `${r.gramatur_aktual}g` : r.tipe_produk === 'gabungan' ? 'Produk Gabungan' : 'Satuan'}
@@ -253,7 +253,7 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
                             </span>
                           )}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900">
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-[#1f1a17]">
                           {r.skor_akhir}
                         </td>
                       </tr>
@@ -266,26 +266,26 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
 
           {/* Section: Sesi Praktik Hari ke-2 (Day 2) */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between pb-1.5 border-b border-slate-200">
+            <div className="flex items-center justify-between pb-1.5 border-b border-black/8">
               <div className="flex items-center gap-2">
-                <UtensilsCrossed size={15} className="text-[#96171B]" />
-                <h4 className="font-bold text-xs text-slate-900">
+                <UtensilsCrossed size={15} className="text-[#7a2426]" />
+                <h4 className="font-bold text-xs text-[#1f1a17]">
                   Praktik Hari Ke-2 (Day 2) — Station 1 &amp; Station 2
                 </h4>
               </div>
-              <span className="text-[11px] text-slate-500 font-mono">
+              <span className="text-[11px] text-[#5c534c] font-mono">
                 {day2Records.length} Sesi Teruji
               </span>
             </div>
 
             {day2Records.length === 0 ? (
-              <p className="text-xs text-slate-500 italic p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <p className="text-xs text-[#5c534c] italic p-3 rounded-lg bg-[#faf6f1] border border-black/8">
                 Belum ada rekaman sesi uji produk Day 2 untuk peserta ini.
               </p>
             ) : (
-              <div className="overflow-x-auto border border-slate-200 rounded-xl">
+              <div className="overflow-x-auto border border-black/8 rounded-xl">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] uppercase font-bold">
+                  <thead className="bg-[#faf6f1] border-b border-black/8 text-[#5c534c] text-[10px] uppercase font-bold">
                     <tr>
                       <th className="py-2.5 px-3">Produk</th>
                       <th className="py-2.5 px-3">Station</th>
@@ -295,19 +295,19 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
                       <th className="py-2.5 px-3 text-right">Skor</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-black/8">
                     {day2Records.map((r) => (
-                      <tr key={r.id} className="hover:bg-slate-50 transition-colors">
-                        <td className="py-2.5 px-3 font-semibold text-slate-900">
+                      <tr key={r.id} className="hover:bg-[#faf6f1] transition-colors">
+                        <td className="py-2.5 px-3 font-semibold text-[#1f1a17]">
                           {r.produk_nama}
                           {r.tipe_produk === 'gabungan' && (
                             <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold">Gabungan</span>
                           )}
                         </td>
-                        <td className="py-2.5 px-3 text-slate-500">{(r.station_label || r.station || '-').replace(/Station\s*3/gi, 'Station 2')}</td>
+                        <td className="py-2.5 px-3 text-[#5c534c]">{(r.station_label || r.station || '-').replace(/Station\s*3/gi, 'Station 2')}</td>
                         <td className="py-2.5 px-3 font-mono">
                           {r.waktu_detik || r.durasi_detik || 0}s{' '}
-                          <span className="text-slate-500 text-[10px]">/ {r.target_detik || r.standar_durasi_detik || 0}s</span>
+                          <span className="text-[#5c534c] text-[10px]">/ {r.target_detik || r.standar_durasi_detik || 0}s</span>
                         </td>
                         <td className="py-2.5 px-3">
                           {r.gramatur_aktual ? `${r.gramatur_aktual}g` : r.tipe_produk === 'gabungan' ? 'Produk Gabungan' : 'Satuan'}
@@ -323,7 +323,7 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
                             </span>
                           )}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900">
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-[#1f1a17]">
                           {r.skor_akhir}
                         </td>
                       </tr>
@@ -335,45 +335,45 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
           </div>
 
           {/* Catatan Trainer: Kebersihan & Kerjasama (Non-Skor) */}
-          <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+          <div className="p-4 rounded-xl border border-black/8 bg-[#faf6f1] space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h4 className="font-bold text-xs text-slate-900">Catatan Trainer: Kebersihan &amp; Kerjasama Tim</h4>
-              <span className="text-[10px] font-semibold text-slate-500">Catatan Observasi (Non-Bobot)</span>
+              <h4 className="font-bold text-xs text-[#1f1a17]">Catatan Trainer: Kebersihan &amp; Kerjasama Tim</h4>
+              <span className="text-[10px] font-semibold text-[#5c534c]">Catatan Observasi (Non-Bobot)</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-3 rounded-lg bg-white border border-slate-200 space-y-1">
+              <div className="p-3 rounded-lg bg-white border border-black/8 space-y-1">
                 <span className="text-[10.5px] font-bold text-emerald-800 uppercase block">Catatan Kebersihan</span>
                 {catatanKebersihanList.length > 0 ? (
-                  <ul className="space-y-1 text-xs text-slate-700">
+                  <ul className="space-y-1 text-xs text-[#3d3d3d]">
                     {catatanKebersihanList.map((item, i) => (
                       <li key={i}>
-                        <span className="font-semibold text-slate-900">{item.produk}:</span> {item.note}
+                        <span className="font-semibold text-[#1f1a17]">{item.produk}:</span> {item.note}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-xs text-slate-500 italic">Belum ada catatan kebersihan khusus dari trainer.</p>
+                  <p className="text-xs text-[#5c534c] italic">Belum ada catatan kebersihan khusus dari trainer.</p>
                 )}
               </div>
 
-              <div className="p-3 rounded-lg bg-white border border-slate-200 space-y-1">
+              <div className="p-3 rounded-lg bg-white border border-black/8 space-y-1">
                 <span className="text-[10.5px] font-bold text-blue-800 uppercase block">Catatan Kerjasama Tim</span>
                 {catatanKerjasamaList.length > 0 ? (
-                  <ul className="space-y-1 text-xs text-slate-700">
+                  <ul className="space-y-1 text-xs text-[#3d3d3d]">
                     {catatanKerjasamaList.map((item, i) => (
                       <li key={i}>
-                        <span className="font-semibold text-slate-900">{item.produk}:</span> {item.note}
+                        <span className="font-semibold text-[#1f1a17]">{item.produk}:</span> {item.note}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-xs text-slate-500 italic">Belum ada catatan kerjasama khusus dari trainer.</p>
+                  <p className="text-xs text-[#5c534c] italic">Belum ada catatan kerjasama khusus dari trainer.</p>
                 )}
               </div>
             </div>
 
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-xs text-[#5c534c] leading-relaxed">
               {catatanUmumList.length > 0
                 ? catatanUmumList.map((c) => `${c.produk}: ${c.note}`).slice(0, 3).join(' · ')
                 : hasCriticalFail
@@ -384,7 +384,7 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-slate-200 flex items-center justify-between shrink-0 bg-white">
+        <div className="p-4 border-t border-black/8 flex items-center justify-between shrink-0 bg-white">
           <div className="flex items-center gap-2">
             {onOpenCertificate && avgSkor >= 80 && (
               <button
@@ -402,7 +402,7 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
             <button
               type="button"
               onClick={handlePrint}
-              className="px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-900 inline-flex items-center gap-1.5 transition-colors"
+              className="px-4 py-2 rounded-lg border border-black/8 hover:bg-[#faf6f1] text-xs font-semibold text-[#1f1a17] inline-flex items-center gap-1.5 transition-colors"
             >
               <Printer size={14} />
               <span>Cetak Laporan</span>
@@ -410,7 +410,7 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-semibold shadow-xs transition-colors"
+              className="px-4 py-2 rounded-lg bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-semibold shadow-xs transition-colors"
             >
               Tutup
             </button>

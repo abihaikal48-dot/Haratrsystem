@@ -704,26 +704,26 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
   const progressPercent = questions.length > 0 ? Math.round(((currentIndex + 1) / questions.length) * 100) : 0;
 
   return (
-    <div className="relative min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col justify-between selection:bg-[#96171B] selection:text-white overflow-hidden">
+    <div className="relative min-h-screen bg-[#faf6f1] text-[#1f1a17] flex flex-col justify-between selection:bg-[#7a2426]/15 selection:text-[#1f1a17] overflow-hidden">
       {/* Outer Margin Geometric Backdrop - Never overlaps content */}
       <GeometricBackdrop variant="exam" />
 
-      {/* Floating Island Top Header */}
+      {/* Calm Floating Top Header */}
       <header className="relative z-30 pt-4 px-4 sm:px-6">
-        <div className="max-w-5xl w-full mx-auto px-5 py-3 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/80 shadow-xs flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="max-w-5xl w-full mx-auto px-5 py-3 rounded-2xl bg-white/95 backdrop-blur-md border border-black/8 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <HaraLogo size="sm" variant="horizontal" />
-            <div className="hidden sm:block h-4 w-px bg-slate-200" />
-            <span className="hidden sm:inline text-xs font-semibold text-slate-500">
-              Portal Ujian Mandiri & Asesmen Karakter Kru
+            <div className="hidden sm:block h-4 w-px bg-black/10" />
+            <span className="hidden sm:inline text-xs font-medium text-[#5c534c] truncate">
+              Portal Ujian Mandiri &amp; Asesmen Karakter Kru
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             {stage === 'exam' && (
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200 text-[#96171B] font-mono text-xs font-bold tracking-tight shadow-2xs">
-                <Clock size={13} className="text-[#96171B]" />
-                <span className="tabular-nums">{formatTimer(totalTimeLeft)} Min</span>
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#faf6f1] border border-[#7a2426]/20 text-[#7a2426] font-mono text-xs font-semibold tracking-tight">
+                <Clock size={13} className="text-[#7a2426]" />
+                <span className="tabular-nums">{formatTimer(totalTimeLeft)}</span>
               </div>
             )}
 
@@ -731,10 +731,10 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
               <button
                 type="button"
                 onClick={onGoToAdminLogin}
-                className="text-xs font-semibold text-slate-600 hover:text-[#96171B] px-3.5 py-2 rounded-xl border border-slate-200 hover:border-[#96171B]/40 hover:bg-red-50/50 transition-all inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="min-h-[38px] text-xs font-medium text-[#5c534c] hover:text-[#7a2426] px-3.5 py-2 rounded-xl border border-black/10 hover:border-[#7a2426]/30 hover:bg-[#faf6f1] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Shield size={13} className="text-[#96171B]" />
-                <span>Portal Staf / Trainer</span>
+                <Shield size={13} className="text-[#7a2426]" />
+                <span>Portal Staf</span>
               </button>
             )}
           </div>
@@ -754,41 +754,41 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
             transition={{ duration: 0.25, ease: 'easeOut' }}
             className="w-full max-w-lg mx-auto"
           >
-            <div className="card-enterprise rounded-2xl p-7 sm:p-10 space-y-6 shadow-xs border border-slate-200/80">
+            <div className="bg-white rounded-2xl p-6 sm:p-9 space-y-6 border border-black/8 shadow-[0_2px_12px_rgba(31,26,23,0.04)]">
               
-              <div className="text-center pb-2">
-                <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-red-50 text-[#96171B] mb-3.5 border border-red-100 shadow-2xs">
-                  <User size={26} />
+              <div className="text-center pb-1">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#f4eee6] text-[#7a2426] mb-3 border border-black/6">
+                  <User size={22} />
                 </div>
-                <h1 className="text-2xl font-bold font-['Outfit'] text-[#0F172A] tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-bold text-[#1f1a17] tracking-tight">
                   Lembar Ujian Kompetensi Kru
                 </h1>
-                <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed">
-                  Evaluasi Standar Operasional: Teori SOP (25%), Praktik HOTS, & Profil Karakter Kerja SJT
+                <p className="text-xs text-[#5c534c] mt-1 max-w-sm mx-auto leading-relaxed">
+                  Evaluasi Standar Operasional: Teori SOP (25%), Praktik HOTS, &amp; Profil Karakter Kerja SJT
                 </p>
               </div>
 
               {/* Cooldown Active Alert */}
               {cooldownRemaining > 0 && (
-                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2 text-xs">
-                  <div className="flex items-center gap-2 font-bold text-amber-950">
-                    <Clock size={16} className="text-amber-700 animate-spin" />
+                <div className="p-4 rounded-xl bg-[#fbf4e7] border border-[#b8862d]/25 text-[#6b4610] space-y-2 text-xs">
+                  <div className="flex items-center gap-2 font-semibold text-[#593a0c]">
+                    <Clock size={15} className="text-[#9a6318]" />
                     <span>Jeda Belajar Mandiri Sebelum Remedial Aktif</span>
                   </div>
-                  <p className="text-amber-800 text-[11px] leading-relaxed">
+                  <p className="text-[#6b4610] text-[11px] leading-relaxed">
                     Sistem memberikan jeda 30 menit agar Anda mempelajari kembali materi SOP yang belum dikuasai sebelum mengulang ujian.
                   </p>
                   <div className="flex items-center justify-between pt-1">
-                    <span className="font-mono text-sm font-black text-amber-950">
+                    <span className="font-mono text-sm font-bold text-[#593a0c]">
                       Sisa Waktu: {formatTimer(cooldownRemaining)}
                     </span>
                     <button
                       type="button"
                       onClick={handleUnlockCooldownTrainer}
-                      className="text-[10px] text-amber-900 underline hover:font-bold cursor-pointer"
+                      className="text-[11px] text-[#7a2426] underline hover:font-semibold cursor-pointer"
                       title="Buka kunci segera untuk keperluan verifikasi trainer"
                     >
-                      Buka Kunci (Trainer Override)
+                      Buka Kunci (Trainer)
                     </button>
                   </div>
                 </div>
@@ -796,9 +796,9 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
 
               {/* Start Validation Error */}
               {startError && (
-                <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center justify-between gap-2">
+                <div className="p-3.5 rounded-xl bg-[#faeeee] border border-[#a63232]/25 text-[#7f2424] text-xs font-medium flex items-center justify-between gap-2">
                   <span>{startError}</span>
-                  <button type="button" onClick={() => setStartError(null)} className="text-rose-700 font-bold cursor-pointer shrink-0">
+                  <button type="button" onClick={() => setStartError(null)} className="text-[#7f2424] font-semibold cursor-pointer shrink-0">
                     Tutup
                   </button>
                 </div>
@@ -808,7 +808,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
               <div className="space-y-4">
                 {/* Pilihan Batch Onboarding (Searchable Dropdown) */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-[#3c342f] mb-1.5">
                     Pilih Kelas Batch Onboarding / Sumber Daftar Kru
                   </label>
                   <BatchSearchDropdown
@@ -822,12 +822,12 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
 
                 {/* Quick-Select Daftar Peserta Batch */}
                 {displayedCandidates.length > 0 && (
-                  <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/90 space-y-2.5">
+                  <div className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                      <span className="text-[11px] font-semibold text-[#3c342f]">
                         {selectedBatch ? `Daftar Peserta (${displayedCandidates.length})` : `Kru Terdaftar Outlet (${displayedCandidates.length})`}
                       </span>
-                      <span className="text-[11px] text-slate-500">Klik nama untuk isi otomatis</span>
+                      <span className="text-[11px] text-[#837971]">Klik nama untuk isi otomatis</span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-52 overflow-y-auto pr-1">
                       {displayedCandidates.map((cand) => {
@@ -843,14 +843,14 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                               setSelectedDivisi(cand.divisi || 'Kitchen');
                               setStartError(null);
                             }}
-                            className={`text-left px-3 py-2 rounded-xl border transition-all cursor-pointer flex flex-col gap-0.5 ${
+                            className={`min-h-[44px] text-left px-3 py-2 rounded-xl border transition-colors cursor-pointer flex flex-col justify-center gap-0.5 ${
                               isSelected
-                                ? 'bg-red-50 border-[#96171B] text-[#96171B] ring-1 ring-[#96171B]/20'
-                                : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                                ? 'bg-[#7a2426]/8 border-[#7a2426]/45 text-[#7a2426]'
+                                : 'bg-white border-black/8 text-[#3c342f] hover:border-black/15 hover:bg-[#f4eee6]/50'
                             }`}
                           >
-                            <span className="text-xs font-bold leading-tight truncate">{cand.nama_kru}</span>
-                            <span className="text-[10px] text-slate-500 truncate">
+                            <span className="text-xs font-semibold leading-tight truncate">{cand.nama_kru}</span>
+                            <span className="text-[10.5px] text-[#837971] truncate">
                               {cand.jabatan && cand.jabatan.toLowerCase().includes('kepala outlet')
                                 ? cand.jabatan
                                 : `Outlet ${cand.placement}`}
@@ -863,7 +863,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                 )}
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-[#3d3d3d] mb-1.5">
                     Peserta Terpilih dari Roster <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -871,12 +871,12 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                     readOnly
                     value={namaKru ? `${namaKru}${selectedEmployeeId ? ` (ID: ${selectedEmployeeId})` : ''}` : ''}
                     placeholder="Klik nama Anda pada daftar peserta di atas..."
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder-slate-400 bg-slate-100/80 cursor-default"
+                    className="w-full px-4 py-3 rounded-xl border border-black/8 text-sm text-[#1f1a17] placeholder-[#837971] bg-[#f4eee6] cursor-default"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-[#3d3d3d] mb-1.5">
                     PIN Sesi Ujian (dari Trainer / Admin) <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -889,15 +889,15 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                     maxLength={12}
                     placeholder="Contoh: AB7K9Q"
                     autoComplete="off"
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-mono uppercase tracking-widest text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 bg-slate-50/50 hover:bg-white focus:bg-white transition-all shadow-2xs"
+                    className="w-full px-4 py-3 rounded-xl border border-black/8 text-sm font-mono uppercase tracking-widest text-[#1f1a17] placeholder-[#837971] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/15 bg-[#faf6f1] hover:bg-white focus:bg-white transition-all shadow-2xs"
                   />
-                  <p className="text-[10.5px] text-slate-500 mt-1">
+                  <p className="text-[10.5px] text-[#5c534c] mt-1">
                     Ujian wajib menggunakan PIN Sesi unik yang aktif. Mode latihan Flashcard tetap terbuka tanpa PIN.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-[#3d3d3d] mb-1.5">
                     Cabang Outlet <span className="text-rose-500">*</span>
                   </label>
                   <HaraSelect
@@ -914,7 +914,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-[#3d3d3d] mb-1.5">
                     Spesialisasi Stasiun Kerja <span className="text-rose-500">*</span>
                   </label>
                   <HaraSelect
@@ -933,21 +933,21 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
 
               {/* Cooldown Alert Banner jika kru masih dalam masa tunggu */}
               {cooldownRemaining > 0 && (
-                <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-left space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
-                      <Clock size={15} className="text-rose-700" />
-                      Masa Tunggu Cooldown: <span className="tabular-nums">{formatTimer(cooldownRemaining)}</span>
+                <div className="p-4 rounded-xl bg-[#faeeee] border border-[#a63232]/20 text-left space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#7f2424] flex items-center gap-1.5">
+                      <Clock size={14} className="text-[#a63232]" />
+                      Masa Tunggu Cooldown: <span className="tabular-nums font-mono">{formatTimer(cooldownRemaining)}</span>
                     </span>
                     <button
                       type="button"
                       onClick={handleUnlockCooldownTrainer}
-                      className="text-[10px] text-rose-800 underline hover:font-bold cursor-pointer"
+                      className="text-[11px] text-[#7f2424] underline hover:font-semibold cursor-pointer"
                     >
                       Buka Kunci Trainer
                     </button>
                   </div>
-                  <p className="text-[11px] text-rose-700 leading-relaxed">
+                  <p className="text-[11px] text-[#7f2424]/90 leading-relaxed">
                     Ujian sebelumnya belum mencapai KKM 75. Silakan manfaatkan waktu 30 menit ini untuk mengulang materi SOP menggunakan Flashcard Drill:
                   </p>
                   <button
@@ -957,9 +957,9 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                       setIsCardFlipped(false);
                       setStage('flashcard');
                     }}
-                    className="w-full py-2.5 rounded-xl bg-white border border-rose-300 text-rose-800 font-bold text-xs hover:bg-rose-100/50 flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full min-h-[40px] py-2 rounded-xl bg-white border border-[#a63232]/25 text-[#7a2426] font-semibold text-xs hover:bg-[#faf6f1] flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <Sparkles size={14} className="text-amber-600" />
+                    <Sparkles size={14} className="text-[#b8862d]" />
                     Buka Flashcard Drill Selama Cooldown
                   </button>
                 </div>
@@ -970,7 +970,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                   type="button"
                   onClick={() => void handleStartExam()}
                   disabled={!namaKru.trim() || !sessionPinInput.trim() || cooldownRemaining > 0 || isVerifyingPin}
-                  className="w-full py-3.5 px-6 rounded-xl bg-[#96171B] hover:bg-[#7A1216] active:bg-[#600E12] text-white font-bold text-sm shadow-md shadow-red-950/15 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full min-h-[46px] py-3 px-6 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <span>{isVerifyingPin ? 'Memverifikasi PIN Sesi...' : 'Verifikasi PIN & Mulai Ujian'}</span>
                   <ArrowRight size={16} />
@@ -983,16 +983,16 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                     setIsCardFlipped(false);
                     setStage('flashcard');
                   }}
-                  className="w-full py-3 px-6 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+                  className="w-full min-h-[44px] py-2.5 px-6 rounded-xl bg-[#faf6f1] hover:bg-[#f4eee6] text-[#1f1a17] border border-black/8 font-medium text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Sparkles size={15} className="text-amber-600" />
+                  <Sparkles size={15} className="text-[#b8862d]" />
                   <span>Smart SOP Flashcard Drill (Latihan Kilat)</span>
                 </button>
               </div>
 
               <div className="text-center pt-1">
-                <p className="text-[11px] text-slate-400">
-                  Standar Kelulusan KKM: <span className="font-bold text-slate-700">75 Poin</span> • Waktu Pengerjaan: 30 Menit
+                <p className="text-[11px] text-[#837971]">
+                  Standar Kelulusan KKM: <span className="font-semibold text-[#3c342f]">75 Poin</span> · Waktu Pengerjaan: 30 Menit
                 </p>
               </div>
             </div>
@@ -1011,16 +1011,16 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
             className="w-full max-w-xl mx-auto space-y-4"
           >
             {/* Top Navigation Bar Flashcard */}
-            <div className="flex items-center justify-between bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+            <div className="flex items-center justify-between bg-white border border-black/8 rounded-2xl p-4 shadow-xs">
               <div className="flex items-center gap-2">
-                <span className="w-7 h-7 rounded-lg bg-red-50 text-[#96171B] border border-red-200 flex items-center justify-center font-bold text-xs font-mono">
+                <span className="w-7 h-7 rounded-lg bg-red-50 text-[#7a2426] border border-red-200 flex items-center justify-center font-bold text-xs font-mono">
                   {flashcardIndex + 1}
                 </span>
                 <div>
-                  <h3 className="text-xs font-bold uppercase text-[#0F172A]">
+                  <h3 className="text-xs font-bold uppercase text-[#1f1a17]">
                     Flashcard SOP {flashcardIndex + 1} dari {SOP_FLASHCARD_DRILLS.length}
                   </h3>
-                  <span className="text-[10px] text-slate-500 font-medium">
+                  <span className="text-[10px] text-[#5c534c] font-medium">
                     {SOP_FLASHCARD_DRILLS[flashcardIndex].station}
                   </span>
                 </div>
@@ -1029,7 +1029,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
               <button
                 type="button"
                 onClick={() => setStage('setup')}
-                className="text-xs font-bold text-slate-600 hover:text-[#96171B] px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer"
+                className="text-xs font-bold text-[#5c534c] hover:text-[#7a2426] px-3 py-1.5 rounded-xl border border-black/8 hover:bg-[#faf6f1] transition-colors cursor-pointer"
               >
                 Kembali ke Form Ujian
               </button>
@@ -1038,14 +1038,14 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
             {/* Interactive 3D Flip Card */}
             <div
               onClick={() => setIsCardFlipped(!isCardFlipped)}
-              className="bg-white border border-slate-200 hover:border-[#96171B]/50 transition-colors rounded-xl p-6 sm:p-8 shadow-sm cursor-pointer min-h-[300px] flex flex-col justify-between"
+              className="bg-white border border-black/8 hover:border-[#7a2426]/50 transition-colors rounded-xl p-6 sm:p-8 shadow-sm cursor-pointer min-h-[300px] flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-50 border border-slate-200 text-slate-700">
+                  <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#faf6f1] border border-black/8 text-[#3d3d3d]">
                     {SOP_FLASHCARD_DRILLS[flashcardIndex].category}
                   </span>
-                  <span className="text-[10px] font-bold text-[#96171B] flex items-center gap-1">
+                  <span className="text-[10px] font-bold text-[#7a2426] flex items-center gap-1">
                     <RotateCcw size={12} />
                     {isCardFlipped ? 'Klik untuk Lihat Pertanyaan' : 'Klik untuk Lihat Jawaban Baku'}
                   </span>
@@ -1054,13 +1054,13 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                 {!isCardFlipped ? (
                   /* FRONT: PERTANYAAN */
                   <div className="space-y-4 pt-4">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#837971] block">
                       Pertanyaan Parameter SOP:
                     </span>
-                    <h2 className="text-lg sm:text-xl font-bold font-['Outfit'] text-[#0F172A] leading-snug">
+                    <h2 className="text-lg sm:text-xl font-bold text-[#1f1a17] leading-snug">
                       "{SOP_FLASHCARD_DRILLS[flashcardIndex].question}"
                     </h2>
-                    <p className="text-xs text-slate-400 italic">
+                    <p className="text-xs text-[#837971] italic">
                       Ingat kembali SOP dan titik kritis sebelum membalik kartu...
                     </p>
                   </div>
@@ -1070,22 +1070,22 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                     <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block">
                       ✓ Jawaban Baku Resmi HARA:
                     </span>
-                    <p className="text-sm font-bold text-[#0F172A] bg-emerald-50/70 border border-emerald-200 p-3 rounded-xl leading-relaxed">
+                    <p className="text-sm font-bold text-[#1f1a17] bg-emerald-50/70 border border-emerald-200 p-3 rounded-xl leading-relaxed">
                       {SOP_FLASHCARD_DRILLS[flashcardIndex].keyAnswer}
                     </p>
 
-                    <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl space-y-1.5 text-xs">
-                      <div className="font-bold text-[#96171B] flex items-center gap-1.5">
+                    <div className="bg-[#faf6f1] border border-black/8 p-3 rounded-xl space-y-1.5 text-xs">
+                      <div className="font-bold text-[#7a2426] flex items-center gap-1.5">
                         <AlertTriangle size={13} />
                         Titik Kritis SOP:
                       </div>
-                      <p className="text-slate-700 leading-relaxed text-[11px]">
+                      <p className="text-[#3d3d3d] leading-relaxed text-[11px]">
                         {SOP_FLASHCARD_DRILLS[flashcardIndex].criticalStandard}
                       </p>
                     </div>
 
-                    <div className="text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200/80">
-                      <span className="font-bold text-slate-700">Standar Toleransi: </span>
+                    <div className="text-[11px] text-[#5c534c] bg-[#faf6f1] p-2.5 rounded-lg border border-black/8">
+                      <span className="font-bold text-[#3d3d3d]">Standar Toleransi: </span>
                       {SOP_FLASHCARD_DRILLS[flashcardIndex].tolerance}
                     </div>
                   </div>
@@ -1093,9 +1093,9 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
               </div>
 
               {/* Progress & Flip Action */}
-              <div className="pt-6 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+              <div className="pt-6 border-t border-black/8 flex items-center justify-between text-xs text-[#5c534c]">
                 <span>Kartu {flashcardIndex + 1} dari {SOP_FLASHCARD_DRILLS.length}</span>
-                <span className="font-bold text-[#96171B] underline">
+                <span className="font-bold text-[#7a2426] underline">
                   {isCardFlipped ? 'Tampilkan Sisi Depan' : 'Buka Kunci Jawaban'}
                 </span>
               </div>
@@ -1112,7 +1112,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                   }
                 }}
                 disabled={flashcardIndex === 0}
-                className="flex-1 py-2.5 rounded-xl border border-slate-200 bg-white font-bold text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl border border-black/8 bg-white font-bold text-xs text-[#3d3d3d] hover:bg-[#faf6f1] disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <ChevronLeft size={16} />
                 <span>Kartu Sebelumnya</span>
@@ -1128,7 +1128,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                     setStage('setup');
                   }
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-[#96171B] hover:bg-[#7A1215] text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
               >
                 <span>{flashcardIndex === SOP_FLASHCARD_DRILLS.length - 1 ? 'Selesai Latihan' : 'Kartu Selanjutnya'}</span>
                 <ChevronRight size={16} />
@@ -1149,7 +1149,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
             className="w-full max-w-2xl mx-auto space-y-4"
           >
             {/* 3-Section Jump Bar */}
-            <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-xs p-2 flex items-center justify-between gap-1.5 text-xs">
+            <div className="bg-white rounded-2xl border border-black/8 p-1.5 flex items-center justify-between gap-1 text-xs">
               <button
                 type="button"
                 onClick={() => {
@@ -1157,14 +1157,14 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                   const firstIdx = questions.findIndex((q) => q.tipe === 'PILIHAN_GANDA');
                   if (firstIdx >= 0) setCurrentIndex(firstIdx);
                 }}
-                className={`flex-1 py-2 px-3 rounded-xl text-center font-bold transition-all cursor-pointer ${
+                className={`flex-1 min-h-[44px] py-2 px-2.5 rounded-xl text-center transition-colors cursor-pointer ${
                   currentQ.tipe === 'PILIHAN_GANDA'
-                    ? 'bg-red-50 text-[#96171B] border border-red-200/80 shadow-2xs'
-                    : 'text-slate-500 hover:bg-slate-50'
+                    ? 'bg-[#7a2426]/8 text-[#7a2426] font-semibold'
+                    : 'text-[#5c534c] font-medium hover:bg-[#faf6f1]'
                 }`}
               >
-                <div className="text-[10px] uppercase font-semibold text-slate-400">Bagian 1</div>
-                <div className="tabular-nums">PG SOP ({sections.pgAnswered}/{sections.pg.length})</div>
+                <div className="text-[10px] font-medium text-[#837971]">Bagian 1</div>
+                <div className="tabular-nums text-[11px] sm:text-xs">PG SOP ({sections.pgAnswered}/{sections.pg.length})</div>
               </button>
 
               <button
@@ -1174,14 +1174,14 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                   const firstIdx = questions.findIndex((q) => q.tipe === 'ESSAY_HOTS');
                   if (firstIdx >= 0) setCurrentIndex(firstIdx);
                 }}
-                className={`flex-1 py-2 px-3 rounded-xl text-center font-bold transition-all cursor-pointer ${
+                className={`flex-1 min-h-[44px] py-2 px-2.5 rounded-xl text-center transition-colors cursor-pointer ${
                   currentQ.tipe === 'ESSAY_HOTS'
-                    ? 'bg-red-50 text-[#96171B] border border-red-200/80 shadow-2xs'
-                    : 'text-slate-500 hover:bg-slate-50'
+                    ? 'bg-[#7a2426]/8 text-[#7a2426] font-semibold'
+                    : 'text-[#5c534c] font-medium hover:bg-[#faf6f1]'
                 }`}
               >
-                <div className="text-[10px] uppercase font-semibold text-slate-400">Bagian 2</div>
-                <div className="tabular-nums">Essay HOTS ({sections.essayAnswered}/{sections.essay.length})</div>
+                <div className="text-[10px] font-medium text-[#837971]">Bagian 2</div>
+                <div className="tabular-nums text-[11px] sm:text-xs">Essay ({sections.essayAnswered}/{sections.essay.length})</div>
               </button>
 
               <button
@@ -1191,29 +1191,29 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                   const firstIdx = questions.findIndex((q) => q.tipe === 'KARAKTERISTIK_PSIKOLOGIS');
                   if (firstIdx >= 0) setCurrentIndex(firstIdx);
                 }}
-                className={`flex-1 py-2 px-3 rounded-xl text-center font-bold transition-all cursor-pointer ${
+                className={`flex-1 min-h-[44px] py-2 px-2.5 rounded-xl text-center transition-colors cursor-pointer ${
                   currentQ.tipe === 'KARAKTERISTIK_PSIKOLOGIS'
-                    ? 'bg-red-50 text-[#96171B] border border-red-200/80 shadow-2xs'
-                    : 'text-slate-500 hover:bg-slate-50'
+                    ? 'bg-[#7a2426]/8 text-[#7a2426] font-semibold'
+                    : 'text-[#5c534c] font-medium hover:bg-[#faf6f1]'
                 }`}
               >
-                <div className="text-[10px] uppercase font-semibold text-slate-400">Bagian 3</div>
-                <div className="tabular-nums">SJT Karakter ({sections.sjtAnswered}/{sections.sjt.length})</div>
+                <div className="text-[10px] font-medium text-[#837971]">Bagian 3</div>
+                <div className="tabular-nums text-[11px] sm:text-xs">SJT ({sections.sjtAnswered}/{sections.sjt.length})</div>
               </button>
             </div>
 
-            {/* Main Question Card (Reference 2 Elevated Floating Card) */}
-            <div className="card-enterprise rounded-2xl p-6 sm:p-9 shadow-xs border border-slate-200/80">
+            {/* Main Question Card */}
+            <div className="bg-white rounded-2xl p-5 sm:p-8 border border-black/8 shadow-[0_2px_12px_rgba(31,26,23,0.03)]">
               
               {/* Question Header */}
-              <div className="space-y-4 pb-5 border-b border-slate-100">
-                <div className="flex items-center justify-between">
+              <div className="space-y-4 pb-5 border-b border-black/8">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#96171B] bg-red-50 border border-red-200/80 px-3 py-1 rounded-full font-mono">
+                    <span className="text-xs font-semibold text-[#7a2426] bg-[#7a2426]/8 px-3 py-1 rounded-full font-mono">
                       Soal {currentIndex + 1} / {questions.length}
                     </span>
-                    <span className="text-xs text-slate-500 font-medium">
-                      ({currentQ.tipe === 'PILIHAN_GANDA' ? 'Pilihan Ganda SOP' : currentQ.tipe === 'ESSAY_HOTS' ? 'Kasus Essay HOTS' : 'Asesmen Karakter SJT'})
+                    <span className="text-xs text-[#837971] font-medium">
+                      {currentQ.tipe === 'PILIHAN_GANDA' ? 'Pilihan Ganda SOP' : currentQ.tipe === 'ESSAY_HOTS' ? 'Kasus Essay HOTS' : 'Asesmen Karakter SJT'}
                     </span>
                   </div>
 
@@ -1226,35 +1226,35 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                           [currentQ.id]: !prev[currentQ.id],
                         }))
                       }
-                      className={`text-xs px-3 py-1.5 rounded-full border transition-colors flex items-center gap-1 cursor-pointer ${
+                      className={`min-h-[34px] text-xs px-3 py-1 rounded-full border transition-colors flex items-center gap-1 cursor-pointer ${
                         flaggedQuestions[currentQ.id]
-                          ? 'border-amber-300 bg-amber-50 text-amber-800'
-                          : 'border-slate-200 text-slate-500 hover:bg-slate-50'
+                          ? 'border-[#b8862d]/40 bg-[#fbf4e7] text-[#9a6318]'
+                          : 'border-black/10 text-[#5c534c] hover:bg-[#faf6f1]'
                       }`}
                     >
-                      <Bookmark size={12} className={flaggedQuestions[currentQ.id] ? 'fill-amber-600' : ''} />
+                      <Bookmark size={12} className={flaggedQuestions[currentQ.id] ? 'fill-[#9a6318]' : ''} />
                       <span className="hidden sm:inline">Ragu-ragu</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setShowQuestionGrid(!showQuestionGrid)}
-                      className="text-xs px-3 py-1.5 rounded-full border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                      className="min-h-[34px] text-xs px-3 py-1 rounded-full border border-black/10 text-[#3c342f] hover:bg-[#faf6f1] transition-colors cursor-pointer"
                     >
                       Daftar Soal
                     </button>
                   </div>
                 </div>
 
-                {/* Linear Thin Progress Line (Reference 2 style) */}
+                {/* Linear Thin Progress Line */}
                 <div className="space-y-1.5">
-                  <div className="flex justify-between items-center text-[11px] font-mono text-slate-400">
+                  <div className="flex justify-between items-center text-[11px] font-mono text-[#837971]">
                     <span>Progres Pengerjaan</span>
-                    <span className="font-bold text-[#96171B]">{progressPercent}%</span>
+                    <span className="font-semibold text-[#7a2426]">{progressPercent}%</span>
                   </div>
-                  <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-[#f4eee6] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#96171B] transition-all duration-300 rounded-full"
+                      className="h-full bg-[#7a2426] transition-all duration-300 rounded-full"
                       style={{ width: `${progressPercent}%` }}
                     />
                   </div>
@@ -1263,19 +1263,19 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
 
               {/* Question Text */}
               <div className="py-6 space-y-3">
-                <p className="text-base sm:text-lg font-semibold font-['Outfit'] text-[#0F172A] leading-relaxed">
+                <p className="text-base sm:text-lg font-semibold text-[#1f1a17] leading-relaxed">
                   {currentQ.pertanyaan}
                 </p>
                 {currentQ.skenario_konteks && (
-                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 leading-relaxed">
-                    <span className="font-bold text-slate-900">Skenario Lapangan:</span> {currentQ.skenario_konteks}
+                  <div className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8 text-xs text-[#5c534c] leading-relaxed">
+                    <span className="font-semibold text-[#1f1a17]">Skenario Lapangan:</span> {currentQ.skenario_konteks}
                   </div>
                 )}
               </div>
 
-              {/* Options for Multiple Choice or SJT (Reference 2 Option Card Style) */}
+              {/* Options for Multiple Choice or SJT */}
               {(currentQ.tipe === 'PILIHAN_GANDA' || currentQ.tipe === 'KARAKTERISTIK_PSIKOLOGIS') && currentQ.opsi && (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {currentQ.opsi.map((opsi) => {
                     const isSelected = answers[currentQ.id] === opsi.label;
                     return (
@@ -1283,18 +1283,18 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                         key={opsi.label}
                         type="button"
                         onClick={() => handleSelectOption(currentQ.id, opsi.label)}
-                        className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3.5 cursor-pointer ${
+                        className={`w-full min-h-[52px] text-left p-3.5 sm:p-4 rounded-xl border transition-colors flex items-center justify-between gap-3.5 cursor-pointer ${
                           isSelected
-                            ? 'border-[#96171B] bg-red-50/70 text-[#0F172A] font-medium shadow-xs ring-1 ring-[#96171B]/25'
-                            : 'border-slate-200/90 hover:border-slate-300 bg-white hover:bg-slate-50/80 text-slate-700'
+                            ? 'border-[#7a2426]/45 bg-[#7a2426]/6 text-[#1f1a17] font-medium'
+                            : 'border-black/8 hover:border-black/15 bg-white hover:bg-[#faf6f1] text-[#3c342f]'
                         }`}
                       >
                         <div className="flex items-center gap-3.5 flex-1">
                           <div
                             className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold font-mono shrink-0 transition-colors ${
                               isSelected
-                                ? 'bg-[#96171B] text-white shadow-2xs'
-                                : 'bg-slate-100 text-slate-600 border border-slate-200'
+                                ? 'bg-[#7a2426] text-white'
+                                : 'bg-[#f4eee6] text-[#5c534c] border border-black/6'
                             }`}
                           >
                             {opsi.label}
@@ -1302,13 +1302,12 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                           <span className="text-sm sm:text-[15px] leading-relaxed">{opsi.teks}</span>
                         </div>
 
-                        {/* Right Radio Indicator circle */}
                         <div
-                          className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                            isSelected ? 'border-[#96171B] bg-white' : 'border-slate-300 bg-transparent'
+                          className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                            isSelected ? 'border-[#7a2426] bg-white' : 'border-black/15 bg-transparent'
                           }`}
                         >
-                          {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-[#96171B]" />}
+                          {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-[#7a2426]" />}
                         </div>
                       </button>
                     );
@@ -1319,26 +1318,26 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
               {/* Textarea for HOTS Essay */}
               {currentQ.tipe === 'ESSAY_HOTS' && (
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-slate-600">
-                    Uraikan langkah analisis & penanganan Anda sesuai SOP Baku:
+                  <label className="block text-xs font-semibold text-[#5c534c]">
+                    Uraikan langkah analisis &amp; penanganan Anda sesuai SOP Baku:
                   </label>
                   <textarea
                     rows={4}
                     value={answers[currentQ.id] || ''}
                     onChange={(e) => handleEssayChange(currentQ.id, e.target.value)}
                     placeholder="Jelaskan secara terperinci (misal: suhu kompor 175°C, suhu minyak 160°C, timer 12 menit, core temp ≥74°C, gramatur sambal 30g)..."
-                    className="w-full p-4 rounded-2xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 bg-slate-50/50 hover:bg-white focus:bg-white transition-all leading-relaxed shadow-2xs"
+                    className="w-full p-4 rounded-xl border border-black/10 text-sm text-[#1f1a17] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/12 bg-[#faf6f1] hover:bg-white focus:bg-white transition-all leading-relaxed"
                   />
                 </div>
               )}
 
               {/* Bottom Navigation */}
-              <div className="flex items-center justify-between pt-6 mt-6 border-t border-slate-100">
+              <div className="flex items-center justify-between pt-6 mt-6 border-t border-black/8 gap-3">
                 <button
                   type="button"
                   onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
                   disabled={currentIndex === 0}
-                  className="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-2xs"
+                  className="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl border border-black/10 hover:bg-[#faf6f1] text-[#3c342f] text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <ChevronLeft size={16} />
                   <span>Sebelumnya</span>
@@ -1348,7 +1347,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                   <button
                     type="button"
                     onClick={() => setCurrentIndex((prev) => Math.min(questions.length - 1, prev + 1))}
-                    className="px-7 py-2.5 rounded-xl bg-[#96171B] hover:bg-[#7A1216] active:bg-[#600E12] text-white text-xs sm:text-sm font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-md shadow-red-950/15"
+                    className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <span>Lanjut</span>
                     <ChevronRight size={16} />
@@ -1357,7 +1356,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                   <button
                     type="button"
                     onClick={() => setShowConfirmSubmit(true)}
-                    className="px-7 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs sm:text-sm font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-md shadow-emerald-950/15"
+                    className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#1e6b52] hover:bg-[#175541] text-white text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <CheckCircle2 size={16} />
                     <span>Kumpulkan Ujian</span>
@@ -1368,13 +1367,13 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
 
             {/* Quick Question Grid Drawer */}
             {showQuestionGrid && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
-                  <span className="text-xs font-bold text-[#0F172A]">Navigasi Nomor Soal ({answeredCount}/{questions.length} Dijawab)</span>
+              <div className="bg-white rounded-2xl border border-black/8 p-4 shadow-xs">
+                <div className="flex items-center justify-between pb-3 border-b border-black/8 mb-3">
+                  <span className="text-xs font-bold text-[#1f1a17]">Navigasi Nomor Soal ({answeredCount}/{questions.length} Dijawab)</span>
                   <button
                     type="button"
                     onClick={() => setShowQuestionGrid(false)}
-                    className="text-slate-500 hover:text-[#0F172A] cursor-pointer"
+                    className="text-[#5c534c] hover:text-[#1f1a17] cursor-pointer"
                   >
                     <X size={16} />
                   </button>
@@ -1394,12 +1393,12 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                         }}
                         className={`h-9 rounded-xl text-xs font-bold tabular-nums transition-all cursor-pointer ${
                           isCurrent
-                            ? 'bg-[#96171B] text-white ring-2 ring-[#96171B]/30'
+                            ? 'bg-[#7a2426] text-white ring-2 ring-[#7a2426]/30'
                             : isFlagged
                             ? 'bg-amber-100 text-amber-800 border border-amber-300'
                             : isDone
                             ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                            : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
+                            : 'bg-[#faf6f1] text-[#5c534c] border border-black/8 hover:bg-[#f4eee6]'
                         }`}
                       >
                         {idx + 1}
@@ -1423,7 +1422,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
             className="w-full max-w-2xl mx-auto space-y-5"
           >
             {/* Header Status Card */}
-            <div className="card-enterprise rounded-2xl p-7 sm:p-10 text-center space-y-5 shadow-xs border border-slate-200/80">
+            <div className="card-enterprise rounded-2xl p-7 sm:p-10 text-center space-y-5 shadow-xs border border-black/8">
               <div className="flex justify-center">
                 <div className={`w-16 h-16 rounded-full flex items-center justify-center border-2 shadow-2xs ${
                   submittedRecord.skor_akhir_komposit >= 75
@@ -1435,58 +1434,58 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
               </div>
 
               <div>
-                <h2 className="text-2xl sm:text-3xl font-black font-['Outfit'] text-[#0F172A]">
+                <h2 className="text-2xl sm:text-3xl font-black text-[#1f1a17]">
                   {submittedRecord.skor_akhir_komposit >= 75 ? 'Selamat, Anda Lulus Evaluasi!' : 'Ujian Memerlukan Remedial'}
                 </h2>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-[#5c534c] mt-1">
                   Hasil instan asesmen kognitif SOP dan profil psikometri kerja HARA Chicken
                 </p>
               </div>
 
               {/* Dual-Scoring Big Metrics */}
               <div className="grid grid-cols-2 gap-3.5 pt-1">
-                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 shadow-2xs">
-                  <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Mesin 1 — Skor Kognitif SOP</div>
-                  <div className="text-3xl sm:text-4xl font-black font-['Outfit'] text-[#0F172A] mt-1.5">
+                <div className="p-5 rounded-2xl bg-[#faf6f1] border border-black/8 shadow-2xs">
+                  <div className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider">Mesin 1 — Skor Kognitif SOP</div>
+                  <div className="text-3xl sm:text-4xl font-black text-[#1f1a17] mt-1.5">
                     {submittedRecord.skor_akhir_komposit}
-                    <span className="text-sm font-semibold text-slate-400"> / 100</span>
+                    <span className="text-sm font-semibold text-[#837971]"> / 100</span>
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-1 font-mono">
+                  <div className="text-[11px] text-[#5c534c] mt-1 font-mono">
                     PG: {submittedRecord.skor_pilihan_ganda} • Essay: {submittedRecord.skor_essay}
                   </div>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-red-50/60 border border-red-200/80 shadow-2xs">
-                  <div className="text-[11px] font-bold text-[#96171B] uppercase tracking-wider">Mesin 2 — Indeks Karakter SJT</div>
-                  <div className="text-3xl sm:text-4xl font-black font-['Outfit'] text-[#96171B] mt-1.5">
+                <div className="p-5 rounded-2xl bg-[#7a2426]/6 border border-[#7a2426]/18 shadow-2xs">
+                  <div className="text-[11px] font-bold text-[#7a2426] uppercase tracking-wider">Mesin 2 — Indeks Karakter SJT</div>
+                  <div className="text-3xl sm:text-4xl font-black text-[#7a2426] mt-1.5">
                     {profilPsikometrikResult.skor_rata_rata}
-                    <span className="text-sm font-semibold text-slate-400"> %</span>
+                    <span className="text-sm font-semibold text-[#837971]"> %</span>
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-1">
+                  <div className="text-[11px] text-[#5c534c] mt-1">
                     6 Dimensi Perilaku Kerja
                   </div>
                 </div>
               </div>
 
               {/* Archetype & Station Placement Card */}
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 text-left space-y-2 text-xs">
+              <div className="p-5 rounded-2xl bg-[#faf6f1] border border-black/8 text-left space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#0F172A]">Tipe Karakter Kerja:</span>
-                  <span className="font-extrabold text-[#96171B] bg-white px-3 py-1 rounded-full border border-red-200 shadow-2xs">
+                  <span className="font-bold text-[#1f1a17]">Tipe Karakter Kerja:</span>
+                  <span className="font-extrabold text-[#7a2426] bg-white px-3 py-1 rounded-full border border-red-200 shadow-2xs">
                     {profilPsikometrikResult.archetype_name}
                   </span>
                 </div>
-                <p className="text-slate-700 leading-relaxed">
+                <p className="text-[#3d3d3d] leading-relaxed">
                   <strong>Rekomendasi Stasiun:</strong> {profilPsikometrikResult.rekomendasi_stasiun}
                 </p>
-                <p className="text-slate-500 text-[11px] leading-relaxed">
+                <p className="text-[#5c534c] text-[11px] leading-relaxed">
                   <strong>Panduan Kepala Outlet:</strong> {profilPsikometrikResult.panduan_bimbingan_sm}
                 </p>
               </div>
 
               {/* 6 Psychometric Dimensions Visual Bars */}
               <div className="text-left pt-2 space-y-2.5">
-                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-[#3d3d3d] uppercase tracking-wider">
                   Profil 6 Dimensi Karakter Kerja
                 </h4>
                 <div className="space-y-2.5">
@@ -1500,12 +1499,12 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                   ].map((dim) => (
                     <div key={dim.label}>
                       <div className="flex justify-between text-xs mb-1">
-                        <span className="text-slate-600 font-medium">{dim.label}</span>
-                        <span className="font-bold text-[#0F172A] font-mono">{dim.val}%</span>
+                        <span className="text-[#5c534c] font-medium">{dim.label}</span>
+                        <span className="font-bold text-[#1f1a17] font-mono">{dim.val}%</span>
                       </div>
-                      <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="w-full h-2 bg-[#f4eee6] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-[#96171B] to-rose-400 rounded-full"
+                          className="h-full bg-gradient-to-r from-[#7a2426] to-rose-400 rounded-full"
                           style={{ width: `${dim.val}%` }}
                         />
                       </div>
@@ -1526,9 +1525,9 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                   </p>
                   
                   {/* Standard SOP Quick Summary */}
-                  <div className="p-3.5 bg-white rounded-2xl border border-amber-200 space-y-1.5 text-xs text-slate-800">
-                    <div className="font-bold text-[#96171B]">Catatan Kunci Standar Mutu HARA:</div>
-                    <ul className="list-disc pl-4 space-y-1 text-[11px] text-slate-600">
+                  <div className="p-3.5 bg-white rounded-2xl border border-amber-200 space-y-1.5 text-xs text-[#1f1f1f]">
+                    <div className="font-bold text-[#7a2426]">Catatan Kunci Standar Mutu HARA:</div>
+                    <ul className="list-disc pl-4 space-y-1 text-[11px] text-[#5c534c]">
                       <li><strong>Suhu Deep Fryer:</strong> Setelan kompor 175°C, titik masuk ayam stabil pada 160°C.</li>
                       <li><strong>Waktu Menggoreng:</strong> Tepat 12 menit (goyang keranjang per 3 menit), core temp &gt;= 74°C.</li>
                       <li><strong>Holding Time Warmer:</strong> Maksimal 120 menit (suhu 60°C–70°C).</li>
@@ -1543,7 +1542,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                       setIsCardFlipped(false);
                       setStage('flashcard');
                     }}
-                    className="w-full py-3 rounded-xl bg-[#96171B] hover:bg-[#7A1215] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-md shadow-red-950/15 cursor-pointer"
+                    className="w-full py-3 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-md shadow-red-950/15 cursor-pointer"
                   >
                     <Sparkles size={14} className="text-amber-400" />
                     Buka Smart SOP Flashcard Drill (Latihan Remedial)
@@ -1567,7 +1566,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                 <button
                   type="button"
                   onClick={handleCopyReceipt}
-                  className="w-full py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-emerald-950/15"
+                  className="w-full min-h-[46px] py-3 px-6 rounded-xl bg-[#1e6b52] hover:bg-[#175541] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Copy size={15} />
                   <span>{copiedReceipt ? 'Tersalin!' : 'Salin Bukti Hasil ke WhatsApp'}</span>
@@ -1577,7 +1576,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
                   <button
                     type="button"
                     onClick={onBackToHome}
-                    className="w-full py-3 px-6 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors cursor-pointer shadow-2xs"
+                    className="w-full min-h-[44px] py-2.5 px-6 rounded-xl border border-black/10 hover:bg-[#faf6f1] text-[#3c342f] font-medium text-sm transition-colors cursor-pointer"
                   >
                     Kembali ke Beranda
                   </button>
@@ -1592,36 +1591,36 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
       {/* Confirmation Modal */}
       <AnimatePresence>
         {showConfirmSubmit && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f1a17]/35 backdrop-blur-[1px]">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.18, ease: 'easeOut' }}
-              className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-6 text-center space-y-4"
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
+              className="bg-white rounded-2xl border border-black/8 shadow-xl max-w-sm w-full p-6 text-center space-y-4"
             >
-              <div className="w-12 h-12 rounded-2xl bg-red-50 text-[#96171B] flex items-center justify-center mx-auto border border-red-100">
-                <CheckSquare size={24} />
+              <div className="w-12 h-12 rounded-2xl bg-[#f4eee6] text-[#7a2426] flex items-center justify-center mx-auto border border-black/6">
+                <CheckSquare size={22} />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#0F172A]">Kumpulkan Lembar Ujian?</h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  Anda telah menjawab <span className="font-bold text-[#0F172A] tabular-nums">{answeredCount}</span> dari{' '}
-                  <span className="font-bold text-[#0F172A] tabular-nums">{questions.length}</span> butir soal.
+                <h3 className="text-base font-bold text-[#1f1a17]">Kumpulkan Lembar Ujian?</h3>
+                <p className="text-xs text-[#5c534c] mt-1">
+                  Anda telah menjawab <span className="font-semibold text-[#1f1a17] tabular-nums">{answeredCount}</span> dari{' '}
+                  <span className="font-semibold text-[#1f1a17] tabular-nums">{questions.length}</span> butir soal.
                 </p>
               </div>
               <div className="flex items-center gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowConfirmSubmit(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
+                  className="flex-1 min-h-[42px] py-2 rounded-xl border border-black/10 text-[#5c534c] text-xs font-medium hover:bg-[#faf6f1] cursor-pointer"
                 >
                   Periksa Lagi
                 </button>
                 <button
                   type="button"
                   onClick={handleFinishExam}
-                  className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs cursor-pointer"
+                  className="flex-1 min-h-[42px] py-2 rounded-xl bg-[#1e6b52] hover:bg-[#175541] text-white text-xs font-semibold cursor-pointer"
                 >
                   Ya, Kumpulkan
                 </button>
@@ -1632,7 +1631,7 @@ _Tersimpan resmi di sistem HARA Chicken Indonesia._`;
       </AnimatePresence>
 
       {/* Footer */}
-      <footer className="relative z-10 text-center py-4 text-xs text-slate-400">
+      <footer className="relative z-10 text-center py-4 text-xs text-[#837971]">
         © 2026 HARA CHICKEN INDONESIA • Standar Operasional & Evaluasi Terpadu
       </footer>
     </div>

@@ -53,7 +53,7 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
         </button>
         <button
           onClick={handlePrint}
-          className="px-3.5 py-2 bg-[#96171B] hover:bg-[#801216] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg transition-all cursor-pointer"
+          className="px-3.5 py-2 bg-[#7a2426] hover:bg-[#801216] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg transition-all cursor-pointer"
         >
           <Printer size={15} />
           <span className="hidden sm:inline">Cetak / Print</span>
@@ -67,7 +67,7 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
       </div>
 
       {/* CERTIFICATE CONTAINER (A4 Landscape Form Factor) */}
-      <div className="bg-white max-w-4xl w-full rounded-2xl shadow-2xl overflow-hidden print:m-0 print:w-full print:max-w-none print:shadow-none print:rounded-none">
+      <div className="bg-white max-w-4xl w-full rounded-2xl shadow-xl overflow-hidden print:m-0 print:w-full print:max-w-none print:shadow-none print:rounded-none">
         <div className="p-8 sm:p-12 relative border-8 border-slate-100 min-h-[580px] flex flex-col justify-between bg-radial-[at_top_right] from-amber-50/20 via-white to-slate-50/30">
           
           {/* Ornate Gold Border Inner */}
@@ -108,7 +108,7 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
 
             <div className="flex items-center justify-center gap-4 text-xs text-slate-600">
               <span className="flex items-center gap-1 font-semibold">
-                <MapPin size={13} className="text-[#96171B]" />
+                <MapPin size={13} className="text-[#7a2426]" />
                 Penempatan: {outletName} ({kru.kode_outlet})
               </span>
               <span>&bull;</span>
@@ -137,7 +137,7 @@ export const CrewCertificateModal: React.FC<CrewCertificateModalProps> = ({
                 <div className="text-[10px] uppercase tracking-wider font-extrabold text-amber-800">
                   Indeks Skor Akhir
                 </div>
-                <div className="text-xl font-black text-[#96171B]">
+                <div className="text-xl font-black text-[#7a2426]">
                   {score}<span className="text-xs text-slate-500 font-medium">/100</span>
                 </div>
               </div>

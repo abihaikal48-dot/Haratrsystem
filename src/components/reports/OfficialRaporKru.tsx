@@ -94,7 +94,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
             )}
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest bg-red-100 text-[#8B1418] border border-red-200 px-2 py-0.5 rounded font-mono">
+                <span className="text-[10px] font-black uppercase tracking-widest bg-red-100 text-[#7a2426] border border-red-200 px-2 py-0.5 rounded font-mono">
                   RAPOR KRU OBJEKTIF & DATA SCIENCE
                 </span>
                 <span className="text-xs text-slate-400 font-medium">100% Acuan SOP • Anti-Halusinasi</span>
@@ -163,7 +163,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
               onClick={() => setActiveTabMode('rapor_cetak')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 activeTabMode === 'rapor_cetak'
-                  ? 'bg-[#8B1418] text-white shadow-xs'
+                  ? 'bg-[#7a2426] text-white shadow-xs'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
@@ -174,7 +174,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
               onClick={() => setActiveTabMode('data_science_deep')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTabMode === 'data_science_deep'
-                  ? 'bg-[#8B1418] text-white shadow-xs'
+                  ? 'bg-[#7a2426] text-white shadow-xs'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
@@ -190,11 +190,11 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
       {/* ========================================================================= */}
       {criticalViolationDetected && (
         <div className="bg-red-50 border-2 border-red-300 p-4 rounded-2xl flex items-start gap-3.5 text-xs text-red-900 shadow-xs">
-          <AlertTriangle size={20} className="text-red-600 shrink-0 mt-0.5" />
+          <AlertTriangle size={20} className="text-[#7a2426] shrink-0 mt-0.5" />
           <div className="space-y-1">
             <div className="font-black text-red-950 uppercase tracking-wide flex items-center gap-2">
               <span>STATUS: WAJIB RETRAINING & DILARANG BERTUGAS SOLO SHIFT</span>
-              <span className="bg-red-600 text-white text-[9px] px-2 py-0.2 rounded font-bold">Kritis</span>
+              <span className="bg-[#7a2426] text-white text-[9px] px-2 py-0.2 rounded font-bold">Kritis</span>
             </div>
             <p className="font-semibold text-red-900 leading-relaxed">
               Kru <strong>{report.nama_kru}</strong> memiliki skor di bawah ambang batas minimal kelulusan SOP (75.0) atau terdeteksi temuan deviasi mutu: <em>"{violationReason}"</em>. Sesuai regulasi mutu HARA QSR, kru ini <strong>TIDAK BISA DIREKOMENDASIKAN PROMOSI</strong> dan wajib menjalani pendampingan intensif 7 hari.
@@ -211,7 +211,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
           <div className="p-6 sm:p-10 min-h-[1100px] flex flex-col justify-between">
             <div>
               {/* Header Kop Merah Marun Resmi HARA */}
-              <div className="relative bg-[#96171B] text-white rounded-xl p-6 sm:p-8 mb-8 overflow-hidden border border-[#7A1215]">
+              <div className="relative bg-[#7a2426] text-white rounded-xl p-6 sm:p-8 mb-8 overflow-hidden border border-[#631c1e]">
                 <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                   <div className="flex items-center gap-4">
                     <div className="bg-white/10 p-3 rounded-xl border border-white/20">
@@ -221,7 +221,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
                       <div className="text-[11px] font-semibold text-red-100">
                         Lembar Hasil Penilaian Resmi Personil Restoran
                       </div>
-                      <h2 className="text-2xl sm:text-3xl font-bold font-['Outfit'] tracking-tight text-white mt-0.5">
+                      <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white mt-0.5">
                         Rapor Kompetensi Kru
                       </h2>
                       <p className="text-xs text-red-100">
@@ -272,7 +272,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
                     </div>
                     <div className="flex items-baseline gap-2 mt-2">
                       <span className={`text-5xl font-black tracking-tight ${
-                        report.nilai_akhir_komprehensif >= 85 ? 'text-[#8B1418]' :
+                        report.nilai_akhir_komprehensif >= 85 ? 'text-[#7a2426]' :
                         report.nilai_akhir_komprehensif >= 75 ? 'text-amber-600' : 'text-red-700'
                       }`}>
                         {report.nilai_akhir_komprehensif}
@@ -354,7 +354,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
               {/* 4 Pilar Dimensi Kompetensi Inti */}
               <div className="mb-8">
                 <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
-                  <Target size={16} className="text-[#8B1418]" />
+                  <Target size={16} className="text-[#7a2426]" />
                   PENCAPAIAN 4 DIMENSI KOMPETENSI UTAMA (SKALA 100)
                 </h3>
 
@@ -364,7 +364,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
                     <div className="text-[10px] text-slate-500 font-bold uppercase">UJI TEORI SOP (20%)</div>
                     <div className="text-2xl font-black text-slate-900 mt-1">{report.skor_teori_sop}</div>
                     <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2 overflow-hidden">
-                      <div className="bg-[#8B1418] h-full" style={{ width: `${report.skor_teori_sop}%` }} />
+                      <div className="bg-[#7a2426] h-full" style={{ width: `${report.skor_teori_sop}%` }} />
                     </div>
                     <div className={`text-[10px] font-bold mt-1.5 ${report.skor_teori_sop >= 75 ? 'text-emerald-700' : 'text-red-700'}`}>
                       {report.skor_teori_sop >= 75 ? 'Lulus Ambang Standar' : 'Di Bawah Standar'}
@@ -378,7 +378,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
                       {report.skor_praktik_lapangan}
                     </div>
                     <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2 overflow-hidden">
-                      <div className={`h-full ${report.skor_praktik_lapangan < 75 ? 'bg-red-600' : 'bg-amber-600'}`} style={{ width: `${report.skor_praktik_lapangan}%` }} />
+                      <div className={`h-full ${report.skor_praktik_lapangan < 75 ? 'bg-[#7a2426]' : 'bg-amber-600'}`} style={{ width: `${report.skor_praktik_lapangan}%` }} />
                     </div>
                     <div className={`text-[10px] font-bold mt-1.5 ${report.skor_praktik_lapangan >= 75 ? 'text-emerald-700' : 'text-red-700'}`}>
                       {report.skor_praktik_lapangan >= 75 ? 'Lulus Ambang Standar' : 'Perlu Retraining Segera'}
@@ -410,7 +410,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
               {/* Matriks Evaluasi 4 Stasiun Kerja */}
               <div className="mb-8">
                 <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
-                  <Utensils size={16} className="text-[#8B1418]" />
+                  <Utensils size={16} className="text-[#7a2426]" />
                   MATRIKS KEMAMPUAN 4 STASIUN KERJA OPERASIONAL
                 </h3>
 
@@ -434,7 +434,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
                           <td className="py-2.5 px-3 font-bold text-slate-900">
                             {st.stasiun}
                             {st.stasiun === report.divisi_utama && (
-                              <span className="ml-1.5 text-[9px] bg-[#8B1418] text-white px-1.5 py-0.5 rounded font-bold">
+                              <span className="ml-1.5 text-[9px] bg-[#7a2426] text-white px-1.5 py-0.5 rounded font-bold">
                                 Utama
                               </span>
                             )}
@@ -443,7 +443,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
                           <td className="py-2.5 px-3 text-center font-mono">{st.skor_speed}</td>
                           <td className="py-2.5 px-3 text-center font-mono">{st.skor_hygiene}</td>
                           <td className="py-2.5 px-3 text-center font-mono">{st.skor_sikap}</td>
-                          <td className="py-2.5 px-3 text-center font-black text-[#8B1418]">{st.skor_akhir_stasiun}</td>
+                          <td className="py-2.5 px-3 text-center font-black text-[#7a2426]">{st.skor_akhir_stasiun}</td>
                           <td className="py-2.5 px-3 text-center">
                             <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                               st.status_kompetensi === 'Mahir Solo Shift'
@@ -485,7 +485,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
                   <h4 className={`text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-1.5 ${
                     criticalViolationDetected ? 'text-red-900' : 'text-amber-900'
                   }`}>
-                    <Sparkles size={14} className={criticalViolationDetected ? 'text-red-600' : 'text-amber-600'} />
+                    <Sparkles size={14} className={criticalViolationDetected ? 'text-[#7a2426]' : 'text-amber-600'} />
                     Rencana Perbaikan & Tindak Lanjut Terarah
                   </h4>
                   <ul className={`space-y-1.5 text-xs list-disc list-inside ${
@@ -570,7 +570,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
                 <span className="text-xs font-semibold text-purple-700">
                   Benchmark Statistik Cohort
                 </span>
-                <h3 className="text-lg font-bold font-['Outfit'] text-slate-900 mt-0.5">
+                <h3 className="text-lg font-bold text-slate-900 mt-0.5">
                   Kurva Distribusi Normal &amp; Nilai Z-Score Standar Deviasi
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -591,7 +591,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
                 <div className="w-px h-8 bg-slate-200" />
                 <div className="text-center">
                   <div className="text-[10px] text-slate-400 font-bold uppercase">Z-SCORE</div>
-                  <div className={`text-sm font-black ${cohortMetrics.zScore < 0 ? 'text-red-600' : 'text-emerald-700'}`}>
+                  <div className={`text-sm font-black ${cohortMetrics.zScore < 0 ? 'text-[#7a2426]' : 'text-emerald-700'}`}>
                     {cohortMetrics.zScore > 0 ? `+${cohortMetrics.zScore}` : cohortMetrics.zScore}
                   </div>
                 </div>
@@ -609,7 +609,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
                 <span>-3σ (Defisit)</span>
                 <span>-2σ (Kurang)</span>
                 <span>-1σ (Terbimbing)</span>
-                <span className="text-[#8B1418]">Rata-rata Cohort ({cohortMetrics.meanScore})</span>
+                <span className="text-[#7a2426]">Rata-rata Cohort ({cohortMetrics.meanScore})</span>
                 <span>+1σ (Mandiri)</span>
                 <span>+2σ (Mahir)</span>
                 <span>+3σ (Master)</span>
@@ -643,7 +643,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
               <span className="text-xs font-semibold text-emerald-700">
                 Peta Kepatuhan SOP per Langkah
               </span>
-              <h3 className="text-lg font-bold font-['Outfit'] text-slate-900 mt-0.5">
+              <h3 className="text-lg font-bold text-slate-900 mt-0.5">
                 Matriks Kepatuhan Butir SOP Stasiun Utama ({report.divisi_utama})
               </h3>
               <p className="text-xs text-slate-500">
@@ -681,7 +681,7 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
                           <div className="w-12 bg-slate-200 h-1.5 rounded-full overflow-hidden">
                             <div className={`h-full ${
                               step.persentase >= 80 ? 'bg-emerald-600' :
-                              step.persentase >= 60 ? 'bg-amber-500' : 'bg-red-600'
+                              step.persentase >= 60 ? 'bg-amber-500' : 'bg-[#7a2426]'
                             }`} style={{ width: `${step.persentase}%` }} />
                           </div>
                           <span className="text-[10px]">{step.persentase}%</span>

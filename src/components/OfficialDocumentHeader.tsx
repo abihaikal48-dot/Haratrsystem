@@ -32,15 +32,15 @@ export const OfficialDocumentHeader: React.FC<OfficialDocumentHeaderProps> = ({
           <div className="flex flex-col justify-center text-left">
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-black tracking-tight leading-none text-slate-900 font-sans">
-                <span className="text-[#96171B]">HARA</span>
+                <span className="text-[#7a2426]">HARA</span>
                 <span className="text-[#D48B1E] ml-1">CHICKEN</span>
               </h1>
-              <span className="bg-[#96171B]/10 text-[#96171B] border border-[#96171B]/20 text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
+              <span className="bg-[#7a2426]/10 text-[#7a2426] border border-[#7a2426]/20 text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
                 TROS
               </span>
             </div>
 
-            <h2 className="text-xs sm:text-sm font-black tracking-wider text-[#96171B] uppercase mt-1">
+            <h2 className="text-xs sm:text-sm font-black tracking-wider text-[#7a2426] uppercase mt-1">
               DIVISI TRAINING & OPERASIONAL
             </h2>
 
@@ -71,7 +71,7 @@ export const OfficialDocumentHeader: React.FC<OfficialDocumentHeaderProps> = ({
 
       {/* Official Authentic Dual-Line Divider */}
       <div className="space-y-0.5">
-        <div className="h-[2.5px] bg-[#96171B] w-full rounded-full" />
+        <div className="h-[2.5px] bg-[#7a2426] w-full rounded-full" />
         <div className="h-[0.75px] bg-slate-300 w-full" />
       </div>
     </div>

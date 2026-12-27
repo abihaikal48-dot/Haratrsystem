@@ -2091,7 +2091,7 @@
           "jabatan": "Crew (Onboarding TC)",
           "nama_kru": "Wahyu Andrea Vany",
           "hari_kerja": 1,
-          "kode_outlet": "Patangpuluhan",
+          "kode_outlet": "HC-PTP01",
           "tanggal_masuk": "2026-12-08",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2110,7 +2110,7 @@
           "jabatan": "Kepala Outlet (Onboarding TC)",
           "nama_kru": "Akhmad Rusdi Prasetya",
           "hari_kerja": 1,
-          "kode_outlet": "Godean Munggur",
+          "kode_outlet": "HC-GDN01",
           "tanggal_masuk": "2026-12-08",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2129,7 +2129,7 @@
           "jabatan": "Crew (Onboarding TC)",
           "nama_kru": "Muhammad Zaki Nurrohman",
           "hari_kerja": 1,
-          "kode_outlet": "Imogiri Barat",
+          "kode_outlet": "HC-IMB01",
           "tanggal_masuk": "2026-12-08",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2148,7 +2148,7 @@
           "jabatan": "Crew (Onboarding TC)",
           "nama_kru": "Nova Listiana",
           "hari_kerja": 1,
-          "kode_outlet": "Wates Kemiri",
+          "kode_outlet": "HC-WTK01",
           "tanggal_masuk": "2026-12-08",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2167,7 +2167,7 @@
           "jabatan": "Crew (Onboarding TC)",
           "nama_kru": "Muhammad Nizar Al Lutfi",
           "hari_kerja": 1,
-          "kode_outlet": "Jakal 13",
+          "kode_outlet": "HC-JKL13",
           "tanggal_masuk": "2026-12-08",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2186,7 +2186,7 @@
           "jabatan": "Crew (Onboarding TC)",
           "nama_kru": "Davit Yuli Santosa",
           "hari_kerja": 1,
-          "kode_outlet": "Nanggulan",
+          "kode_outlet": "HC-NGL01",
           "tanggal_masuk": "2026-12-08",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2205,7 +2205,7 @@
           "jabatan": "Crew (Onboarding TC)",
           "nama_kru": "Wisnu Hasan Aji",
           "hari_kerja": 1,
-          "kode_outlet": "Pandowoharjo",
+          "kode_outlet": "HC-PDW01",
           "tanggal_masuk": "2026-12-08",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2224,7 +2224,7 @@
           "jabatan": "Crew (Onboarding TC)",
           "nama_kru": "Noni Ardita Berlianti",
           "hari_kerja": 1,
-          "kode_outlet": "Krapyak",
+          "kode_outlet": "HC-KRP01",
           "tanggal_masuk": "2026-12-08",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2243,7 +2243,7 @@
           "jabatan": "Crew (Onboarding TC)",
           "nama_kru": "Budiman Maray Wijaya",
           "hari_kerja": 1,
-          "kode_outlet": "Jambon",
+          "kode_outlet": "HC-JMB01",
           "tanggal_masuk": "2026-12-08",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2262,7 +2262,7 @@
           "jabatan": "Crew (Onboarding TC)",
           "nama_kru": "Agil Jastin Putra Pramuda",
           "hari_kerja": 1,
-          "kode_outlet": "Jl Wonosari",
+          "kode_outlet": "HC-WNS07",
           "tanggal_masuk": "2026-12-08",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2272,7 +2272,210 @@
       ],
       "lead_trainer": "Haikal Abi (Lead Trainer)",
       "catatan_batch": "Kelas Praktik Onboarding TC 8 - 9 Desember 2026 (10 Peserta: 9 Crew & 1 Kepala Outlet).",
-      "created_at": "2026-12-07T08:00:00.000Z"
+      "created_at": "2026-12-07T08:00:00.000Z",
+      "task_allocation_snapshot": {
+        "day_active": "Day II",
+        "updated_at": "2026-12-26T13:00:18.267Z",
+        "ratio_label": "SK I : SK II (3:3)",
+        "total_count": 10,
+        "participants": [
+          {
+            "sk": "SK I",
+            "hadir": false,
+            "kru_id": "kru-ob-1208-01",
+            "nama_kru": "Wahyu Andrea Vany",
+            "day1_tasks": [],
+            "day2_tasks": [],
+            "kode_outlet": "HC-PTP01",
+            "active_minutes_day1": 0,
+            "active_minutes_day2": 0
+          },
+          {
+            "sk": "SK I",
+            "hadir": false,
+            "kru_id": "kru-ob-1208-02",
+            "nama_kru": "Akhmad Rusdi Prasetya",
+            "day1_tasks": [],
+            "day2_tasks": [],
+            "kode_outlet": "HC-GDN01",
+            "active_minutes_day1": 0,
+            "active_minutes_day2": 0
+          },
+          {
+            "sk": "SK I",
+            "hadir": true,
+            "kru_id": "kru-ob-1208-03",
+            "nama_kru": "Muhammad Zaki Nurrohman",
+            "day1_tasks": [
+              "Nasi Putih",
+              "Terong Krispi",
+              "Indomie",
+              "Nasi Goreng Ori",
+              "Geprek Ori"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Nasi Putih",
+              "Kulit Krispi"
+            ],
+            "kode_outlet": "HC-IMB01",
+            "balancer_note": "Passive-window tanak + marinasi · Zona Wok (Nasi Goreng) · Tanam pasif + Fryer",
+            "active_minutes_day1": 34,
+            "active_minutes_day2": 26
+          },
+          {
+            "sk": "SK I",
+            "hadir": false,
+            "kru_id": "kru-ob-1208-04",
+            "nama_kru": "Nova Listiana",
+            "day1_tasks": [],
+            "day2_tasks": [],
+            "kode_outlet": "HC-WTK01",
+            "active_minutes_day1": 0,
+            "active_minutes_day2": 0
+          },
+          {
+            "sk": "SK I",
+            "hadir": true,
+            "kru_id": "kru-ob-1208-05",
+            "nama_kru": "Muhammad Nizar Al Lutfi",
+            "day1_tasks": [
+              "Sup Sayur",
+              "Scramble Egg",
+              "Spinach (Bayam Krispi)"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Sambal Matah",
+              "Susu Coklat",
+              "Orange ×2"
+            ],
+            "kode_outlet": "HC-JKL13",
+            "balancer_note": "Berat + cepat · Prioritas bebas blender · Bebas blender (fokus iris Matah)",
+            "active_minutes_day1": 43,
+            "active_minutes_day2": 36
+          },
+          {
+            "sk": "SK II",
+            "hadir": false,
+            "kru_id": "kru-ob-1208-06",
+            "nama_kru": "Davit Yuli Santosa",
+            "day1_tasks": [],
+            "day2_tasks": [],
+            "kode_outlet": "HC-NGL01",
+            "active_minutes_day1": 0,
+            "active_minutes_day2": 0
+          },
+          {
+            "sk": "SK I",
+            "hadir": true,
+            "kru_id": "kru-ob-1208-07",
+            "nama_kru": "Wisnu Hasan Aji",
+            "day1_tasks": [
+              "Ayam Krispi",
+              "Ayam Utuh",
+              "Mentai Krispi",
+              "Geprek Mozarella",
+              "Krisbar Geprek",
+              "Geprek Keju Parut"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Ayam Krispi",
+              "Milkshake Coklat",
+              "Susu Coklat"
+            ],
+            "kode_outlet": "HC-PDW01",
+            "balancer_note": "Spesialis Deep Fryer · Spesialis Torch · Fryer 160°C · Efisiensi bubuk coklat (50 ml air hangat)",
+            "active_minutes_day1": 33.5,
+            "active_minutes_day2": 23
+          },
+          {
+            "sk": "SK II",
+            "hadir": true,
+            "kru_id": "kru-ob-1208-08",
+            "nama_kru": "Noni Ardita Berlianti",
+            "day1_tasks": [
+              "Teh Racikan",
+              "Spinach (Bayam Krispi)",
+              "Scramble Egg",
+              "Nasi Goreng Geprek"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Teh Racikan",
+              "Sambal Daun Jeruk",
+              "Orange ×2"
+            ],
+            "kode_outlet": "HC-KRP01",
+            "balancer_note": "Passive-window steeping 20 mnt · Zona Wok (Nasi Goreng) · Steeping 20 mnt menutup Daun Jeruk",
+            "active_minutes_day1": 48,
+            "active_minutes_day2": 38
+          },
+          {
+            "sk": "SK II",
+            "hadir": true,
+            "kru_id": "kru-ob-1208-09",
+            "nama_kru": "Budiman Maray Wijaya",
+            "day1_tasks": [
+              "Sambal Bawang",
+              "Terong Krispi",
+              "Indomie"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Kulit Krispi",
+              "Milkshake Strawberry"
+            ],
+            "kode_outlet": "HC-JMB01",
+            "balancer_note": "Cobek batu + marinasi Terong · Fryer 150°C",
+            "active_minutes_day1": 34,
+            "active_minutes_day2": 25
+          },
+          {
+            "sk": "SK II",
+            "hadir": true,
+            "kru_id": "kru-ob-1208-10",
+            "nama_kru": "Agil Jastin Putra Pramuda",
+            "day1_tasks": [
+              "Ayam Krispi",
+              "Ayam Utuh",
+              "Geprek Mentai",
+              "Krisbar Ori",
+              "Ayoli Krispi",
+              "Geprek Ayoli",
+              "Hot Nashville"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Ayam Krispi",
+              "Milkshake Vanilla"
+            ],
+            "kode_outlet": "HC-WNS07",
+            "balancer_note": "Spesialis Deep Fryer · Spesialis Torch · Fryer 160°C",
+            "active_minutes_day1": 35,
+            "active_minutes_day2": 20
+          }
+        ],
+        "present_count": 6,
+        "manual_overrides": {},
+        "full_18_day1_bag2": false,
+        "equipment_capacity": {
+          "blender": 1,
+          "wastafel": 4,
+          "deep_fryer": 2,
+          "meja_preparasi": 2,
+          "rice_cooker_gas": 1,
+          "kompor_dua_tungku": 2
+        },
+        "is_merged_single_sk": false
+      }
     },
     {
       "id": "batch-ob-2026-12-01",
@@ -2297,7 +2500,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Fajar Rizki Andika",
           "hari_kerja": 1,
-          "kode_outlet": "Pleret",
+          "kode_outlet": "HC-PLR01",
           "tanggal_masuk": "2026-12-01",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2316,7 +2519,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Azzahra Alya Putri Roccillia",
           "hari_kerja": 1,
-          "kode_outlet": "Patangpuluhan",
+          "kode_outlet": "HC-PTP01",
           "tanggal_masuk": "2026-12-01",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2335,7 +2538,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Rizal Egi Prayogo",
           "hari_kerja": 1,
-          "kode_outlet": "Magelang Tidar",
+          "kode_outlet": "HC-MGL01",
           "tanggal_masuk": "2026-12-01",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2354,7 +2557,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Lista Rodhatul Janah",
           "hari_kerja": 1,
-          "kode_outlet": "Palagan",
+          "kode_outlet": "HC-PLG01",
           "tanggal_masuk": "2026-12-01",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2373,7 +2576,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Ari Suci Wulandari",
           "hari_kerja": 1,
-          "kode_outlet": "Jakal 13",
+          "kode_outlet": "HC-JKL13",
           "tanggal_masuk": "2026-12-01",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2392,7 +2595,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Irsyad Aditya",
           "hari_kerja": 1,
-          "kode_outlet": "Cebongan",
+          "kode_outlet": "HC-CBG01",
           "tanggal_masuk": "2026-12-01",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2411,7 +2614,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Yuliana Rizka Andini",
           "hari_kerja": 1,
-          "kode_outlet": "Glagahsari",
+          "kode_outlet": "HC-GLG01",
           "tanggal_masuk": "2026-12-01",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2430,7 +2633,7 @@
           "jabatan": "Crew Support Mobile Outlet (Tim Pooling)",
           "nama_kru": "Bima Aditia",
           "hari_kerja": 1,
-          "kode_outlet": "Crew Support Mobile Outlet (Tim Pooling)",
+          "kode_outlet": "HC-POOL01",
           "tanggal_masuk": "2026-12-01",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2449,7 +2652,7 @@
           "jabatan": "Crew Support Mobile Outlet (Tim Pooling)",
           "nama_kru": "Siti Astuti",
           "hari_kerja": 1,
-          "kode_outlet": "Crew Support Mobile Outlet (Tim Pooling)",
+          "kode_outlet": "HC-POOL01",
           "tanggal_masuk": "2026-12-01",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2468,7 +2671,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Mustaqim Sirohul Aziz",
           "hari_kerja": 1,
-          "kode_outlet": "Wates Sutijab",
+          "kode_outlet": "HC-WTJ01",
           "tanggal_masuk": "2026-12-01",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2487,7 +2690,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Fahdli Apriyanto",
           "hari_kerja": 1,
-          "kode_outlet": "Nologaten",
+          "kode_outlet": "HC-NLG01",
           "tanggal_masuk": "2026-12-01",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2506,7 +2709,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Aditya Anggara Putra",
           "hari_kerja": 1,
-          "kode_outlet": "Prambanan",
+          "kode_outlet": "HC-PRB01",
           "tanggal_masuk": "2026-12-01",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2541,7 +2744,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Latifah Nur Baeti",
           "hari_kerja": 1,
-          "kode_outlet": "RSI",
+          "kode_outlet": "HC-RSI01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2560,7 +2763,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Aulia Salsabila",
           "hari_kerja": 1,
-          "kode_outlet": "RSI",
+          "kode_outlet": "HC-RSI01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2579,7 +2782,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Rahmad Nur Fitriyanto",
           "hari_kerja": 1,
-          "kode_outlet": "Mayungan",
+          "kode_outlet": "HC-MYG01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2598,7 +2801,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Aditya Dwi",
           "hari_kerja": 1,
-          "kode_outlet": "Condongcatur",
+          "kode_outlet": "HC-CDC01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2617,7 +2820,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Topan Gagas Prasetya",
           "hari_kerja": 1,
-          "kode_outlet": "Krapyak",
+          "kode_outlet": "HC-KRP01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2636,7 +2839,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Febriansah Eko Saputro",
           "hari_kerja": 1,
-          "kode_outlet": "Prambanan",
+          "kode_outlet": "HC-PRB01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2655,7 +2858,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Rangga Prayoga",
           "hari_kerja": 1,
-          "kode_outlet": "Berbah",
+          "kode_outlet": "HC-BRB01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2674,7 +2877,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Ridwan Satria Pradana",
           "hari_kerja": 1,
-          "kode_outlet": "Jl Damai",
+          "kode_outlet": "HC-DMA01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2693,7 +2896,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Shely Qurota Ayuningtyas",
           "hari_kerja": 1,
-          "kode_outlet": "Borobudur",
+          "kode_outlet": "HC-BRD01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2712,7 +2915,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Dwi Nur Kholifah",
           "hari_kerja": 1,
-          "kode_outlet": "Playen",
+          "kode_outlet": "HC-PLY01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2731,7 +2934,7 @@
           "jabatan": "Crew Support Mobile Outlet (Tim Pooling)",
           "nama_kru": "Mohamad Mansyur",
           "hari_kerja": 1,
-          "kode_outlet": "Crew Support Mobile Outlet (Tim Pooling)",
+          "kode_outlet": "HC-POOL01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2750,7 +2953,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Hilal Dafa Adinata",
           "hari_kerja": 1,
-          "kode_outlet": "Kronggahan",
+          "kode_outlet": "HC-KRG01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2769,7 +2972,7 @@
           "jabatan": "SPV Area",
           "nama_kru": "Muhammad Diva Putra Maulana",
           "hari_kerja": 1,
-          "kode_outlet": "SPV Area",
+          "kode_outlet": "HQ-SPV01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2804,7 +3007,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Galih Oktavian",
           "hari_kerja": 1,
-          "kode_outlet": "Magelang Tidar",
+          "kode_outlet": "HC-MGL01",
           "tanggal_masuk": "2026-11-17",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2823,7 +3026,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Dinda Nur Amelia",
           "hari_kerja": 1,
-          "kode_outlet": "Patangpuluhan",
+          "kode_outlet": "HC-PTP01",
           "tanggal_masuk": "2026-11-17",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2842,7 +3045,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Hasna Pramudita",
           "hari_kerja": 1,
-          "kode_outlet": "Kadisoka",
+          "kode_outlet": "HC-KDS01",
           "tanggal_masuk": "2026-11-17",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2861,7 +3064,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Dimas Raka",
           "hari_kerja": 1,
-          "kode_outlet": "Mayungan",
+          "kode_outlet": "HC-MYG01",
           "tanggal_masuk": "2026-11-17",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2880,7 +3083,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Marfuah Purnamawati",
           "hari_kerja": 1,
-          "kode_outlet": "Mayungan",
+          "kode_outlet": "HC-MYG01",
           "tanggal_masuk": "2026-11-17",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2899,7 +3102,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Nisa Nurhayati",
           "hari_kerja": 1,
-          "kode_outlet": "Krapyak",
+          "kode_outlet": "HC-KRP01",
           "tanggal_masuk": "2026-11-17",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2918,7 +3121,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Febbya Kusuma Devi",
           "hari_kerja": 1,
-          "kode_outlet": "Krapyak",
+          "kode_outlet": "HC-KRP01",
           "tanggal_masuk": "2026-11-17",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2937,7 +3140,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Adhelia Nurul Azizah",
           "hari_kerja": 1,
-          "kode_outlet": "Bantul Niten",
+          "kode_outlet": "HC-BTNT01",
           "tanggal_masuk": "2026-11-17",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2956,7 +3159,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Adry Naf’an Syakur",
           "hari_kerja": 1,
-          "kode_outlet": "Baki",
+          "kode_outlet": "HC-BKI01",
           "tanggal_masuk": "2026-11-17",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2975,7 +3178,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Samudra Adi Wijaya",
           "hari_kerja": 1,
-          "kode_outlet": "Baki",
+          "kode_outlet": "HC-BKI01",
           "tanggal_masuk": "2026-11-17",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2994,7 +3197,7 @@
           "jabatan": "Kru Pooling (Onboarding TC)",
           "nama_kru": "Deva Bagus Saputra",
           "hari_kerja": 1,
-          "kode_outlet": "Crew Support Mobile Outlet (Tim Pooling)",
+          "kode_outlet": "HC-POOL01",
           "tanggal_masuk": "2026-11-17",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3013,7 +3216,7 @@
           "jabatan": "Kepala Outlet Palagan",
           "nama_kru": "Andhika Raynaldi",
           "hari_kerja": 1,
-          "kode_outlet": "Palagan",
+          "kode_outlet": "HC-PLG01",
           "tanggal_masuk": "2026-11-17",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3047,7 +3250,7 @@
           "catatan": "Peserta 1 - Penempatan: Outlet Bantul Niten",
           "nama_kru": "Lina Verda Widuri",
           "hari_kerja": 1,
-          "kode_outlet": "Bantul Niten",
+          "kode_outlet": "HC-BTNT01",
           "tanggal_masuk": "2026-11-13",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3065,7 +3268,7 @@
           "catatan": "Peserta 2 - Penempatan: Outlet Pleret",
           "nama_kru": "Talita Iftinah Salsabila",
           "hari_kerja": 1,
-          "kode_outlet": "Pleret",
+          "kode_outlet": "HC-PLR01",
           "tanggal_masuk": "2026-11-13",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3083,7 +3286,7 @@
           "catatan": "Peserta 3 - Penempatan: Outlet Patangpuluhan",
           "nama_kru": "Oktavia Dewi Rosita",
           "hari_kerja": 1,
-          "kode_outlet": "Patangpuluhan",
+          "kode_outlet": "HC-PTP01",
           "tanggal_masuk": "2026-11-13",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3101,7 +3304,7 @@
           "catatan": "Peserta 4 - Penempatan: Outlet Mantrijeron",
           "nama_kru": "Oktalivia Nurandriyani",
           "hari_kerja": 1,
-          "kode_outlet": "Mantrijeron",
+          "kode_outlet": "HC-MTJ01",
           "tanggal_masuk": "2026-11-13",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3119,7 +3322,7 @@
           "catatan": "Peserta 5 - Penempatan: Outlet Kertek",
           "nama_kru": "Ghina Houdotul Jannah",
           "hari_kerja": 1,
-          "kode_outlet": "Kertek",
+          "kode_outlet": "HC-KTK01",
           "tanggal_masuk": "2026-11-13",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3137,7 +3340,7 @@
           "catatan": "Peserta 6 - Penempatan: Outlet Palagan",
           "nama_kru": "Saiful Mu'id",
           "hari_kerja": 1,
-          "kode_outlet": "Palagan",
+          "kode_outlet": "HC-PLG01",
           "tanggal_masuk": "2026-11-13",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3155,7 +3358,7 @@
           "catatan": "Peserta 7 - Penempatan: Outlet Palagan",
           "nama_kru": "Muhammad Akhtarrayza",
           "hari_kerja": 1,
-          "kode_outlet": "Palagan",
+          "kode_outlet": "HC-PLG01",
           "tanggal_masuk": "2026-11-13",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3207,7 +3410,7 @@
           "catatan": "Peserta 2 - Penempatan: Outlet Condongcatur",
           "nama_kru": "Septian Dwi Nugroho",
           "hari_kerja": 1,
-          "kode_outlet": "Condongcatur",
+          "kode_outlet": "HC-CDC01",
           "tanggal_masuk": "2026-11-10",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3225,7 +3428,7 @@
           "catatan": "Peserta 3 - Penempatan: Outlet Sedayu",
           "nama_kru": "Galih Muhammad",
           "hari_kerja": 1,
-          "kode_outlet": "Sedayu",
+          "kode_outlet": "HC-SDY01",
           "tanggal_masuk": "2026-11-10",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3243,7 +3446,7 @@
           "catatan": "Peserta 4 - Penempatan: Outlet Cebongan",
           "nama_kru": "Shereen Putri",
           "hari_kerja": 1,
-          "kode_outlet": "Cebongan",
+          "kode_outlet": "HC-CBG01",
           "tanggal_masuk": "2026-11-10",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3261,7 +3464,7 @@
           "catatan": "Peserta 5 - Penempatan: Outlet Bantul Niten",
           "nama_kru": "Muhammad Iman Nugroho",
           "hari_kerja": 1,
-          "kode_outlet": "Bantul Niten",
+          "kode_outlet": "HC-BTNT01",
           "tanggal_masuk": "2026-11-10",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3279,7 +3482,7 @@
           "catatan": "Peserta 6 - Penempatan: Outlet Pleret",
           "nama_kru": "Alifia Putriana Dewi Az-zahra",
           "hari_kerja": 1,
-          "kode_outlet": "Pleret",
+          "kode_outlet": "HC-PLR01",
           "tanggal_masuk": "2026-11-10",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3297,7 +3500,7 @@
           "catatan": "Peserta 7 - Penempatan: Office HQ",
           "nama_kru": "Yasykur Kurnia",
           "hari_kerja": 1,
-          "kode_outlet": "Office",
+          "kode_outlet": "HC-LMP01",
           "tanggal_masuk": "2026-11-10",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3315,7 +3518,7 @@
           "catatan": "Peserta 8 - Penempatan: Outlet Damai",
           "nama_kru": "Muhammad Alif Alfarizki",
           "hari_kerja": 1,
-          "kode_outlet": "Damai",
+          "kode_outlet": "HC-DMA01",
           "tanggal_masuk": "2026-11-10",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3333,7 +3536,7 @@
           "catatan": "Peserta 9 - Penempatan: Outlet Kalakijo",
           "nama_kru": "Rahmad Puji Yanto",
           "hari_kerja": 1,
-          "kode_outlet": "Kalakijo",
+          "kode_outlet": "HC-KLK01",
           "tanggal_masuk": "2026-11-10",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3351,7 +3554,7 @@
           "catatan": "Peserta 10 - Penempatan: Outlet Playen",
           "nama_kru": "Banar Hibatullah Mukti",
           "hari_kerja": 1,
-          "kode_outlet": "Playen",
+          "kode_outlet": "HC-PLY01",
           "tanggal_masuk": "2026-11-10",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3369,7 +3572,7 @@
           "catatan": "Peserta 11 - Penempatan: Outlet Monjali",
           "nama_kru": "Noval Adittya",
           "hari_kerja": 1,
-          "kode_outlet": "Monjali",
+          "kode_outlet": "HC-MJL01",
           "tanggal_masuk": "2026-11-10",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3387,7 +3590,7 @@
           "catatan": "Peserta 12 - Penempatan: Support Mobile Outlet",
           "nama_kru": "Muhammad Faisal",
           "hari_kerja": 1,
-          "kode_outlet": "Mobile Outlet",
+          "kode_outlet": "HC-MOBILE",
           "tanggal_masuk": "2026-11-10",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3421,7 +3624,7 @@
           "catatan": "Peserta 1 - Penempatan: Outlet Kertek",
           "nama_kru": "Achmad Luthfi Khakim",
           "hari_kerja": 1,
-          "kode_outlet": "Kertek",
+          "kode_outlet": "HC-KTK01",
           "tanggal_masuk": "2026-11-03",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3439,7 +3642,7 @@
           "catatan": "Peserta 2 - Penempatan: Outlet Borobudur",
           "nama_kru": "Maulida Mega",
           "hari_kerja": 1,
-          "kode_outlet": "Borobudur",
+          "kode_outlet": "HC-BRD01",
           "tanggal_masuk": "2026-11-03",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3457,7 +3660,7 @@
           "catatan": "Peserta 3 - Penempatan: Outlet RSI",
           "nama_kru": "Lulu Hidayati",
           "hari_kerja": 1,
-          "kode_outlet": "RSI",
+          "kode_outlet": "HC-RSI01",
           "tanggal_masuk": "2026-11-03",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3475,7 +3678,7 @@
           "catatan": "Peserta 4 - Penempatan: Outlet RSI",
           "nama_kru": "Muhammad Kelvin Febrianto",
           "hari_kerja": 1,
-          "kode_outlet": "RSI",
+          "kode_outlet": "HC-RSI01",
           "tanggal_masuk": "2026-11-03",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3493,7 +3696,7 @@
           "catatan": "Peserta 5 - Penempatan: Outlet Magelang Tidar",
           "nama_kru": "Anisyatul Azizah",
           "hari_kerja": 1,
-          "kode_outlet": "Magelang Tidar",
+          "kode_outlet": "HC-MGL01",
           "tanggal_masuk": "2026-11-03",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3511,7 +3714,7 @@
           "catatan": "Peserta 6 - Penempatan: Outlet Jakal 13",
           "nama_kru": "Elva Rahmawati",
           "hari_kerja": 1,
-          "kode_outlet": "Jakal 13",
+          "kode_outlet": "HC-JKL13",
           "tanggal_masuk": "2026-11-03",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3529,7 +3732,7 @@
           "catatan": "Peserta 7 - Penempatan: Mobile Outlet",
           "nama_kru": "Difa Safitri",
           "hari_kerja": 1,
-          "kode_outlet": "Mobile Outlet",
+          "kode_outlet": "HC-MOBILE",
           "tanggal_masuk": "2026-11-03",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3547,7 +3750,7 @@
           "catatan": "Peserta 8 - Penempatan: Outlet Jl Wonosari",
           "nama_kru": "Hilda Nur Mafitiyas",
           "hari_kerja": 1,
-          "kode_outlet": "Jl Wonosari",
+          "kode_outlet": "HC-WNS07",
           "tanggal_masuk": "2026-11-03",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3565,7 +3768,7 @@
           "catatan": "Peserta 9 - Penempatan: Outlet Jl Parangtritis",
           "nama_kru": "Arifatul Kurniasih New",
           "hari_kerja": 1,
-          "kode_outlet": "Jl Parangtritis",
+          "kode_outlet": "HC-PRS01",
           "tanggal_masuk": "2026-11-03",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3583,7 +3786,7 @@
           "catatan": "Peserta 10 - Penempatan: Outlet Jl Parangtritis",
           "nama_kru": "Reval Arfinza Putra New",
           "hari_kerja": 1,
-          "kode_outlet": "Jl Parangtritis",
+          "kode_outlet": "HC-PRS01",
           "tanggal_masuk": "2026-11-03",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3601,7 +3804,7 @@
           "catatan": "Peserta 11 - Penempatan: Event : Jl Parangtritis",
           "nama_kru": "Iqfantri Mae Dinar",
           "hari_kerja": 1,
-          "kode_outlet": "Event : Jl Parangtritis",
+          "kode_outlet": "HC-PRS01",
           "tanggal_masuk": "2026-11-03",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3619,7 +3822,7 @@
           "catatan": "Peserta 12 - Penempatan: Mobile Outlet",
           "nama_kru": "Farelyno Mahesa Nugroho New",
           "hari_kerja": 1,
-          "kode_outlet": "Mobile Outlet",
+          "kode_outlet": "HC-MOBILE",
           "tanggal_masuk": "2026-11-03",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3655,7 +3858,7 @@
           "catatan": "Peserta 14 - Penempatan: Mobile Outlet",
           "nama_kru": "Teadora Mayca Syilvina Sebastian New",
           "hari_kerja": 1,
-          "kode_outlet": "Mobile Outlet",
+          "kode_outlet": "HC-MOBILE",
           "tanggal_masuk": "2026-11-03",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3707,7 +3910,7 @@
           "catatan": "Peserta 2 - Outlet Glagahsari",
           "nama_kru": "Vino Adrian Saputra",
           "hari_kerja": 1,
-          "kode_outlet": "Glagahsari",
+          "kode_outlet": "HC-GLG01",
           "tanggal_masuk": "2026-10-30",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3964,7 +4167,7 @@
           "catatan": "Peserta No. 2 (Kru Baru) - Outlet RSI",
           "nama_kru": "Restu Satriawan",
           "hari_kerja": 1,
-          "kode_outlet": "RSI",
+          "kode_outlet": "HC-RSI01",
           "tanggal_masuk": "2026-10-23",
           "nilai_evaluasi": {
             "1": 90,
@@ -4069,7 +4272,7 @@
           "catatan": "Peserta No. 5 (Kru Baru) - Outlet Jl Damai",
           "nama_kru": "Derrel Fazle Mawla",
           "hari_kerja": 1,
-          "kode_outlet": "Jl Damai",
+          "kode_outlet": "HC-DMA01",
           "tanggal_masuk": "2026-10-23",
           "nilai_evaluasi": {
             "1": 91,
@@ -4139,7 +4342,7 @@
           "catatan": "Peserta No. 7 (Kru Baru) - Outlet Wates Sutijab",
           "nama_kru": "Rintis Selo Mukti",
           "hari_kerja": 1,
-          "kode_outlet": "Wates Sutijab",
+          "kode_outlet": "HC-WTJ01",
           "tanggal_masuk": "2026-10-23",
           "nilai_evaluasi": {
             "1": 93,
@@ -4333,7 +4536,275 @@
       ],
       "lead_trainer": "Haikal Abi (Lead Trainer & People Dev)",
       "catatan_batch": "Kelas Onboarding Kru Baru (No. 1-7) & Retraining Kru Lama (No. 8-12) Tanggal 23-24 Oktober 2026.",
-      "created_at": "2026-10-23T08:00:00.000Z"
+      "created_at": "2026-10-23T08:00:00.000Z",
+      "task_allocation_snapshot": {
+        "day_active": "Day I",
+        "updated_at": "2026-12-26T13:01:28.798Z",
+        "ratio_label": "SK I : SK II (6:6)",
+        "total_count": 12,
+        "participants": [
+          {
+            "sk": "SK I",
+            "hadir": true,
+            "kru_id": "kru-ob-2301",
+            "nama_kru": "Excel Tri Anggoro",
+            "day1_tasks": [
+              "Nasi Putih",
+              "Terong Krispi",
+              "Nasi Goreng Ori"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Nasi Putih",
+              "Milkshake Vanilla"
+            ],
+            "kode_outlet": "HC-PRS01",
+            "balancer_note": "Passive-window: Nasi + Terong · Zona Wok (Nasi Goreng)",
+            "active_minutes_day1": 27,
+            "active_minutes_day2": 17
+          },
+          {
+            "sk": "SK I",
+            "hadir": true,
+            "kru_id": "kru-ob-2302",
+            "nama_kru": "Restu Satriawan",
+            "day1_tasks": [
+              "Sup Sayur",
+              "Scramble Egg"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Ayam Krispi",
+              "Milkshake Vanilla"
+            ],
+            "kode_outlet": "HC-RSI01",
+            "balancer_note": "Berat + cepat",
+            "active_minutes_day1": 25,
+            "active_minutes_day2": 20
+          },
+          {
+            "sk": "SK I",
+            "hadir": true,
+            "kru_id": "kru-ob-2303",
+            "nama_kru": "Sabyan Ezzar Cantona",
+            "day1_tasks": [
+              "Spinach (Bayam Krispi)",
+              "Indomie"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Kulit Krispi",
+              "Milkshake Strawberry"
+            ],
+            "kode_outlet": "HC-NSI01",
+            "balancer_note": "Prep rajang + rebus cepat",
+            "active_minutes_day1": 23,
+            "active_minutes_day2": 25
+          },
+          {
+            "sk": "SK I",
+            "hadir": true,
+            "kru_id": "kru-ob-2304",
+            "nama_kru": "Henandya Lova Reyza Putra",
+            "day1_tasks": [
+              "Ayam Krispi",
+              "Mentai Krispi",
+              "Geprek Mozarella"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Sambal Matah",
+              "Orange ×2"
+            ],
+            "kode_outlet": "HC-KMD01",
+            "balancer_note": "Fryer 160°C (dipisah) · Spesialis Torch · Prioritas bebas blender · Bebas blender (fokus iris Matah)",
+            "active_minutes_day1": 18,
+            "active_minutes_day2": 33
+          },
+          {
+            "sk": "SK I",
+            "hadir": true,
+            "kru_id": "kru-ob-2305",
+            "nama_kru": "Derrel Fazle Mawla",
+            "day1_tasks": [
+              "Ayam Utuh",
+              "Krisbar Geprek",
+              "Geprek Ori"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Milkshake Coklat",
+              "Susu Coklat"
+            ],
+            "kode_outlet": "HC-DMA01",
+            "balancer_note": "Fryer 150°C (dipisah) · Efisiensi bubuk coklat (50 ml air hangat)",
+            "active_minutes_day1": 14.5,
+            "active_minutes_day2": 15
+          },
+          {
+            "sk": "SK I",
+            "hadir": true,
+            "kru_id": "kru-ob-2306",
+            "nama_kru": "Aini Amalia Safitri",
+            "day1_tasks": [
+              "Krisbar Ori",
+              "Ayoli Krispi",
+              "Geprek Keju Parut",
+              "Hot Nashville"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Milkshake Coklat",
+              "Susu Coklat"
+            ],
+            "kode_outlet": "HC-MDL01",
+            "balancer_note": "Efisiensi bubuk coklat (50 ml air hangat)",
+            "active_minutes_day1": 15,
+            "active_minutes_day2": 15
+          },
+          {
+            "sk": "SK II",
+            "hadir": true,
+            "kru_id": "kru-ob-2307",
+            "nama_kru": "Rintis Selo Mukti",
+            "day1_tasks": [
+              "Teh Racikan",
+              "Terong Krispi",
+              "Nasi Goreng Geprek"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Teh Racikan",
+              "Milkshake Strawberry"
+            ],
+            "kode_outlet": "HC-WTJ01",
+            "balancer_note": "Passive-window: Teh + Terong · Zona Wok (Nasi Goreng)",
+            "active_minutes_day1": 32,
+            "active_minutes_day2": 22
+          },
+          {
+            "sk": "SK II",
+            "hadir": true,
+            "kru_id": "kru-ob-2308",
+            "nama_kru": "Yunita Sari",
+            "day1_tasks": [
+              "Sambal Bawang",
+              "Scramble Egg"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Ayam Krispi",
+              "Milkshake Strawberry"
+            ],
+            "kode_outlet": "HC-PDG01",
+            "balancer_note": "Berat + cepat",
+            "active_minutes_day1": 27,
+            "active_minutes_day2": 20
+          },
+          {
+            "sk": "SK II",
+            "hadir": true,
+            "kru_id": "kru-ob-2309",
+            "nama_kru": "Fita Febri",
+            "day1_tasks": [
+              "Spinach (Bayam Krispi)",
+              "Indomie"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Kulit Krispi"
+            ],
+            "kode_outlet": "HC-PRK01",
+            "balancer_note": "Prep rajang + rebus cepat",
+            "active_minutes_day1": 23,
+            "active_minutes_day2": 21
+          },
+          {
+            "sk": "SK II",
+            "hadir": true,
+            "kru_id": "kru-ob-2310",
+            "nama_kru": "Achmad Luthfi Khakim",
+            "day1_tasks": [
+              "Ayam Krispi",
+              "Geprek Mentai",
+              "Geprek Mozarella"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Sambal Daun Jeruk",
+              "Orange ×4"
+            ],
+            "kode_outlet": "HC-KTK01",
+            "balancer_note": "Fryer 160°C (dipisah) · Spesialis Torch · Chopper PULSE",
+            "active_minutes_day1": 18,
+            "active_minutes_day2": 33
+          },
+          {
+            "sk": "SK II",
+            "hadir": true,
+            "kru_id": "kru-ob-2311",
+            "nama_kru": "Nafisa Azzahra",
+            "day1_tasks": [
+              "Ayam Utuh",
+              "Krisbar Geprek",
+              "Geprek Ori"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Milkshake Coklat",
+              "Susu Coklat"
+            ],
+            "kode_outlet": "HC-PRS01",
+            "balancer_note": "Fryer 150°C (dipisah) · Efisiensi bubuk coklat (50 ml air hangat)",
+            "active_minutes_day1": 14.5,
+            "active_minutes_day2": 15
+          },
+          {
+            "sk": "SK II",
+            "hadir": true,
+            "kru_id": "kru-ob-2312",
+            "nama_kru": "Akhmad Saifudin",
+            "day1_tasks": [
+              "Krisbar Ori",
+              "Geprek Ayoli",
+              "Geprek Keju Parut",
+              "Hot Nashville"
+            ],
+            "day2_tasks": [
+              "Jamur Enoki Krispi",
+              "Kentang Goreng",
+              "Milkshake Vanilla"
+            ],
+            "kode_outlet": "HC-PDN01",
+            "balancer_note": "",
+            "active_minutes_day1": 15,
+            "active_minutes_day2": 12
+          }
+        ],
+        "present_count": 12,
+        "manual_overrides": {},
+        "full_18_day1_bag2": false,
+        "equipment_capacity": {
+          "blender": 1,
+          "wastafel": 4,
+          "deep_fryer": 2,
+          "meja_preparasi": 2,
+          "rice_cooker_gas": 1,
+          "kompor_dua_tungku": 2
+        },
+        "is_merged_single_sk": false
+      }
     }
   ],
   "penilaian_praktik_onboarding_produk": [
@@ -35304,123 +35775,266 @@
     }
   ],
   "_webhook_meta": {
-    "lastSyncedAt": "2026-11-23T04:05:07.429Z",
-    "lastTable": "onboarding_batches",
-    "lastAction": "UPSERT_RECORD",
-    "deliveredCount": 0
+    "lastSyncedAt": "2026-12-27T07:02:16.888Z",
+    "lastAction": "ADD_PENILAIAN",
+    "lastStatus": 404
   },
   "log_aktivitas": [
     {
-      "id": "log-1798202085044-ai7e",
+      "id": "log-1798354293534-1ha7",
       "aksi": "UBAH",
       "tabel": "Integritas Data",
       "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 109 skor dihitung ulang.",
       "user_nama": "Haikal Abi",
-      "created_at": "2026-12-25T12:34:45.044Z"
+      "created_at": "2026-12-27T06:51:33.534Z"
     },
     {
-      "id": "log-1798202083758-tfgx",
+      "id": "log-1798354292778-0to0",
       "aksi": "UBAH",
       "tabel": "Integritas Data",
       "detail": "Perbaikan otomatis: 45 outlet kru dibakukan, 255 kru_id ditautkan, 6 batch_id dipulihkan, 32 duplikat praktik dibersihkan, 413 skor dihitung ulang.",
       "user_nama": "Haikal Abi",
-      "created_at": "2026-12-25T12:34:43.758Z"
+      "created_at": "2026-12-27T06:51:32.778Z"
     },
     {
-      "id": "log-1798201715991-l44l",
+      "id": "log-1798354280244-t1n1",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 2 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-27T06:51:20.244Z"
+    },
+    {
+      "id": "log-1798354280059-ppnx",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 2 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-27T06:51:20.059Z"
+    },
+    {
+      "id": "log-1798300073353-6q5z",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 109 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T15:47:53.353Z"
+    },
+    {
+      "id": "log-1798300073036-bolu",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 45 outlet kru dibakukan, 255 kru_id ditautkan, 6 batch_id dipulihkan, 32 duplikat praktik dibersihkan, 413 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T15:47:53.036Z"
+    },
+    {
+      "id": "log-1798298751453-0srh",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 109 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T15:25:51.453Z"
+    },
+    {
+      "id": "log-1798298750687-p9fb",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 45 outlet kru dibakukan, 255 kru_id ditautkan, 6 batch_id dipulihkan, 32 duplikat praktik dibersihkan, 413 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T15:25:50.687Z"
+    },
+    {
+      "id": "log-1798298155213-1ovz",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 109 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T15:15:55.213Z"
+    },
+    {
+      "id": "log-1798298154318-sdrq",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 45 outlet kru dibakukan, 255 kru_id ditautkan, 6 batch_id dipulihkan, 32 duplikat praktik dibersihkan, 413 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T15:15:54.318Z"
+    },
+    {
+      "id": "log-1798297964262-011u",
       "aksi": "UBAH",
       "tabel": "Autentikasi",
       "detail": "Pengguna Haikal Abi (Admin) masuk via api_backend.",
       "user_nama": "Haikal Abi",
-      "created_at": "2026-12-25T12:28:35.991Z"
+      "created_at": "2026-12-26T15:12:44.262Z"
     },
     {
-      "id": "log-1798201542221-tvqu",
+      "id": "log-1798297951066-wdm0",
+      "aksi": "UBAH",
+      "tabel": "Autentikasi",
+      "detail": "User Haikal Abi telah logout dari sistem.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T15:12:31.066Z"
+    },
+    {
+      "id": "log-1798297489915-8nnw",
       "aksi": "UBAH",
       "tabel": "Integritas Data",
       "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 109 skor dihitung ulang.",
       "user_nama": "Administrator HQ",
-      "created_at": "2026-12-25T12:25:42.221Z"
+      "created_at": "2026-12-26T15:04:49.916Z"
     },
     {
-      "id": "log-1798201542121-onq2",
+      "id": "log-1798297489455-577l",
       "aksi": "UBAH",
       "tabel": "Integritas Data",
       "detail": "Perbaikan otomatis: 45 outlet kru dibakukan, 255 kru_id ditautkan, 6 batch_id dipulihkan, 32 duplikat praktik dibersihkan, 413 skor dihitung ulang.",
       "user_nama": "Administrator HQ",
-      "created_at": "2026-12-25T12:25:42.121Z"
+      "created_at": "2026-12-26T15:04:49.455Z"
     },
     {
-      "id": "log-1798201532246-kla3",
-      "aksi": "UBAH",
-      "tabel": "Integritas Data",
-      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 2 skor dihitung ulang.",
-      "user_nama": "Administrator HQ",
-      "created_at": "2026-12-25T12:25:32.246Z"
-    },
-    {
-      "id": "log-1798201532175-w6v8",
-      "aksi": "UBAH",
-      "tabel": "Integritas Data",
-      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 2 skor dihitung ulang.",
-      "user_nama": "Administrator HQ",
-      "created_at": "2026-12-25T12:25:32.175Z"
-    },
-    {
-      "id": "log-1798201130086-u13u",
+      "id": "log-1798297475614-gu7e",
       "aksi": "UBAH",
       "tabel": "Integritas Data",
       "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 109 skor dihitung ulang.",
-      "user_nama": "Administrator HQ",
-      "created_at": "2026-12-25T12:18:50.086Z"
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T15:04:35.614Z"
     },
     {
-      "id": "log-1798201129746-u2n6",
+      "id": "log-1798297474651-brj7",
       "aksi": "UBAH",
       "tabel": "Integritas Data",
       "detail": "Perbaikan otomatis: 45 outlet kru dibakukan, 255 kru_id ditautkan, 6 batch_id dipulihkan, 32 duplikat praktik dibersihkan, 413 skor dihitung ulang.",
-      "user_nama": "Administrator HQ",
-      "created_at": "2026-12-25T12:18:49.746Z"
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T15:04:34.651Z"
     },
     {
-      "id": "log-1798201118592-yj5d",
-      "aksi": "UBAH",
-      "tabel": "Integritas Data",
-      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 2 skor dihitung ulang.",
-      "user_nama": "Administrator HQ",
-      "created_at": "2026-12-25T12:18:38.592Z"
-    },
-    {
-      "id": "log-1798201118525-skxb",
-      "aksi": "UBAH",
-      "tabel": "Integritas Data",
-      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 2 skor dihitung ulang.",
-      "user_nama": "Administrator HQ",
-      "created_at": "2026-12-25T12:18:38.525Z"
-    },
-    {
-      "id": "log-1798201094530-cii9",
+      "id": "log-1798297082712-6tuo",
       "aksi": "UBAH",
       "tabel": "Integritas Data",
       "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 109 skor dihitung ulang.",
-      "user_nama": "Administrator HQ",
-      "created_at": "2026-12-25T12:18:14.530Z"
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T14:58:02.712Z"
     },
     {
-      "id": "log-1798201094332-o0ow",
+      "id": "log-1798297081946-0lvv",
       "aksi": "UBAH",
       "tabel": "Integritas Data",
       "detail": "Perbaikan otomatis: 45 outlet kru dibakukan, 255 kru_id ditautkan, 6 batch_id dipulihkan, 32 duplikat praktik dibersihkan, 413 skor dihitung ulang.",
-      "user_nama": "Administrator HQ",
-      "created_at": "2026-12-25T12:18:14.332Z"
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T14:58:01.946Z"
     },
     {
-      "id": "log-1798201082673-ronz",
+      "id": "log-1798296126739-e1b5",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 109 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T14:42:06.739Z"
+    },
+    {
+      "id": "log-1798296125944-v6ea",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 45 outlet kru dibakukan, 255 kru_id ditautkan, 6 batch_id dipulihkan, 32 duplikat praktik dibersihkan, 413 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T14:42:05.944Z"
+    },
+    {
+      "id": "log-1798296113955-jkg9",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 2 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T14:41:53.955Z"
+    },
+    {
+      "id": "log-1798296113875-dp6z",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 2 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T14:41:53.875Z"
+    },
+    {
+      "id": "log-1798292308025-o77i",
+      "aksi": "UBAH",
+      "tabel": "Pengaturan Ujian",
+      "detail": "Konfigurasi paket ujian diubah ke mode: otomatis_ojt (MINGGU_2)",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T13:38:28.025Z"
+    },
+    {
+      "id": "log-1798291723573-z350",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 45 outlet kru dibakukan, 255 kru_id ditautkan, 6 batch_id dipulihkan, 32 duplikat praktik dibersihkan, 413 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T13:28:43.573Z"
+    },
+    {
+      "id": "log-1798291672048-qtja",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 45 outlet kru dibakukan, 255 kru_id ditautkan, 6 batch_id dipulihkan, 32 duplikat praktik dibersihkan, 413 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T13:27:52.048Z"
+    },
+    {
+      "id": "log-1798290344541-eq9v",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 109 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T13:05:44.541Z"
+    },
+    {
+      "id": "log-1798290343741-h7o4",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 45 outlet kru dibakukan, 255 kru_id ditautkan, 6 batch_id dipulihkan, 32 duplikat praktik dibersihkan, 413 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T13:05:43.741Z"
+    },
+    {
+      "id": "log-1798290304182-dl09",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis 50/30/20: 413 skor praktik dihitung ulang, 0 batch kosong dibersihkan, 0 duplikat digabung, 62 nama outlet dirapikan.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T13:05:04.182Z"
+    },
+    {
+      "id": "log-1798290088799-wb2z",
+      "aksi": "UBAH",
+      "tabel": "Onboarding 3 Hari",
+      "detail": "Batch OB-HARA/2026/B10-23 (Batch Onboarding & Retraining 23-24 Oktober 2026) disimpan dengan 12 peserta.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T13:01:28.799Z"
+    },
+    {
+      "id": "log-1798290041186-3cnu",
+      "aksi": "UBAH",
+      "tabel": "Onboarding 3 Hari",
+      "detail": "Batch OB-HARA/2026/B10-23 (Batch Onboarding & Retraining 23-24 Oktober 2026) disimpan dengan 12 peserta.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T13:00:41.186Z"
+    },
+    {
+      "id": "log-1798290018268-9m70",
+      "aksi": "UBAH",
+      "tabel": "Onboarding 3 Hari",
+      "detail": "Batch OB-HARA/2026/B12-02 (Batch Onboarding TC 8-9 Desember 2026) disimpan dengan 10 peserta.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-26T13:00:18.268Z"
+    },
+    {
+      "id": "log-1798290006928-wc65",
       "aksi": "UBAH",
       "tabel": "Integritas Data",
       "detail": "Perbaikan otomatis: 42 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 0 skor dihitung ulang.",
       "user_nama": "Administrator HQ",
-      "created_at": "2026-12-25T12:18:02.673Z"
+      "created_at": "2026-12-26T13:00:06.928Z"
     },
     {
       "id": "log-1796688499456-7lhw",
@@ -35637,6 +36251,16 @@
         35,
         38
       ]
+    }
+  ],
+  "exam_config": [
+    {
+      "mode": "otomatis_ojt",
+      "durasi_menit": 20,
+      "passing_grade": 75,
+      "pesan_trainer": "Kerjakan secara mandiri dan teliti sesuai standar SOP HARA Chicken yang telah dipelajari.",
+      "paket_terkunci": "MINGGU_2",
+      "durasi_per_soal_detik": 90
     }
   ]
 }

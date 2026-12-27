@@ -30,43 +30,43 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f1a17]/45 backdrop-blur-xs animate-in fade-in duration-150"
     >
       <div
-        className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden animate-in zoom-in-95 duration-150"
+        className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-black/10 overflow-hidden animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-6">
           <div className="flex items-start gap-4">
             <div
-              className={`p-3 rounded-xl shrink-0 ${
+              className={`p-3 rounded-xl shrink-0 border ${
                 isDestructive
-                  ? 'bg-rose-100 text-rose-700'
-                  : 'bg-amber-100 text-amber-700'
+                  ? 'bg-[#fee2e2]/70 text-[#b91c1c] border-[#dc2626]/15'
+                  : 'bg-[#fef3c7]/80 text-[#b45309] border-[#b45309]/15'
               }`}
             >
-              {isDestructive ? <Trash2 size={24} /> : <AlertTriangle size={24} />}
+              {isDestructive ? <Trash2 size={22} /> : <AlertTriangle size={22} />}
             </div>
 
-            <div className="flex-1">
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-bold text-neutral-900">{title}</h3>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-base font-bold text-[#1f1a17]">{title}</h3>
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="p-1 text-neutral-400 hover:text-neutral-700 rounded-lg hover:bg-neutral-100 transition-colors"
+                  className="p-1.5 text-[#837971] hover:text-[#1f1a17] rounded-xl hover:bg-[#faf6f1] transition-colors cursor-pointer"
                   aria-label="Tutup"
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              <p className="mt-2 text-xs leading-relaxed text-neutral-600">
+              <p className="mt-2 text-xs leading-relaxed text-[#5c534c]">
                 {message}
               </p>
 
               {detailText && (
-                <div className="mt-3 p-2.5 rounded-xl bg-neutral-50 border border-neutral-200 text-xs font-mono text-neutral-800 break-words">
+                <div className="mt-3 p-2.5 rounded-xl bg-[#faf6f1] border border-black/8 text-xs font-mono text-[#1f1a17] break-words">
                   {detailText}
                 </div>
               )}
@@ -74,21 +74,21 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 px-6 py-4 bg-neutral-50 border-t border-neutral-200">
+        <div className="flex items-center justify-end gap-2.5 px-6 py-4 bg-[#faf6f1] border-t border-black/8">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-200/70 border border-neutral-300 rounded-xl transition-colors cursor-pointer"
+            className="min-h-[40px] px-4 py-2 text-xs font-semibold text-[#3d3d3d] bg-white hover:bg-[#f5efe6] border border-black/10 rounded-xl transition-colors cursor-pointer"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`px-4 py-2 text-xs font-bold text-white rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5 ${
+            className={`min-h-[40px] px-4 py-2 text-xs font-bold text-white rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 ${
               isDestructive
-                ? 'bg-rose-600 hover:bg-rose-700 active:bg-rose-800'
-                : 'bg-neutral-900 hover:bg-neutral-800'
+                ? 'bg-[#dc2626] hover:bg-[#b91c1c]'
+                : 'bg-[#7a2426] hover:bg-[#631c1e]'
             }`}
           >
             {isDestructive && <Trash2 size={14} />}

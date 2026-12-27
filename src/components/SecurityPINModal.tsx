@@ -68,22 +68,22 @@ export const SecurityPINModal: React.FC<SecurityPINModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f1a17]/45 backdrop-blur-xs animate-in fade-in duration-150">
+      <div className="w-full max-w-md bg-white border border-black/10 rounded-2xl shadow-xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-black/8 bg-[#faf6f1]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center text-red-600">
+            <div className="w-9 h-9 rounded-xl bg-[#7a2426]/8 border border-[#7a2426]/15 flex items-center justify-center text-[#7a2426]">
               <Shield className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
-              <p className="text-xs text-slate-500">Dual-Authorization & Tamper Guard</p>
+              <h3 className="text-sm font-bold text-[#1f1a17]">{title}</h3>
+              <p className="text-xs text-[#5c534c]">Otorisasi Keamanan Ganda</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
+            className="p-1.5 text-[#837971] hover:text-[#1f1a17] rounded-xl hover:bg-[#f0e9df] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -91,14 +91,14 @@ export const SecurityPINModal: React.FC<SecurityPINModalProps> = ({
 
         {/* Content */}
         <div className="p-6 space-y-4">
-          <div className="bg-amber-50/60 border border-amber-200/80 rounded-xl p-3.5 flex items-start gap-3">
-            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <div className="text-xs text-slate-700 leading-relaxed">
-              <p className="font-semibold text-slate-900 mb-0.5">{description}</p>
+          <div className="bg-[#fef3c7]/55 border border-[#b45309]/20 rounded-xl p-3.5 flex items-start gap-3">
+            <AlertTriangle className="w-4 h-4 text-[#b45309] shrink-0 mt-0.5" />
+            <div className="text-xs text-[#3d3d3d] leading-relaxed">
+              <p className="font-semibold text-[#1f1a17] mb-0.5">{description}</p>
               {targetItemName && (
-                <p className="text-slate-600">Target: <strong className="text-slate-900">{targetItemName}</strong></p>
+                <p className="text-[#5c534c]">Target: <strong className="text-[#1f1a17]">{targetItemName}</strong></p>
               )}
-              <p className="text-[11px] text-amber-800 mt-1">
+              <p className="text-[11px] text-[#92400e] mt-1">
                 Wewenang resmi: {requiredRoles.join(' / ')}
               </p>
             </div>
@@ -106,15 +106,15 @@ export const SecurityPINModal: React.FC<SecurityPINModalProps> = ({
 
           {/* PIN Input Display */}
           <div className="text-center py-2">
-            <p className="text-xs font-medium text-slate-600 mb-3">Masukkan 4-Digit Security PIN</p>
+            <p className="text-xs font-medium text-[#5c534c] mb-3">Masukkan 4-Digit Security PIN</p>
             <div className="flex justify-center gap-3">
               {[0, 1, 2, 3].map(idx => (
                 <div
                   key={idx}
                   className={`w-11 h-12 rounded-xl border flex items-center justify-center text-lg font-mono font-bold transition-all ${
                     pin[idx]
-                      ? 'border-red-500 bg-red-50/30 text-red-600 shadow-sm'
-                      : 'border-slate-200 bg-slate-50 text-transparent'
+                      ? 'border-[#7a2426] bg-[#7a2426]/6 text-[#7a2426]'
+                      : 'border-black/10 bg-[#faf6f1] text-transparent'
                   }`}
                 >
                   {pin[idx] ? '●' : '—'}
@@ -125,12 +125,12 @@ export const SecurityPINModal: React.FC<SecurityPINModalProps> = ({
 
           {/* Error / Success message */}
           {errorMsg && (
-            <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs text-center font-medium">
+            <div className="p-2.5 rounded-xl bg-[#fee2e2]/70 border border-[#dc2626]/20 text-[#b91c1c] text-xs text-center font-medium">
               {errorMsg}
             </div>
           )}
           {successMsg && (
-            <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs text-center font-medium flex items-center justify-center gap-1.5">
+            <div className="p-2.5 rounded-xl bg-[#d1fae5]/70 border border-[#047857]/20 text-[#047857] text-xs text-center font-medium flex items-center justify-center gap-1.5">
               <Check className="w-3.5 h-3.5" />
               <span>{successMsg}</span>
             </div>
@@ -143,7 +143,7 @@ export const SecurityPINModal: React.FC<SecurityPINModalProps> = ({
                 key={n}
                 type="button"
                 onClick={() => handleKeyPress(n)}
-                className="h-11 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-sm font-semibold text-slate-800 active:scale-95 transition-all"
+                className="h-11 rounded-xl bg-[#faf6f1] hover:bg-[#f4eee6] border border-black/8 text-sm font-semibold text-[#1f1a17] active:scale-95 transition-all cursor-pointer"
               >
                 {n}
               </button>
@@ -151,31 +151,31 @@ export const SecurityPINModal: React.FC<SecurityPINModalProps> = ({
             <button
               type="button"
               onClick={handleDelete}
-              className="h-11 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-medium text-slate-500 active:scale-95 transition-all flex items-center justify-center"
+              className="h-11 rounded-xl bg-[#faf6f1] hover:bg-[#f4eee6] border border-black/8 text-xs font-medium text-[#5c534c] active:scale-95 transition-all flex items-center justify-center cursor-pointer"
             >
               Hapus
             </button>
             <button
               type="button"
               onClick={() => handleKeyPress('0')}
-              className="h-11 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-sm font-semibold text-slate-800 active:scale-95 transition-all"
+              className="h-11 rounded-xl bg-[#faf6f1] hover:bg-[#f4eee6] border border-black/8 text-sm font-semibold text-[#1f1a17] active:scale-95 transition-all cursor-pointer"
             >
               0
             </button>
             <button
               type="button"
               onClick={() => handleVerify()}
-              className="h-11 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold active:scale-95 transition-all flex items-center justify-center"
+              className="h-11 rounded-xl bg-[#7a2426] hover:bg-[#d11b20] text-white text-xs font-semibold active:scale-95 transition-all flex items-center justify-center cursor-pointer"
             >
               OK
             </button>
           </div>
 
           {/* Role PIN Quick Cheat info for prototype demo */}
-          <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex flex-wrap justify-between gap-1">
-            <span>PIN Trainer: <strong className="text-slate-700 font-mono">8899</strong></span>
-            <span>PIN Store Mgr: <strong className="text-slate-700 font-mono">7788</strong></span>
-            <span>PIN Admin HQ: <strong className="text-slate-700 font-mono">9900</strong></span>
+          <div className="pt-2.5 border-t border-black/8 text-[11px] text-[#5c534c] flex flex-wrap justify-between gap-1">
+            <span>PIN Trainer: <strong className="text-[#1f1a17] font-mono">8899</strong></span>
+            <span>PIN Store Mgr: <strong className="text-[#1f1a17] font-mono">7788</strong></span>
+            <span>PIN Admin HQ: <strong className="text-[#1f1a17] font-mono">9900</strong></span>
           </div>
         </div>
       </div>

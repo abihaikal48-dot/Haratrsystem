@@ -129,16 +129,16 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
   return (
     <div className="space-y-4">
       {/* Action and Filter Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-black/8 shadow-xs">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold border border-amber-200">
             <CheckSquare className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-bold text-slate-900 text-xs">
+            <h3 className="font-bold text-[#1f1a17] text-xs">
               Lembar Monitoring Kru Training & Onboarding (Matriks 30 Hari)
             </h3>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-[#5c534c]">
               Format baku resmi HARA Chicken — Klik kotak centang untuk memverifikasi kehadiran & penyelesaian tugas per hari
             </p>
           </div>
@@ -179,7 +179,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
 
           <button
             onClick={() => setIsAddCrewOpen(true)}
-            className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-1 shadow-xs"
+            className="px-3 py-1.5 rounded-lg bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-bold flex items-center gap-1 shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Tambah Kru ke Lembar</span>
@@ -187,7 +187,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
 
           <button
             onClick={handlePrint}
-            className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium flex items-center gap-1"
+            className="px-3 py-1.5 rounded-lg bg-[#f4eee6] hover:bg-[#eae2d6] text-[#3d3d3d] text-xs font-medium flex items-center gap-1"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Cetak Lembar</span>
@@ -196,19 +196,19 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
       </div>
 
       {/* Non-Linear & Jobdesk Explanation Banner */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs">
+      <div className="bg-white rounded-2xl border border-black/8 p-4 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs">
         <div className="flex items-start gap-3">
-          <div className="w-8 h-8 rounded-xl bg-rose-50 text-[#8B1418] flex items-center justify-center shrink-0 border border-rose-200">
+          <div className="w-8 h-8 rounded-xl bg-rose-50 text-[#7a2426] flex items-center justify-center shrink-0 border border-rose-200">
             <CheckSquare className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-bold text-slate-900">Kurikulum OJT 30 Hari: Bebas Urutan (Non-Linear) & Sesuai Shift Lapangan</span>
+              <span className="font-bold text-[#1f1a17]">Kurikulum OJT 30 Hari: Bebas Urutan (Non-Linear) & Sesuai Shift Lapangan</span>
               <span className="px-2 py-0.2 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold font-mono">
                 Objektif 100% SOP
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+            <p className="text-[11px] text-[#5c534c] mt-0.5 leading-relaxed">
               Kru dapat onboarding kapan pun (awal, tengah, atau akhir bulan). Modul harian dapat diverifikasi secara bebas urutan mengikuti kesiapan shift outlet. Fondasi awal (Hari 1-3) berlaku umum untuk semua divisi, lalu modul stasiun diverifikasi sesuai jobdesk utama kru (Kitchen, Kasir, Geprek, Helper).
             </p>
           </div>
@@ -216,25 +216,25 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
       </div>
 
       {/* The 30-Day Grid Table Matching PDF Page 2 */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div className="bg-white border border-black/8 rounded-2xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-center border-collapse text-[10.5px]">
             {/* Group Headers (Tier 1) */}
             <thead>
-              <tr className="bg-amber-100 text-amber-950 font-bold border-b border-slate-300">
-                <th rowSpan={2} className="py-2 px-2.5 text-left border-r border-slate-300 sticky left-0 bg-amber-100 z-20 min-w-[35px]">
+              <tr className="bg-amber-100 text-amber-950 font-bold border-b border-black/10">
+                <th rowSpan={2} className="py-2 px-2.5 text-left border-r border-black/10 sticky left-0 bg-amber-100 z-20 min-w-[35px]">
                   NO
                 </th>
-                <th rowSpan={2} className="py-2 px-3 text-left border-r border-slate-300 sticky left-[35px] bg-amber-100 z-20 min-w-[130px]">
+                <th rowSpan={2} className="py-2 px-3 text-left border-r border-black/10 sticky left-[35px] bg-amber-100 z-20 min-w-[130px]">
                   NAMA CREW
                 </th>
-                <th rowSpan={2} className="py-2 px-2 border-r border-slate-300 min-w-[70px]">
+                <th rowSpan={2} className="py-2 px-2 border-r border-black/10 min-w-[70px]">
                   OUTLET
                 </th>
-                <th rowSpan={2} className="py-2 px-2 border-r border-slate-300 min-w-[75px]">
+                <th rowSpan={2} className="py-2 px-2 border-r border-black/10 min-w-[75px]">
                   JOIN DATE
                 </th>
-                <th rowSpan={2} className="py-2 px-2 border-r border-slate-300 min-w-[75px]">
+                <th rowSpan={2} className="py-2 px-2 border-r border-black/10 min-w-[75px]">
                   TARGET SELESAI
                 </th>
 
@@ -243,14 +243,14 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                   <th
                     key={grp.id}
                     colSpan={grp.total_hari}
-                    className={`py-1.5 px-1 border-r border-slate-300 text-[10px] uppercase tracking-wider font-extrabold ${grp.header_bg}`}
+                    className={`py-1.5 px-1 border-r border-black/10 text-[10px] uppercase tracking-wider font-extrabold ${grp.header_bg}`}
                     title={`${grp.nama_modul} (Hari ${grp.hari_start} s/d ${grp.hari_end}) — PIC: ${grp.pic_default}`}
                   >
                     {grp.singkatan}
                   </th>
                 ))}
 
-                <th rowSpan={2} className="py-2 px-3 border-l border-slate-300 text-left min-w-[150px]">
+                <th rowSpan={2} className="py-2 px-3 border-l border-black/10 text-left min-w-[150px]">
                   Catatan Evaluasi & Rekomendasi
                 </th>
                 <th rowSpan={2} className="py-2 px-2 text-center min-w-[70px]">
@@ -259,7 +259,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
               </tr>
 
               {/* Day Number Headers (Tier 2: 1 to 30) */}
-              <tr className="bg-slate-50 text-slate-700 font-bold border-b border-slate-300">
+              <tr className="bg-[#faf6f1] text-[#3d3d3d] font-bold border-b border-black/10">
                 {Array.from({ length: 30 }, (_, i) => i + 1).map(day => {
                   const grp = OFFICIAL_HARA_MONITORING_GROUPS.find(g => g.days.includes(day));
                   const isOffJob = day <= 3;
@@ -267,8 +267,8 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                   return (
                     <th
                       key={day}
-                      className={`py-1 px-1 border-r border-slate-200 min-w-[24px] text-[10px] font-mono ${
-                        isOffJob ? 'bg-amber-50 text-amber-900 font-extrabold' : 'bg-slate-50'
+                      className={`py-1 px-1 border-r border-black/8 min-w-[24px] text-[10px] font-mono ${
+                        isOffJob ? 'bg-amber-50 text-amber-900 font-extrabold' : 'bg-[#faf6f1]'
                       }`}
                       title={`Hari ke-${day}: ${grp?.nama_modul || 'OJT'}`}
                     >
@@ -280,7 +280,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
             </thead>
 
             {/* Crew Rows */}
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-black/8">
               {filtered.map((crew, rowIdx) => {
                 const checkedDays = crew.checked_days || {};
                 const checkedCount = Object.values(checkedDays).filter(Boolean).length;
@@ -288,19 +288,19 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                 const isRemedial = crew.status_keseluruhan === 'Kritis / Remedial';
 
                 return (
-                  <tr key={`${crew.id}-${rowIdx}`} className="hover:bg-slate-50/80 transition-colors">
+                  <tr key={`${crew.id}-${rowIdx}`} className="hover:bg-[#faf6f1] transition-colors">
                     {/* No */}
-                    <td className="py-2.5 px-2 text-left font-mono text-slate-500 border-r border-slate-200 sticky left-0 bg-white z-10">
+                    <td className="py-2.5 px-2 text-left font-mono text-[#5c534c] border-r border-black/8 sticky left-0 bg-white z-10">
                       {rowIdx + 1}
                     </td>
 
                     {/* Nama Crew */}
-                    <td className="py-2.5 px-3 text-left font-bold text-slate-900 border-r border-slate-200 sticky left-[35px] bg-white z-10">
+                    <td className="py-2.5 px-3 text-left font-bold text-[#1f1a17] border-r border-black/8 sticky left-[35px] bg-white z-10">
                       <div className="flex items-center gap-1.5">
                         <span className="truncate max-w-[110px]" title={crew.nama_kru}>
                           {crew.nama_kru}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-semibold shrink-0">
+                        <span className="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded bg-[#f4eee6] text-[#3d3d3d] border border-black/8 font-semibold shrink-0">
                           {crew.divisi === 'Kitchen' ? <ChickenIcon size={11} /> :
                            crew.divisi === 'Kasir' ? <CashierIcon size={11} /> :
                            crew.divisi === 'Geprek' ? <ChiliIcon size={11} /> : <BroomCleanIcon size={11} />}
@@ -308,28 +308,28 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                         </span>
                       </div>
                       <div className="flex items-center gap-1 mt-0.5">
-                        <div className="w-12 bg-slate-100 rounded-full h-1 overflow-hidden">
+                        <div className="w-12 bg-[#f4eee6] rounded-full h-1 overflow-hidden">
                           <div
-                            className={`h-full rounded-full ${isRemedial ? 'bg-red-500' : 'bg-slate-900'}`}
+                            className={`h-full rounded-full ${isRemedial ? 'bg-[#a63232]' : 'bg-[#1f1a17]'}`}
                             style={{ width: `${progressPct}%` }}
                           />
                         </div>
-                        <span className="text-[9px] font-mono text-slate-400">{progressPct}%</span>
+                        <span className="text-[9px] font-mono text-[#837971]">{progressPct}%</span>
                       </div>
                     </td>
 
                     {/* Outlet */}
-                    <td className="py-2.5 px-2 border-r border-slate-200 font-mono text-slate-700">
+                    <td className="py-2.5 px-2 border-r border-black/8 font-mono text-[#3d3d3d]">
                       {crew.kode_outlet}
                     </td>
 
                     {/* Join Date */}
-                    <td className="py-2.5 px-2 border-r border-slate-200 font-mono text-slate-600 text-[10px]">
+                    <td className="py-2.5 px-2 border-r border-black/8 font-mono text-[#5c534c] text-[10px]">
                       {crew.join_date || crew.tanggal_mulai || '2026-08-01'}
                     </td>
 
                     {/* Target Selesai */}
-                    <td className="py-2.5 px-2 border-r border-slate-200 font-mono text-slate-600 text-[10px]">
+                    <td className="py-2.5 px-2 border-r border-black/8 font-mono text-[#5c534c] text-[10px]">
                       {crew.target_selesai || crew.target_kelulusan || '2026-08-31'}
                     </td>
 
@@ -342,12 +342,12 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                         <td
                           key={day}
                           onClick={() => onToggleDayCheck(crew.kru_id, day)}
-                          className={`p-0 border-r border-slate-200 cursor-pointer transition-colors ${
+                          className={`p-0 border-r border-black/8 cursor-pointer transition-colors ${
                             isChecked
                               ? 'bg-emerald-50/60 hover:bg-emerald-100/60'
                               : isGateDay
-                              ? 'bg-red-50/30 hover:bg-red-50/80'
-                              : 'hover:bg-slate-100'
+                              ? 'bg-red-50/30 hover:bg-[#7a2426]/8'
+                              : 'hover:bg-[#f4eee6]'
                           }`}
                           title={`Hari ke-${day}: Klik untuk centang status`}
                         >
@@ -372,14 +372,14 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                         setEditingNotesKru(crew);
                         setNotesText(crew.catatan_ojt || crew.catatan_remedial_aktif || '');
                       }}
-                      className="py-2 px-3 text-left border-l border-slate-200 text-[10px] text-slate-600 hover:bg-slate-50 cursor-pointer group"
+                      className="py-2 px-3 text-left border-l border-black/8 text-[10px] text-[#5c534c] hover:bg-[#faf6f1] cursor-pointer group"
                       title="Klik untuk mengubah catatan evaluasi"
                     >
                       <div className="flex items-center justify-between gap-1">
                         <span className="line-clamp-2">
                           {crew.catatan_ojt || crew.catatan_remedial_aktif || 'Belum ada catatan khusus. Klik untuk menulis umpan balik.'}
                         </span>
-                        <Edit3 className="w-3 h-3 text-slate-400 opacity-0 group-hover:opacity-100 shrink-0" />
+                        <Edit3 className="w-3 h-3 text-[#837971] opacity-0 group-hover:opacity-100 shrink-0" />
                       </div>
                     </td>
 
@@ -388,7 +388,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                       <div className="flex items-center justify-center gap-1">
                         <button
                           onClick={() => onOpenGateEval(crew, 'GATE_3_DAY_21')}
-                          className="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-semibold"
+                          className="px-2 py-1 rounded bg-[#1f1a17] hover:bg-[#332b26] text-white text-[10px] font-semibold"
                           title="Buka Evaluasi Gate"
                         >
                           Gate
@@ -403,15 +403,15 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
         </div>
 
         {/* Legend / Keterangan Dokumen Baku */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-600">
+        <div className="p-4 bg-[#faf6f1] border-t border-black/8 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#5c534c]">
           <div className="flex flex-wrap items-center gap-4">
-            <span className="font-bold text-slate-800">Keterangan Dokumen:</span>
+            <span className="font-bold text-[#1f1f1f]">Keterangan Dokumen:</span>
             <div className="flex items-center gap-1.5">
               <div className="w-3.5 h-3.5 rounded bg-amber-200 border border-amber-400" />
               <span>Off Job Trainee (In-Class Onboarding: Hari 1 - 3)</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="w-3.5 h-3.5 rounded bg-white border border-slate-400" />
+              <div className="w-3.5 h-3.5 rounded bg-white border border-black/25" />
               <span>On Job Trainee (Pendampingan Outlet: Hari 4 - 30)</span>
             </div>
             <div className="flex items-center gap-1.5">
@@ -420,7 +420,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
             </div>
           </div>
 
-          <div className="text-slate-500 font-mono text-[10px]">
+          <div className="text-[#5c534c] font-mono text-[10px]">
             Siklus Standar: 1 Hari - 30 Hari Kerja · Peserta OJT: 11 - 17 Peserta / Batch
           </div>
         </div>
@@ -428,19 +428,19 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
 
       {/* Edit Catatan Modal */}
       {editingNotesKru && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-lg bg-white rounded-2xl p-5 border border-slate-200 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h4 className="font-bold text-sm text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f1a17]/45 backdrop-blur-sm animate-in fade-in">
+          <div className="w-full max-w-lg bg-white rounded-2xl p-5 border border-black/8 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-black/6 pb-2">
+              <h4 className="font-bold text-sm text-[#1f1a17]">
                 Catatan Evaluasi OJT — {editingNotesKru.nama_kru}
               </h4>
-              <button onClick={() => setEditingNotesKru(null)} className="p-1 text-slate-400 hover:text-slate-600">
+              <button onClick={() => setEditingNotesKru(null)} className="p-1 text-[#837971] hover:text-[#5c534c]">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">
                 Catatan Progres, Sikap Kerja, atau Rekomendasi Kelulusan:
               </label>
               <textarea
@@ -448,20 +448,20 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                 value={notesText}
                 onChange={e => setNotesText(e.target.value)}
                 placeholder="Tuliskan catatan kemajuan kru, kedisiplinan, atau instruksi remedial..."
-                className="w-full p-2.5 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                className="w-full p-2.5 border border-black/8 rounded-xl text-xs text-[#1f1f1f] focus:outline-none focus:ring-1 focus:ring-black/10"
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-black/6">
               <button
                 onClick={() => setEditingNotesKru(null)}
-                className="px-4 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-600 hover:bg-slate-50"
+                className="px-4 py-1.5 rounded-lg border border-black/8 text-xs text-[#5c534c] hover:bg-[#faf6f1]"
               >
                 Batal
               </button>
               <button
                 onClick={handleSaveNotes}
-                className="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"
+                className="px-4 py-1.5 rounded-lg bg-[#1f1a17] hover:bg-[#332b26] text-white text-xs font-bold"
               >
                 Simpan Catatan
               </button>
@@ -472,13 +472,13 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
 
       {/* Add New Crew Modal */}
       {isAddCrewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md bg-white rounded-2xl p-6 border border-slate-200 shadow-xl space-y-4 text-xs">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h4 className="font-bold text-sm text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f1a17]/45 backdrop-blur-sm animate-in fade-in">
+          <div className="w-full max-w-md bg-white rounded-2xl p-6 border border-black/8 shadow-xl space-y-4 text-xs">
+            <div className="flex items-center justify-between border-b border-black/6 pb-3">
+              <h4 className="font-bold text-sm text-[#1f1a17]">
                 Tambah Kru Baru ke Lembar Monitoring OJT
               </h4>
-              <button onClick={() => setIsAddCrewOpen(false)} className="p-1 text-slate-400 hover:text-slate-600">
+              <button onClick={() => setIsAddCrewOpen(false)} className="p-1 text-[#837971] hover:text-[#5c534c]">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -490,19 +490,19 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                 </div>
               )}
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Nama Lengkap Kru:</label>
+                <label className="font-semibold text-[#3d3d3d] block mb-1">Nama Lengkap Kru:</label>
                 <input
                   type="text"
                   value={newCrewData.nama_kru}
                   onChange={e => setNewCrewData({ ...newCrewData, nama_kru: e.target.value })}
                   placeholder="Contoh: Bayu Saputra"
-                  className="w-full p-2.5 border border-slate-200 rounded-xl text-xs text-slate-900"
+                  className="w-full p-2.5 border border-black/8 rounded-xl text-xs text-[#1f1a17]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Divisi Stasiun:</label>
+                  <label className="font-semibold text-[#3d3d3d] block mb-1">Divisi Stasiun:</label>
                   <HaraSelect
                     value={newCrewData.divisi}
                     onChange={(val) => setNewCrewData({ ...newCrewData, divisi: val as Division })}
@@ -517,7 +517,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Outlet Penempatan:</label>
+                  <label className="font-semibold text-[#3d3d3d] block mb-1">Outlet Penempatan:</label>
                   <HaraSelect
                     value={newCrewData.kode_outlet}
                     onChange={(val) => setNewCrewData({ ...newCrewData, kode_outlet: val })}
@@ -534,37 +534,37 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Join Date (Hari ke-1):</label>
+                  <label className="font-semibold text-[#3d3d3d] block mb-1">Join Date (Hari ke-1):</label>
                   <input
                     type="date"
                     value={newCrewData.join_date}
                     onChange={e => setNewCrewData({ ...newCrewData, join_date: e.target.value })}
-                    className="w-full p-2 border border-slate-200 rounded-xl text-xs"
+                    className="w-full p-2 border border-black/8 rounded-xl text-xs"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Nama Trainer / Mentor:</label>
+                  <label className="font-semibold text-[#3d3d3d] block mb-1">Nama Trainer / Mentor:</label>
                   <input
                     type="text"
                     value={newCrewData.mentor_nama}
                     onChange={e => setNewCrewData({ ...newCrewData, mentor_nama: e.target.value })}
-                    className="w-full p-2 border border-slate-200 rounded-xl text-xs"
+                    className="w-full p-2 border border-black/8 rounded-xl text-xs"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-black/6">
               <button
                 onClick={() => setIsAddCrewOpen(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
+                className="px-4 py-2 rounded-xl border border-black/8 text-[#5c534c] hover:bg-[#faf6f1]"
               >
                 Batal
               </button>
               <button
                 onClick={handleAddNewCrew}
-                className="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold shadow-xs"
+                className="px-5 py-2 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] text-white font-bold shadow-xs"
               >
                 Daftarkan ke Lembar OJT
               </button>

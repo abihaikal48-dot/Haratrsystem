@@ -180,33 +180,33 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-start justify-center pt-16 p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 bg-[#1f1a17]/45 backdrop-blur-xs z-50 flex items-start justify-center pt-14 sm:pt-16 p-4 animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col max-h-[80vh]"
+        className="bg-white rounded-2xl w-full max-w-2xl shadow-xl overflow-hidden border border-black/10 flex flex-col max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
-        <div className="p-4 border-b border-slate-200 flex items-center gap-3 bg-slate-50/70">
-          <Search className="text-[#96171B] shrink-0" size={18} />
+        <div className="p-4 border-b border-black/8 flex items-center gap-3 bg-[#faf6f1]">
+          <Search className="text-[#7a2426] shrink-0" size={18} />
           <input
             type="text"
-            placeholder="Cari modul, kru, outlet, SOP, kuis, atau ketik aksi cepat..."
+            placeholder="Cari modul, kru, outlet, SOP, atau aksi cepat..."
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-transparent text-xs sm:text-sm font-semibold text-slate-900 outline-none placeholder:text-slate-400"
+            className="w-full bg-transparent text-sm font-medium text-[#1f1a17] outline-none placeholder:text-[#837971]"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="p-1 hover:bg-slate-200 rounded-md text-slate-400 hover:text-slate-700 cursor-pointer"
+              className="p-1.5 hover:bg-[#f0e9df] rounded-lg text-[#837971] hover:text-[#1f1a17] cursor-pointer"
             >
               <X size={14} />
             </button>
           )}
-          <kbd className="bg-slate-200 text-slate-600 px-2 py-0.5 rounded text-[10px] font-black shrink-0">
+          <kbd className="bg-white border border-black/10 text-[#5c534c] px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0">
             ESC
           </kbd>
         </div>
@@ -214,15 +214,15 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         {/* Results List */}
         <div
           ref={listRef}
-          className="overflow-y-auto p-2 divide-y divide-slate-100 flex-1"
+          className="overflow-y-auto p-2 space-y-0.5 flex-1"
         >
           {filtered.length === 0 ? (
             <div className="py-12 text-center space-y-2">
-              <Search size={28} className="text-slate-300 mx-auto" />
-              <div className="text-xs font-bold text-slate-600">
-                Tidak ada data atau perintah yang cocok dengan "{query}".
+              <Search size={28} className="text-[#c7bfb4] mx-auto" />
+              <div className="text-xs font-bold text-[#3d3d3d]">
+                Tidak ada data atau perintah yang cocok dengan &ldquo;{query}&rdquo;.
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#837971]">
                 Coba cari dengan kata kunci lain seperti nama kru, divisi, atau nomor SOP.
               </p>
             </div>
@@ -235,34 +235,34 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                   key={item.id}
                   onClick={() => executeCommand(item)}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`w-full flex items-center justify-between p-2.5 sm:p-3 rounded-2xl transition-all text-left cursor-pointer ${
+                  className={`w-full min-h-[48px] flex items-center justify-between px-3 py-2.5 rounded-xl transition-colors text-left cursor-pointer ${
                     isSelected
-                      ? 'bg-[#8C161B] text-white shadow-md'
-                      : 'hover:bg-slate-50 text-slate-900'
+                      ? 'bg-[#7a2426] text-white'
+                      : 'hover:bg-[#faf6f1] text-[#1f1a17]'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0 pr-2">
                     <div
                       className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
                         isSelected
-                          ? 'bg-white/20 border-white/30 text-white'
-                          : 'bg-[#F8F5F0] border-slate-200 text-[#A21D21]'
+                          ? 'bg-white/15 border-white/25 text-white'
+                          : 'bg-[#faf6f1] border-black/8 text-[#7a2426]'
                       }`}
                     >
-                      <Icon size={16} />
+                      <Icon size={15} />
                     </div>
                     <div className="truncate">
                       <div
-                        className={`text-xs font-black truncate ${
-                          isSelected ? 'text-white' : 'text-slate-900'
+                        className={`text-xs font-bold truncate ${
+                          isSelected ? 'text-white' : 'text-[#1f1a17]'
                         }`}
                       >
                         {item.title}
                       </div>
                       {item.subtitle && (
                         <div
-                          className={`text-[10px] font-medium truncate ${
-                            isSelected ? 'text-white/80' : 'text-slate-500'
+                          className={`text-[11px] font-normal truncate ${
+                            isSelected ? 'text-white/80' : 'text-[#5c534c]'
                           }`}
                         >
                           {item.subtitle}
@@ -273,17 +273,17 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
                   <div className="flex items-center gap-2 shrink-0">
                     <span
-                      className={`text-[9.5px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${
+                      className={`text-[10px] px-2 py-0.5 rounded-md font-semibold ${
                         isSelected
-                          ? 'bg-white/20 text-white'
-                          : 'bg-slate-100 text-slate-600 border border-slate-200'
+                          ? 'bg-white/15 text-white'
+                          : 'bg-[#faf6f1] text-[#5c534c] border border-black/8'
                       }`}
                     >
                       {item.badge || item.category}
                     </span>
                     <ArrowRight
                       size={14}
-                      className={isSelected ? 'text-white' : 'text-slate-300'}
+                      className={isSelected ? 'text-white' : 'text-[#c7bfb4]'}
                     />
                   </div>
                 </button>
@@ -293,25 +293,25 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         </div>
 
         {/* Keyboard Hint Footer */}
-        <div className="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[10.5px] text-slate-500 font-bold">
+        <div className="px-4 py-2.5 bg-[#faf6f1] border-t border-black/8 flex items-center justify-between text-[11px] text-[#5c534c] font-medium">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <kbd className="bg-white px-1.5 py-0.5 rounded border border-slate-300 text-slate-700 shadow-2xs">
+              <kbd className="bg-white px-1.5 py-0.5 rounded border border-black/10 text-[#3d3d3d]">
                 ↑
               </kbd>
-              <kbd className="bg-white px-1.5 py-0.5 rounded border border-slate-300 text-slate-700 shadow-2xs">
+              <kbd className="bg-white px-1.5 py-0.5 rounded border border-black/10 text-[#3d3d3d]">
                 ↓
               </kbd>
               <span>Navigasi</span>
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="bg-white px-1.5 py-0.5 rounded border border-slate-300 text-slate-700 shadow-2xs">
+              <kbd className="bg-white px-1.5 py-0.5 rounded border border-black/10 text-[#3d3d3d]">
                 ↵
               </kbd>
               <span>Pilih</span>
             </span>
           </div>
-          <span className="text-[#8C161B]">HARA TRAINER Fast Lookup</span>
+          <span className="text-[#7a2426] font-semibold">Hara TROS</span>
         </div>
       </div>
     </div>

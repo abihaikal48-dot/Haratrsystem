@@ -165,16 +165,16 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="p-5 sm:p-6 bg-slate-900 text-white rounded-xl border border-slate-800">
+      <div className="p-5 sm:p-6 bg-[#1f1a17] text-white rounded-xl border border-black/15">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="text-xs font-semibold text-emerald-300">
               Pilar 3 · Penilaian Lisan &amp; Penalaran HACCP
             </div>
-            <h2 className="text-xl font-bold font-['Outfit'] tracking-tight">
+            <h2 className="text-xl font-bold tracking-tight">
               Uji Pemahaman Poin Kritis &amp; Alasan di Balik SOP
             </h2>
-            <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
+            <p className="text-xs text-[#b5aba2] max-w-2xl leading-relaxed">
               Menilai apakah kru memahami alasan logis di balik setiap aturan standar operasional, bukan sekadar menghafal gerakan fisik.
             </p>
           </div>
@@ -202,9 +202,9 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
       )}
 
       {/* Trainee & SOP Selector Card */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="bg-white rounded-2xl border border-black/8 p-5 shadow-xs grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-slate-700 block">
+          <label className="text-xs font-bold text-[#3d3d3d] block">
             1. Pilih Kru yang Sedang Diuji Lisan:
           </label>
           <HaraSelect
@@ -224,7 +224,7 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-slate-700 block">
+          <label className="text-xs font-bold text-[#3d3d3d] block">
             2. Pilih SOP Materi Pertanyaan:
           </label>
           <HaraSelect
@@ -247,21 +247,21 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
 
       {/* 3-Dimensional Oral Checklist */}
       {currentSop && (
-        <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="bg-white rounded-xl border border-black/8 p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/6 pb-4">
             <div>
-              <span className="text-xs font-semibold text-[#96171B]">
+              <span className="text-xs font-semibold text-[#7a2426]">
                 Lembar Uji Tanya Jawab Lisan Kritis
               </span>
-              <h3 className="text-base font-bold font-['Outfit'] text-slate-900 mt-0.5">
+              <h3 className="text-base font-bold text-[#1f1a17] mt-0.5">
                 {currentSop.kode_sop} — {currentSop.judul_sop}
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#5c534c]">
                 Tanyakan pertanyaan kepada kru dan centang 3 parameter: Hafal Prosedur, Paham Alasan (<em>Why</em>), dan Tindakan Korektif.
               </p>
             </div>
 
-            <div className="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl self-start sm:self-auto">
+            <div className="text-xs font-semibold text-[#5c534c] bg-[#f4eee6] px-3 py-1.5 rounded-xl self-start sm:self-auto">
               Total: {currentSop.langkah.length} Langkah Pertanyaan
             </div>
           </div>
@@ -274,24 +274,24 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
               return (
                 <div
                   key={idx}
-                  className="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-all space-y-3"
+                  className="p-4 rounded-2xl border border-black/8 bg-[#faf6f1] hover:bg-[#faf6f1] transition-all space-y-3"
                 >
                   <div className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded-full bg-[#96171B] text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-6 h-6 rounded-full bg-[#7a2426] text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">
                       {idx + 1}
                     </span>
                     <div className="space-y-1 flex-1">
-                      <p className="text-xs font-bold text-slate-900 leading-relaxed">
+                      <p className="text-xs font-bold text-[#1f1a17] leading-relaxed">
                         {step}
                       </p>
 
                       {/* Rationale & Hazard callout */}
-                      <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 text-[11px] space-y-1">
-                        <div className="flex items-center gap-1.5 text-slate-700">
+                      <div className="p-2.5 rounded-xl bg-white border border-black/8 text-[11px] space-y-1">
+                        <div className="flex items-center gap-1.5 text-[#3d3d3d]">
                           <strong className="text-amber-800 font-bold">Alasan Baku ("Why"):</strong>
                           <span>{rationale.why}</span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-slate-500">
+                        <div className="flex items-center gap-1.5 text-[#5c534c]">
                           <strong className="text-red-700 font-bold">Titik Bahaya HACCP:</strong>
                           <span>{rationale.hazard}</span>
                         </div>
@@ -300,7 +300,7 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
                   </div>
 
                   {/* 3 Verification Checkboxes */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 border-t border-slate-200/60 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 border-t border-black/6 text-xs">
                     <button
                       type="button"
                       disabled={submitted}
@@ -308,11 +308,11 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
                       className={`p-2.5 rounded-xl border flex items-center gap-2 transition-all text-left cursor-pointer ${
                         current.recall
                           ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold'
-                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
+                          : 'bg-white border-black/8 text-[#5c534c] hover:bg-[#f4eee6]'
                       }`}
                     >
                       <div className={`w-4 h-4 rounded-md flex items-center justify-center shrink-0 ${
-                        current.recall ? 'bg-emerald-600 text-white' : 'border border-slate-300'
+                        current.recall ? 'bg-emerald-600 text-white' : 'border border-black/10'
                       }`}>
                         {current.recall && <Check size={12} />}
                       </div>
@@ -326,11 +326,11 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
                       className={`p-2.5 rounded-xl border flex items-center gap-2 transition-all text-left cursor-pointer ${
                         current.whyReason
                           ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold'
-                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
+                          : 'bg-white border-black/8 text-[#5c534c] hover:bg-[#f4eee6]'
                       }`}
                     >
                       <div className={`w-4 h-4 rounded-md flex items-center justify-center shrink-0 ${
-                        current.whyReason ? 'bg-emerald-600 text-white' : 'border border-slate-300'
+                        current.whyReason ? 'bg-emerald-600 text-white' : 'border border-black/10'
                       }`}>
                         {current.whyReason && <Check size={12} />}
                       </div>
@@ -344,11 +344,11 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
                       className={`p-2.5 rounded-xl border flex items-center gap-2 transition-all text-left cursor-pointer ${
                         current.corrective
                           ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold'
-                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
+                          : 'bg-white border-black/8 text-[#5c534c] hover:bg-[#f4eee6]'
                       }`}
                     >
                       <div className={`w-4 h-4 rounded-md flex items-center justify-center shrink-0 ${
-                        current.corrective ? 'bg-emerald-600 text-white' : 'border border-slate-300'
+                        current.corrective ? 'bg-emerald-600 text-white' : 'border border-black/10'
                       }`}>
                         {current.corrective && <Check size={12} />}
                       </div>
@@ -361,8 +361,8 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
           </div>
 
           {/* Notes Area */}
-          <div className="space-y-2 pt-2 border-t border-slate-100">
-            <label className="text-xs font-bold text-slate-700 block">
+          <div className="space-y-2 pt-2 border-t border-black/6">
+            <label className="text-xs font-bold text-[#3d3d3d] block">
               Catatan Penguji / Kelemahan Konseptual Kru:
             </label>
             <textarea
@@ -371,7 +371,7 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
               disabled={submitted}
               rows={2}
               placeholder="Contoh: Kru memahami langkah penggorengan namun belum mampu menyebutkan batas suhu kritis minyak goreng..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#96171B]/20"
+              className="w-full bg-[#faf6f1] border border-black/8 rounded-xl p-3 text-xs text-[#1f1a17] focus:outline-none focus:ring-2 focus:ring-[#7a2426]/20"
             />
           </div>
 
@@ -405,7 +405,7 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
             <button
               type="button"
               onClick={calculateAndSave}
-              className="w-full py-3.5 bg-[#96171B] hover:bg-[#801216] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-[#96171B]/15 hover:shadow-lg transition-all active:scale-95"
+              className="w-full py-3.5 bg-[#7a2426] hover:bg-[#631c1e] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-[#7a2426]/15 hover:shadow-lg transition-all active:scale-95"
             >
               <CheckCircle2 size={16} />
               <span>Kalkulasi Skor Lisan & Simpan Rekam Evaluasi</span>
@@ -416,22 +416,22 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
       )}
 
       {/* Recent History */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+      <div className="bg-white rounded-xl border border-black/8 p-5 space-y-4">
+        <div className="flex items-center justify-between border-b border-black/6 pb-3">
           <div className="flex items-center gap-2">
-            <Award size={16} className="text-[#96171B]" />
-            <h4 className="text-xs font-bold text-slate-800">
+            <Award size={16} className="text-[#7a2426]" />
+            <h4 className="text-xs font-bold text-[#1f1f1f]">
               Riwayat Evaluasi Lisan Terakhir
             </h4>
           </div>
-          <span className="text-xs text-slate-500 font-medium">
+          <span className="text-xs text-[#5c534c] font-medium">
             {history.length} Sesi Tercatat
           </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+            <thead className="bg-[#faf6f1] text-[#5c534c] font-bold border-b border-black/8">
               <tr>
                 <th className="py-2.5 px-3">Tanggal</th>
                 <th className="py-2.5 px-3">Nama Kru</th>
@@ -440,15 +440,15 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
                 <th className="py-2.5 px-3 text-right">Skor Akhir</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+            <tbody className="divide-y divide-black/6 font-medium text-[#3d3d3d]">
               {history.slice(0, 6).map((item) => (
-                <tr key={item.id} className="hover:bg-slate-50">
-                  <td className="py-2.5 px-3 text-slate-500">
+                <tr key={item.id} className="hover:bg-[#faf6f1]">
+                  <td className="py-2.5 px-3 text-[#5c534c]">
                     {new Date(item.tanggal).toLocaleDateString('id-ID')}
                   </td>
-                  <td className="py-2.5 px-3 font-bold text-slate-900">{item.nama_kru}</td>
+                  <td className="py-2.5 px-3 font-bold text-[#1f1a17]">{item.nama_kru}</td>
                   <td className="py-2.5 px-3">{item.sop_terkait}</td>
-                  <td className="py-2.5 px-3 font-mono text-slate-600">
+                  <td className="py-2.5 px-3 font-mono text-[#5c534c]">
                     {item.butir_benar} / {item.total_butir}
                   </td>
                   <td className="py-2.5 px-3 text-right">
@@ -466,7 +466,7 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
               ))}
               {history.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-6 text-center text-slate-400">
+                  <td colSpan={5} className="py-6 text-center text-[#837971]">
                     Belum ada riwayat uji lisan yang tercatat.
                   </td>
                 </tr>

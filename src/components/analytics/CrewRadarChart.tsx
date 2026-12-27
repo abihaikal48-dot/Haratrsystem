@@ -60,12 +60,12 @@ export const CrewRadarChart: React.FC<CrewRadarChartProps> = ({
       >
         <defs>
           <linearGradient id="radarCrimsonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#8B1418" stopOpacity="0.45" />
+            <stop offset="0%" stopColor="#7a2426" stopOpacity="0.45" />
             <stop offset="100%" stopColor="#D97706" stopOpacity="0.25" />
           </linearGradient>
 
           <filter id="radarPointGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="1" stdDeviation="2" floodColor="#8B1418" floodOpacity="0.5" />
+            <feDropShadow dx="0" dy="1" stdDeviation="2" floodColor="#7a2426" floodOpacity="0.5" />
           </filter>
         </defs>
 
@@ -82,7 +82,7 @@ export const CrewRadarChart: React.FC<CrewRadarChartProps> = ({
             <g key={lvl}>
               <polygon
                 points={levelPoints}
-                fill={lvl === 100 ? '#F8FAFC' : 'transparent'}
+                fill={lvl === 100 ? '#faf6f1' : 'transparent'}
                 stroke="#E2DDD4"
                 strokeWidth={lvl === 100 ? '1.5' : '1'}
                 strokeDasharray={lvl < 100 ? '2,2' : undefined}
@@ -122,7 +122,7 @@ export const CrewRadarChart: React.FC<CrewRadarChartProps> = ({
         <polygon
           points={polygonPoints}
           fill="url(#radarCrimsonGrad)"
-          stroke="#8B1418"
+          stroke="#7a2426"
           strokeWidth="2.5"
           strokeLinejoin="round"
         />
@@ -137,7 +137,7 @@ export const CrewRadarChart: React.FC<CrewRadarChartProps> = ({
                 cy={y}
                 r="4.5"
                 fill="#FFFFFF"
-                stroke="#8B1418"
+                stroke="#7a2426"
                 strokeWidth="2"
                 filter="url(#radarPointGlow)"
               />
@@ -175,7 +175,7 @@ export const CrewRadarChart: React.FC<CrewRadarChartProps> = ({
                   x={0}
                   y={13}
                   textAnchor={textAnchor}
-                  fill="#8B1418"
+                  fill="#7a2426"
                   fontSize="11"
                   fontFamily="'JetBrains Mono', monospace"
                   fontWeight="800"
@@ -189,8 +189,8 @@ export const CrewRadarChart: React.FC<CrewRadarChartProps> = ({
 
       {/* Ringkasan Skor di Bawah Radar */}
       <div className="mt-3 flex items-center gap-2 text-xs">
-        <span className="font-semibold text-slate-500">Skor Komposit Objektif:</span>
-        <span className="font-mono font-black text-sm text-[#8B1418]">
+        <span className="font-semibold text-[#5c534c]">Skor Komposit Objektif:</span>
+        <span className="font-mono font-black text-sm text-[#7a2426]">
           {data.skor_komposit} / 100
         </span>
         <span

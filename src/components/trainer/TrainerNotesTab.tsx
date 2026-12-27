@@ -73,22 +73,22 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
   return (
     <div className="w-full space-y-5">
       {/* Header Ringkas */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-5 sm:p-6 rounded-2xl bg-white border border-black/8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="font-['Outfit'] text-lg font-black text-slate-900">
+          <h3 className="text-lg font-black text-[#1f1a17]">
             Catatan Kebersihan &amp; Kerjasama Tim
           </h3>
-          <p className="text-xs text-slate-500 mt-1 leading-relaxed max-w-3xl">
-            Khusus catatan pegangan trainer untuk evaluasi dan briefing di <strong className="text-slate-700">Station 1</strong> &amp; <strong className="text-slate-700">Station 2</strong>. Catatan ini tidak memengaruhi nilai akhir praktik (Prosedur 50%, Waktu 30%, Knowledge 20%).
+          <p className="text-xs text-[#5c534c] mt-1 leading-relaxed max-w-3xl">
+            Khusus catatan pegangan trainer untuk evaluasi dan briefing di <strong className="text-[#3d3d3d]">Station 1</strong> &amp; <strong className="text-[#3d3d3d]">Station 2</strong>. Catatan ini tidak memengaruhi nilai akhir praktik (Prosedur 50%, Waktu 30%, Knowledge 20%).
           </p>
         </div>
-        <div className="flex items-center gap-4 shrink-0 text-xs text-slate-600 tabular-nums">
+        <div className="flex items-center gap-4 shrink-0 text-xs text-[#5c534c] tabular-nums">
           <div>
-            <span className="font-bold text-slate-900">{filteredSikapList.length}</span> Kebersihan
+            <span className="font-bold text-[#1f1a17]">{filteredSikapList.length}</span> Kebersihan
           </div>
-          <span className="text-slate-300">·</span>
+          <span className="text-[#b5aba2]">·</span>
           <div>
-            <span className="font-bold text-slate-900">{filteredTimList.length}</span> Kerjasama
+            <span className="font-bold text-[#1f1a17]">{filteredTimList.length}</span> Kerjasama
           </div>
         </div>
       </div>
@@ -96,16 +96,16 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
       {/* Form 2 Kolom Seimbang */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
         {/* Form 1: Catatan Kebersihan Peserta */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
-          <div className="flex items-start gap-3 pb-3 border-b border-slate-100">
+        <div className="p-5 sm:p-6 rounded-2xl bg-white border border-black/8 space-y-4">
+          <div className="flex items-start gap-3 pb-3 border-b border-black/6">
             <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
               <ClipboardCheck size={17} />
             </div>
             <div>
-              <h4 className="font-['Outfit'] font-bold text-sm text-slate-900">
+              <h4 className="font-bold text-sm text-[#1f1a17]">
                 Catatan Kebersihan Peserta
               </h4>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#5c534c] mt-0.5">
                 Catat kerapian meja, kebersihan alat masak, dan kelengkapan seragam atau celemek.
               </p>
             </div>
@@ -113,7 +113,7 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-xs font-semibold text-[#3d3d3d] mb-1.5">
                 Nama Peserta
               </label>
               <HaraSelect
@@ -130,7 +130,7 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-xs font-semibold text-[#3d3d3d] mb-1.5">
                 Stasiun Kerja
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -141,8 +141,8 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
                     onClick={() => setFormSikapStation(st)}
                     className={`min-h-[42px] px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                       normalizedSikapStation === st
-                        ? 'bg-[#96171B] text-white border-[#96171B]'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        ? 'bg-[#7a2426] text-white border-[#7a2426]'
+                        : 'bg-[#faf6f1] text-[#3d3d3d] border-black/8 hover:bg-[#f4eee6]'
                     }`}
                   >
                     {st}
@@ -153,7 +153,7 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1.5">
               Isi Catatan Kebersihan
             </label>
             <textarea
@@ -161,7 +161,7 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
               value={formCatatanSikap}
               onChange={(e) => setFormCatatanSikap(e.target.value)}
               placeholder="Contoh: Meja kerja selalu dilap setelah dipakai, alat masak langsung dirapikan, seragam dan celemek lengkap..."
-              className="w-full p-3 rounded-xl border border-slate-200 bg-white focus:border-[#96171B] text-xs text-slate-900 placeholder-slate-400 focus:outline-none resize-y leading-relaxed"
+              className="w-full p-3 rounded-xl border border-black/8 bg-white focus:border-[#7a2426] text-xs text-[#1f1a17] placeholder-[#837971] focus:outline-none resize-y leading-relaxed"
             />
           </div>
 
@@ -176,23 +176,23 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
         </div>
 
         {/* Form 2: Catatan Kerjasama Tim */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
-          <div className="flex items-start gap-3 pb-3 border-b border-slate-100">
-            <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+        <div className="p-5 sm:p-6 rounded-2xl bg-white border border-black/8 space-y-4">
+          <div className="flex items-start gap-3 pb-3 border-b border-black/6">
+            <div className="w-9 h-9 rounded-xl bg-[#f4eee6] text-[#3d3d3d] flex items-center justify-center shrink-0">
               <Users size={17} />
             </div>
             <div>
-              <h4 className="font-['Outfit'] font-bold text-sm text-slate-900">
+              <h4 className="font-bold text-sm text-[#1f1a17]">
                 Catatan Kerjasama Tim
               </h4>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#5c534c] mt-0.5">
                 Catat kekompakan peserta, cara saling bantu saat ramai, dan koordinasi antar rekan kerja.
               </p>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1.5">
               Stasiun
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -203,8 +203,8 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
                   onClick={() => setSelectedTimStation(st)}
                   className={`min-h-[40px] rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                     normalizedTimStation === st
-                      ? 'bg-[#96171B] text-white border-[#96171B]'
-                      : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100'
+                      ? 'bg-[#7a2426] text-white border-[#7a2426]'
+                      : 'bg-[#faf6f1] text-[#1f1f1f] border-black/8 hover:bg-[#f4eee6]'
                   }`}
                 >
                   {st}
@@ -215,7 +215,7 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold text-slate-700">
+              <label className="text-xs font-semibold text-[#3d3d3d]">
                 Pilih Peserta di {normalizedTimStation} ({selectedTimKruIds.length} dipilih)
               </label>
               {selectedTimKruIds.length > 0 && (
@@ -228,7 +228,7 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
                 </button>
               )}
             </div>
-            <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2.5 rounded-xl bg-[#faf6f1] border border-black/8">
               {availableKrus.map((kru) => {
                 const checked = selectedTimKruIds.includes(kru.id);
                 return (
@@ -244,8 +244,8 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
                     }
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer flex items-center gap-1 ${
                       checked
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                        ? 'bg-[#1f1a17] text-white border-[#1f1a17]'
+                        : 'bg-white text-[#3d3d3d] border-black/8 hover:bg-[#f4eee6]'
                     }`}
                   >
                     {checked && <CheckCircle2 size={12} />}
@@ -257,7 +257,7 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-[#3d3d3d] mb-1.5">
               Isi Catatan Kerjasama
             </label>
             <textarea
@@ -265,14 +265,14 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
               value={timCatatan}
               onChange={(e) => setTimCatatan(e.target.value)}
               placeholder="Contoh: Tim kompak saling bantu saat pesanan ramai, pembagian tugas jelas, dan komunikasi antar rekan lancar..."
-              className="w-full p-3 rounded-xl border border-slate-200 bg-white focus:border-[#96171B] text-xs text-slate-900 placeholder-slate-400 focus:outline-none resize-y leading-relaxed"
+              className="w-full p-3 rounded-xl border border-black/8 bg-white focus:border-[#7a2426] text-xs text-[#1f1a17] placeholder-[#837971] focus:outline-none resize-y leading-relaxed"
             />
           </div>
 
           <button
             type="button"
             onClick={handleSavePenilaianTim}
-            className="w-full min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full min-h-[44px] px-4 rounded-xl bg-[#1f1a17] hover:bg-[#332b26] text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <Save size={15} />
             <span>Simpan Catatan Kerjasama</span>
@@ -281,12 +281,12 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
       </div>
 
       {/* Daftar Catatan Tersimpan */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h4 className="font-['Outfit'] font-bold text-sm text-slate-900">
+      <div className="p-5 sm:p-6 rounded-2xl bg-white border border-black/8 space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-black/6">
+          <h4 className="font-bold text-sm text-[#1f1a17]">
             Riwayat Catatan Trainer
           </h4>
-          <span className="text-xs font-medium text-slate-500 tabular-nums">
+          <span className="text-xs font-medium text-[#5c534c] tabular-nums">
             {totalCatatan} catatan tersimpan
           </span>
         </div>
@@ -294,11 +294,11 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Kolom Kebersihan */}
           <div className="space-y-2.5">
-            <h5 className="text-xs font-bold text-slate-700">
+            <h5 className="text-xs font-bold text-[#3d3d3d]">
               Catatan Kebersihan ({filteredSikapList.length})
             </h5>
             {filteredSikapList.length === 0 ? (
-              <div className="p-5 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+              <div className="p-5 text-center text-xs text-[#5c534c] border border-dashed border-black/8 rounded-xl">
                 Belum ada catatan kebersihan pada batch ini.
               </div>
             ) : (
@@ -306,29 +306,29 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
                 {filteredSikapList.map((item) => (
                   <div
                     key={item.id}
-                    className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3 text-xs"
+                    className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8 flex items-start justify-between gap-3 text-xs"
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-slate-900">{item.nama_kru}</span>
-                        <span className="text-slate-400">·</span>
-                        <span className="text-slate-600 font-medium">
+                        <span className="font-bold text-[#1f1a17]">{item.nama_kru}</span>
+                        <span className="text-[#837971]">·</span>
+                        <span className="text-[#5c534c] font-medium">
                           {item.station.replace(/Station Kerja /i, 'Station ')}
                         </span>
-                        <span className="text-slate-400">·</span>
-                        <span className="text-[11px] text-slate-500 flex items-center gap-1 tabular-nums">
+                        <span className="text-[#837971]">·</span>
+                        <span className="text-[11px] text-[#5c534c] flex items-center gap-1 tabular-nums">
                           <Calendar size={11} /> {item.tanggal}
                         </span>
                       </div>
-                      <p className="text-slate-700 leading-relaxed">{item.catatan}</p>
-                      <span className="text-[11px] text-slate-500 block">
+                      <p className="text-[#3d3d3d] leading-relaxed">{item.catatan}</p>
+                      <span className="text-[11px] text-[#5c534c] block">
                         Trainer: {item.penilai_nama}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleOpenDeleteSikapModal(item)}
-                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+                      className="p-1.5 rounded-lg text-[#a63232] hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
                       title="Hapus catatan"
                     >
                       <Trash2 size={14} />
@@ -341,11 +341,11 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
 
           {/* Kolom Kerjasama */}
           <div className="space-y-2.5">
-            <h5 className="text-xs font-bold text-slate-700">
+            <h5 className="text-xs font-bold text-[#3d3d3d]">
               Catatan Kerjasama Tim ({filteredTimList.length})
             </h5>
             {filteredTimList.length === 0 ? (
-              <div className="p-5 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+              <div className="p-5 text-center text-xs text-[#5c534c] border border-dashed border-black/8 rounded-xl">
                 Belum ada catatan kerjasama tim pada batch ini.
               </div>
             ) : (
@@ -353,30 +353,30 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
                 {filteredTimList.map((item) => (
                   <div
                     key={item.id}
-                    className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3 text-xs"
+                    className="p-3.5 rounded-xl bg-[#faf6f1] border border-black/8 flex items-start justify-between gap-3 text-xs"
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-[#96171B]">
+                        <span className="font-bold text-[#7a2426]">
                           {String(item.stasiun).replace(/Station Kerja /i, 'Station ')}
                         </span>
-                        <span className="text-slate-400">·</span>
-                        <span className="text-[11px] text-slate-500 flex items-center gap-1 tabular-nums">
+                        <span className="text-[#837971]">·</span>
+                        <span className="text-[11px] text-[#5c534c] flex items-center gap-1 tabular-nums">
                           <Calendar size={11} /> {item.tanggal}
                         </span>
                       </div>
-                      <div className="text-[11px] font-medium text-slate-600">
+                      <div className="text-[11px] font-medium text-[#5c534c]">
                         Anggota: {item.anggota_kru_nama.join(', ')}
                       </div>
-                      <p className="text-slate-700 leading-relaxed">{item.catatan_trainer}</p>
-                      <span className="text-[11px] text-slate-500 block">
+                      <p className="text-[#3d3d3d] leading-relaxed">{item.catatan_trainer}</p>
+                      <span className="text-[11px] text-[#5c534c] block">
                         Trainer: {item.penilai_nama}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleDeletePenilaianTim(item.id)}
-                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+                      className="p-1.5 rounded-lg text-[#a63232] hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
                       title="Hapus catatan tim"
                     >
                       <Trash2 size={14} />
@@ -390,28 +390,28 @@ export const TrainerNotesTab: React.FC<TrainerNotesTabProps> = ({
 
         {/* Catatan dari Sesi Praktik Produk */}
         {inlinePracticeNotes.length > 0 && (
-          <div className="pt-4 border-t border-slate-100 space-y-2.5">
-            <h5 className="text-xs font-bold text-slate-700">
+          <div className="pt-4 border-t border-black/6 space-y-2.5">
+            <h5 className="text-xs font-bold text-[#3d3d3d]">
               Catatan Kebersihan &amp; Kerjasama dari Sesi Praktik ({inlinePracticeNotes.length})
             </h5>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {inlinePracticeNotes.slice(0, 8).map((rec) => (
                 <div
                   key={rec.id}
-                  className="p-3.5 rounded-xl bg-white border border-slate-200 text-xs space-y-1.5"
+                  className="p-3.5 rounded-xl bg-white border border-black/8 text-xs space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-slate-900">{rec.nama_kru}</span>
-                    <span className="text-[11px] text-slate-500">{rec.produk_nama} · {rec.tanggal}</span>
+                    <span className="font-bold text-[#1f1a17]">{rec.nama_kru}</span>
+                    <span className="text-[11px] text-[#5c534c]">{rec.produk_nama} · {rec.tanggal}</span>
                   </div>
                   {rec.catatan_kebersihan && (
-                    <p className="text-slate-700">
-                      <strong className="text-slate-900">Kebersihan:</strong> {rec.catatan_kebersihan}
+                    <p className="text-[#3d3d3d]">
+                      <strong className="text-[#1f1a17]">Kebersihan:</strong> {rec.catatan_kebersihan}
                     </p>
                   )}
                   {rec.catatan_kerjasama && (
-                    <p className="text-slate-700">
-                      <strong className="text-slate-900">Kerjasama:</strong> {rec.catatan_kerjasama}
+                    <p className="text-[#3d3d3d]">
+                      <strong className="text-[#1f1a17]">Kerjasama:</strong> {rec.catatan_kerjasama}
                     </p>
                   )}
                 </div>

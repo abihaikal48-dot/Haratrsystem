@@ -53,12 +53,12 @@ export const UnifiedTrainingOJTView: React.FC<UnifiedTrainingOJTViewProps> = ({
         ]}
         activeTab={activeTab}
         onSelectTab={(id) => setActiveTab(id as TrainingOJTSubTab)}
-        actions={
+        rightElement={
           onOpenEfektivitas ? (
             <button
               type="button"
               onClick={onOpenEfektivitas}
-              className="btn-primary-enterprise text-xs"
+              className="btn-enterprise-primary text-xs min-h-[40px]"
             >
               <BarChart3 size={14} />
               <span>Efektivitas Training</span>

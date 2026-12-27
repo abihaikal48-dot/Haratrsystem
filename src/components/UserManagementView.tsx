@@ -37,35 +37,35 @@ export const UserManagementView: React.FC<{
       />
 
       {/* Matriks Otoritas 7 Peran */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="bg-white rounded-xl border border-black/8 overflow-hidden">
         <button
           type="button"
           onClick={() => setShowMatrix((v) => !v)}
-          className="w-full px-5 py-4 flex items-center justify-between gap-3 bg-white hover:bg-slate-50 transition-colors cursor-pointer text-left"
+          className="w-full px-5 py-4 flex items-center justify-between gap-3 bg-white hover:bg-[#faf6f1] transition-colors cursor-pointer text-left"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-slate-50 text-[#96171B] border border-slate-200 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#faf6f1] text-[#7a2426] border border-black/8 flex items-center justify-center shrink-0">
               <Info size={16} />
             </div>
             <div className="min-w-0">
-              <h3 className="font-['Outfit'] text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-bold text-[#1f1a17]">
                 Pembagian Hak Akses 7 Peran Operasional
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#5c534c] mt-0.5">
                 Rincian wewenang penilaian Praktik TC, Uji Lisan (38 Topik), Praktik OJT (97 Item), standar SOP, dan pengaturan sistem.
               </p>
             </div>
           </div>
-          <span className="p-1.5 rounded-lg text-slate-500 bg-slate-50 border border-slate-200 shrink-0">
+          <span className="p-1.5 rounded-lg text-[#5c534c] bg-[#faf6f1] border border-black/8 shrink-0">
             {showMatrix ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
           </span>
         </button>
 
         {showMatrix && (
-          <div className="overflow-x-auto border-t border-slate-200">
+          <div className="overflow-x-auto border-t border-black/8">
             <table className="w-full text-xs text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50 text-xs font-semibold text-slate-600 border-b border-slate-200">
+                <tr className="bg-[#faf6f1] text-xs font-semibold text-[#5c534c] border-b border-black/8">
                   <th className="py-2.5 px-4 min-w-[180px]">Peran</th>
                   <th className="py-2.5 px-3 text-center">Praktik TC</th>
                   <th className="py-2.5 px-3 text-center">Uji Lisan (38)</th>
@@ -76,7 +76,7 @@ export const UserManagementView: React.FC<{
                   <th className="py-2.5 px-3 text-center">Kelola Akun</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-black/6">
                 {ORDERED_ROLES.map((roleKey) => {
                   const cfg = ROLE_PERMISSIONS[roleKey];
                   const CellCheck = ({ allowed }: { allowed: boolean }) => (
@@ -86,7 +86,7 @@ export const UserManagementView: React.FC<{
                           <Check size={13} strokeWidth={2.5} />
                         </span>
                       ) : (
-                        <span className="inline-flex items-center justify-center w-6 h-6 text-slate-300">
+                        <span className="inline-flex items-center justify-center w-6 h-6 text-[#b5aba2]">
                           <Minus size={12} />
                         </span>
                       )}
@@ -94,10 +94,10 @@ export const UserManagementView: React.FC<{
                   );
 
                   return (
-                    <tr key={roleKey} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={roleKey} className="hover:bg-[#faf6f1] transition-colors">
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-900">{roleKey}</div>
-                        <p className="text-[11px] text-slate-500 mt-0.5 leading-snug max-w-xs">
+                        <div className="font-semibold text-[#1f1a17]">{roleKey}</div>
+                        <p className="text-[11px] text-[#5c534c] mt-0.5 leading-snug max-w-xs">
                           {cfg.jobdeskSummary}
                         </p>
                       </td>
@@ -109,7 +109,7 @@ export const UserManagementView: React.FC<{
                       <td className="py-2.5 px-3 text-center">
                         <span
                           className={`text-xs font-medium ${
-                            cfg.canSwitchGlobalOutlet ? 'text-slate-700' : 'text-amber-700'
+                            cfg.canSwitchGlobalOutlet ? 'text-[#3d3d3d]' : 'text-amber-700'
                           }`}
                         >
                           {cfg.canSwitchGlobalOutlet ? 'Semua Outlet' : 'Cabang Sendiri'}
@@ -133,7 +133,7 @@ export const UserManagementView: React.FC<{
       />
 
       {toastMsg && (
-        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-bold animate-in slide-in-from-bottom-3 duration-200 border border-slate-700">
+        <div className="fixed bottom-6 right-6 z-50 bg-[#1f1a17] text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-bold animate-in slide-in-from-bottom-3 duration-200 border border-black/20">
           <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
           <span>{toastMsg}</span>
         </div>

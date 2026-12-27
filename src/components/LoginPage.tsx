@@ -175,11 +175,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   return (
-    <div className="min-h-[100dvh] w-full relative flex flex-col justify-between bg-[#F8F9FB] text-[#0F172A] selection:bg-[#96171B] selection:text-white overflow-x-clip">
+    <div className="min-h-[100dvh] w-full relative flex flex-col justify-between bg-[#faf6f1] text-[#1f1a17] selection:bg-[#7a2426]/15 selection:text-[#1f1a17] overflow-x-clip">
       <GeometricBackdrop variant="login" />
 
       {/* Clean Level Top Bar — Logo & Portal Ujian Kru 100% Sejajar */}
-      <header className="relative z-30 w-full border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
+      <header className="relative z-30 w-full border-b border-black/8 bg-white/85 backdrop-blur-md">
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 pt-[max(0.85rem,env(safe-area-inset-top))] pb-3.5 flex items-center justify-between gap-4">
           <HaraLogo size="sm" variant="full" showSubtitle={false} />
           {onOpenPublicExam && <SpideyExamAnchor onClick={onOpenPublicExam} />}
@@ -230,7 +230,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 className="h-[224px] md:h-[276px] lg:h-[328px] xl:h-[364px] w-auto object-contain drop-shadow-[0_14px_20px_rgba(15,23,42,0.12)]"
                 draggable={false}
               />
-              <div className="w-20 md:w-24 lg:w-28 h-2.5 -mt-1.5 rounded-full bg-slate-900/10 blur-[4px]" />
+              <div className="w-20 md:w-24 lg:w-28 h-2.5 -mt-1.5 rounded-full bg-[#1f1a17]/10 blur-[4px]" />
             </motion.div>
           )}
 
@@ -239,9 +239,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.48, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-20 w-full max-w-[390px] sm:w-[348px] md:w-[372px] lg:w-[392px] xl:w-[404px] shrink-0 bg-white rounded-2xl border border-slate-200/90 shadow-[0_22px_56px_-24px_rgba(15,23,42,0.14)] overflow-hidden will-change-transform"
+            className="relative z-20 w-full max-w-[390px] sm:w-[348px] md:w-[372px] lg:w-[392px] xl:w-[404px] shrink-0 bg-white rounded-2xl border border-black/8 shadow-[0_12px_36px_-20px_rgba(31,26,23,0.14)] overflow-hidden will-change-transform"
           >
-            <div className="h-1 w-full bg-gradient-to-r from-[#96171B] via-[#B91C1C] to-[#D48B1E]" />
+            <div className="h-[3px] w-full bg-gradient-to-r from-[#7a2426] via-[#7a2426]/75 to-[#b8862d]/70" />
 
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
@@ -251,10 +251,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             >
               {/* Heading */}
               <div className="text-center space-y-1">
-                <h1 className="font-['Outfit'] font-black text-xl sm:text-2xl text-[#0F172A] tracking-tight">
+                <h1 className="font-bold text-xl sm:text-2xl text-[#1f1a17] tracking-tight">
                   Masuk ke Hara TROS
                 </h1>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#5c534c]">
                   Gunakan akun resmi Trainer, Supervisor, atau HQ HARA Chicken.
                 </p>
               </div>
@@ -264,9 +264,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <div>
                   <label
                     htmlFor="login-email"
-                    className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5"
+                    className="block text-xs font-semibold text-[#3d3d3d] mb-1.5 flex items-center gap-1.5"
                   >
-                    <Mail size={13} className="text-slate-400" />
+                    <Mail size={13} className="text-[#837971]" />
                     <span>Email atau Username</span>
                   </label>
                   <input
@@ -277,7 +277,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     onKeyDown={handleKeyDown}
                     placeholder="Email / username (mis. haikal / onboard)"
                     disabled={isSubmitting}
-                    className="w-full bg-slate-50/90 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:bg-white transition-all font-medium disabled:opacity-50"
+                    className="w-full bg-[#faf6f1] border border-black/10 rounded-xl px-3.5 py-2.5 text-sm text-[#1f1a17] placeholder-[#837971] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/12 focus:bg-white transition-all font-medium disabled:opacity-50"
                     autoComplete="username"
                     autoCapitalize="none"
                     autoCorrect="off"
@@ -290,15 +290,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <div className="flex items-center justify-between mb-1.5">
                     <label
                       htmlFor="login-password"
-                      className="text-xs font-semibold text-slate-700 flex items-center gap-1.5"
+                      className="text-xs font-semibold text-[#3c342f] flex items-center gap-1.5"
                     >
-                      <Lock size={13} className="text-slate-400" />
+                      <Lock size={13} className="text-[#837971]" />
                       <span>Kata Sandi</span>
                     </label>
                     <button
                       type="button"
                       onClick={() => setShowChangePasswordModal(true)}
-                      className="text-[11px] text-slate-500 hover:text-[#96171B] font-semibold transition-colors cursor-pointer"
+                      className="text-[11px] text-[#5c534c] hover:text-[#7a2426] font-semibold transition-colors cursor-pointer"
                     >
                       Ubah kata sandi?
                     </button>
@@ -312,7 +312,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onKeyDown={handleKeyDown}
                       placeholder="Masukkan kata sandi"
                       disabled={isSubmitting}
-                      className="w-full bg-slate-50/90 border border-slate-200 rounded-xl px-3.5 py-2.5 pr-11 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#96171B] focus:ring-2 focus:ring-[#96171B]/15 focus:bg-white transition-all font-medium disabled:opacity-50"
+                      className="w-full bg-[#faf6f1] border border-black/10 rounded-xl px-3.5 py-2.5 pr-11 text-sm text-[#1f1a17] placeholder-[#837971] focus:outline-none focus:border-[#7a2426] focus:ring-2 focus:ring-[#7a2426]/12 focus:bg-white transition-all font-medium disabled:opacity-50"
                       autoComplete="current-password"
                       autoCapitalize="none"
                       autoCorrect="off"
@@ -322,7 +322,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer p-1"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#837971] hover:text-[#3d3d3d] transition-colors cursor-pointer p-1"
                       aria-label={
                         showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'
                       }
@@ -341,12 +341,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
                 {/* Remember Me & Help */}
                 <div className="flex items-center justify-between text-xs pt-0.5">
-                  <label className="flex items-center gap-2 cursor-pointer text-slate-600 select-none">
+                  <label className="flex items-center gap-2 cursor-pointer text-[#5c534c] select-none">
                     <input
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="rounded border-slate-300 text-[#96171B] focus:ring-[#96171B]"
+                      className="rounded border-black/10 text-[#7a2426] focus:ring-[#7a2426]"
                     />
                     <span>Ingat akun ini</span>
                   </label>
@@ -354,9 +354,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowHelpModal(true)}
-                    className="text-slate-500 hover:text-[#96171B] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                    className="text-[#5c534c] hover:text-[#7a2426] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
                   >
-                    <HelpCircle size={13} className="text-[#96171B]" />
+                    <HelpCircle size={13} className="text-[#7a2426]" />
                     <span>Bantuan</span>
                   </button>
                 </div>
@@ -365,9 +365,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <motion.div
                     initial={prefersReducedMotion ? false : { opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2"
+                    className="p-3 rounded-xl bg-[#faeeee] border border-[#a63232]/25 text-[#7f2424] text-xs flex items-start gap-2"
                   >
-                    <AlertCircle size={15} className="text-rose-600 shrink-0 mt-0.5" />
+                    <AlertCircle size={15} className="text-[#a63232] shrink-0 mt-0.5" />
                     <span className="leading-relaxed">{errorMsg}</span>
                   </motion.div>
                 )}
@@ -377,7 +377,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   disabled={isSubmitting}
                   whileHover={prefersReducedMotion ? undefined : { y: -1 }}
                   whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
-                  className="group w-full min-h-[46px] py-2.5 rounded-xl bg-[#96171B] hover:bg-[#7A1216] disabled:opacity-60 text-white font-bold text-sm tracking-wide shadow-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                  className="group w-full min-h-[46px] py-2.5 rounded-xl bg-[#7a2426] hover:bg-[#631c1e] disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <>
@@ -398,7 +398,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
               {/* Consolidated PWA Install CTA */}
               {(!isInstalled || justInstalled) && (
-                <div className="pt-4 border-t border-slate-100">
+                <div className="pt-4 border-t border-black/6">
                   {justInstalled ? (
                     <div className="flex items-center justify-center gap-2 py-2 text-xs font-semibold text-emerald-700">
                       <CheckCircle2 size={15} />
@@ -409,9 +409,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       type="button"
                       onClick={handleInstallAction}
                       disabled={isPrompting}
-                      className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-slate-50 hover:bg-red-50/60 text-slate-700 hover:text-[#96171B] border border-slate-200/85 hover:border-red-200/80 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+                      className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-[#faf6f1] hover:bg-[#f4eee6] text-[#3c342f] hover:text-[#7a2426] border border-black/8 hover:border-[#7a2426]/20 text-xs font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
                     >
-                      <Download size={14} className="text-[#96171B]" />
+                      <Download size={14} className="text-[#7a2426]" />
                       <span>
                         {isPrompting
                           ? 'Menyiapkan instalasi...'
@@ -462,7 +462,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 className="h-[224px] md:h-[276px] lg:h-[328px] xl:h-[364px] w-auto object-contain drop-shadow-[0_14px_20px_rgba(15,23,42,0.12)]"
                 draggable={false}
               />
-              <div className="w-20 md:w-24 lg:w-28 h-2.5 -mt-1.5 rounded-full bg-slate-900/10 blur-[4px]" />
+              <div className="w-20 md:w-24 lg:w-28 h-2.5 -mt-1.5 rounded-full bg-[#1f1a17]/10 blur-[4px]" />
             </motion.div>
           )}
         </motion.div>
@@ -485,7 +485,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 className="h-32 w-auto object-contain drop-shadow-[0_10px_16px_rgba(15,23,42,0.11)]"
                 draggable={false}
               />
-              <div className="w-16 h-2 -mt-1 rounded-full bg-slate-900/10 blur-[3px]" />
+              <div className="w-16 h-2 -mt-1 rounded-full bg-[#1f1a17]/10 blur-[3px]" />
             </div>
             <div className="flex flex-col items-center">
               <img
@@ -496,15 +496,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 className="h-32 w-auto object-contain drop-shadow-[0_10px_16px_rgba(15,23,42,0.11)]"
                 draggable={false}
               />
-              <div className="w-16 h-2 -mt-1 rounded-full bg-slate-900/10 blur-[3px]" />
+              <div className="w-16 h-2 -mt-1 rounded-full bg-[#1f1a17]/10 blur-[3px]" />
             </div>
           </motion.div>
         )}
       </main>
 
       {/* Quiet Safe-Area Aware Footer */}
-      <footer className="relative z-20 w-full border-t border-slate-200/60 bg-white/70 backdrop-blur-xs">
-        <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-400">
+      <footer className="relative z-20 w-full border-t border-black/6 bg-white/70 backdrop-blur-xs">
+        <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-[#837971]">
           <span>© 2026 HARA Chicken Indonesia · Hara TROS</span>
           <span>Kantor Lempongsari · Yogyakarta</span>
         </div>
@@ -521,7 +521,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       <AnimatePresence>
         {showHelpModal && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f1a17]/45 backdrop-blur-xs"
             onClick={() => setShowHelpModal(false)}
           >
             <motion.div
@@ -530,37 +530,37 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.16 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-white border border-slate-200 rounded-2xl p-6 max-w-md w-full text-[#0F172A] space-y-4 shadow-2xl max-h-[85dvh] overflow-y-auto"
+              className="bg-white border border-black/8 rounded-2xl p-6 max-w-md w-full text-[#1f1a17] space-y-4 shadow-xl max-h-[85dvh] overflow-y-auto"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center justify-between pb-3 border-b border-black/6">
                 <div className="flex items-center gap-2">
-                  <Headphones size={17} className="text-[#96171B]" />
-                  <h3 className="font-['Outfit'] font-bold text-base text-[#0F172A]">
+                  <Headphones size={17} className="text-[#7a2426]" />
+                  <h3 className="font-bold text-base text-[#1f1a17]">
                     Bantuan Akses Hara TROS
                   </h3>
                 </div>
                 <button
                   onClick={() => setShowHelpModal(false)}
-                  className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="text-[#837971] hover:text-[#3d3d3d] p-1.5 rounded-lg hover:bg-[#f4eee6] transition-colors cursor-pointer"
                   aria-label="Tutup modal"
                 >
                   <X size={16} />
                 </button>
               </div>
 
-              <div className="space-y-3 text-xs text-slate-600 leading-relaxed">
+              <div className="space-y-3 text-xs text-[#5c534c] leading-relaxed">
                 <p>
                   Gunakan akun resmi{' '}
                   <strong>Trainer, Area Supervisor, Kepala Outlet, RnD, atau Admin HQ</strong>{' '}
                   HARA Chicken.
                 </p>
 
-                <div className="bg-slate-50 border border-slate-200 p-3.5 rounded-xl space-y-1.5">
-                  <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                    <ShieldCheck size={14} className="text-[#96171B]" />
+                <div className="bg-[#faf6f1] border border-black/8 p-3.5 rounded-xl space-y-1.5">
+                  <div className="font-bold text-[#1f1a17] flex items-center gap-1.5">
+                    <ShieldCheck size={14} className="text-[#7a2426]" />
                     <span>Informasi Penting</span>
                   </div>
-                  <ul className="list-disc pl-4 space-y-1 text-slate-600">
+                  <ul className="list-disc pl-4 space-y-1 text-[#5c534c]">
                     <li>
                       Semua data tersinkronisasi otomatis antar perangkat (HP, Tablet,
                       Laptop).
@@ -572,11 +572,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </ul>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-red-50/70 border border-red-200 space-y-1">
-                  <div className="font-bold text-[#96171B]">
+                <div className="p-3.5 rounded-xl bg-[#7a2426]/6 border border-red-200 space-y-1">
+                  <div className="font-bold text-[#7a2426]">
                     Lupa Sandi atau Butuh Akun Baru?
                   </div>
-                  <p className="text-slate-700 text-[11px] leading-relaxed">
+                  <p className="text-[#3d3d3d] text-[11px] leading-relaxed">
                     Hubungi <strong>Admin HQ / Tim Training Kantor Lempongsari</strong>{' '}
                     untuk reset kata sandi atau pendaftaran akun baru.
                   </p>
@@ -585,7 +585,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
               <button
                 onClick={() => setShowHelpModal(false)}
-                className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-[#f4eee6] hover:bg-[#eae2d6] text-[#1f1f1f] text-xs font-bold transition-colors cursor-pointer"
               >
                 Mengerti &amp; Tutup
               </button>
@@ -598,7 +598,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       <AnimatePresence>
         {showChangePasswordModal && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f1a17]/45 backdrop-blur-xs"
             onClick={() => {
               setShowChangePasswordModal(false);
               setChangePassStatus({ type: 'idle', message: '' });
@@ -610,12 +610,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.16 }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-white border border-slate-200 rounded-2xl p-6 max-w-md w-full text-[#0F172A] space-y-4 shadow-2xl max-h-[85dvh] overflow-y-auto"
+              className="bg-white border border-black/8 rounded-2xl p-6 max-w-md w-full text-[#1f1a17] space-y-4 shadow-xl max-h-[85dvh] overflow-y-auto"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center justify-between pb-3 border-b border-black/6">
                 <div className="flex items-center gap-2">
-                  <Key size={17} className="text-[#96171B]" />
-                  <h3 className="font-['Outfit'] font-bold text-base text-[#0F172A]">
+                  <Key size={17} className="text-[#7a2426]" />
+                  <h3 className="font-bold text-base text-[#1f1a17]">
                     Ubah Kata Sandi Akun
                   </h3>
                 </div>
@@ -624,7 +624,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     setShowChangePasswordModal(false);
                     setChangePassStatus({ type: 'idle', message: '' });
                   }}
-                  className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="text-[#837971] hover:text-[#3d3d3d] p-1.5 rounded-lg hover:bg-[#f4eee6] transition-colors cursor-pointer"
                   aria-label="Tutup modal"
                 >
                   <X size={16} />
@@ -689,7 +689,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 className="space-y-3.5"
               >
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">
                     Email atau Username Terdaftar
                   </label>
                   <input
@@ -699,12 +699,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       setChangePassForm({ ...changePassForm, identifier: e.target.value })
                     }
                     placeholder="Contoh: haikal@harachicken.com"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#96171B] focus:ring-1 focus:ring-[#96171B]"
+                    className="w-full bg-[#faf6f1] border border-black/8 rounded-xl px-3.5 py-2.5 text-xs text-[#1f1a17] focus:outline-none focus:border-[#7a2426] focus:ring-1 focus:ring-[#7a2426]"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">
                     Kata Sandi Saat Ini
                   </label>
                   <input
@@ -714,12 +714,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       setChangePassForm({ ...changePassForm, oldPass: e.target.value })
                     }
                     placeholder="Masukkan sandi saat ini"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#96171B] focus:ring-1 focus:ring-[#96171B]"
+                    className="w-full bg-[#faf6f1] border border-black/8 rounded-xl px-3.5 py-2.5 text-xs text-[#1f1a17] focus:outline-none focus:border-[#7a2426] focus:ring-1 focus:ring-[#7a2426]"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">
                     Kata Sandi Baru
                   </label>
                   <input
@@ -729,12 +729,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       setChangePassForm({ ...changePassForm, newPass: e.target.value })
                     }
                     placeholder="Minimal 6 karakter"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#96171B] focus:ring-1 focus:ring-[#96171B]"
+                    className="w-full bg-[#faf6f1] border border-black/8 rounded-xl px-3.5 py-2.5 text-xs text-[#1f1a17] focus:outline-none focus:border-[#7a2426] focus:ring-1 focus:ring-[#7a2426]"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#3d3d3d] mb-1">
                     Konfirmasi Kata Sandi Baru
                   </label>
                   <input
@@ -747,7 +747,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       })
                     }
                     placeholder="Ketik ulang sandi baru"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#96171B] focus:ring-1 focus:ring-[#96171B]"
+                    className="w-full bg-[#faf6f1] border border-black/8 rounded-xl px-3.5 py-2.5 text-xs text-[#1f1a17] focus:outline-none focus:border-[#7a2426] focus:ring-1 focus:ring-[#7a2426]"
                     required
                   />
                 </div>
@@ -776,13 +776,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       setShowChangePasswordModal(false);
                       setChangePassStatus({ type: 'idle', message: '' });
                     }}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold text-[#5c534c] hover:bg-[#f4eee6] transition-colors cursor-pointer"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer"
+                    className="px-5 py-2 bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer"
                   >
                     Simpan Sandi Baru
                   </button>

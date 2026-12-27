@@ -61,11 +61,11 @@ interface AnimatedProgressBarProps {
 }
 
 const PROGRESS_TONE_CLASS: Record<NonNullable<AnimatedProgressBarProps['tone']>, string> = {
-  brand: 'bg-[#96171B]',
-  emerald: 'bg-emerald-600',
-  amber: 'bg-amber-500',
-  rose: 'bg-rose-600',
-  slate: 'bg-slate-700',
+  brand: 'bg-[#7a2426]',
+  emerald: 'bg-[#047857]',
+  amber: 'bg-[#b45309]',
+  rose: 'bg-[#dc2626]',
+  slate: 'bg-[#5c534c]',
 };
 
 /**
@@ -86,7 +86,7 @@ export const AnimatedProgressBar: React.FC<AnimatedProgressBarProps> = ({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={label}
-      className={`w-full overflow-hidden rounded-full bg-slate-100 ${heightClass} ${className}`}
+      className={`w-full overflow-hidden rounded-full bg-[#f0e9df] ${heightClass} ${className}`}
     >
       <motion.div
         initial={false}
@@ -133,21 +133,21 @@ interface StatusTextProps {
 }
 
 const STATUS_DOT_COLOR: Record<StatusTextProps['tone'], string> = {
-  emerald: 'bg-emerald-600',
-  sky: 'bg-sky-600',
-  amber: 'bg-amber-500',
-  rose: 'bg-rose-600',
-  slate: 'bg-slate-400',
-  brand: 'bg-[#96171B]',
+  emerald: 'bg-[#047857]',
+  sky: 'bg-[#1d4ed8]',
+  amber: 'bg-[#b45309]',
+  rose: 'bg-[#dc2626]',
+  slate: 'bg-[#837971]',
+  brand: 'bg-[#7a2426]',
 };
 
 const STATUS_TEXT_COLOR: Record<StatusTextProps['tone'], string> = {
-  emerald: 'text-emerald-700',
-  sky: 'text-sky-700',
-  amber: 'text-amber-700',
-  rose: 'text-rose-700',
-  slate: 'text-slate-600',
-  brand: 'text-[#96171B]',
+  emerald: 'text-[#047857]',
+  sky: 'text-[#1d4ed8]',
+  amber: 'text-[#b45309]',
+  rose: 'text-[#dc2626]',
+  slate: 'text-[#5c534c]',
+  brand: 'text-[#7a2426]',
 };
 
 /**
@@ -184,13 +184,13 @@ export const SectionTitle: React.FC<SectionTitleProps> = ({
     <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${className}`}>
       <div className="min-w-0">
         {kicker && (
-          <div className="text-xs font-semibold text-[#96171B] leading-snug">{kicker}</div>
+          <div className="text-xs font-semibold text-[#7a2426] leading-snug">{kicker}</div>
         )}
-        <h3 className="text-base font-bold font-['Outfit'] text-slate-900 tracking-tight leading-snug">
+        <h3 className="text-base font-bold text-[#1f1a17] tracking-tight leading-snug">
           {title}
         </h3>
         {description && (
-          <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{description}</p>
+          <p className="text-xs text-[#5c534c] mt-0.5 leading-relaxed">{description}</p>
         )}
       </div>
       {right && <div className="shrink-0 flex items-center gap-2">{right}</div>}
@@ -224,11 +224,11 @@ export function SegmentedControl<T extends string>({
   className = '',
   size = 'md',
 }: SegmentedControlProps<T>) {
-  const btnHeight = size === 'sm' ? 'min-h-[36px] px-3 text-xs' : 'min-h-[40px] px-3.5 text-xs sm:text-[13px]';
+  const btnHeight = size === 'sm' ? 'min-h-[38px] sm:min-h-[34px] px-3 text-xs' : 'min-h-[42px] sm:min-h-[38px] px-3.5 text-xs';
   return (
     <div
       role="tablist"
-      className={`inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 ${className}`}
+      className={`inline-flex items-center gap-1 p-1 rounded-xl bg-[#f4eee6] border border-black/8 ${className}`}
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -240,14 +240,14 @@ export function SegmentedControl<T extends string>({
             aria-selected={active}
             onClick={() => onChange(opt.value)}
             className={`relative ${btnHeight} rounded-lg font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center justify-center gap-1.5 ${
-              active ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'
+              active ? 'text-[#7a2426]' : 'text-[#5c534c] hover:text-[#1f1a17]'
             }`}
           >
             {active && (
               <motion.span
                 layoutId={layoutId}
                 transition={HARA_SPRING}
-                className="absolute inset-0 rounded-lg bg-white border border-slate-200/80 shadow-2xs"
+                className="absolute inset-0 rounded-lg bg-white border border-black/8"
                 aria-hidden="true"
               />
             )}
@@ -255,7 +255,7 @@ export function SegmentedControl<T extends string>({
             {opt.count !== undefined && (
               <span
                 className={`relative z-10 font-mono tabular-nums text-[11px] ${
-                  active ? 'text-[#96171B]' : 'text-slate-400'
+                  active ? 'text-[#7a2426]' : 'text-[#837971]'
                 }`}
               >
                 {opt.count}

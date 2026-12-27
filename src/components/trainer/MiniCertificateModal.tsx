@@ -40,12 +40,12 @@ export const MiniCertificateModal: React.FC<MiniCertificateModalProps> = ({
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
         transition={{ duration: 0.2 }}
-        className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 text-slate-900"
+        className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full p-6 sm:p-8 space-y-6 text-slate-900"
       >
         {/* Modal Top Bar */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-200">
           <div className="flex items-center gap-2">
-            <Award className="text-[#96171B]" size={20} />
+            <Award className="text-[#7a2426]" size={20} />
             <h3 className="font-bold text-sm text-slate-900">Sertifikat Kelulusan Onboarding</h3>
           </div>
           <button
@@ -61,13 +61,13 @@ export const MiniCertificateModal: React.FC<MiniCertificateModalProps> = ({
         <div
           ref={certificateRef}
           id="printable-certificate"
-          className="relative rounded-xl border-2 border-[#96171B]/20 bg-gradient-to-b from-slate-50 to-white p-6 sm:p-8 text-center space-y-5 shadow-xs overflow-hidden"
+          className="relative rounded-xl border-2 border-[#7a2426]/20 bg-gradient-to-b from-slate-50 to-white p-6 sm:p-8 text-center space-y-5 shadow-xs overflow-hidden"
         >
           {/* Subtle Corner Accents */}
-          <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-[#96171B]" />
-          <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-[#96171B]" />
-          <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-[#96171B]" />
-          <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-[#96171B]" />
+          <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-[#7a2426]" />
+          <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-[#7a2426]" />
+          <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-[#7a2426]" />
+          <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-[#7a2426]" />
 
           {/* Header Identity */}
           <div className="flex flex-col items-center justify-center gap-1.5">
@@ -88,7 +88,7 @@ export const MiniCertificateModal: React.FC<MiniCertificateModalProps> = ({
 
           {/* Participant Name */}
           <div className="py-2 border-y border-slate-200 bg-white/70 rounded-lg">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#96171B] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#7a2426] tracking-tight">
               {kruNama}
             </h1>
             <p className="text-[11px] text-slate-500 mt-0.5">
@@ -135,7 +135,7 @@ export const MiniCertificateModal: React.FC<MiniCertificateModalProps> = ({
             <div className="text-right">
               <span className="text-[10px] text-slate-500 block">Trainer / Penilai Resmi:</span>
               <div className="h-8 flex items-center justify-end">
-                <span className="text-sm font-bold text-[#96171B] underline decoration-[#96171B]/30 decoration-wavy">
+                <span className="text-sm font-bold text-[#7a2426] underline decoration-[#7a2426]/30 decoration-wavy">
                   {trainerNama || 'Haikal Abi'}
                 </span>
               </div>
@@ -161,7 +161,7 @@ export const MiniCertificateModal: React.FC<MiniCertificateModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg bg-[#96171B] hover:bg-[#7A1216] text-white text-xs font-semibold shadow-xs transition-colors"
+              className="px-4 py-2 rounded-lg bg-[#7a2426] hover:bg-[#631c1e] text-white text-xs font-semibold shadow-xs transition-colors"
             >
               Selesai
             </button>
