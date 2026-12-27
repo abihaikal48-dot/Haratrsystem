@@ -208,6 +208,7 @@ function getStorePaths() {
 }
 
 let storeHydratedFromDisk = false;
+let storeLastMtimeMs = 0;
 let storeMutationChain: Promise<any> = Promise.resolve();
 
 function runSerializedStoreOp<T>(fn: () => Promise<T>): Promise<T> {
@@ -217,16 +218,23 @@ function runSerializedStoreOp<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 export function readServerStore(): Record<string, any> {
-  if (storeHydratedFromDisk && inMemoryFallbackStore && typeof inMemoryFallbackStore === 'object') {
-    return inMemoryFallbackStore;
-  }
   try {
     const { storeFile } = getStorePaths();
     if (fs.existsSync(storeFile)) {
+      const stat = fs.statSync(storeFile);
+      if (
+        storeHydratedFromDisk &&
+        inMemoryFallbackStore &&
+        typeof inMemoryFallbackStore === 'object' &&
+        stat.mtimeMs === storeLastMtimeMs
+      ) {
+        return inMemoryFallbackStore;
+      }
       const parsed = JSON.parse(fs.readFileSync(storeFile, 'utf-8'));
       if (parsed && typeof parsed === 'object') {
         inMemoryFallbackStore = parsed;
         storeHydratedFromDisk = true;
+        storeLastMtimeMs = stat.mtimeMs;
         return inMemoryFallbackStore;
       }
     }
@@ -248,10 +256,12 @@ export function writeServerStore(data: Record<string, any>): void {
     const tmpFile = `${storeFile}.tmp`;
     fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), 'utf-8');
     fs.renameSync(tmpFile, storeFile);
+    storeLastMtimeMs = fs.statSync(storeFile).mtimeMs;
   } catch {
     try {
       const { storeFile } = getStorePaths();
       fs.writeFileSync(storeFile, JSON.stringify(data, null, 2), 'utf-8');
+      storeLastMtimeMs = fs.statSync(storeFile).mtimeMs;
     } catch {
       // Ignore FS write error on read-only serverless runtime
     }

@@ -76,7 +76,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
     setSubmitted(true);
 
     const targetKruObj = kruList.find((k) => k.nama_kru === selectedKru);
-    const resolvedOutletCode = selectedOutletCode !== 'ALL' ? selectedOutletCode : (targetKruObj?.kode_outlet || 'HC-JTS01');
+    const resolvedOutletCode = selectedOutletCode !== 'ALL' ? selectedOutletCode : (targetKruObj?.kode_outlet || 'HC-PLG01');
 
     // Save to storage
     db.insertRow<PenilaianTeori>('penilaian_teori', {
@@ -96,7 +96,7 @@ export const PenilaianTeoriView: React.FC<{ selectedOutletCode: string }> = ({ s
       db.triggerAutoRemedialAndTNA({
         nama_kru: selectedKru,
         kru_id: targetKruObj?.id,
-        kode_outlet: selectedOutletCode !== 'ALL' ? selectedOutletCode : (targetKruObj?.kode_outlet || 'HC-JTS01'),
+        kode_outlet: selectedOutletCode !== 'ALL' ? selectedOutletCode : (targetKruObj?.kode_outlet || 'HC-PLG01'),
         divisi: (targetKruObj?.divisi as any) || 'Kitchen',
         skor: finalScore,
         topikSalah: [selectedTopik === 'ALL' ? 'Uji Teori SOP Umum' : selectedTopik],

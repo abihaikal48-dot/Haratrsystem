@@ -30,7 +30,7 @@ export const TouchAuditModal: React.FC<TouchAuditModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  const [selectedOutlet, setSelectedOutlet] = useState(outlets[0]?.kode_outlet || 'HC-JTS01');
+  const [selectedOutlet, setSelectedOutlet] = useState(outlets[0]?.kode_outlet || 'HC-PLG01');
   const [selectedKru, setSelectedKru] = useState('');
   const [auditorName, setAuditorName] = useState('Haikal Abi (Trainer)');
 

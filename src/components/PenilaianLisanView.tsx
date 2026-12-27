@@ -127,7 +127,7 @@ export const PenilaianLisanView: React.FC<{ selectedOutletCode: string }> = ({ s
     setSubmitted(true);
 
     const kruObj = kruList.find((k) => k.nama_kru === selectedKru);
-    const resolvedOutletCode = kruObj?.kode_outlet || (selectedOutletCode !== 'ALL' ? selectedOutletCode : 'HC-JTS01');
+    const resolvedOutletCode = kruObj?.kode_outlet || (selectedOutletCode !== 'ALL' ? selectedOutletCode : 'HC-PLG01');
 
     db.insertRow<PenilaianLisan>('penilaian_lisan', {
       tanggal: new Date().toISOString(),

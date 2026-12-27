@@ -67,8 +67,9 @@ const EXPLICIT_OUTLET_CODE_ALIASES: Record<string, string> = {
   'out-tc': 'HC-LMP01',
   lmp: 'HC-LMP01',
   'spv area': 'HQ-SPV01',
-  damai: 'HC-DMA01',
-  'jl damai': 'HC-DMA01',
+  damai: 'HC-DMI01',
+  'jl damai': 'HC-DMI01',
+  'hc-dma01': 'HC-DMI01',
   'jl parangtritis': 'HC-PRS01',
   parangtritis: 'HC-PRS01',
   'event : jl parangtritis': 'HC-PRS01',
@@ -76,41 +77,109 @@ const EXPLICIT_OUTLET_CODE_ALIASES: Record<string, string> = {
   prg: 'HC-PRS01',
   'jl paris': 'HC-PRS01',
   'jl wonosari': 'HC-WNS07',
-  wonosari: 'HC-WNS07',
+  'jalan wonosari km 7': 'HC-WNS07',
+  'wonosari km 7': 'HC-WNS07',
+  wonosari: 'HC-WNS01',
   wns: 'HC-WNS07',
   'jakal 13': 'HC-JKL13',
   jkl13: 'HC-JKL13',
   'magelang tidar': 'HC-MGL01',
   tidar: 'HC-MGL01',
   mgl: 'HC-MGL01',
-  'bantul niten': 'HC-BTNT01',
+  'bantul niten': 'HC-NTN01',
+  'hc-btnt01': 'HC-NTN01',
   'gito gati': 'HC-GTG01',
+  gitogati: 'HC-GTG01',
   gto: 'HC-GTG01',
   glagahsari: 'HC-GLG01',
   glg: 'HC-GLG01',
-  borobudur: 'HC-BRD01',
-  brb: 'HC-BRD01',
-  pandega: 'HC-PDG01',
-  pdg: 'HC-PDG01',
+  borobudur: 'HC-BBD01',
+  'hc-brd01': 'HC-BBD01',
+  brb: 'HC-BRB01',
+  pandega: 'HC-JKL06',
+  'jakal pandega': 'HC-JKL06',
+  'hc-pdg01': 'HC-JKL06',
+  pdg: 'HC-JKL06',
   pandowoharjo: 'HC-PDW01',
+  pandowo: 'HC-PDW01',
   pdw: 'HC-PDW01',
   jambon: 'HC-JMB01',
   jmb: 'HC-JMB01',
   purworejo: 'HC-PWJ01',
+  'hc-pwr01': 'HC-PWJ01',
   pwj: 'HC-PWJ01',
-  sorogenen: 'HC-SRG01',
-  srg: 'HC-SRG01',
+  sorogenen: 'HC-UAD01',
+  soregenen: 'HC-UAD01',
+  uad: 'HC-UAD01',
+  'uad (sorogenen)': 'HC-UAD01',
+  'hc-srg01': 'HC-UAD01',
+  srg: 'HC-UAD01',
   monjali: 'HC-MJL01',
   mjl: 'HC-MJL01',
   kamdanen: 'HC-KMD01',
   kmd: 'HC-KMD01',
-  kertek: 'HC-KTK01',
-  krt: 'HC-KTK01',
+  kertek: 'HC-KRT01',
+  'hc-ktk01': 'HC-KRT01',
+  krt: 'HC-KRT01',
   rsi: 'HC-RSI01',
   'area godean': 'HC-GDN01',
+  'godean km 5': 'HC-GDN05',
+  'pasar godean': 'HC-PGD01',
   gdn: 'HC-GDN01',
   palagan: 'HC-PLG01',
   'kepala outlet palagan': 'HC-PLG01',
+  jangkang: 'HC-JKK01',
+  'hc-jkg01': 'HC-JKK01',
+  krapyak: 'HC-KPY01',
+  'hc-krp01': 'HC-KPY01',
+  'imogiri barat': 'HC-IMB01',
+  'hc-img01': 'HC-IMB01',
+  'imogiri timur': 'HC-IMT01',
+  pandean: 'HC-TMG01',
+  temanggung: 'HC-TMG01',
+  'hc-pdn01': 'HC-TMG01',
+  'wates kemiri': 'HC-WTS01',
+  'wates 1 (kemiri)': 'HC-WTS01',
+  'hc-wtk01': 'HC-WTS01',
+  'wates sutijab': 'HC-WTS02',
+  'wates sutijab (2) kota': 'HC-WTS02',
+  'hc-wtj01': 'HC-WTS02',
+  'wates bendungan': 'HC-WTS03',
+  'wates (3) bendungan': 'HC-WTS03',
+  'hc-wtb01': 'HC-WTS03',
+  'blok o': 'HC-BLO01',
+  gayamprit: 'HC-GYP01',
+  brajan: 'HC-BRJ01',
+  kotagede: 'HC-KGD01',
+  madurejo: 'HC-MDR01',
+  ngasem: 'HC-NGS01',
+  samalo: 'HC-SML01',
+  piyungan: 'HC-PYG01',
+  secang: 'HC-SCG01',
+  ngadirejo: 'HC-NGR01',
+  ronggolawe: 'HC-WSB01',
+  'ronggolawe (wonosobo)': 'HC-WSB01',
+  seyegan: 'HC-SYG01',
+  grabag: 'HC-GRB01',
+  tajem: 'HC-TJM01',
+  'bantul karang': 'HC-BTL01',
+};
+
+const CANONICAL_TO_LEGACY_CODE: Record<string, string> = {
+  'HC-DMI01': 'HC-DMA01',
+  'HC-NTN01': 'HC-BTNT01',
+  'HC-BBD01': 'HC-BRD01',
+  'HC-JKL06': 'HC-PDG01',
+  'HC-PWJ01': 'HC-PWR01',
+  'HC-UAD01': 'HC-SRG01',
+  'HC-KRT01': 'HC-KTK01',
+  'HC-JKK01': 'HC-JKG01',
+  'HC-KPY01': 'HC-KRP01',
+  'HC-IMB01': 'HC-IMG01',
+  'HC-TMG01': 'HC-PDN01',
+  'HC-WTS01': 'HC-WTK01',
+  'HC-WTS02': 'HC-WTJ01',
+  'HC-WTS03': 'HC-WTB01',
 };
 
 export function normalizeNameKey(raw?: string | null): string {
@@ -159,7 +228,7 @@ export function resolveCanonicalOutletCode(
   );
   if (exactCode) return exactCode.kode_outlet;
 
-  // 2. Cek tabel alias eksplisit -> validasi keberadaannya di master outlets
+  // 2. Cek tabel alias eksplisit -> validasi keberadaannya di master outlets (dengan fallback kode legacy)
   const aliasTarget =
     EXPLICIT_OUTLET_CODE_ALIASES[lower] || EXPLICIT_OUTLET_CODE_ALIASES[strippedLower];
   if (aliasTarget) {
@@ -167,6 +236,14 @@ export function resolveCanonicalOutletCode(
       (o) => (o.kode_outlet || '').trim().toUpperCase() === aliasTarget.toUpperCase()
     );
     if (aliasOutlet) return aliasOutlet.kode_outlet;
+
+    const legacyTarget = CANONICAL_TO_LEGACY_CODE[aliasTarget.toUpperCase()];
+    if (legacyTarget) {
+      const legacyOutlet = outlets.find(
+        (o) => (o.kode_outlet || '').trim().toUpperCase() === legacyTarget.toUpperCase()
+      );
+      if (legacyOutlet) return legacyOutlet.kode_outlet;
+    }
   }
 
   // 3. Cocok dengan nama_outlet penuh atau nama tanpa prefiks "Hara Chicken "

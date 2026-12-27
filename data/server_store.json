@@ -1,520 +1,90 @@
 {
   "outlets": [
     {
-      "id": "out-ngl01",
-      "nama_outlet": "Hara Chicken Nanggulan",
-      "kode_outlet": "HC-NGL01",
-      "alamat": "Nanggulan, Kulon Progo, D.I. Yogyakarta",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-12-07T08:00:00.000Z"
-    },
-    {
-      "id": "out-wns07",
-      "nama_outlet": "Jl Wonosari",
-      "kode_outlet": "HC-WNS07",
-      "alamat": "Jl. Wonosari Km 7, Banguntapan, Bantul, Yogyakarta",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-12-07T08:00:00.000Z"
-    },
-    {
-      "id": "out-plr01",
-      "nama_outlet": "Pleret",
-      "kode_outlet": "HC-PLR01",
-      "alamat": "Jl. Pleret, Bantul, Yogyakarta",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-30T08:00:00.000Z"
-    },
-    {
-      "id": "out-jkl13",
-      "nama_outlet": "Jakal 13",
-      "kode_outlet": "HC-JKL13",
-      "alamat": "Jl. Kaliurang Km 13, Sleman, Yogyakarta",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-30T08:00:00.000Z"
-    },
-    {
-      "id": "out-cbg01",
-      "nama_outlet": "Cebongan",
-      "kode_outlet": "HC-CBG01",
-      "alamat": "Cebongan, Mlati, Sleman, Yogyakarta",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-30T08:00:00.000Z"
-    },
-    {
-      "id": "out-nlg01",
-      "nama_outlet": "Nologaten",
-      "kode_outlet": "HC-NLG01",
-      "alamat": "Nologaten, Caturtunggal, Depok, Sleman, Yogyakarta",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-30T08:00:00.000Z"
-    },
-    {
-      "id": "out-1796015632689",
-      "nama_outlet": "Hara Chicken Contoh Outlet",
-      "kode_outlet": "HC-CNT01",
-      "alamat": "",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-30T05:13:52.689+00:00"
-    },
-    {
-      "id": "out-1795496081659",
-      "nama_outlet": "Hara Chicken Hara contoh",
-      "kode_outlet": "HC-HAC01",
-      "alamat": "",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-24T04:54:41.659+00:00"
-    },
-    {
-      "id": "out-cdc01",
-      "nama_outlet": "Condongcatur",
-      "kode_outlet": "HC-CDC01",
-      "alamat": "Condongcatur, Depok, Sleman, Yogyakarta",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-23T08:00:00.000Z"
-    },
-    {
-      "id": "out-prb01",
-      "nama_outlet": "Prambanan",
-      "kode_outlet": "HC-PRB01",
-      "alamat": "Prambanan, Sleman / Klaten",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-23T08:00:00.000Z"
-    },
-    {
-      "id": "out-brb01",
-      "nama_outlet": "Berbah",
-      "kode_outlet": "HC-BRB01",
-      "alamat": "Berbah, Sleman, Yogyakarta",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-23T08:00:00.000Z"
-    },
-    {
-      "id": "out-ply01",
-      "nama_outlet": "Playen",
-      "kode_outlet": "HC-PLY01",
-      "alamat": "Playen, Gunungkidul, Yogyakarta",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-23T08:00:00.000Z"
-    },
-    {
-      "id": "out-krg01",
-      "nama_outlet": "Kronggahan",
-      "kode_outlet": "HC-KRG01",
-      "alamat": "Kronggahan, Trihanggo, Gamping, Sleman",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-23T08:00:00.000Z"
-    },
-    {
-      "id": "out-spv01",
-      "nama_outlet": "SPV Area",
-      "kode_outlet": "HQ-SPV01",
-      "alamat": "Unit Supervisi Operasional Area, HQ Yogyakarta",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-23T08:00:00.000Z"
-    },
-    {
-      "id": "out-mgl01",
-      "nama_outlet": "Magelang Tidar",
-      "kode_outlet": "HC-MGL01",
-      "alamat": "Jl. Tidar, Magelang Selatan, Kota Magelang",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-16T08:00:00.000Z"
-    },
-    {
-      "id": "out-ptp01",
-      "nama_outlet": "Patangpuluhan",
-      "kode_outlet": "HC-PTP01",
-      "alamat": "Jl. Patangpuluhan, Wirobrajan, Yogyakarta",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-16T08:00:00.000Z"
-    },
-    {
-      "id": "out-kds01",
-      "nama_outlet": "Kadisoka",
-      "kode_outlet": "HC-KDS01",
-      "alamat": "Jl. Kadisoka, Purwomartani, Kalasan, Sleman",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-16T08:00:00.000Z"
-    },
-    {
-      "id": "out-myg01",
-      "nama_outlet": "Mayungan",
-      "kode_outlet": "HC-MYG01",
-      "alamat": "Area Mayungan, Ngawen, Klaten",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-16T08:00:00.000Z"
-    },
-    {
-      "id": "out-krp01",
-      "nama_outlet": "Krapyak",
-      "kode_outlet": "HC-KRP01",
-      "alamat": "Jl. Krapyak, Panggungharjo, Sewon, Bantul",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-16T08:00:00.000Z"
-    },
-    {
-      "id": "out-btnt01",
-      "nama_outlet": "Bantul Niten",
-      "kode_outlet": "HC-BTNT01",
-      "alamat": "Jl. Bantul Km 5.5, Niten, Tirtonirmolo, Bantul",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-16T08:00:00.000Z"
-    },
-    {
-      "id": "out-bki01",
-      "nama_outlet": "Baki",
-      "kode_outlet": "HC-BKI01",
-      "alamat": "Jl. Raya Baki, Sukoharjo",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-16T08:00:00.000Z"
-    },
-    {
-      "id": "out-pool01",
-      "nama_outlet": "Crew Support Mobile Outlet (Tim Pooling)",
-      "kode_outlet": "HC-POOL01",
-      "alamat": "Unit Cadangan Operasional Pooling Lintas Outlet, HQ Yogyakarta",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-16T08:00:00.000Z"
-    },
-    {
       "id": "out-plg01",
-      "alamat": "Jl. Palagan Tentara Pelajar, Sleman",
-      "created_at": "2026-11-16T08:00:00.000Z",
       "kode_outlet": "HC-PLG01",
-      "nama_outlet": "Palagan",
+      "nama_outlet": "Hara Chicken Palagan",
+      "alamat": "Jl. Palagan Tentara Pelajar No.98, Waras, Sariharjo, Kec. Ngaglik, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55581",
+      "kepala_outlet": "Ristiana Indri Lestari",
+      "area_supervisor": "",
       "status_aktif": "Aktif",
-      "kepala_outlet": "",
-      "area_supervisor": ""
+      "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": "out-1794118168030",
-      "nama_outlet": "XYZ",
-      "kode_outlet": "HC-XYZ",
-      "alamat": "XYZ",
-      "kepala_outlet": "Kosong",
-      "area_supervisor": "Kosong",
-      "status_aktif": "Nonaktif",
-      "created_at": "2026-11-08T06:09:28.03+00:00"
-    },
-    {
-      "id": "out-kmd",
-      "nama_outlet": "Kamdanen",
-      "kode_outlet": "HC-KMD01",
-      "alamat": "Jl. Kamdanen, Sariharjo, Ngaglik, Sleman",
-      "kepala_outlet": "Kapten Kamdanen",
-      "area_supervisor": "Koordinator SPV",
+      "id": "out-dmi01",
+      "kode_outlet": "HC-DMI01",
+      "nama_outlet": "Hara Chicken Damai",
+      "alamat": "Jl. Damai, Banteng, Sinduharjo, Kec. Ngaglik, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55581",
+      "kepala_outlet": "Tsabita Fauziya Ba'it",
+      "area_supervisor": "",
       "status_aktif": "Aktif",
-      "created_at": "2026-11-08T06:04:17.09195+00:00"
+      "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": "out-gtg",
-      "nama_outlet": "Gito Gati",
-      "kode_outlet": "HC-GTG01",
-      "alamat": "Jl. Gito Gati, Sleman, Yogyakarta",
-      "kepala_outlet": "Kapten Gito Gati",
-      "area_supervisor": "Koordinator SPV",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-08T06:04:17.09195+00:00"
-    },
-    {
-      "id": "out-prk",
-      "nama_outlet": "Hara Chicken Parakan",
-      "kode_outlet": "HC-PRK01",
-      "alamat": "Parakan, Temanggung, Jawa Tengah",
-      "kepala_outlet": "Kapten Parakan",
-      "area_supervisor": "Koordinator SPV",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-08T06:04:17.09195+00:00"
-    },
-    {
-      "id": "out-rsi",
-      "nama_outlet": "RSI",
-      "kode_outlet": "HC-RSI01",
-      "alamat": "Area RSI, Jawa Tengah",
-      "kepala_outlet": "Kapten RSI",
-      "area_supervisor": "Koordinator SPV",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-08T06:04:17.09195+00:00"
-    },
-    {
-      "id": "out-ktk",
-      "nama_outlet": "Kertek",
-      "kode_outlet": "HC-KTK01",
-      "alamat": "Kertek, Wonosobo, Jawa Tengah",
-      "kepala_outlet": "Kapten Kertek",
-      "area_supervisor": "Koordinator SPV",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-08T06:04:17.09195+00:00"
-    },
-    {
-      "id": "out-btl",
-      "nama_outlet": "Hara Chicken Bantul / Imogiri Barat",
-      "kode_outlet": "HC-BTL01",
-      "alamat": "Jl. Imogiri Barat, Bantul, Yogyakarta",
-      "kepala_outlet": "Kapten Bantul",
-      "area_supervisor": "Koordinator SPV",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-08T06:04:17.09195+00:00"
-    },
-    {
-      "id": "out-sdy",
-      "nama_outlet": "Hara Chicken Sedayu",
-      "kode_outlet": "HC-SDY01",
-      "alamat": "Sedayu, Bantul, Yogyakarta",
-      "kepala_outlet": "Kapten Sedayu",
-      "area_supervisor": "Koordinator SPV",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-08T06:04:17.09195+00:00"
-    },
-    {
-      "id": "out-mtj",
-      "nama_outlet": "Hara Chicken Mantrijeron",
-      "kode_outlet": "HC-MTJ01",
-      "alamat": "Mantrijeron, Kota Yogyakarta",
-      "kepala_outlet": "Kapten Mantrijeron",
-      "area_supervisor": "Koordinator SPV",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-08T06:04:17.09195+00:00"
-    },
-    {
-      "id": "out-tc",
-      "nama_outlet": "Kantor Lempongsari",
-      "kode_outlet": "HC-LMP01",
-      "alamat": "Jl. Lempongsari, Sariharjo, Ngaglik, Sleman",
-      "kepala_outlet": "Haikal Abi Satrio",
-      "area_supervisor": "Koordinator SPV",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-08T06:04:17.09195+00:00"
-    },
-    {
-      "id": "out-pwj",
-      "nama_outlet": "Purworejo",
-      "kode_outlet": "HC-PWJ01",
-      "alamat": "Purworejo, Jawa Tengah",
-      "kepala_outlet": "Kapten Purworejo",
-      "area_supervisor": "Koordinator SPV",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-08T06:04:17.09195+00:00"
-    },
-    {
-      "id": "out-gdn",
-      "nama_outlet": "Hara Chicken Godean Munggur",
-      "kode_outlet": "HC-GDN01",
-      "alamat": "Godean, Sleman, Yogyakarta",
-      "kepala_outlet": "Kapten Godean",
-      "area_supervisor": "Koordinator SPV",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-08T06:04:17.09195+00:00"
-    },
-    {
-      "id": "out-wates",
-      "nama_outlet": "Hara Chicken Wates",
-      "kode_outlet": "HC-WTS01",
-      "alamat": "Wates, Kulon Progo, Yogyakarta",
-      "kepala_outlet": "Kapten Wates",
-      "area_supervisor": "Koordinator SPV",
-      "status_aktif": "Aktif",
-      "created_at": "2026-11-08T06:04:17.09195+00:00"
-    },
-    {
-      "id": "out-prs01",
-      "nama_outlet": "Hara Chicken Jl Paris",
-      "kode_outlet": "HC-PRS01",
-      "alamat": "Jl. Parangtritis No. 88, Yogyakarta",
-      "kepala_outlet": "",
+      "id": "out-mjl01",
+      "kode_outlet": "HC-MJL01",
+      "nama_outlet": "Hara Chicken Monjali",
+      "alamat": "Jl. Monjali No.40, Gemawang, Sinduadi, Kec. Mlati, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55284",
+      "kepala_outlet": "Nurul Azizah Halil",
       "area_supervisor": "",
       "status_aktif": "Aktif",
       "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
       "id": "out-nsi01",
-      "nama_outlet": "Hara Chicken Nusa Indah",
       "kode_outlet": "HC-NSI01",
-      "alamat": "Jl. Nusa Indah No. 45, Sleman",
-      "kepala_outlet": "",
+      "nama_outlet": "Hara Chicken Nusa Indah",
+      "alamat": "Jl. Nusa Indah, Dero, Condong Catur",
+      "kepala_outlet": "Azmi Laili Hardanti",
       "area_supervisor": "",
       "status_aktif": "Aktif",
       "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": "out-dma01",
-      "nama_outlet": "Jl Damai",
-      "kode_outlet": "HC-DMA01",
-      "alamat": "Jl. Damai No. 33, Ngaglik, Sleman",
-      "kepala_outlet": "",
+      "id": "out-gtg01",
+      "kode_outlet": "HC-GTG01",
+      "nama_outlet": "Hara Chicken Gitogati",
+      "alamat": "Jl. Gito Gati, Banaran, Sendangadi, Kec. Mlati, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55581",
+      "kepala_outlet": "Faiza Monica putri",
       "area_supervisor": "",
       "status_aktif": "Aktif",
       "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": "out-mdl01",
-      "nama_outlet": "Hara Chicken Mudal",
-      "kode_outlet": "HC-MDL01",
-      "alamat": "Jl. Palagan Mudal, Sariharjo, Sleman",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-10-01T08:00:00.000Z"
-    },
-    {
-      "id": "out-wtj01",
-      "nama_outlet": "Wates Sutijab",
-      "kode_outlet": "HC-WTJ01",
-      "alamat": "Jl. Sugiman No. 10, Wates, Kulon Progo",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-10-01T08:00:00.000Z"
-    },
-    {
-      "id": "out-pdg01",
-      "nama_outlet": "Pandega",
-      "kode_outlet": "HC-PDG01",
-      "alamat": "Jl. Pandega Marta No. 22, Sleman",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-10-01T08:00:00.000Z"
-    },
-    {
-      "id": "out-pdn01",
-      "nama_outlet": "Hara Chicken Pandean",
-      "kode_outlet": "HC-PDN01",
-      "alamat": "Jl. Glagahsari No. 102, Pandean, Umbulharjo, Yogyakarta",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-10-01T08:00:00.000Z"
-    },
-    {
-      "id": "out-imb01",
-      "alamat": "Jl. Imogiri Barat Km 7, Bantul, Yogyakarta",
-      "created_at": "2026-10-01T08:00:00.000Z",
-      "kode_outlet": "HC-IMB01",
-      "nama_outlet": "Hara Chicken Imogiri Barat",
-      "status_aktif": "Aktif",
-      "kepala_outlet": "",
-      "area_supervisor": ""
-    },
-    {
-      "id": "out-pwr01",
-      "alamat": "Jl. Urip Sumoharjo No. 44, Purworejo",
-      "created_at": "2026-10-01T08:00:00.000Z",
-      "kode_outlet": "HC-PWR01",
-      "nama_outlet": "Purworejo",
-      "status_aktif": "Aktif",
-      "kepala_outlet": "",
-      "area_supervisor": ""
-    },
-    {
-      "id": "out-wtb01",
-      "nama_outlet": "Hara Chicken Wates Bendungan",
-      "kode_outlet": "HC-WTB01",
-      "alamat": "Jl. Bendungan, Wates, Kulon Progo",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-10-01T08:00:00.000Z"
-    },
-    {
-      "id": "out-jkg01",
+      "id": "out-jkk01",
+      "kode_outlet": "HC-JKK01",
       "nama_outlet": "Hara Chicken Jangkang",
-      "kode_outlet": "HC-JKG01",
-      "alamat": "Jl. Kaliurang Km 14, Jangkang, Sleman",
-      "kepala_outlet": "",
+      "alamat": "Dalem, Widodomartani, Kec. Ngemplak, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55584",
+      "kepala_outlet": "Nella Sari Pratiwi",
       "area_supervisor": "",
       "status_aktif": "Aktif",
       "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": "out-wtk01",
-      "nama_outlet": "Hara Chicken Wates Kemiri",
-      "kode_outlet": "HC-WTK01",
-      "alamat": "Jl. Kemiri No. 5, Wates, Kulon Progo",
-      "kepala_outlet": "",
+      "id": "out-cdc01",
+      "kode_outlet": "HC-CDC01",
+      "nama_outlet": "Hara Chicken Condongcatur",
+      "alamat": "Jl. Sukoharjo, Sanggrahan, Condongcatur, Kec. Depok, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281",
+      "kepala_outlet": "Hoirul Anam",
       "area_supervisor": "",
       "status_aktif": "Aktif",
       "created_at": "2026-10-01T08:00:00.000Z"
-    },
-    {
-      "id": "out-gdm01",
-      "alamat": "Jl. Godean Km 7.5, Munggur, Sleman",
-      "created_at": "2026-10-01T08:00:00.000Z",
-      "kode_outlet": "HC-GDM01",
-      "nama_outlet": "Hara Chicken Godean Munggur",
-      "status_aktif": "Aktif",
-      "kepala_outlet": "",
-      "area_supervisor": ""
     },
     {
       "id": "out-klk01",
-      "nama_outlet": "Hara Chicken Kalakijo",
       "kode_outlet": "HC-KLK01",
-      "alamat": "Jl. Bantul Km 9, Kalakijo, Guwosari, Pajangan, Bantul",
+      "nama_outlet": "Hara Chicken Kalakijo",
+      "alamat": "Jl. Sersan Kusdiyo, Kalah Ijo 1, Triharjo, Kec. Sleman, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55514",
       "kepala_outlet": "",
       "area_supervisor": "",
       "status_aktif": "Aktif",
       "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": "out-glg01",
-      "nama_outlet": "Glagahsari",
-      "kode_outlet": "HC-GLG01",
-      "alamat": "Jl. Glagahsari No. 65, Umbulharjo, Yogyakarta",
-      "kepala_outlet": "",
-      "area_supervisor": "",
-      "status_aktif": "Aktif",
-      "created_at": "2026-10-01T08:00:00.000Z"
-    },
-    {
-      "id": "out-brd01",
-      "nama_outlet": "Borobudur",
-      "kode_outlet": "HC-BRD01",
-      "alamat": "Jl. Balaputradewa No. 12, Borobudur, Magelang",
+      "id": "out-gdn01",
+      "kode_outlet": "HC-GDN01",
+      "nama_outlet": "Hara Chicken Godean",
+      "alamat": "Jl. Ngapak - Kentheng, Klajuran, Sidokarto, Kec. Godean, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55264",
       "kepala_outlet": "",
       "area_supervisor": "",
       "status_aktif": "Aktif",
@@ -522,9 +92,9 @@
     },
     {
       "id": "out-pdw01",
-      "nama_outlet": "Pandowoharjo",
       "kode_outlet": "HC-PDW01",
-      "alamat": "Jl. Pandowoharjo Km 2, Sleman",
+      "nama_outlet": "Hara Chicken Pandowo",
+      "alamat": "Karang Asem, Pandowoharjo, Kec. Sleman, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55512",
       "kepala_outlet": "",
       "area_supervisor": "",
       "status_aktif": "Aktif",
@@ -532,103 +102,563 @@
     },
     {
       "id": "out-jmb01",
-      "nama_outlet": "Jambon",
       "kode_outlet": "HC-JMB01",
-      "alamat": "Jl. Jambon No. 40, Kricak, Tegalrejo, Yogyakarta",
+      "nama_outlet": "Hara Chicken Jambon",
+      "alamat": "Jl. Jambon No.103, Trihanggo, Kec. Gamping, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55291",
+      "kepala_outlet": "Noor Ayu Latifah",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-cbg01",
+      "kode_outlet": "HC-CBG01",
+      "nama_outlet": "Hara Chicken Cebongan",
+      "alamat": "789G+2V4, Jl. Kebon Agung, Cabakan, Sumberadi, Kec. Mlati, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55288",
+      "kepala_outlet": "Andika Nurdiansyah Ramadhan",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-myg01",
+      "kode_outlet": "HC-MYG01",
+      "nama_outlet": "Hara Chicken Mayungan",
+      "alamat": "Tirtomulyo, Mayungan, Kec. Ngawen, Kabupaten Klaten, Jawa Tengah 57466",
+      "kepala_outlet": "Tri Wahyuningsih",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-mdl01",
+      "kode_outlet": "HC-MDL01",
+      "nama_outlet": "Hara Chicken Mudal",
+      "alamat": "Jl. Nangka Gumulan, Jomboran, Kemiri, Kec. Mojosongo, Kabupaten Boyolali, Jawa Tengah 57482",
+      "kepala_outlet": "Chintia Puspitasari",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-rsi01",
+      "kode_outlet": "HC-RSI01",
+      "nama_outlet": "Hara Chicken RSI",
+      "alamat": "Jl. Raya Klaten-Solo, Sidorejo, Belang Wetan, Kec. Klaten Utara, Kabupaten Klaten, Jawa Tengah 57438",
+      "kepala_outlet": "Ataya Islami Almutakabbiru",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-gyp01",
+      "kode_outlet": "HC-GYP01",
+      "nama_outlet": "Hara Chicken Gayamprit",
+      "alamat": "Jl. Tentara Pelajar, Gayamprit, Kec. Klaten Tengah, Kabupaten Klaten, Jawa Tengah 57411",
+      "kepala_outlet": "Nuranitasari",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-kpy01",
+      "kode_outlet": "HC-KPY01",
+      "nama_outlet": "Hara Chicken Krapyak",
+      "alamat": "Ruko Perum Citra Indah, Jl. Kuntowijayandanu No.11, Krapyak, Merbung, Kec. Klaten Sel., Kabupaten Klaten, Jawa Tengah 57424",
+      "kepala_outlet": "Syukri Zarkasi",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-bki01",
+      "kode_outlet": "HC-BKI01",
+      "nama_outlet": "Hara Chicken Baki",
+      "alamat": "Jl. WR. Supratman, Dusun II, Kadilangu, Kec. Baki, Kabupaten Sukoharjo, Jawa Tengah 57556",
+      "kepala_outlet": "Aprila Dwi Damayanti",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-wts01",
+      "kode_outlet": "HC-WTS01",
+      "nama_outlet": "Hara Chicken Wates 1 (Kemiri)",
+      "alamat": "Jl. Jogoyudan, RT.05/RW.04, Terbah, Wates, Kec. Wates, Kabupaten Kulon Progo, Daerah Istimewa Yogyakarta 55651",
+      "kepala_outlet": "Rendy Yudistiro",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-brj01",
+      "kode_outlet": "HC-BRJ01",
+      "nama_outlet": "Hara Chicken Brajan",
+      "alamat": "Brajan, Tamantirto, Kec. Kasihan, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55184",
+      "kepala_outlet": "Sunarto",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-jkl13",
+      "kode_outlet": "HC-JKL13",
+      "nama_outlet": "Hara Chicken Jakal 13",
+      "alamat": "Jl. Kaliurang No.Km.13, Besi, Sardonoharjo, Kec. Ngaglik, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55581",
+      "kepala_outlet": "Tri Belawati",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-kgd01",
+      "kode_outlet": "HC-KGD01",
+      "nama_outlet": "Hara Chicken Kotagede",
+      "alamat": "Jl. Kemasan No.24-30, Prenggan, Kec. Kotagede, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55172",
+      "kepala_outlet": "Bayu Putranto",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-plr01",
+      "kode_outlet": "HC-PLR01",
+      "nama_outlet": "Hara Chicken Pleret",
+      "alamat": "Jl. Pleret, Banjardadap, Potorono, Kec. Banguntapan, Kabupaten Bantul, Daerah Istimewa Yogyakarta",
+      "kepala_outlet": "Moch Chahyadie",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-wts03",
+      "kode_outlet": "HC-WTS03",
+      "nama_outlet": "Hara Chicken Wates (3) Bendungan",
+      "alamat": "444W+5QP, Klopo Sepuluh, Bendungan, Kec. Wates, Kabupaten Kulon Progo, Daerah Istimewa Yogyakarta 55651",
+      "kepala_outlet": "Ibnu Fajar Winahyu Setiawan",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-wts02",
+      "kode_outlet": "HC-WTS02",
+      "nama_outlet": "Hara Chicken Wates Sutijab (2) Kota",
+      "alamat": "Wates, Kabupaten Kulon Progo, Daerah Istimewa Yogyakarta",
+      "kepala_outlet": "Arum Bekti Listiyani",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-uad01",
+      "kode_outlet": "HC-UAD01",
+      "nama_outlet": "Hara Chicken UAD (Sorogenen)",
+      "alamat": "Jl. Sorogenen, Sorosutan, Kec. Umbulharjo, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55162",
+      "kepala_outlet": "Ade Eva Nuralita",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-glg01",
+      "kode_outlet": "HC-GLG01",
+      "nama_outlet": "Hara Chicken Glagahsari",
+      "alamat": "Jl. Glagahsari No.546-260, Warungboto, Kec. Umbulharjo, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55164",
+      "kepala_outlet": "Putri Nazwa Riskia",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-jkl06",
+      "kode_outlet": "HC-JKL06",
+      "nama_outlet": "Hara Chicken Jakal Pandega",
+      "alamat": "Jl. Kaliurang, Jl. Pandega Marta CT 1 No.2 Km.6, Caturtunggal, Kec. Depok, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281",
       "kepala_outlet": "",
       "area_supervisor": "",
       "status_aktif": "Aktif",
       "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": "out-srg01",
-      "nama_outlet": "Sorogenen",
-      "kode_outlet": "HC-SRG01",
-      "alamat": "Jl. Sorogenen No. 19, Sorosutan, Umbulharjo, Yogyakarta",
-      "kepala_outlet": "",
+      "id": "out-kmd01",
+      "kode_outlet": "HC-KMD01",
+      "nama_outlet": "Hara Chicken Kamdanen",
+      "alamat": "Lojajar, Sinduharjo, Kec. Ngaglik, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55581",
+      "kepala_outlet": "Arba'ati Wulandari",
       "area_supervisor": "",
       "status_aktif": "Aktif",
       "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": "out-mjl01",
-      "nama_outlet": "Monjali",
-      "kode_outlet": "HC-MJL01",
-      "alamat": "Jl. Monjali No. 78, Sinduadi, Mlati, Sleman",
-      "kepala_outlet": "",
+      "id": "out-sdy01",
+      "kode_outlet": "HC-SDY01",
+      "nama_outlet": "Hara Chicken Sedayu",
+      "alamat": "Bandut Lor, Argorejo, Kec. Sedayu, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55752",
+      "kepala_outlet": "Dhiky Arya Saputra",
       "area_supervisor": "",
       "status_aktif": "Aktif",
       "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": "out-mobile",
-      "nama_outlet": "Mobile Outlet",
-      "kode_outlet": "HC-MOBILE",
-      "alamat": "Unit Operasional Bergerak & Event, HQ Yogyakarta",
-      "kepala_outlet": "",
+      "id": "out-imt01",
+      "kode_outlet": "HC-IMT01",
+      "nama_outlet": "Hara Chicken Imogiri Timur",
+      "alamat": "Jl. Imogiri Tim. No.km 7, Grojogan, Wirokerten, Kec. Banguntapan, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55194",
+      "kepala_outlet": "Ferdi Armaulana",
       "area_supervisor": "",
       "status_aktif": "Aktif",
       "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": "out-tc-lmp",
-      "alamat": "Jl. Lempongsari Raya No. 10, Sariharjo, Ngaglik, Sleman",
-      "created_at": "2026-10-01T08:00:00.000Z",
-      "kode_outlet": "TC-LMP01",
-      "nama_outlet": "Kantor Lempongsari",
+      "id": "out-nlg01",
+      "kode_outlet": "HC-NLG01",
+      "nama_outlet": "Hara Chicken Nologaten",
+      "alamat": "Jl. Nologaten, Nologaten, Caturtunggal, Kec. Depok, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281",
+      "kepala_outlet": "Naraya Naisyila Vinkan Susilo",
+      "area_supervisor": "",
       "status_aktif": "Aktif",
-      "kepala_outlet": "",
-      "area_supervisor": ""
+      "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": "out-img01",
+      "id": "out-ptp01",
+      "kode_outlet": "HC-PTP01",
+      "nama_outlet": "Hara Chicken Patangpuluhan",
+      "alamat": "Jl. Patangpuluhan No.35, Patangpuluhan, Wirobrajan, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55251",
+      "kepala_outlet": "Nikita Sovyet KafelNikov",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-btl01",
+      "kode_outlet": "HC-BTL01",
+      "nama_outlet": "Hara Chicken Bantul Karang",
+      "alamat": "Jl. Kh Wahid Hasyim No.80, Bantul Karang, Bantul, Kec. Bantul, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55711",
+      "kepala_outlet": "Harlis Dhika Redhianawati",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-prs01",
+      "kode_outlet": "HC-PRS01",
+      "nama_outlet": "Hara Chicken Parangtritis",
+      "alamat": "Jl. Parangtritis No.212, Randubelang, Bangunharjo, Kec. Sewon, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55188",
+      "kepala_outlet": "Oktafia Putri Anggraini",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-mdr01",
+      "kode_outlet": "HC-MDR01",
+      "nama_outlet": "Hara Chicken Madurejo",
+      "alamat": "Jl. Raya Piyungan - Prambanan No.45, Potrojayan, Madurejo, Kec. Prambanan, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55572",
+      "kepala_outlet": "Alvani Nurvita Sari",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-ngs01",
+      "kode_outlet": "HC-NGS01",
+      "nama_outlet": "Hara Chicken Ngasem",
+      "alamat": "Jl. Ngasem, Kadipaten, Kecamatan Kraton, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55132",
+      "kepala_outlet": "Idham Bagus Ramadhan",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-bbd01",
+      "kode_outlet": "HC-BBD01",
+      "nama_outlet": "Hara Chicken Borobudur",
+      "alamat": "Jl. Pramudyawardhani, Dusun XVI, Borobudur, Kec. Borobudur, Kabupaten Magelang, Jawa Tengah 56553",
+      "kepala_outlet": "Efferist Ilhan Cahyo Muchti",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-pgd01",
+      "kode_outlet": "HC-PGD01",
+      "nama_outlet": "Hara Chicken Pasar Godean",
+      "alamat": "Pasar Godean, Jl. Ngapak - Kentheng, Jetis, Sidoagung, Kec. Godean, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55264",
+      "kepala_outlet": "Fajri Rizkika Nugroho",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-sml01",
+      "kode_outlet": "HC-SML01",
+      "nama_outlet": "Hara Chicken Samalo",
+      "alamat": "Jl. Parangtritis No.13, Jetis, Patalan, Kec. Jetis, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55781",
+      "kepala_outlet": "Resti Anisa Setyaningsih",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-mgl01",
+      "kode_outlet": "HC-MGL01",
+      "nama_outlet": "Hara Chicken Magelang Tidar",
+      "alamat": "Jl. Beringin I No.26, Tidar Utara, Kec. Magelang Sel., Kota Magelang, Jawa Tengah 56125",
+      "kepala_outlet": "Eko Panji Oktananto",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-kds01",
+      "kode_outlet": "HC-KDS01",
+      "nama_outlet": "Hara Chicken Kadisoka",
+      "alamat": "Jl. Kadisoka No.6, Banjeng, Maguwoharjo, Kec. Depok, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281",
+      "kepala_outlet": "Zodia Serika Pasha",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-tmg01",
+      "kode_outlet": "HC-TMG01",
+      "nama_outlet": "Hara Chicken Temanggung",
+      "alamat": "M5M9+VXW, Pandean, Temanggung II, Kec. Temanggung, Kabupaten Temanggung, Jawa Tengah 56229",
+      "kepala_outlet": "Nensi Elsa Anandita",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-wns07",
+      "kode_outlet": "HC-WNS07",
+      "nama_outlet": "Hara Chicken Jalan Wonosari KM 7",
+      "alamat": "Jl. Wonosari No.Km. 7, Mantup, Baturetno, Kec. Banguntapan, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55198",
+      "kepala_outlet": "Arfian Saifullah",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-ngl01",
+      "kode_outlet": "HC-NGL01",
+      "nama_outlet": "Hara Chicken Nanggulan",
+      "alamat": "Soronangolin, Jati Sarono, Kec. Nanggulan, Kabupaten Kulon Progo, Daerah Istimewa Yogyakarta 55671",
+      "kepala_outlet": "Tri Cahyo Nugroho",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-pwj01",
+      "kode_outlet": "HC-PWJ01",
+      "nama_outlet": "Hara Chicken Purworejo",
+      "alamat": "Jl. Dewi Sartika, Rw. V, Sindurjan, Kec. Purworejo, Kabupaten Purworejo, Jawa Tengah 54113",
+      "kepala_outlet": "Ahmad Nur Amirulloh",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-prk01",
+      "kode_outlet": "HC-PRK01",
+      "nama_outlet": "Hara Chicken Parakan",
+      "alamat": "Jetis Kauman, Parakan Kauman, Kec. Parakan, Kabupaten Temanggung, Jawa Tengah",
+      "kepala_outlet": "Elsa Cahya Ningrum",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-pyg01",
+      "kode_outlet": "HC-PYG01",
+      "nama_outlet": "Hara Chicken Piyungan",
+      "alamat": "Sandeyan, Srimulyo, Kec. Piyungan, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55792",
+      "kepala_outlet": "Fikri Ilham Murianto",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-krt01",
+      "kode_outlet": "HC-KRT01",
+      "nama_outlet": "Hara Chicken Kertek",
+      "alamat": "Krakalsantren, Karangluhur, Kec. Kertek, Kabupaten Wonosobo, Jawa Tengah",
+      "kepala_outlet": "Triyanti Nofi Kartikasari",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-scg01",
+      "kode_outlet": "HC-SCG01",
+      "nama_outlet": "Hara Chicken Secang",
+      "alamat": "Secang, Kec. Secang, Kabupaten Magelang, Jawa Tengah",
+      "kepala_outlet": "Muchammad Fani Alfaizi",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-imb01",
+      "kode_outlet": "HC-IMB01",
       "nama_outlet": "Hara Chicken Imogiri Barat",
-      "kode_outlet": "HC-IMG01",
-      "alamat": "Jl. Imogiri Barat Km 7, Bantul, DIY",
-      "kepala_outlet": "",
-      "area_supervisor": "Bambang Kusuma",
+      "alamat": "Jl. Imogiri Barat No.KM.6, Bakung, Bangunharjo, Kec. Sewon, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55188",
+      "kepala_outlet": "Muhammad Sulkhan Zuhri",
+      "area_supervisor": "",
       "status_aktif": "Aktif",
-      "created_at": "2026-03-15T08:00:00+00:00"
+      "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": "out-5",
-      "nama_outlet": "Hara Chicken Margonda Depok",
-      "kode_outlet": "HC-DPK01",
-      "alamat": "Jl. Margonda Raya No. 110, Depok",
-      "kepala_outlet": "",
-      "area_supervisor": "Bambang Kusuma",
+      "id": "out-wns01",
+      "kode_outlet": "HC-WNS01",
+      "nama_outlet": "Hara Chicken Wonosari",
+      "alamat": "Jl. Brigjen Katamso No.32, Gadungsari, Wonosari, Kec. Wonosari, Kabupaten Gunungkidul, Daerah Istimewa Yogyakarta 55851",
+      "kepala_outlet": "Herry Setyawan",
+      "area_supervisor": "",
       "status_aktif": "Aktif",
-      "created_at": "2026-03-01T08:00:00+00:00"
+      "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": "out-4",
-      "nama_outlet": "Hara Chicken Rungkut Surabaya",
-      "kode_outlet": "HC-SBY01",
-      "alamat": "Jl. Raya Rungkut Madya No. 20, Surabaya",
-      "kepala_outlet": "",
-      "area_supervisor": "Siti Sarah",
+      "id": "out-ngr01",
+      "kode_outlet": "HC-NGR01",
+      "nama_outlet": "Hara Chicken Ngadirejo",
+      "alamat": "Jl. Raya Ngadirejo, Gondang Duwur, Petirejo, Kec. Ngadirejo, Kabupaten Temanggung, Jawa Tengah 56254",
+      "kepala_outlet": "Dao Chalim",
+      "area_supervisor": "",
       "status_aktif": "Aktif",
-      "created_at": "2026-02-15T08:00:00+00:00"
+      "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": "out-3",
-      "nama_outlet": "Hara Chicken Malang Soehat",
-      "kode_outlet": "HC-MLG01",
-      "alamat": "Jl. Soekarno Hatta No. 88, Malang",
-      "kepala_outlet": "",
-      "area_supervisor": "Siti Sarah",
+      "id": "out-blo01",
+      "kode_outlet": "HC-BLO01",
+      "nama_outlet": "Hara Chicken Blok O",
+      "alamat": "Jl. Maguwo No.141, Karang Bendo, Banguntapan, Kec. Banguntapan, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55198",
+      "kepala_outlet": "Tri Wahyu Hidayah Sunhaji",
+      "area_supervisor": "",
       "status_aktif": "Aktif",
-      "created_at": "2026-02-01T08:00:00+00:00"
+      "created_at": "2026-10-01T08:00:00.000Z"
     },
     {
-      "id": "out-1",
-      "nama_outlet": "Hara Chicken Jatiasih",
-      "kode_outlet": "HC-JTS01",
-      "alamat": "Jl. Raya Jatiasih No. 45, Bekasi",
+      "id": "out-wsb01",
+      "kode_outlet": "HC-WSB01",
+      "nama_outlet": "Hara Chicken Ronggolawe (Wonosobo)",
+      "alamat": "Jl. Pasukan Ronggolawe, Wonosobo Timur, Wonosobo Tim., Kec. Wonosobo, Kabupaten Wonosobo, Jawa Tengah 56311",
       "kepala_outlet": "",
-      "area_supervisor": "Bambang Kusuma",
+      "area_supervisor": "",
       "status_aktif": "Aktif",
-      "created_at": "2026-01-10T08:00:00+00:00"
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-brb01",
+      "kode_outlet": "HC-BRB01",
+      "nama_outlet": "Hara Chicken Berbah",
+      "alamat": "Jl. Sanggrahan-Berbah, Berbah, Tegaltirto, Kec. Berbah, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55573",
+      "kepala_outlet": "Lita Dwi Oktavianti",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-syg01",
+      "kode_outlet": "HC-SYG01",
+      "nama_outlet": "Hara Chicken Seyegan",
+      "alamat": "Kasulan, Margodadi, Kec. Seyegan, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55561",
+      "kepala_outlet": "Widya Nur Qolby",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-prb01",
+      "kode_outlet": "HC-PRB01",
+      "nama_outlet": "Hara Chicken Prambanan",
+      "alamat": "Jl. Raya Solo - Yogyakarta.18 C, Koplak, Kb. Dalem Kidul, Kec. Prambanan, Kabupaten Klaten, Jawa Tengah 57454, Kabupaten Klaten, Jawa Tengah 55581",
+      "kepala_outlet": "Wahyu Ramadhana",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-ply01",
+      "kode_outlet": "HC-PLY01",
+      "nama_outlet": "Hara Chicken Playen",
+      "alamat": "Siyono Wetan, Logandeng, Kec. Playen, Kabupaten Gunungkidul, Daerah Istimewa Yogyakarta",
+      "kepala_outlet": "Aryanti",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-grb01",
+      "kode_outlet": "HC-GRB01",
+      "nama_outlet": "Hara Chicken Grabag",
+      "alamat": "J8HF+9PQ, Puntingan, Grabag, Kec. Grabag, Kabupaten Magelang, Jawa Tengah",
+      "kepala_outlet": "Okta Devi Nugraheni",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-krg01",
+      "kode_outlet": "HC-KRG01",
+      "nama_outlet": "Hara Chicken Kronggahan",
+      "alamat": "Jl. Kebon Agung No.184, Kranggahan I, Trihanggo, Kec. Gamping, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55291",
+      "kepala_outlet": "",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-tjm01",
+      "kode_outlet": "HC-TJM01",
+      "nama_outlet": "Hara Chicken Tajem",
+      "alamat": "7C4M+6JR, Kenayan, Wedomartani, Kec. Ngemplak, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55584",
+      "kepala_outlet": "",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-mtj01",
+      "kode_outlet": "HC-MTJ01",
+      "nama_outlet": "Hara Chicken Mantrijeron",
+      "alamat": "Jl. Mayjend Sutoyo No.83B, Mantrijeron, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55131",
+      "kepala_outlet": "",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-gdn05",
+      "kode_outlet": "HC-GDN05",
+      "nama_outlet": "Hara Chicken Godean KM 5",
+      "alamat": "Jalan Godean Km 5 (Ruko Telagareja No 4), Area Sawah, Banyuraden, Gamping, Sleman, Daerah Istimewa Yogyakarta 55293",
+      "kepala_outlet": "",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-ntn01",
+      "kode_outlet": "HC-NTN01",
+      "nama_outlet": "Hara Chicken Bantul Niten",
+      "alamat": "Jl. Bantul, Nyemengan, Tirtonirmolo, Kec. Kasihan, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55184",
+      "kepala_outlet": "",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "out-gdm01",
+      "kode_outlet": "HC-GDM01",
+      "nama_outlet": "Hara Chicken Godean Munggur",
+      "alamat": "Godean, Sleman, Daerah Istimewa Yogyakarta",
+      "kepala_outlet": "",
+      "area_supervisor": "",
+      "status_aktif": "Aktif",
+      "created_at": "2026-10-01T08:00:00.000Z"
     }
   ],
   "kru": [
@@ -1424,7 +1454,7 @@
     {
       "id": "kru-ob-3004",
       "nama_kru": "Evanda Nur Meilita",
-      "kode_outlet": "HC-PDG01",
+      "kode_outlet": "HC-JKL06",
       "divisi": "Kitchen",
       "jabatan": "Kru Kitchen (Onboarding TC)",
       "status_karyawan": "Karyawan Baru",
@@ -1469,7 +1499,7 @@
     {
       "id": "kru-ob-3007",
       "nama_kru": "Dimas Mahardika",
-      "kode_outlet": "HC-PWR01",
+      "kode_outlet": "HC-PWJ01",
       "divisi": "Kitchen",
       "jabatan": "Kru Kitchen (Onboarding TC)",
       "status_karyawan": "Karyawan Baru",
@@ -1544,7 +1574,7 @@
     {
       "id": "kru-ob-3003",
       "nama_kru": "Salwa Salsabila",
-      "kode_outlet": "HC-BRD01",
+      "kode_outlet": "HC-BBD01",
       "divisi": "Kasir",
       "jabatan": "Kru Kasir (Onboarding TC)",
       "status_karyawan": "Karyawan Baru",
@@ -1559,7 +1589,7 @@
     {
       "id": "kru-ob-3008",
       "nama_kru": "Muhammad Nadziiful Affan",
-      "kode_outlet": "HC-SRG01",
+      "kode_outlet": "HC-UAD01",
       "divisi": "Kitchen",
       "jabatan": "Kru Kitchen (Onboarding TC)",
       "status_karyawan": "Karyawan Baru",
@@ -1589,7 +1619,7 @@
     {
       "id": "kru-ob-2303",
       "nama_kru": "Wanu Azlina",
-      "kode_outlet": "HC-WTB01",
+      "kode_outlet": "HC-WTS03",
       "divisi": "Geprek",
       "jabatan": "Kru Geprek (Onboarding TC)",
       "status_karyawan": "Karyawan Baru",
@@ -1661,7 +1691,7 @@
     {
       "id": "kru-ob-2302",
       "nama_kru": "Dhimas Eka Ramadhani",
-      "kode_outlet": "HC-PWR01",
+      "kode_outlet": "HC-PWJ01",
       "divisi": "Kitchen",
       "jabatan": "Kru Kitchen (Onboarding TC)",
       "status_karyawan": "Karyawan Baru",
@@ -1685,7 +1715,7 @@
     {
       "id": "kru-ob-2305",
       "nama_kru": "Muhammad Gohan Putra Nusa",
-      "kode_outlet": "HC-JKG01",
+      "kode_outlet": "HC-JKK01",
       "divisi": "Kitchen",
       "jabatan": "Kru Kitchen (Onboarding TC)",
       "status_karyawan": "Karyawan Baru",
@@ -1733,7 +1763,7 @@
     {
       "id": "kru-ob-2312",
       "nama_kru": "Akhmad Saifudin",
-      "kode_outlet": "HC-PDN01",
+      "kode_outlet": "HC-TMG01",
       "divisi": "Geprek",
       "jabatan": "Crew Geprek Lead (Retraining)",
       "status_karyawan": "Karyawan Baru",
@@ -1781,7 +1811,7 @@
     {
       "id": "kru-ob-2307",
       "nama_kru": "Aulia Eka Sari",
-      "kode_outlet": "HC-WTK01",
+      "kode_outlet": "HC-WTS01",
       "divisi": "Kasir",
       "jabatan": "Kru Kasir (Onboarding TC)",
       "status_karyawan": "Karyawan Baru",
@@ -1805,7 +1835,7 @@
     {
       "id": "kru-ob-2309",
       "nama_kru": "Shabrina Eka",
-      "kode_outlet": "HC-PDN01",
+      "kode_outlet": "HC-TMG01",
       "divisi": "Kitchen",
       "jabatan": "Kru Kitchen (Onboarding TC)",
       "status_karyawan": "Karyawan Baru",
@@ -2148,7 +2178,7 @@
           "jabatan": "Crew (Onboarding TC)",
           "nama_kru": "Nova Listiana",
           "hari_kerja": 1,
-          "kode_outlet": "HC-WTK01",
+          "kode_outlet": "HC-WTS01",
           "tanggal_masuk": "2026-12-08",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2224,7 +2254,7 @@
           "jabatan": "Crew (Onboarding TC)",
           "nama_kru": "Noni Ardita Berlianti",
           "hari_kerja": 1,
-          "kode_outlet": "HC-KRP01",
+          "kode_outlet": "HC-KPY01",
           "tanggal_masuk": "2026-12-08",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2671,7 +2701,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Mustaqim Sirohul Aziz",
           "hari_kerja": 1,
-          "kode_outlet": "HC-WTJ01",
+          "kode_outlet": "HC-WTS02",
           "tanggal_masuk": "2026-12-01",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2820,7 +2850,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Topan Gagas Prasetya",
           "hari_kerja": 1,
-          "kode_outlet": "HC-KRP01",
+          "kode_outlet": "HC-KPY01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2877,7 +2907,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Ridwan Satria Pradana",
           "hari_kerja": 1,
-          "kode_outlet": "HC-DMA01",
+          "kode_outlet": "HC-DMI01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -2896,7 +2926,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Shely Qurota Ayuningtyas",
           "hari_kerja": 1,
-          "kode_outlet": "HC-BRD01",
+          "kode_outlet": "HC-BBD01",
           "tanggal_masuk": "2026-11-24",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3102,7 +3132,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Nisa Nurhayati",
           "hari_kerja": 1,
-          "kode_outlet": "HC-KRP01",
+          "kode_outlet": "HC-KPY01",
           "tanggal_masuk": "2026-11-17",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3121,7 +3151,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Febbya Kusuma Devi",
           "hari_kerja": 1,
-          "kode_outlet": "HC-KRP01",
+          "kode_outlet": "HC-KPY01",
           "tanggal_masuk": "2026-11-17",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3140,7 +3170,7 @@
           "jabatan": "Kru Kitchen (Onboarding TC)",
           "nama_kru": "Adhelia Nurul Azizah",
           "hari_kerja": 1,
-          "kode_outlet": "HC-BTNT01",
+          "kode_outlet": "HC-NTN01",
           "tanggal_masuk": "2026-11-17",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3250,7 +3280,7 @@
           "catatan": "Peserta 1 - Penempatan: Outlet Bantul Niten",
           "nama_kru": "Lina Verda Widuri",
           "hari_kerja": 1,
-          "kode_outlet": "HC-BTNT01",
+          "kode_outlet": "HC-NTN01",
           "tanggal_masuk": "2026-11-13",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3322,7 +3352,7 @@
           "catatan": "Peserta 5 - Penempatan: Outlet Kertek",
           "nama_kru": "Ghina Houdotul Jannah",
           "hari_kerja": 1,
-          "kode_outlet": "HC-KTK01",
+          "kode_outlet": "HC-KRT01",
           "tanggal_masuk": "2026-11-13",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3464,7 +3494,7 @@
           "catatan": "Peserta 5 - Penempatan: Outlet Bantul Niten",
           "nama_kru": "Muhammad Iman Nugroho",
           "hari_kerja": 1,
-          "kode_outlet": "HC-BTNT01",
+          "kode_outlet": "HC-NTN01",
           "tanggal_masuk": "2026-11-10",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3518,7 +3548,7 @@
           "catatan": "Peserta 8 - Penempatan: Outlet Damai",
           "nama_kru": "Muhammad Alif Alfarizki",
           "hari_kerja": 1,
-          "kode_outlet": "HC-DMA01",
+          "kode_outlet": "HC-DMI01",
           "tanggal_masuk": "2026-11-10",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3624,7 +3654,7 @@
           "catatan": "Peserta 1 - Penempatan: Outlet Kertek",
           "nama_kru": "Achmad Luthfi Khakim",
           "hari_kerja": 1,
-          "kode_outlet": "HC-KTK01",
+          "kode_outlet": "HC-KRT01",
           "tanggal_masuk": "2026-11-03",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3642,7 +3672,7 @@
           "catatan": "Peserta 2 - Penempatan: Outlet Borobudur",
           "nama_kru": "Maulida Mega",
           "hari_kerja": 1,
-          "kode_outlet": "HC-BRD01",
+          "kode_outlet": "HC-BBD01",
           "tanggal_masuk": "2026-11-03",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3928,7 +3958,7 @@
           "catatan": "Peserta 3 - Outlet Borobudur",
           "nama_kru": "Salwa Salsabila",
           "hari_kerja": 1,
-          "kode_outlet": "HC-BRD01",
+          "kode_outlet": "HC-BBD01",
           "tanggal_masuk": "2026-10-30",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -3946,7 +3976,7 @@
           "catatan": "Peserta 4 - Outlet Pandega",
           "nama_kru": "Evanda Nur Meilita",
           "hari_kerja": 1,
-          "kode_outlet": "HC-PDG01",
+          "kode_outlet": "HC-JKL06",
           "tanggal_masuk": "2026-10-30",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -4000,7 +4030,7 @@
           "catatan": "Peserta 7 - Outlet Purworejo",
           "nama_kru": "Dimas Mahardika (Outlet : New)",
           "hari_kerja": 1,
-          "kode_outlet": "HC-PWR01",
+          "kode_outlet": "HC-PWJ01",
           "tanggal_masuk": "2026-10-30",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -4018,7 +4048,7 @@
           "catatan": "Peserta 8 - Outlet Sorogenen",
           "nama_kru": "Muhammad Nadziiful Affan (Outlet : New)",
           "hari_kerja": 1,
-          "kode_outlet": "HC-SRG01",
+          "kode_outlet": "HC-UAD01",
           "tanggal_masuk": "2026-10-30",
           "nilai_evaluasi": {},
           "survey_kepuasan": 5,
@@ -4272,7 +4302,7 @@
           "catatan": "Peserta No. 5 (Kru Baru) - Outlet Jl Damai",
           "nama_kru": "Derrel Fazle Mawla",
           "hari_kerja": 1,
-          "kode_outlet": "HC-DMA01",
+          "kode_outlet": "HC-DMI01",
           "tanggal_masuk": "2026-10-23",
           "nilai_evaluasi": {
             "1": 91,
@@ -4342,7 +4372,7 @@
           "catatan": "Peserta No. 7 (Kru Baru) - Outlet Wates Sutijab",
           "nama_kru": "Rintis Selo Mukti",
           "hari_kerja": 1,
-          "kode_outlet": "HC-WTJ01",
+          "kode_outlet": "HC-WTS02",
           "tanggal_masuk": "2026-10-23",
           "nilai_evaluasi": {
             "1": 93,
@@ -4377,7 +4407,7 @@
           "catatan": "Peserta No. 8 (Retraining Lama) - Outlet Pandega",
           "nama_kru": "Yunita Sari",
           "hari_kerja": 120,
-          "kode_outlet": "HC-PDG01",
+          "kode_outlet": "HC-JKL06",
           "tanggal_masuk": "2025-08-10",
           "nilai_evaluasi": {
             "1": 90,
@@ -4447,7 +4477,7 @@
           "catatan": "Peserta No. 10 (Retraining Lama) - Outlet Kertek",
           "nama_kru": "Achmad Luthfi Khakim",
           "hari_kerja": 140,
-          "kode_outlet": "HC-KTK01",
+          "kode_outlet": "HC-KRT01",
           "tanggal_masuk": "2025-07-20",
           "nilai_evaluasi": {
             "1": 88,
@@ -4517,7 +4547,7 @@
           "catatan": "Peserta No. 12 (Retraining Lama) - Outlet Pandean",
           "nama_kru": "Akhmad Saifudin",
           "hari_kerja": 180,
-          "kode_outlet": "HC-PDN01",
+          "kode_outlet": "HC-TMG01",
           "tanggal_masuk": "2025-05-01",
           "nilai_evaluasi": {
             "1": 90,
@@ -22799,8 +22829,8 @@
       "tanggal": "2026-10-30",
       "kru_id": "kru-ob-3003",
       "nama_kru": "Salwa Salsabila",
-      "kode_outlet": "HC-BRD01",
-      "nama_outlet": "Borobudur",
+      "kode_outlet": "HC-BBD01",
+      "nama_outlet": "Hara Chicken Borobudur",
       "batch_id": "batch-ob-2026-10-30",
       "nama_batch": "Batch Onboarding TC 30-31 Oktober 2026",
       "divisi": "Kasir",
@@ -22919,8 +22949,8 @@
       "tanggal": "2026-10-24",
       "kru_id": "",
       "nama_kru": "Akhmad Saifudin",
-      "kode_outlet": "HC-KTK01",
-      "nama_outlet": "Kertek",
+      "kode_outlet": "HC-KRT01",
+      "nama_outlet": "Hara Chicken Kertek",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Helper",
@@ -22959,8 +22989,8 @@
       "tanggal": "2026-10-24",
       "kru_id": "",
       "nama_kru": "Akhmad Saifudin",
-      "kode_outlet": "HC-PDN01",
-      "nama_outlet": "Pandean",
+      "kode_outlet": "HC-TMG01",
+      "nama_outlet": "Hara Chicken Temanggung",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Kitchen",
@@ -23159,8 +23189,8 @@
       "tanggal": "2026-10-24",
       "kru_id": "",
       "nama_kru": "Yunita Sari",
-      "kode_outlet": "HC-PDG01",
-      "nama_outlet": "Pandega",
+      "kode_outlet": "HC-JKL06",
+      "nama_outlet": "Hara Chicken Jakal Pandega",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Geprek",
@@ -23239,8 +23269,8 @@
       "tanggal": "2026-10-24",
       "kru_id": "",
       "nama_kru": "Rintis Selo Mukti",
-      "kode_outlet": "HC-WTJ01",
-      "nama_outlet": "Wates Sutijab",
+      "kode_outlet": "HC-WTS02",
+      "nama_outlet": "Hara Chicken Wates Sutijab (2) Kota",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Geprek",
@@ -23279,8 +23309,8 @@
       "tanggal": "2026-10-24",
       "kru_id": "",
       "nama_kru": "Rintis Selo Mukti",
-      "kode_outlet": "HC-WTJ01",
-      "nama_outlet": "Wates Sutijab",
+      "kode_outlet": "HC-WTS02",
+      "nama_outlet": "Hara Chicken Wates Sutijab (2) Kota",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Geprek",
@@ -23359,8 +23389,8 @@
       "tanggal": "2026-10-24",
       "kru_id": "",
       "nama_kru": "Akhmad Saifudin",
-      "kode_outlet": "HC-KTK01",
-      "nama_outlet": "Kertek",
+      "kode_outlet": "HC-KRT01",
+      "nama_outlet": "Hara Chicken Kertek",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Geprek",
@@ -23519,8 +23549,8 @@
       "tanggal": "2026-10-24",
       "kru_id": "",
       "nama_kru": "Yunita Sari",
-      "kode_outlet": "HC-PDG01",
-      "nama_outlet": "Pandega",
+      "kode_outlet": "HC-JKL06",
+      "nama_outlet": "Hara Chicken Jakal Pandega",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Geprek",
@@ -23679,8 +23709,8 @@
       "tanggal": "2026-10-24",
       "kru_id": "",
       "nama_kru": "Rintis Selo Mukti",
-      "kode_outlet": "HC-WTJ01",
-      "nama_outlet": "Wates Sutijab",
+      "kode_outlet": "HC-WTS02",
+      "nama_outlet": "Hara Chicken Wates Sutijab (2) Kota",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Kitchen",
@@ -23759,8 +23789,8 @@
       "tanggal": "2026-10-24",
       "kru_id": "",
       "nama_kru": "Yunita Sari",
-      "kode_outlet": "HC-PDG01",
-      "nama_outlet": "Pandega",
+      "kode_outlet": "HC-JKL06",
+      "nama_outlet": "Hara Chicken Jakal Pandega",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Kitchen",
@@ -23799,8 +23829,8 @@
       "tanggal": "2026-10-24",
       "kru_id": "",
       "nama_kru": "Yunita Sari",
-      "kode_outlet": "HC-PDG01",
-      "nama_outlet": "Pandega",
+      "kode_outlet": "HC-JKL06",
+      "nama_outlet": "Hara Chicken Jakal Pandega",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Geprek",
@@ -23879,8 +23909,8 @@
       "tanggal": "2026-10-24",
       "kru_id": "",
       "nama_kru": "Akhmad Saifudin",
-      "kode_outlet": "HC-PDN01",
-      "nama_outlet": "Pandean",
+      "kode_outlet": "HC-TMG01",
+      "nama_outlet": "Hara Chicken Temanggung",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Kitchen",
@@ -23919,8 +23949,8 @@
       "tanggal": "2026-10-24",
       "kru_id": "",
       "nama_kru": "Yunita Sari",
-      "kode_outlet": "HC-PDG01",
-      "nama_outlet": "Pandega",
+      "kode_outlet": "HC-JKL06",
+      "nama_outlet": "Hara Chicken Jakal Pandega",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Kitchen",
@@ -24039,8 +24069,8 @@
       "tanggal": "2026-10-24",
       "kru_id": "",
       "nama_kru": "Yunita Sari",
-      "kode_outlet": "HC-PDG01",
-      "nama_outlet": "Pandega",
+      "kode_outlet": "HC-JKL06",
+      "nama_outlet": "Hara Chicken Jakal Pandega",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Geprek",
@@ -24079,8 +24109,8 @@
       "tanggal": "2026-10-24",
       "kru_id": "",
       "nama_kru": "Rintis Selo Mukti",
-      "kode_outlet": "HC-WTJ01",
-      "nama_outlet": "Wates Sutijab",
+      "kode_outlet": "HC-WTS02",
+      "nama_outlet": "Hara Chicken Wates Sutijab (2) Kota",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Geprek",
@@ -24119,8 +24149,8 @@
       "tanggal": "2026-10-24",
       "kru_id": "",
       "nama_kru": "Akhmad Saifudin",
-      "kode_outlet": "HC-PDN01",
-      "nama_outlet": "Pandean",
+      "kode_outlet": "HC-TMG01",
+      "nama_outlet": "Hara Chicken Temanggung",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Kitchen",
@@ -24279,8 +24309,8 @@
       "tanggal": "2026-10-23",
       "kru_id": "",
       "nama_kru": "Rintis Selo Mukti",
-      "kode_outlet": "HC-WTJ01",
-      "nama_outlet": "Wates Sutijab",
+      "kode_outlet": "HC-WTS02",
+      "nama_outlet": "Hara Chicken Wates Sutijab (2) Kota",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Helper",
@@ -24399,8 +24429,8 @@
       "tanggal": "2026-10-23",
       "kru_id": "",
       "nama_kru": "Rintis Selo Mukti",
-      "kode_outlet": "HC-WTJ01",
-      "nama_outlet": "Wates Sutijab",
+      "kode_outlet": "HC-WTS02",
+      "nama_outlet": "Hara Chicken Wates Sutijab (2) Kota",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Geprek",
@@ -24439,8 +24469,8 @@
       "tanggal": "2026-10-23",
       "kru_id": "",
       "nama_kru": "Rintis Selo Mukti",
-      "kode_outlet": "HC-WTJ01",
-      "nama_outlet": "Wates Sutijab",
+      "kode_outlet": "HC-WTS02",
+      "nama_outlet": "Hara Chicken Wates Sutijab (2) Kota",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Geprek",
@@ -24599,8 +24629,8 @@
       "tanggal": "2026-10-23",
       "kru_id": "",
       "nama_kru": "Yunita Sari",
-      "kode_outlet": "HC-PDG01",
-      "nama_outlet": "Pandega",
+      "kode_outlet": "HC-JKL06",
+      "nama_outlet": "Hara Chicken Jakal Pandega",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Kitchen",
@@ -24719,8 +24749,8 @@
       "tanggal": "2026-10-23",
       "kru_id": "",
       "nama_kru": "Yunita Sari",
-      "kode_outlet": "HC-PDG01",
-      "nama_outlet": "Pandega",
+      "kode_outlet": "HC-JKL06",
+      "nama_outlet": "Hara Chicken Jakal Pandega",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Geprek",
@@ -24799,8 +24829,8 @@
       "tanggal": "2026-10-23",
       "kru_id": "",
       "nama_kru": "Yunita Sari",
-      "kode_outlet": "HC-PDG01",
-      "nama_outlet": "Pandega",
+      "kode_outlet": "HC-JKL06",
+      "nama_outlet": "Hara Chicken Jakal Pandega",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Kitchen",
@@ -24999,8 +25029,8 @@
       "tanggal": "2026-10-23",
       "kru_id": "",
       "nama_kru": "Akhmad Saifudin",
-      "kode_outlet": "HC-KTK01",
-      "nama_outlet": "Kertek",
+      "kode_outlet": "HC-KRT01",
+      "nama_outlet": "Hara Chicken Kertek",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Geprek",
@@ -25159,8 +25189,8 @@
       "tanggal": "2026-10-23",
       "kru_id": "",
       "nama_kru": "Akhmad Saifudin",
-      "kode_outlet": "HC-KTK01",
-      "nama_outlet": "Kertek",
+      "kode_outlet": "HC-KRT01",
+      "nama_outlet": "Hara Chicken Kertek",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Geprek",
@@ -25439,8 +25469,8 @@
       "tanggal": "2026-10-23",
       "kru_id": "",
       "nama_kru": "Akhmad Saifudin",
-      "kode_outlet": "HC-KTK01",
-      "nama_outlet": "Kertek",
+      "kode_outlet": "HC-KRT01",
+      "nama_outlet": "Hara Chicken Kertek",
       "batch_id": "batch-ob-2026-10-23",
       "nama_batch": "",
       "divisi": "Geprek",
@@ -26911,17 +26941,15 @@
   "app_users": [
     {
       "id": "onboard",
+      "nama": "Tim Onboarding",
       "email": "onboard@harachicken.com",
       "username": "onboard",
-      "nama": "onboard",
       "role": "Onboarding",
       "kode_outlet": "Kantor Lempongsari",
-      "outlet_akses": null,
-      "divisi_akses": null,
+      "assigned_outlet_ids": [],
       "status_aktif": "Aktif",
-      "auth_uid": null,
       "created_at": "2026-12-08T00:03:43.306898+00:00",
-      "updated_at": "2026-12-08T23:53:50.897+00:00"
+      "updated_at": "2026-12-27T07:19:59.096Z"
     },
     {
       "id": "usr-haikal",
@@ -26936,6 +26964,20 @@
       "auth_uid": null,
       "created_at": "2026-12-08T00:12:14.322+00:00",
       "updated_at": "2026-12-08T23:54:08.286+00:00"
+    },
+    {
+      "id": "usr-admin",
+      "email": "admin@harachicken.com",
+      "username": "admin",
+      "nama": "Administrator HQ",
+      "role": "Admin",
+      "kode_outlet": "Kantor Lempongsari",
+      "outlet_akses": null,
+      "divisi_akses": null,
+      "status_aktif": "Aktif",
+      "auth_uid": null,
+      "created_at": "2026-12-08T00:12:14.323+00:00",
+      "updated_at": "2026-12-08T00:12:14.323+00:00"
     },
     {
       "id": "usr-jihan",
@@ -26964,34 +27006,6 @@
       "auth_uid": null,
       "created_at": "2026-12-08T00:12:14.323+00:00",
       "updated_at": "2026-12-08T00:12:14.323+00:00"
-    },
-    {
-      "id": "usr-admin",
-      "email": "admin@harachicken.com",
-      "username": "admin",
-      "nama": "Administrator HQ",
-      "role": "Admin",
-      "kode_outlet": "Kantor Lempongsari",
-      "outlet_akses": null,
-      "divisi_akses": null,
-      "status_aktif": "Aktif",
-      "auth_uid": null,
-      "created_at": "2026-12-08T00:12:14.323+00:00",
-      "updated_at": "2026-12-08T00:12:14.323+00:00"
-    },
-    {
-      "id": "usr-ari",
-      "email": "ari@harachicken.com",
-      "username": "ari",
-      "nama": "Ari",
-      "role": "RnD",
-      "kode_outlet": "Kantor Lempongsari",
-      "outlet_akses": null,
-      "divisi_akses": null,
-      "status_aktif": "Aktif",
-      "auth_uid": null,
-      "created_at": "2026-12-08T00:12:14.323+00:00",
-      "updated_at": "2026-12-08T23:54:27.664+00:00"
     },
     {
       "id": "usr-1796870452242-sdiq",
@@ -30836,7 +30850,7 @@
     {
       "id": "coa-1792673428775",
       "tanggal": "2026-10-22",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Iqbal Muzzaki",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Nasi 4 Cup",
@@ -30849,7 +30863,7 @@
     {
       "id": "coa-1792673404418",
       "tanggal": "2026-10-22",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Iqbal Muzzaki",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Nasi 4 Cup",
@@ -30875,7 +30889,7 @@
     {
       "id": "coa-1792565324413",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Iqbal Muzzaki",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Orange 1 Porsi",
@@ -30887,7 +30901,7 @@
     {
       "id": "coa-1792565315652",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Rully Aditya",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Orange 1 Porsi",
@@ -30899,7 +30913,7 @@
     {
       "id": "coa-1792565173475",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Tri Muhammad Atmojo",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Milkshake All Variant (Day 2)",
@@ -30911,7 +30925,7 @@
     {
       "id": "coa-1792565159459",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Wanu Azzilina",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 62/100. Kendala pemahaman pada: Orange 1 Porsi",
@@ -30923,7 +30937,7 @@
     {
       "id": "coa-1792565039429",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Ryan Candra Kusuma",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Milkshake All Variant (Day 2)",
@@ -30935,7 +30949,7 @@
     {
       "id": "coa-1792564715614",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Dhimas Eka Ramadhani",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Milkshake All Variant (Day 2)",
@@ -30947,7 +30961,7 @@
     {
       "id": "coa-1792564604352",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Iqbal Muzzaki",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -30959,7 +30973,7 @@
     {
       "id": "coa-1792564593198",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Intan Nur Khasanah",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Milkshake All Variant (Day 2)",
@@ -30971,7 +30985,7 @@
     {
       "id": "coa-1792564225746",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Shabrina Eka",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Milkshake All Variant (Day 2)",
@@ -30983,7 +30997,7 @@
     {
       "id": "coa-1792564192390",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Chicha Suparwati",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Milkshake All Variant (Day 2)",
@@ -30995,7 +31009,7 @@
     {
       "id": "coa-1792564101911",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Tri Muhammad Atmojo",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 57/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31007,7 +31021,7 @@
     {
       "id": "coa-1792564073126",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Wanu Azzilina",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 62/100. Kendala pemahaman pada: Orange 1 Porsi",
@@ -31019,7 +31033,7 @@
     {
       "id": "coa-1792564037078",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Shabrina Eka",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 70/100. Kendala pemahaman pada: Orange 1 Porsi",
@@ -31031,7 +31045,7 @@
     {
       "id": "coa-1792563990733",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Rully Aditya",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 62/100. Kendala pemahaman pada: Orange 1 Porsi",
@@ -31043,7 +31057,7 @@
     {
       "id": "coa-1792563974671",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Shabrina Eka",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 70/100. Kendala pemahaman pada: Orange 1 Porsi",
@@ -31055,7 +31069,7 @@
     {
       "id": "coa-1792563966229",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Intan Nur Khasanah",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 70/100. Kendala pemahaman pada: Orange 1 Porsi",
@@ -31067,7 +31081,7 @@
     {
       "id": "coa-1792563919633",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Karima Syakinata Fiddini",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Milkshake All Variant (Day 2)",
@@ -31079,7 +31093,7 @@
     {
       "id": "coa-1792563816144",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Ryan Candra Kusuma",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31091,7 +31105,7 @@
     {
       "id": "coa-1792563766318",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Muhammad Gohan Putra Nusa",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kasir",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Milkshake All Variant (Day 2)",
@@ -31103,7 +31117,7 @@
     {
       "id": "coa-1792563559874",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Shabrina Eka",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 57/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31115,7 +31129,7 @@
     {
       "id": "coa-1792563269618",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Chicha Suparwati",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31127,7 +31141,7 @@
     {
       "id": "coa-1792562994871",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Karima Syakinata Fiddini",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31139,7 +31153,7 @@
     {
       "id": "coa-1792557355593",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Iqbal Muzzaki",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Geprek",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Geprek Ori",
@@ -31151,7 +31165,7 @@
     {
       "id": "coa-1792557326370",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Rully Aditya",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31163,7 +31177,7 @@
     {
       "id": "coa-1792557293309",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Rully Aditya",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Kulit",
@@ -31175,7 +31189,7 @@
     {
       "id": "coa-1792557200293",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Rully Aditya",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Kulit",
@@ -31187,7 +31201,7 @@
     {
       "id": "coa-1792557035263",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Intan Nur Khasanah",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Geprek",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Geprek Mozarella",
@@ -31199,7 +31213,7 @@
     {
       "id": "coa-1792556931721",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Shabrina Eka",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Geprek",
       "reality": "Hasil evaluasi saat ini 62/100. Kendala pemahaman pada: Geprek Ori",
@@ -31211,7 +31225,7 @@
     {
       "id": "coa-1792556270752",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Dhimas Eka Ramadhani",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 62/100. Kendala pemahaman pada: Menggoreng Ayam (Day 2)",
@@ -31223,7 +31237,7 @@
     {
       "id": "coa-1792556182229",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Ryan Candra Kusuma",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Geprek",
       "reality": "Hasil evaluasi saat ini 62/100. Kendala pemahaman pada: Sambal Daun Jeruk",
@@ -31235,7 +31249,7 @@
     {
       "id": "coa-1792556160627",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Chicha Suparwati",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31247,7 +31261,7 @@
     {
       "id": "coa-1792555941390",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Tri Muhammad Atmojo",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31259,7 +31273,7 @@
     {
       "id": "coa-1792555932457",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Wanu Azzilina",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 70/100. Kendala pemahaman pada: Goreng Kulit",
@@ -31271,7 +31285,7 @@
     {
       "id": "coa-1792555907207",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Chicha Suparwati",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31283,7 +31297,7 @@
     {
       "id": "coa-1792555891490",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Ryan Candra Kusuma",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31295,7 +31309,7 @@
     {
       "id": "coa-1792555527481",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Shabrina Eka",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31307,7 +31321,7 @@
     {
       "id": "coa-1792555153190",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Muhammad Gohan Putra Nusa",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 62/100. Kendala pemahaman pada: Nasi 4 Cup",
@@ -31319,7 +31333,7 @@
     {
       "id": "coa-1792555149271",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Ryan Candra Kusuma",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Geprek",
       "reality": "Hasil evaluasi saat ini 62/100. Kendala pemahaman pada: Sambal Daun Jeruk",
@@ -31331,7 +31345,7 @@
     {
       "id": "coa-1792555147081",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Chicha Suparwati",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Geprek",
       "reality": "Hasil evaluasi saat ini 62/100. Kendala pemahaman pada: Sambal Daun Jeruk",
@@ -31343,7 +31357,7 @@
     {
       "id": "coa-1792555137806",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Dhimas Eka Ramadhani",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 62/100. Kendala pemahaman pada: Menggoreng Ayam (Day 2)",
@@ -31368,7 +31382,7 @@
     {
       "id": "coa-1792554951587",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Tri Muhammad Atmojo",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Geprek",
       "reality": "Hasil evaluasi saat ini 62/100. Kendala pemahaman pada: Sambal Mattah",
@@ -31380,7 +31394,7 @@
     {
       "id": "coa-1792554941957",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Shabrina Eka",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Geprek",
       "reality": "Hasil evaluasi saat ini 62/100. Kendala pemahaman pada: Sambal Mattah",
@@ -31392,7 +31406,7 @@
     {
       "id": "coa-1792554374234",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Muhammad Gohan Putra Nusa",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 62/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31404,7 +31418,7 @@
     {
       "id": "coa-1792554215710",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Intan Nur Khasanah",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31416,7 +31430,7 @@
     {
       "id": "coa-1792553924055",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Iqbal Muzzaki",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 57/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31428,7 +31442,7 @@
     {
       "id": "coa-1792553915311",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Rully Aditya",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31440,7 +31454,7 @@
     {
       "id": "coa-1792553578693",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Karima Syakinata Fiddini",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 70/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31452,7 +31466,7 @@
     {
       "id": "coa-1792553293234",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Karima Syakinata Fiddini",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Teh (10lt)",
@@ -31464,7 +31478,7 @@
     {
       "id": "coa-1792553241848",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Intan Nur Khasanah",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Menggoreng Ayam (Day 2)",
@@ -31476,7 +31490,7 @@
     {
       "id": "coa-1792553135804",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Iqbal Muzzaki",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 62/100. Kendala pemahaman pada: Scramble Egg (Scrembel)",
@@ -31488,7 +31502,7 @@
     {
       "id": "coa-1792552550203",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Dhimas Eka Ramadhani",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31500,7 +31514,7 @@
     {
       "id": "coa-1792551927647",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Intan Nur Khasanah",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31512,7 +31526,7 @@
     {
       "id": "coa-1792551668134",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Dhimas Eka Ramadhani",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31524,7 +31538,7 @@
     {
       "id": "coa-1792551252492",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Dhimas Eka Ramadhani",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31536,7 +31550,7 @@
     {
       "id": "coa-1792551162175",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Karima Syakinata Fiddini",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31548,7 +31562,7 @@
     {
       "id": "coa-1792551146945",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Dhimas Eka Ramadhani",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31560,7 +31574,7 @@
     {
       "id": "coa-1792550944048",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Muhammad Gohan Putra Nusa",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Jamur & Kentang",
@@ -31572,7 +31586,7 @@
     {
       "id": "coa-1792550657140",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Rully Aditya",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Nasi 4 Cup",
@@ -31584,7 +31598,7 @@
     {
       "id": "coa-1792550639221",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Muhammad Gohan Putra Nusa",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Nasi 4 Cup",
@@ -31609,7 +31623,7 @@
     {
       "id": "coa-1792504818600",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Karima Syakinata Fiddini",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Terong",
@@ -31621,7 +31635,7 @@
     {
       "id": "coa-1792504818594",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Dhimas Eka Ramadhani",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Ayam",
@@ -31633,7 +31647,7 @@
     {
       "id": "coa-1792504818582",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Iqbal Muzzaki",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Nasi 4 Cup",
@@ -31645,7 +31659,7 @@
     {
       "id": "coa-1792480990028",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Dhimas Eka Ramadhani",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Geprek",
       "reality": "Hasil evaluasi saat ini 62/100. Kendala pemahaman pada: Geprek Keju Parut",
@@ -31657,7 +31671,7 @@
     {
       "id": "coa-1792480629437",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Wanu Azzilina",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Geprek",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Geprek Mozarella",
@@ -31669,7 +31683,7 @@
     {
       "id": "coa-1792480401611",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Chicha Suparwati",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Ayam (Goreng Ayam)",
@@ -31681,7 +31695,7 @@
     {
       "id": "coa-1792480156166",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Shabrina Eka",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Geprek",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Geprek Ori",
@@ -31693,7 +31707,7 @@
     {
       "id": "coa-1792480118325",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Shabrina Eka",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Geprek",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Geprek Ori",
@@ -31705,7 +31719,7 @@
     {
       "id": "coa-1792480056533",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Ryan Candra Kusuma",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Scrembel (Indomie)",
@@ -31717,7 +31731,7 @@
     {
       "id": "coa-1792479436344",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Iqbal Muzzaki",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Ayam (Goreng Ayam)",
@@ -31729,7 +31743,7 @@
     {
       "id": "coa-1792470940220",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Intan Nur Khasanah",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Spinach (Nashville Dipping)",
@@ -31741,7 +31755,7 @@
     {
       "id": "coa-1792470935952",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Ryan Candra Kusuma",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Spinach (Nashville Dipping)",
@@ -31753,7 +31767,7 @@
     {
       "id": "coa-1792470619638",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Intan Nur Khasanah",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Spinach (Nashville Dipping)",
@@ -31765,7 +31779,7 @@
     {
       "id": "coa-1792470619632",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Ryan Candra Kusuma",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Spinach (Nashville Dipping)",
@@ -31790,7 +31804,7 @@
     {
       "id": "coa-1792460242126",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Aulia Eka Sari",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Geprek",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Geprek & Krispi Krisbar",
@@ -31802,7 +31816,7 @@
     {
       "id": "coa-1792460058467",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Karima Syakinata Fiddini",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Terong (Terong)",
@@ -31814,7 +31828,7 @@
     {
       "id": "coa-1792460058460",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Dhimas Eka Ramadhani",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Goreng Ayam (Goreng Ayam)",
@@ -31826,7 +31840,7 @@
     {
       "id": "coa-1792460058453",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "nama_kru": "Iqbal Muzzaki",
       "goal": "Mencapai standar kelulusan KKM ≥ 75 pada stasiun Kitchen",
       "reality": "Hasil evaluasi saat ini 67/100. Kendala pemahaman pada: Nasi 4 Cup",
@@ -34007,7 +34021,7 @@
     {
       "id": "tna-1792673428771",
       "tanggal": "2026-10-22",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Nasi 4 Cup - Skor 67/100)",
       "deskripsi_gap": "Kru Iqbal Muzzaki memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Nasi 4 Cup",
@@ -34020,7 +34034,7 @@
     {
       "id": "tna-1792673404412",
       "tanggal": "2026-10-22",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Nasi 4 Cup - Skor 67/100)",
       "deskripsi_gap": "Kru Iqbal Muzzaki memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Nasi 4 Cup",
@@ -34046,7 +34060,7 @@
     {
       "id": "tna-1792565324409",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Orange 1 Porsi - Skor 67/100)",
       "deskripsi_gap": "Kru Iqbal Muzzaki memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Orange 1 Porsi",
@@ -34059,7 +34073,7 @@
     {
       "id": "tna-1792565315648",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Orange 1 Porsi - Skor 67/100)",
       "deskripsi_gap": "Kru Rully Aditya memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Orange 1 Porsi",
@@ -34072,7 +34086,7 @@
     {
       "id": "tna-1792565173471",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Milkshake All Variant (Day 2) - Skor 67/100)",
       "deskripsi_gap": "Kru Tri Muhammad Atmojo memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Milkshake All Variant (Day 2)",
@@ -34085,7 +34099,7 @@
     {
       "id": "tna-1792565159453",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Orange 1 Porsi - Skor 62/100)",
       "deskripsi_gap": "Kru Wanu Azzilina memperoleh skor 62/100 (< KKM 75). Perlu remedial pada: Orange 1 Porsi",
@@ -34098,7 +34112,7 @@
     {
       "id": "tna-1792565039425",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Milkshake All Variant (Day 2) - Skor 67/100)",
       "deskripsi_gap": "Kru Ryan Candra Kusuma memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Milkshake All Variant (Day 2)",
@@ -34111,7 +34125,7 @@
     {
       "id": "tna-1792564715610",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Milkshake All Variant (Day 2) - Skor 67/100)",
       "deskripsi_gap": "Kru Dhimas Eka Ramadhani memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Milkshake All Variant (Day 2)",
@@ -34124,7 +34138,7 @@
     {
       "id": "tna-1792564604348",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Iqbal Muzzaki memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34137,7 +34151,7 @@
     {
       "id": "tna-1792564593194",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Milkshake All Variant (Day 2) - Skor 67/100)",
       "deskripsi_gap": "Kru Intan Nur Khasanah memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Milkshake All Variant (Day 2)",
@@ -34150,7 +34164,7 @@
     {
       "id": "tna-1792564225740",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Milkshake All Variant (Day 2) - Skor 67/100)",
       "deskripsi_gap": "Kru Shabrina Eka memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Milkshake All Variant (Day 2)",
@@ -34163,7 +34177,7 @@
     {
       "id": "tna-1792564192383",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Milkshake All Variant (Day 2) - Skor 67/100)",
       "deskripsi_gap": "Kru Chicha Suparwati memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Milkshake All Variant (Day 2)",
@@ -34176,7 +34190,7 @@
     {
       "id": "tna-1792564101907",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 57/100)",
       "deskripsi_gap": "Kru Tri Muhammad Atmojo memperoleh skor 57/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34189,7 +34203,7 @@
     {
       "id": "tna-1792564073122",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Orange 1 Porsi - Skor 62/100)",
       "deskripsi_gap": "Kru Wanu Azzilina memperoleh skor 62/100 (< KKM 75). Perlu remedial pada: Orange 1 Porsi",
@@ -34202,7 +34216,7 @@
     {
       "id": "tna-1792564037074",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Orange 1 Porsi - Skor 70/100)",
       "deskripsi_gap": "Kru Shabrina Eka memperoleh skor 70/100 (< KKM 75). Perlu remedial pada: Orange 1 Porsi",
@@ -34215,7 +34229,7 @@
     {
       "id": "tna-1792563990727",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Orange 1 Porsi - Skor 62/100)",
       "deskripsi_gap": "Kru Rully Aditya memperoleh skor 62/100 (< KKM 75). Perlu remedial pada: Orange 1 Porsi",
@@ -34228,7 +34242,7 @@
     {
       "id": "tna-1792563974664",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Orange 1 Porsi - Skor 70/100)",
       "deskripsi_gap": "Kru Shabrina Eka memperoleh skor 70/100 (< KKM 75). Perlu remedial pada: Orange 1 Porsi",
@@ -34241,7 +34255,7 @@
     {
       "id": "tna-1792563966219",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Orange 1 Porsi - Skor 70/100)",
       "deskripsi_gap": "Kru Intan Nur Khasanah memperoleh skor 70/100 (< KKM 75). Perlu remedial pada: Orange 1 Porsi",
@@ -34254,7 +34268,7 @@
     {
       "id": "tna-1792563919629",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Milkshake All Variant (Day 2) - Skor 67/100)",
       "deskripsi_gap": "Kru Karima Syakinata Fiddini memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Milkshake All Variant (Day 2)",
@@ -34267,7 +34281,7 @@
     {
       "id": "tna-1792563816138",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Ryan Candra Kusuma memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34280,7 +34294,7 @@
     {
       "id": "tna-1792563766312",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kasir",
       "sumber_temuan": "Uji Praktik Simultan (Milkshake All Variant (Day 2) - Skor 67/100)",
       "deskripsi_gap": "Kru Muhammad Gohan Putra Nusa memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Milkshake All Variant (Day 2)",
@@ -34293,7 +34307,7 @@
     {
       "id": "tna-1792563559868",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 57/100)",
       "deskripsi_gap": "Kru Shabrina Eka memperoleh skor 57/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34306,7 +34320,7 @@
     {
       "id": "tna-1792563269612",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Chicha Suparwati memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34319,7 +34333,7 @@
     {
       "id": "tna-1792562994866",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Karima Syakinata Fiddini memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34332,7 +34346,7 @@
     {
       "id": "tna-1792557355590",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Geprek",
       "sumber_temuan": "Uji Praktik Simultan (Geprek Ori - Skor 67/100)",
       "deskripsi_gap": "Kru Iqbal Muzzaki memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Geprek Ori",
@@ -34345,7 +34359,7 @@
     {
       "id": "tna-1792557326366",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Rully Aditya memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34358,7 +34372,7 @@
     {
       "id": "tna-1792557293305",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Kulit - Skor 67/100)",
       "deskripsi_gap": "Kru Rully Aditya memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Kulit",
@@ -34371,7 +34385,7 @@
     {
       "id": "tna-1792557200288",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Kulit - Skor 67/100)",
       "deskripsi_gap": "Kru Rully Aditya memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Kulit",
@@ -34384,7 +34398,7 @@
     {
       "id": "tna-1792557035260",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Geprek",
       "sumber_temuan": "Uji Praktik Simultan (Geprek Mozarella - Skor 67/100)",
       "deskripsi_gap": "Kru Intan Nur Khasanah memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Geprek Mozarella",
@@ -34397,7 +34411,7 @@
     {
       "id": "tna-1792556931715",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Geprek",
       "sumber_temuan": "Uji Praktik Simultan (Geprek Ori - Skor 62/100)",
       "deskripsi_gap": "Kru Shabrina Eka memperoleh skor 62/100 (< KKM 75). Perlu remedial pada: Geprek Ori",
@@ -34410,7 +34424,7 @@
     {
       "id": "tna-1792556270749",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Menggoreng Ayam (Day 2) - Skor 62/100)",
       "deskripsi_gap": "Kru Dhimas Eka Ramadhani memperoleh skor 62/100 (< KKM 75). Perlu remedial pada: Menggoreng Ayam (Day 2)",
@@ -34423,7 +34437,7 @@
     {
       "id": "tna-1792556182226",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Geprek",
       "sumber_temuan": "Uji Praktik Simultan (Sambal Daun Jeruk - Skor 62/100)",
       "deskripsi_gap": "Kru Ryan Candra Kusuma memperoleh skor 62/100 (< KKM 75). Perlu remedial pada: Sambal Daun Jeruk",
@@ -34436,7 +34450,7 @@
     {
       "id": "tna-1792556160624",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Chicha Suparwati memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34449,7 +34463,7 @@
     {
       "id": "tna-1792555941386",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Tri Muhammad Atmojo memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34462,7 +34476,7 @@
     {
       "id": "tna-1792555932451",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Kulit - Skor 70/100)",
       "deskripsi_gap": "Kru Wanu Azzilina memperoleh skor 70/100 (< KKM 75). Perlu remedial pada: Goreng Kulit",
@@ -34475,7 +34489,7 @@
     {
       "id": "tna-1792555907203",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Chicha Suparwati memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34488,7 +34502,7 @@
     {
       "id": "tna-1792555891487",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Ryan Candra Kusuma memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34501,7 +34515,7 @@
     {
       "id": "tna-1792555527478",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Shabrina Eka memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34514,7 +34528,7 @@
     {
       "id": "tna-1792555153187",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Nasi 4 Cup - Skor 62/100)",
       "deskripsi_gap": "Kru Muhammad Gohan Putra Nusa memperoleh skor 62/100 (< KKM 75). Perlu remedial pada: Nasi 4 Cup",
@@ -34527,7 +34541,7 @@
     {
       "id": "tna-1792555149268",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Geprek",
       "sumber_temuan": "Uji Praktik Simultan (Sambal Daun Jeruk - Skor 62/100)",
       "deskripsi_gap": "Kru Ryan Candra Kusuma memperoleh skor 62/100 (< KKM 75). Perlu remedial pada: Sambal Daun Jeruk",
@@ -34540,7 +34554,7 @@
     {
       "id": "tna-1792555147078",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Geprek",
       "sumber_temuan": "Uji Praktik Simultan (Sambal Daun Jeruk - Skor 62/100)",
       "deskripsi_gap": "Kru Chicha Suparwati memperoleh skor 62/100 (< KKM 75). Perlu remedial pada: Sambal Daun Jeruk",
@@ -34553,7 +34567,7 @@
     {
       "id": "tna-1792555137803",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Menggoreng Ayam (Day 2) - Skor 62/100)",
       "deskripsi_gap": "Kru Dhimas Eka Ramadhani memperoleh skor 62/100 (< KKM 75). Perlu remedial pada: Menggoreng Ayam (Day 2)",
@@ -34579,7 +34593,7 @@
     {
       "id": "tna-1792554951584",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Geprek",
       "sumber_temuan": "Uji Praktik Simultan (Sambal Mattah - Skor 62/100)",
       "deskripsi_gap": "Kru Tri Muhammad Atmojo memperoleh skor 62/100 (< KKM 75). Perlu remedial pada: Sambal Mattah",
@@ -34592,7 +34606,7 @@
     {
       "id": "tna-1792554941954",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Geprek",
       "sumber_temuan": "Uji Praktik Simultan (Sambal Mattah - Skor 62/100)",
       "deskripsi_gap": "Kru Shabrina Eka memperoleh skor 62/100 (< KKM 75). Perlu remedial pada: Sambal Mattah",
@@ -34605,7 +34619,7 @@
     {
       "id": "tna-1792554374231",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 62/100)",
       "deskripsi_gap": "Kru Muhammad Gohan Putra Nusa memperoleh skor 62/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34618,7 +34632,7 @@
     {
       "id": "tna-1792554215704",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Intan Nur Khasanah memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34631,7 +34645,7 @@
     {
       "id": "tna-1792553924051",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 57/100)",
       "deskripsi_gap": "Kru Iqbal Muzzaki memperoleh skor 57/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34644,7 +34658,7 @@
     {
       "id": "tna-1792553915305",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Rully Aditya memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34657,7 +34671,7 @@
     {
       "id": "tna-1792553578688",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 70/100)",
       "deskripsi_gap": "Kru Karima Syakinata Fiddini memperoleh skor 70/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34670,7 +34684,7 @@
     {
       "id": "tna-1792553293231",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Teh (10lt) - Skor 67/100)",
       "deskripsi_gap": "Kru Karima Syakinata Fiddini memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Teh (10lt)",
@@ -34683,7 +34697,7 @@
     {
       "id": "tna-1792553241846",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Menggoreng Ayam (Day 2) - Skor 67/100)",
       "deskripsi_gap": "Kru Intan Nur Khasanah memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Menggoreng Ayam (Day 2)",
@@ -34696,7 +34710,7 @@
     {
       "id": "tna-1792553135802",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Scramble Egg (Scrembel) - Skor 62/100)",
       "deskripsi_gap": "Kru Iqbal Muzzaki memperoleh skor 62/100 (< KKM 75). Perlu remedial pada: Scramble Egg (Scrembel)",
@@ -34709,7 +34723,7 @@
     {
       "id": "tna-1792552550199",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Dhimas Eka Ramadhani memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34722,7 +34736,7 @@
     {
       "id": "tna-1792551927645",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Intan Nur Khasanah memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34735,7 +34749,7 @@
     {
       "id": "tna-1792551668131",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Dhimas Eka Ramadhani memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34748,7 +34762,7 @@
     {
       "id": "tna-1792551252489",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Dhimas Eka Ramadhani memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34761,7 +34775,7 @@
     {
       "id": "tna-1792551162172",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Karima Syakinata Fiddini memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34774,7 +34788,7 @@
     {
       "id": "tna-1792551146942",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Dhimas Eka Ramadhani memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34787,7 +34801,7 @@
     {
       "id": "tna-1792550944043",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Jamur & Kentang - Skor 67/100)",
       "deskripsi_gap": "Kru Muhammad Gohan Putra Nusa memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Jamur & Kentang",
@@ -34800,7 +34814,7 @@
     {
       "id": "tna-1792550657137",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Nasi 4 Cup - Skor 67/100)",
       "deskripsi_gap": "Kru Rully Aditya memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Nasi 4 Cup",
@@ -34813,7 +34827,7 @@
     {
       "id": "tna-1792550639219",
       "tanggal": "2026-10-21",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Nasi 4 Cup - Skor 67/100)",
       "deskripsi_gap": "Kru Muhammad Gohan Putra Nusa memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Nasi 4 Cup",
@@ -34839,7 +34853,7 @@
     {
       "id": "tna-1792504818598",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Terong - Skor 67/100)",
       "deskripsi_gap": "Kru Karima Syakinata Fiddini memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Terong",
@@ -34852,7 +34866,7 @@
     {
       "id": "tna-1792504818591",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Ayam - Skor 67/100)",
       "deskripsi_gap": "Kru Dhimas Eka Ramadhani memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Ayam",
@@ -34865,7 +34879,7 @@
     {
       "id": "tna-1792504818574",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Nasi 4 Cup - Skor 67/100)",
       "deskripsi_gap": "Kru Iqbal Muzzaki memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Nasi 4 Cup",
@@ -34878,7 +34892,7 @@
     {
       "id": "tna-1792480990025",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Geprek",
       "sumber_temuan": "Uji Praktik Simultan (Geprek Keju Parut - Skor 62/100)",
       "deskripsi_gap": "Kru Dhimas Eka Ramadhani memperoleh skor 62/100 (< KKM 75). Perlu remedial pada: Geprek Keju Parut",
@@ -34891,7 +34905,7 @@
     {
       "id": "tna-1792480629435",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Geprek",
       "sumber_temuan": "Uji Praktik Simultan (Geprek Mozarella - Skor 67/100)",
       "deskripsi_gap": "Kru Wanu Azzilina memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Geprek Mozarella",
@@ -34904,7 +34918,7 @@
     {
       "id": "tna-1792480401608",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Ayam (Goreng Ayam) - Skor 67/100)",
       "deskripsi_gap": "Kru Chicha Suparwati memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Ayam (Goreng Ayam)",
@@ -34917,7 +34931,7 @@
     {
       "id": "tna-1792480156164",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Geprek",
       "sumber_temuan": "Uji Praktik Simultan (Geprek Ori - Skor 67/100)",
       "deskripsi_gap": "Kru Shabrina Eka memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Geprek Ori",
@@ -34930,7 +34944,7 @@
     {
       "id": "tna-1792480118323",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Geprek",
       "sumber_temuan": "Uji Praktik Simultan (Geprek Ori - Skor 67/100)",
       "deskripsi_gap": "Kru Shabrina Eka memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Geprek Ori",
@@ -34943,7 +34957,7 @@
     {
       "id": "tna-1792480056531",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Scrembel (Indomie) - Skor 67/100)",
       "deskripsi_gap": "Kru Ryan Candra Kusuma memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Scrembel (Indomie)",
@@ -34956,7 +34970,7 @@
     {
       "id": "tna-1792479436341",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Ayam (Goreng Ayam) - Skor 67/100)",
       "deskripsi_gap": "Kru Iqbal Muzzaki memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Ayam (Goreng Ayam)",
@@ -34969,7 +34983,7 @@
     {
       "id": "tna-1792470940218",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Spinach (Nashville Dipping) - Skor 67/100)",
       "deskripsi_gap": "Kru Intan Nur Khasanah memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Spinach (Nashville Dipping)",
@@ -34982,7 +34996,7 @@
     {
       "id": "tna-1792470935951",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Spinach (Nashville Dipping) - Skor 67/100)",
       "deskripsi_gap": "Kru Ryan Candra Kusuma memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Spinach (Nashville Dipping)",
@@ -34995,7 +35009,7 @@
     {
       "id": "tna-1792470619635",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Spinach (Nashville Dipping) - Skor 67/100)",
       "deskripsi_gap": "Kru Intan Nur Khasanah memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Spinach (Nashville Dipping)",
@@ -35008,7 +35022,7 @@
     {
       "id": "tna-1792470619630",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Spinach (Nashville Dipping) - Skor 67/100)",
       "deskripsi_gap": "Kru Ryan Candra Kusuma memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Spinach (Nashville Dipping)",
@@ -35034,7 +35048,7 @@
     {
       "id": "tna-1792460242125",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Geprek",
       "sumber_temuan": "Uji Praktik Simultan (Geprek & Krispi Krisbar - Skor 67/100)",
       "deskripsi_gap": "Kru Aulia Eka Sari memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Geprek & Krispi Krisbar",
@@ -35047,7 +35061,7 @@
     {
       "id": "tna-1792460058465",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Terong (Terong) - Skor 67/100)",
       "deskripsi_gap": "Kru Karima Syakinata Fiddini memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Terong (Terong)",
@@ -35060,7 +35074,7 @@
     {
       "id": "tna-1792460058457",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Goreng Ayam (Goreng Ayam) - Skor 67/100)",
       "deskripsi_gap": "Kru Dhimas Eka Ramadhani memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Goreng Ayam (Goreng Ayam)",
@@ -35073,7 +35087,7 @@
     {
       "id": "tna-1792460058451",
       "tanggal": "2026-10-20",
-      "kode_outlet": "HC-IMG01",
+      "kode_outlet": "HC-IMB01",
       "divisi": "Kitchen",
       "sumber_temuan": "Uji Praktik Simultan (Nasi 4 Cup - Skor 67/100)",
       "deskripsi_gap": "Kru Iqbal Muzzaki memperoleh skor 67/100 (< KKM 75). Perlu remedial pada: Nasi 4 Cup",
@@ -35775,11 +35789,67 @@
     }
   ],
   "_webhook_meta": {
-    "lastSyncedAt": "2026-12-27T07:02:16.888Z",
+    "lastSyncedAt": "2026-12-27T07:17:32.567Z",
     "lastAction": "ADD_PENILAIAN",
     "lastStatus": 404
   },
   "log_aktivitas": [
+    {
+      "id": "log-1798355232208-itla",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 109 skor dihitung ulang.",
+      "user_nama": "Administrator HQ",
+      "created_at": "2026-12-27T07:07:12.208Z"
+    },
+    {
+      "id": "log-1798355231687-cot3",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 45 outlet kru dibakukan, 255 kru_id ditautkan, 6 batch_id dipulihkan, 32 duplikat praktik dibersihkan, 413 skor dihitung ulang.",
+      "user_nama": "Administrator HQ",
+      "created_at": "2026-12-27T07:07:11.687Z"
+    },
+    {
+      "id": "log-1798355226302-9958",
+      "aksi": "UBAH",
+      "tabel": "Onboarding 3 Hari",
+      "detail": "Batch OB-HARA/2026/B12-02 (Batch Onboarding TC 8-9 Desember 2026) disimpan dengan 10 peserta.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-27T07:07:06.302Z"
+    },
+    {
+      "id": "log-1798355214444-qtok",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 109 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-27T07:06:54.444Z"
+    },
+    {
+      "id": "log-1798355214241-zdzl",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 45 outlet kru dibakukan, 255 kru_id ditautkan, 6 batch_id dipulihkan, 32 duplikat praktik dibersihkan, 413 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-27T07:06:54.242Z"
+    },
+    {
+      "id": "log-1798354491720-xizi",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 0 outlet kru dibakukan, 0 kru_id ditautkan, 0 batch_id dipulihkan, 0 duplikat praktik dibersihkan, 109 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-27T06:54:51.720Z"
+    },
+    {
+      "id": "log-1798354491454-xmnw",
+      "aksi": "UBAH",
+      "tabel": "Integritas Data",
+      "detail": "Perbaikan otomatis: 45 outlet kru dibakukan, 255 kru_id ditautkan, 6 batch_id dipulihkan, 32 duplikat praktik dibersihkan, 413 skor dihitung ulang.",
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-12-27T06:54:51.454Z"
+    },
     {
       "id": "log-1798354293534-1ha7",
       "aksi": "UBAH",
@@ -36038,100 +36108,100 @@
     },
     {
       "id": "log-1796688499456-7lhw",
-      "user_nama": "Onboarding Team",
       "tipe": null,
       "modul": null,
       "deskripsi": null,
+      "user_nama": "Onboarding Team",
       "created_at": "2026-12-08T00:08:19.456+00:00"
     },
     {
       "id": "log-1796688465318-o6rf",
-      "user_nama": "Onboarding Team",
       "tipe": null,
       "modul": null,
       "deskripsi": null,
+      "user_nama": "Onboarding Team",
       "created_at": "2026-12-08T00:07:45.318+00:00"
     },
     {
       "id": "log-1796688442660-gjfe",
-      "user_nama": "Onboarding Team",
       "tipe": null,
       "modul": null,
       "deskripsi": null,
+      "user_nama": "Onboarding Team",
       "created_at": "2026-12-08T00:07:22.66+00:00"
     },
     {
       "id": "log-1796687969582-cy2l",
-      "user_nama": "Onboarding Team",
       "tipe": null,
       "modul": null,
       "deskripsi": null,
+      "user_nama": "Onboarding Team",
       "created_at": "2026-12-07T23:59:29.582+00:00"
     },
     {
       "id": "log-1796687696883-o406",
-      "user_nama": "Onboarding Team",
       "tipe": null,
       "modul": null,
       "deskripsi": null,
+      "user_nama": "Onboarding Team",
       "created_at": "2026-12-07T23:54:56.883+00:00"
     },
     {
       "id": "log-1796687185950-27yz",
-      "user_nama": "Onboarding Team",
       "tipe": null,
       "modul": null,
       "deskripsi": null,
+      "user_nama": "Onboarding Team",
       "created_at": "2026-12-07T23:46:25.95+00:00"
     },
     {
       "id": "log-1796649344818",
-      "user_nama": "Onboarding Team",
       "tipe": null,
       "modul": null,
       "deskripsi": null,
+      "user_nama": "Onboarding Team",
       "created_at": "2026-12-07T13:15:44.11+00:00"
     },
     {
       "id": "log-1796642065889-14ll",
-      "user_nama": "Administrator HQ",
       "tipe": null,
       "modul": null,
       "deskripsi": null,
+      "user_nama": "Administrator HQ",
       "created_at": "2026-12-07T11:14:25.889+00:00"
     },
     {
       "id": "log-3",
-      "user_nama": "Siti Sarah",
+      "aksi": "TAMBAH",
       "tipe": null,
       "modul": null,
-      "deskripsi": null,
-      "created_at": "2026-08-12T13:05:00.000Z",
-      "aksi": "TAMBAH",
       "tabel": "Observasi Lapangan",
-      "detail": "Mencatat observasi Budi Santoso - Sesuai Standar"
+      "detail": "Mencatat observasi Budi Santoso - Sesuai Standar",
+      "deskripsi": null,
+      "user_nama": "Siti Sarah",
+      "created_at": "2026-08-12T13:05:00.000Z"
     },
     {
       "id": "log-2",
-      "user_nama": "Haikal Abi",
+      "aksi": "TAMBAH",
       "tipe": null,
       "modul": null,
-      "deskripsi": null,
-      "created_at": "2026-08-05T09:10:00.000Z",
-      "aksi": "TAMBAH",
       "tabel": "Penilaian Teori",
-      "detail": "Menyelesaikan penilaian teori untuk kru Budi Santoso (Skor 100)"
+      "detail": "Menyelesaikan penilaian teori untuk kru Budi Santoso (Skor 100)",
+      "deskripsi": null,
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-08-05T09:10:00.000Z"
     },
     {
       "id": "log-1",
-      "user_nama": "Haikal Abi",
+      "aksi": "TAMBAH",
       "tipe": null,
       "modul": null,
-      "deskripsi": null,
-      "created_at": "2026-08-01T09:05:00.000Z",
-      "aksi": "TAMBAH",
       "tabel": "TNA",
-      "detail": "Menambahkan temuan TNA HC-JTS01 divisi Kitchen (Prioritas Tinggi)"
+      "detail": "Menambahkan temuan TNA HC-JTS01 divisi Kitchen (Prioritas Tinggi)",
+      "deskripsi": null,
+      "user_nama": "Haikal Abi",
+      "created_at": "2026-08-01T09:05:00.000Z"
     }
   ],
   "uji_lisan_v2": [
@@ -36261,6 +36331,38 @@
       "pesan_trainer": "Kerjakan secara mandiri dan teliti sesuai standar SOP HARA Chicken yang telah dipelajari.",
       "paket_terkunci": "MINGGU_2",
       "durasi_per_soal_detik": 90
+    }
+  ],
+  "app_users_credentials": [
+    {
+      "id": "onboard",
+      "hash": "scrypt$51d96169ea39a9a7d10d1f4a7e7f8d86$8e9bbe09e70cebb48ec7c89961d6062b251e9924fa442e27b5d15b920ba7bb5c7ab50b6d40858bccbb6147b204a583c4b7eefa5ade5a629492e62b57d0c850f1",
+      "email": "onboard@harachicken.com",
+      "updated_at": "2026-12-08T23:53:50.897Z",
+      "base_table_pass_sig": "8a1c9e769bbbcdb06d64d49c8d3d41c9c7f121c6f788b58b07077258b46ef26b"
+    },
+    {
+      "id": "usr-1796870452242-sdiq",
+      "hash": "scrypt$dc7d199a8e9e8a4ee1e5ae1e16ca7142$e771e83fb661087fafe940e450b253f6617a3ff04d785f420fab41951b0a2e5d338d1e03e020cdc6746e873d9ba778761d4af427cdce3c877d6ec4295209efde",
+      "email": "prambanan@harachicken.com",
+      "updated_at": "2026-12-10T02:40:52.242Z",
+      "base_table_pass_sig": "d54cc614c51337f78a287a70b5a3142f44f9276b231cd0941923a88af0eefc62"
+    }
+  ],
+  "admin_audit_logs": [
+    {
+      "id": "aud-1798356004975-dbae2d",
+      "actor_id": "usr-haikal",
+      "actor_nama": "Haikal Abi",
+      "actor_role": "Admin",
+      "target_user_id": "onboard",
+      "target_label": "Tim Onboarding (Onboarding)",
+      "action": "IMPERSONATE",
+      "metadata": {
+        "target_email": "onboard@harachicken.com",
+        "target_role": "Onboarding"
+      },
+      "created_at": "2026-12-27T07:20:04.975Z"
     }
   ]
 }

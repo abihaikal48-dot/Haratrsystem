@@ -40,8 +40,8 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
   const [newCrewData, setNewCrewData] = useState({
     nama_kru: '',
     divisi: 'Kitchen' as Division,
-    kode_outlet: 'HC-JTS01',
-    nama_outlet: 'Hara Chicken Jatiasih',
+    kode_outlet: 'HC-PLG01',
+    nama_outlet: 'Hara Chicken Palagan',
     join_date: new Date().toISOString().split('T')[0],
     mentor_nama: 'Haikal Abi (Lead Trainer)',
   });
@@ -114,8 +114,8 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
     setNewCrewData({
       nama_kru: '',
       divisi: 'Kitchen',
-      kode_outlet: 'HC-JTS01',
-      nama_outlet: 'Hara Chicken Jatiasih',
+      kode_outlet: 'HC-PLG01',
+      nama_outlet: 'Hara Chicken Palagan',
       join_date: new Date().toISOString().split('T')[0],
       mentor_nama: 'Haikal Abi (Lead Trainer)',
     });
