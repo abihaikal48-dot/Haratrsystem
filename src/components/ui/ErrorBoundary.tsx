@@ -11,6 +11,7 @@ interface ErrorBoundaryProps {
 interface ErrorBoundaryState {
   hasError: boolean;
   message: string;
+  isChunkError: boolean;
 }
 
 // Type-safe base matching React 19 class component contract when @types/react is absent.
@@ -23,7 +24,7 @@ const ReactComponentBase = React.Component as new <P, S>(props: P) => {
 export class ErrorBoundary extends ReactComponentBase<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
     super(props);
-    this.state = { hasError: false, message: '' };
+    this.state = { hasError: false, message: '', isChunkError: false };
   }
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
@@ -32,6 +33,7 @@ export class ErrorBoundary extends ReactComponentBase<ErrorBoundaryProps, ErrorB
       /loading chunk|dynamically imported module|failed to fetch/i.test(raw);
     return {
       hasError: true,
+      isChunkError,
       message: isChunkError
         ? 'Modul gagal dimuat karena koneksi jaringan terputus atau versi aplikasi baru tersedia.'
         : 'Terjadi kendala saat menampilkan halaman ini. Data tersimpan tetap aman.',
@@ -40,7 +42,7 @@ export class ErrorBoundary extends ReactComponentBase<ErrorBoundaryProps, ErrorB
 
   componentDidUpdate(prevProps: ErrorBoundaryProps) {
     if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
-      this.setState({ hasError: false, message: '' });
+      this.setState({ hasError: false, message: '', isChunkError: false });
     }
   }
 
@@ -49,7 +51,11 @@ export class ErrorBoundary extends ReactComponentBase<ErrorBoundaryProps, ErrorB
   }
 
   private handleRetry = () => {
-    this.setState({ hasError: false, message: '' });
+    if (this.state.isChunkError) {
+      window.location.reload();
+      return;
+    }
+    this.setState({ hasError: false, message: '', isChunkError: false });
     if (this.props.onReset) {
       this.props.onReset();
     }

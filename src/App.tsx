@@ -27,23 +27,65 @@ import { getRolePermission, canAccessTab } from './lib/rbac';
 import { AppUser, Outlet, BankSOP, Division } from './types';
 import { Store, Users } from 'lucide-react';
 
-// Route-level & modal code splitting for fast initial mobile load
-const DashboardView = lazy(() => import('./components/DashboardView').then((m) => ({ default: m.DashboardView })));
-const CrudSection = lazy(() => import('./components/CrudSection').then((m) => ({ default: m.CrudSection })));
-const UserManagementView = lazy(() => import('./components/UserManagementView').then((m) => ({ default: m.UserManagementView })));
-const BantuanView = lazy(() => import('./components/BantuanView').then((m) => ({ default: m.BantuanView })));
-const OperasionalLapanganView = lazy(() => import('./components/OperasionalLapanganView').then((m) => ({ default: m.OperasionalLapanganView })));
-const PelatihanEvaluasiView = lazy(() => import('./components/PelatihanEvaluasiView').then((m) => ({ default: m.PelatihanEvaluasiView })));
-const SistemDanEksporView = lazy(() => import('./components/SistemDanEksporView').then((m) => ({ default: m.SistemDanEksporView })));
-const KurikulumRoadmapView = lazy(() => import('./components/KurikulumRoadmapView').then((m) => ({ default: m.KurikulumRoadmapView })));
-const UjianKruPublicView = lazy(() => import('./components/UjianKruPublicView').then((m) => ({ default: m.UjianKruPublicView })));
-const HaraCultureView = lazy(() => import('./components/culture/HaraCultureView').then((m) => ({ default: m.HaraCultureView })));
-const StationWorkspaceView = lazy(() => import('./components/stations/StationWorkspaceView').then((m) => ({ default: m.StationWorkspaceView })));
-const UnifiedLaporanEksekutifView = lazy(() => import('./components/reports/UnifiedLaporanEksekutifView').then((m) => ({ default: m.UnifiedLaporanEksekutifView })));
-const UnifiedTrainingOJTView = lazy(() => import('./components/trainer/UnifiedTrainingOJTView').then((m) => ({ default: m.UnifiedTrainingOJTView })));
-const EfektivitasTrainingPage = lazy(() => import('./components/trainer/EfektivitasTrainingPage').then((m) => ({ default: m.EfektivitasTrainingPage })));
+const isChunkFetchError = (err: unknown): boolean => {
+  const msg = String((err as Error)?.message || err || '');
+  return /dynamically imported module|loading chunk|loading css chunk|failed to fetch/i.test(msg);
+};
 
-const CommandPaletteModal = lazy(() => import('./components/CommandPaletteModal').then((m) => ({ default: m.CommandPaletteModal })));
+function lazyWithRetry<T extends React.ComponentType<any>>(
+  factory: () => Promise<{ default: T }>,
+  moduleKey: string
+): React.LazyExoticComponent<T> {
+  return lazy(async () => {
+    const reloadFlag = `hara_chunk_reload_${moduleKey}`;
+    let lastError: unknown;
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const mod = await factory();
+        try {
+          sessionStorage.removeItem(reloadFlag);
+        } catch {}
+        return mod;
+      } catch (err) {
+        lastError = err;
+        if (!isChunkFetchError(err) || attempt === 2) break;
+        await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
+      }
+    }
+
+    if (isChunkFetchError(lastError)) {
+      try {
+        if (!sessionStorage.getItem(reloadFlag)) {
+          sessionStorage.setItem(reloadFlag, '1');
+          window.location.reload();
+          // Keep Suspense pending while browser reloads to avoid flashing ErrorBoundary
+          return new Promise<{ default: T }>(() => {});
+        }
+      } catch {}
+    }
+
+    throw lastError;
+  });
+}
+
+// Route-level & modal code splitting with retry recovery for fast, resilient mobile loads
+const DashboardView = lazyWithRetry(() => import('./components/DashboardView').then((m) => ({ default: m.DashboardView })), 'DashboardView');
+const CrudSection = lazyWithRetry(() => import('./components/CrudSection').then((m) => ({ default: m.CrudSection })), 'CrudSection');
+const UserManagementView = lazyWithRetry(() => import('./components/UserManagementView').then((m) => ({ default: m.UserManagementView })), 'UserManagementView');
+const BantuanView = lazyWithRetry(() => import('./components/BantuanView').then((m) => ({ default: m.BantuanView })), 'BantuanView');
+const OperasionalLapanganView = lazyWithRetry(() => import('./components/OperasionalLapanganView').then((m) => ({ default: m.OperasionalLapanganView })), 'OperasionalLapanganView');
+const PelatihanEvaluasiView = lazyWithRetry(() => import('./components/PelatihanEvaluasiView').then((m) => ({ default: m.PelatihanEvaluasiView })), 'PelatihanEvaluasiView');
+const SistemDanEksporView = lazyWithRetry(() => import('./components/SistemDanEksporView').then((m) => ({ default: m.SistemDanEksporView })), 'SistemDanEksporView');
+const KurikulumRoadmapView = lazyWithRetry(() => import('./components/KurikulumRoadmapView').then((m) => ({ default: m.KurikulumRoadmapView })), 'KurikulumRoadmapView');
+const UjianKruPublicView = lazyWithRetry(() => import('./components/UjianKruPublicView').then((m) => ({ default: m.UjianKruPublicView })), 'UjianKruPublicView');
+const HaraCultureView = lazyWithRetry(() => import('./components/culture/HaraCultureView').then((m) => ({ default: m.HaraCultureView })), 'HaraCultureView');
+const StationWorkspaceView = lazyWithRetry(() => import('./components/stations/StationWorkspaceView').then((m) => ({ default: m.StationWorkspaceView })), 'StationWorkspaceView');
+const UnifiedLaporanEksekutifView = lazyWithRetry(() => import('./components/reports/UnifiedLaporanEksekutifView').then((m) => ({ default: m.UnifiedLaporanEksekutifView })), 'UnifiedLaporanEksekutifView');
+const UnifiedTrainingOJTView = lazyWithRetry(() => import('./components/trainer/UnifiedTrainingOJTView').then((m) => ({ default: m.UnifiedTrainingOJTView })), 'UnifiedTrainingOJTView');
+const EfektivitasTrainingPage = lazyWithRetry(() => import('./components/trainer/EfektivitasTrainingPage').then((m) => ({ default: m.EfektivitasTrainingPage })), 'EfektivitasTrainingPage');
+
+const CommandPaletteModal = lazyWithRetry(() => import('./components/CommandPaletteModal').then((m) => ({ default: m.CommandPaletteModal })), 'CommandPaletteModal');
 
 const ViewLoadingFallback: React.FC = () => (
   <div className="w-full py-16 flex flex-col items-center justify-center gap-3 text-[#5c534c]">
