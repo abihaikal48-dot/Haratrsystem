@@ -53,13 +53,13 @@ const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
 ];
 
 const ROLE_BADGE_STYLES: Record<string, string> = {
-  Admin: 'bg-[#7a2426]/10 text-[#7a2426] border-[#7a2426]/25',
-  Onboarding: 'bg-teal-50 text-teal-800 border-teal-200',
-  Trainer: 'bg-amber-50 text-amber-800 border-amber-200',
-  RnD: 'bg-purple-50 text-purple-800 border-purple-200',
-  'Area Supervisor': 'bg-blue-50 text-blue-800 border-blue-200',
-  'Kepala Outlet': 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  'SPV Rekrutmen': 'bg-indigo-50 text-indigo-800 border-indigo-200',
+  Admin: 'bg-[#faeeee] text-[#7a2426] border-[#7a2426]/20',
+  Onboarding: 'bg-[#ecf5f1] text-[#1e6b52] border-[#1e6b52]/20',
+  Trainer: 'bg-[#fcf6e8] text-[#9a6700] border-[#9a6700]/20',
+  RnD: 'bg-[#f4eee6] text-[#1f1a17] border-black/10',
+  'Area Supervisor': 'bg-[#faf6f1] text-[#3c342f] border-black/10',
+  'Kepala Outlet': 'bg-[#ecf5f1] text-[#1e6b52] border-[#1e6b52]/20',
+  'SPV Rekrutmen': 'bg-[#faeeee] text-[#7a2426] border-[#7a2426]/20',
 };
 
 export const AccountManagementSection: React.FC<AccountManagementSectionProps> = ({
@@ -834,9 +834,9 @@ export const AccountManagementSection: React.FC<AccountManagementSectionProps> =
               </div>
 
               {form.role === 'Area Supervisor' && (
-                <div className="space-y-2 p-3 rounded-xl bg-blue-50/70 border border-blue-200/80">
+                <div className="space-y-2 p-3 rounded-xl bg-[#faf6f1] border border-black/8">
                   <div className="flex items-center justify-between gap-2">
-                    <label className="font-bold text-blue-950">
+                    <label className="font-bold text-[#1f1a17]">
                       Outlet Binaan Area ({form.assigned_outlet_ids.length} dipilih) *
                     </label>
                     {form.assigned_outlet_ids.length > 0 && (

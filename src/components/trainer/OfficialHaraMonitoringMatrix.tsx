@@ -204,7 +204,7 @@ export const OfficialHaraMonitoringMatrix: React.FC<OfficialHaraMonitoringMatrix
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-bold text-[#1f1a17]">Kurikulum OJT 30 Hari: Bebas Urutan (Non-Linear) & Sesuai Shift Lapangan</span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold font-mono">
+              <span className="text-[11px] font-semibold text-[#1e6b52] font-mono tabular-nums">
                 Objektif 100% SOP
               </span>
             </div>

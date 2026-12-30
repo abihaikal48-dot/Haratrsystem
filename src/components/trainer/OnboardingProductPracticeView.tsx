@@ -4578,7 +4578,7 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
                               isGradeA
                                 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                                 : isPass
-                                ? 'bg-sky-50 text-sky-800 border border-sky-200'
+                                ? 'bg-[#f4eee6] text-[#1f1a17] border-black/10'
                                 : 'bg-rose-50 text-rose-800 border border-rose-200'
                             }`}>
                               {comp.statusKelulusan}
@@ -4836,10 +4836,10 @@ export const OnboardingProductPracticeView: React.FC<OnboardingProductPracticeVi
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-black/8 pb-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-50 text-[#7a2426] border border-rose-200">
+                    <span className="text-[11px] font-semibold text-[#7a2426]">
                       Training Center (TC): Kantor Lempongsari
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                    <span className="text-[11px] font-semibold text-[#9a6700]">
                       Bobot 50/30/20 · KKM 70
                     </span>
                   </div>

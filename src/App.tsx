@@ -314,6 +314,15 @@ export function App() {
   // 2. KRU
   const kruCols: ColumnDef[] = [
     { key: 'nama_kru', label: 'Nama Kru' },
+    {
+      key: 'jenis_kelamin',
+      label: 'L/P',
+      render: (val) => (
+        <span className="text-xs font-medium text-[#5c534c]">
+          {val === 'L' ? 'Laki-laki' : val === 'P' ? 'Perempuan' : '-'}
+        </span>
+      ),
+    },
     { key: 'jabatan', label: 'Jabatan / Posisi' },
     { key: 'divisi', label: 'Divisi' },
     {
@@ -325,7 +334,7 @@ export function App() {
           <div className="leading-tight">
             <div className="font-semibold text-[#1f1a17]">{readable}</div>
             {val && val !== readable && (
-              <div className="text-[10px] font-mono text-[#837971]">{val}</div>
+              <div className="text-[11px] font-mono text-[#837971]">{val}</div>
             )}
           </div>
         );
@@ -337,6 +346,7 @@ export function App() {
   ];
   const kruFields: FieldDef[] = [
     { name: 'nama_kru', label: 'Nama Lengkap Kru', type: 'text', required: true },
+    { name: 'jenis_kelamin', label: 'Jenis Kelamin (L/P)', type: 'select', options: ['', 'L', 'P'] },
     { name: 'jabatan', label: 'Jabatan / Posisi Kerja', type: 'text', placeholder: 'Contoh: Crew Kitchen / Senior Cook / Kasir Utama / Shift Leader / Trainee OJT', defaultValue: 'Crew' },
     { name: 'divisi', label: 'Divisi Operasional', type: 'select', options: ['Kitchen', 'Helper', 'Geprek', 'Kasir'] },
     { name: 'kode_outlet', label: 'Nama Outlet Penempatan', type: 'outletName', required: true, placeholder: 'Pilih atau ketik nama outlet (kode otomatis)...' },
@@ -837,8 +847,8 @@ export function App() {
                 <CrudSection
                   table="kru"
                   title="Daftar Kru Restoran"
-                  icon={<Users size={18} className="text-[#96171B]" />}
-                  description="Data kru operasional, divisi kerja (Kitchen, Helper, Geprek, Kasir), dan penempatan cabang."
+                  icon={<Users size={18} className="text-[#7a2426]" />}
+                  description="Data kru operasional, gender (L/P), divisi kerja (Kitchen, Helper, Geprek, Kasir), dan penempatan cabang."
                   columns={kruCols}
                   fields={kruFields}
                   filterOutletCode={selectedOutletCode}

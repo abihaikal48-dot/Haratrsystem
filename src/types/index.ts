@@ -64,9 +64,12 @@ export interface Outlet {
   created_at: string;
 }
 
+export type GenderKru = 'L' | 'P';
+
 export interface Kru {
   id: string;
   nama_kru: string;
+  jenis_kelamin?: GenderKru;
   jabatan?: string;
   divisi: Division;
   kode_outlet: string;
@@ -1080,6 +1083,7 @@ export interface OnboardingSessionDef {
 export interface OnboardingParticipant {
   kru_id: string;
   nama_kru: string;
+  jenis_kelamin?: GenderKru;
   kode_outlet: string;
   divisi: Division;
   jabatan?: string;
@@ -1097,6 +1101,8 @@ export interface OnboardingParticipant {
 export interface OnboardingTaskAllocationParticipantSnapshot {
   kru_id: string;
   nama_kru: string;
+  jenis_kelamin?: GenderKru;
+  tipe_peserta?: 'Karyawan Baru (1-45 Hari)' | 'Retraining Karyawan Lama';
   kode_outlet: string;
   hadir: boolean;
   sk: 'SK I' | 'SK II';

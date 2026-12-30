@@ -369,7 +369,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
       <div className="bg-white rounded-2xl border border-black/8 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-red-50 text-[#7a2426] border border-red-200 text-[11px] font-bold font-mono">
+            <span className="text-[11px] font-semibold text-[#7a2426] font-mono tabular-nums">
               PUSAT EVALUASI KRU MANDIRI
             </span>
             <span className="text-xs text-[#837971]">•</span>
@@ -490,7 +490,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
           <div className="text-[11px] font-bold text-[#5c534c] uppercase tracking-wider font-mono">
             KARAKTER DOMINAN
           </div>
-          <div className="text-xs font-bold text-purple-900 truncate mt-2">
+          <div className="text-xs font-bold text-[#1f1a17] truncate mt-2">
             {stats.dominantTrait}
           </div>
           <div className="text-[11px] text-[#5c534c] mt-1">Hasil asesmen psikologi</div>
@@ -687,7 +687,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                             <div className="space-y-1">
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 {prof && (
-                                  <span className="font-bold text-[11px] text-purple-900 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-md inline-block">
+                                  <span className="font-semibold text-[11px] text-[#5c534c] bg-[#f4eee6] border border-black/8 px-2 py-0.5 rounded-md inline-block">
                                     {prof.tipe_kepribadian_kerja}
                                   </span>
                                 )}
@@ -699,9 +699,9 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                               <div className="flex items-center gap-2 text-[11px] font-mono text-[#5c534c]">
                                 <span title="SOP Jobdesk & Teknis">SOP: <b className="text-[#7a2426]">{pilar.sop_jobdesk}%</b></span>
                                 <span>•</span>
-                                <span title="Peraturan Perusahaan & Kas">Reg: <b className="text-blue-700">{pilar.peraturan_perusahaan}%</b></span>
-                                <span>•</span>
-                                <span title="Karakter & Integritas">Etika: <b className="text-purple-700">{pilar.karakter_integritas}%</b></span>
+                                <span title="Peraturan Perusahaan & Kas">Reg: <b className="text-[#3c342f] font-mono tabular-nums">{pilar.peraturan_perusahaan}%</b></span>
+                                <span aria-hidden="true">·</span>
+                                <span title="Karakter & Integritas">Etika: <b className="text-[#9a6700] font-mono tabular-nums">{pilar.karakter_integritas}%</b></span>
                                 <span>•</span>
                                 <span title="Visi Misi H.A.R.A">Visi: <b className="text-emerald-700">{pilar.visi_misi_hara}%</b></span>
                               </div>
@@ -1170,13 +1170,13 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                       <div className="p-3 bg-white rounded-xl border border-black/8 shadow-2xs space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-bold text-[#1f1f1f] flex items-center gap-1.5">
-                            <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-[#3c342f]" />
                             2. Peraturan Perusahaan & Regulasi Kas
                           </span>
-                          <span className="font-mono font-bold text-blue-700">{pilar.peraturan_perusahaan}%</span>
+                          <span className="font-mono tabular-nums font-bold text-[#3c342f]">{pilar.peraturan_perusahaan}%</span>
                         </div>
                         <div className="w-full bg-[#f4eee6] h-2 rounded-full overflow-hidden">
-                          <div className="bg-blue-600 h-full" style={{ width: `${pilar.peraturan_perusahaan}%` }} />
+                          <div className="bg-[#3c342f] h-full" style={{ width: `${pilar.peraturan_perusahaan}%` }} />
                         </div>
                         <div className="text-[11px] text-[#5c534c]">
                           Kepatuhan kasir POS ESB SOP/FAT/44, larangan gadget, grooming, dan keselamatan tabung gas LPG.
@@ -1187,13 +1187,13 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                       <div className="p-3 bg-white rounded-xl border border-black/8 shadow-2xs space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-bold text-[#1f1f1f] flex items-center gap-1.5">
-                            <span className="w-2.5 h-2.5 rounded-full bg-purple-600" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-[#9a6700]" />
                             3. Karakteristik, Integritas & Emosi
                           </span>
-                          <span className="font-mono font-bold text-purple-700">{pilar.karakter_integritas}%</span>
+                          <span className="font-mono tabular-nums font-bold text-[#9a6700]">{pilar.karakter_integritas}%</span>
                         </div>
                         <div className="w-full bg-[#f4eee6] h-2 rounded-full overflow-hidden">
-                          <div className="bg-purple-600 h-full" style={{ width: `${pilar.karakter_integritas}%` }} />
+                          <div className="bg-[#9a6700] h-full" style={{ width: `${pilar.karakter_integritas}%` }} />
                         </div>
                         <div className="text-[11px] text-[#5c534c]">
                           Kejujuran selisih uang kasir, ketahanan komplain jam sibuk, zero jalan pintas mutu, dan empati tim.
@@ -1297,7 +1297,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                               ? isCorrect
                                 ? 'bg-emerald-50/30 border-emerald-200'
                                 : 'bg-red-50/30 border-red-200'
-                              : 'bg-purple-50/20 border-purple-200'
+                              : 'bg-[#faf6f1] border-black/8'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2 mb-2">
@@ -1324,7 +1324,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                             )}
 
                             {isEssay && (
-                              <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 text-[11px] font-bold">
+                              <span className="text-[11px] font-semibold text-[#5c534c]">
                                 Essay HOTS ({q.bobot} Poin)
                               </span>
                             )}
@@ -1363,7 +1363,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                           {isEssay && (
                             <div className="space-y-2 bg-white p-3 rounded-xl border border-purple-100">
                               <div>
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-purple-900 font-mono">
+                                <span className="text-[11px] font-semibold text-[#5c534c]">
                                   Jawaban Kru:
                                 </span>
                                 <div className="p-2.5 rounded-lg bg-[#faf6f1] border border-black/8 text-[#1f1a17] text-xs italic mt-0.5">
@@ -1378,7 +1378,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                               )}
 
                               {q.pembahasan_sop && (
-                                <div className="text-[11px] text-[#5c534c] bg-purple-50/50 p-2 rounded-lg">
+                                <div className="text-[11px] text-[#5c534c] bg-[#faf6f1] border border-black/6 p-2 rounded-lg">
                                   <b>Kunci Penjelasan SOP:</b> {q.pembahasan_sop}
                                 </div>
                               )}
@@ -1386,7 +1386,7 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                               {/* Form Koreksi Nilai Essay oleh Trainer */}
                               <div className="pt-2 border-t border-purple-100 flex items-center justify-between gap-3 flex-wrap">
                                 <div className="flex items-center gap-2">
-                                  <span className="text-xs font-bold text-purple-950 font-mono">
+                                  <span className="text-xs font-semibold text-[#1f1a17]">
                                     Nilai Essay (0-100):
                                   </span>
                                   <input
@@ -1438,15 +1438,15 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
               {activeModalTab === 'psikologi' && (
                 <div className="space-y-4">
                   {selectedRecord.profil_psikologis ? (
-                    <div className="bg-purple-50/40 p-4 rounded-xl border border-purple-200 space-y-3">
+                    <div className="bg-[#faf6f1] p-4 rounded-xl border border-black/8 space-y-3">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <Brain size={16} className="text-purple-700" />
-                          <span className="text-xs font-bold text-purple-950 uppercase tracking-wider font-mono">
-                            HASIL PEMETAAN PSIKOLOGIS & KARAKTER KERJA KRU
+                          <Brain size={16} className="text-[#7a2426]" />
+                          <span className="text-xs font-bold text-[#1f1a17]">
+                            Hasil Pemetaan Psikologis &amp; Karakter Kerja Kru
                           </span>
                         </div>
-                        <span className="text-xs font-bold text-purple-900 bg-purple-100 px-2.5 py-0.5 rounded-full">
+                        <span className="text-xs font-semibold text-[#5c534c]">
                           {selectedRecord.profil_psikologis.tipe_kepribadian_kerja}
                         </span>
                       </div>
@@ -1465,10 +1465,10 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                         <div className="p-2.5 bg-white rounded-lg border border-purple-100 space-y-1">
                           <div className="flex justify-between font-bold text-[#3d3d3d]">
                             <span>2. Ketahanan Stres (Jam Sibuk / Rush Hour)</span>
-                            <span className="font-mono text-blue-700">{selectedRecord.profil_psikologis.ketahanan_stres}%</span>
+                            <span className="font-mono tabular-nums text-[#3c342f]">{selectedRecord.profil_psikologis.ketahanan_stres}%</span>
                           </div>
                           <div className="w-full bg-[#f4eee6] h-1.5 rounded-full overflow-hidden">
-                            <div className="bg-blue-600 h-full" style={{ width: `${selectedRecord.profil_psikologis.ketahanan_stres}%` }} />
+                            <div className="bg-[#3c342f] h-full" style={{ width: `${selectedRecord.profil_psikologis.ketahanan_stres}%` }} />
                           </div>
                         </div>
 
@@ -1495,15 +1495,15 @@ export const CrewExamResultsViewer: React.FC<CrewExamResultsViewerProps> = ({
                         <div className="p-2.5 bg-white rounded-lg border border-purple-100 sm:col-span-2 space-y-1">
                           <div className="flex justify-between font-bold text-[#3d3d3d]">
                             <span>5. Inisiatif & Kerjasama Tim Lintas Stasiun</span>
-                            <span className="font-mono text-purple-700">{selectedRecord.profil_psikologis.kerjasama_tim}%</span>
+                            <span className="font-mono tabular-nums text-[#9a6700]">{selectedRecord.profil_psikologis.kerjasama_tim}%</span>
                           </div>
                           <div className="w-full bg-[#f4eee6] h-1.5 rounded-full overflow-hidden">
-                            <div className="bg-purple-600 h-full" style={{ width: `${selectedRecord.profil_psikologis.kerjasama_tim}%` }} />
+                            <div className="bg-[#9a6700] h-full" style={{ width: `${selectedRecord.profil_psikologis.kerjasama_tim}%` }} />
                           </div>
                         </div>
                       </div>
 
-                      <div className="text-[11.5px] text-purple-950 font-medium leading-relaxed bg-white/80 p-3 rounded-lg border border-purple-100">
+                      <div className="text-[11.5px] text-[#3c342f] font-medium leading-relaxed bg-white p-3 rounded-lg border border-black/8">
                         <b>Diagnosa Karakter:</b> "{selectedRecord.profil_psikologis.kesimpulan_trainer}"<br />
                         <b>Rekomendasi Penempatan:</b> {selectedRecord.profil_psikologis.rekomendasi_pendampingan}
                       </div>

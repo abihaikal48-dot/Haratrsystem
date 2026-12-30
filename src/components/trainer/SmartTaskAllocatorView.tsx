@@ -32,8 +32,12 @@ import {
   PRODUCT_BY_ID,
   buildInitialParticipantStates,
   autoBalanceSK,
+  computeSKComposition,
+  formatSKCompositionLabel,
   toggleParticipantPresence,
   swapParticipantSK,
+  updateParticipantGender,
+  updateParticipantTenure,
   allocateOnboardingTasks,
   buildAllocationSnapshot,
   formatAllocationForWhatsApp,
@@ -55,14 +59,14 @@ interface SmartTaskAllocatorViewProps {
 type AllocatorSubView = 'tugas' | 'peserta' | 'alat';
 
 const SIMULATION_PARTICIPANTS: AllocatorParticipantState[] = [
-  { kru_id: 'sim-1', nama_kru: 'Budi Santoso', kode_outlet: 'Jogja Pusat', hadir: true, sk: 'SK I' },
-  { kru_id: 'sim-2', nama_kru: 'Rina Marlina', kode_outlet: 'Sleman Barat', hadir: true, sk: 'SK I' },
-  { kru_id: 'sim-3', nama_kru: 'Dimas Pratama', kode_outlet: 'Bantul Kota', hadir: true, sk: 'SK I' },
-  { kru_id: 'sim-4', nama_kru: 'Siti Rahma', kode_outlet: 'Magelang', hadir: true, sk: 'SK I' },
-  { kru_id: 'sim-5', nama_kru: 'Fajar Nugroho', kode_outlet: 'Klaten', hadir: true, sk: 'SK II' },
-  { kru_id: 'sim-6', nama_kru: 'Nadia Putri', kode_outlet: 'Solo Baru', hadir: true, sk: 'SK II' },
-  { kru_id: 'sim-7', nama_kru: 'Rizky Hidayat', kode_outlet: 'Wonosari', hadir: true, sk: 'SK II' },
-  { kru_id: 'sim-8', nama_kru: 'Dewi Lestari', kode_outlet: 'Kulon Progo', hadir: true, sk: 'SK II' },
+  { kru_id: 'sim-1', nama_kru: 'Budi Santoso', jenis_kelamin: 'L', status_kru: 'baru', kode_outlet: 'Jogja Pusat', hadir: true, sk: 'SK I' },
+  { kru_id: 'sim-2', nama_kru: 'Rina Marlina', jenis_kelamin: 'P', status_kru: 'baru', kode_outlet: 'Sleman Barat', hadir: true, sk: 'SK I' },
+  { kru_id: 'sim-3', nama_kru: 'Dimas Pratama', jenis_kelamin: 'L', status_kru: 'lama', kode_outlet: 'Bantul Kota', hadir: true, sk: 'SK I' },
+  { kru_id: 'sim-4', nama_kru: 'Siti Rahma', jenis_kelamin: 'P', status_kru: 'lama', kode_outlet: 'Magelang', hadir: true, sk: 'SK I' },
+  { kru_id: 'sim-5', nama_kru: 'Fajar Nugroho', jenis_kelamin: 'L', status_kru: 'baru', kode_outlet: 'Klaten', hadir: true, sk: 'SK II' },
+  { kru_id: 'sim-6', nama_kru: 'Nadia Putri', jenis_kelamin: 'P', status_kru: 'baru', kode_outlet: 'Solo Baru', hadir: true, sk: 'SK II' },
+  { kru_id: 'sim-7', nama_kru: 'Rizky Hidayat', jenis_kelamin: 'L', status_kru: 'lama', kode_outlet: 'Wonosari', hadir: true, sk: 'SK II' },
+  { kru_id: 'sim-8', nama_kru: 'Dewi Lestari', jenis_kelamin: 'P', status_kru: 'lama', kode_outlet: 'Kulon Progo', hadir: true, sk: 'SK II' },
 ];
 
 const EQUIPMENT_FIELDS: { key: keyof EquipmentCapacityConfig; label: string; unit: string }[] = [
@@ -243,6 +247,25 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
     [plan.participants, plan.isMergedSingleSK]
   );
 
+  const participantStateById = useMemo(
+    () => new Map(participants.map((s) => [s.kru_id, s])),
+    [participants]
+  );
+
+  const sk1Composition = useMemo(() => {
+    const states = sk1List
+      .map((p) => participantStateById.get(p.kru_id))
+      .filter((s): s is AllocatorParticipantState => Boolean(s));
+    return computeSKComposition(states);
+  }, [sk1List, participantStateById]);
+
+  const sk2Composition = useMemo(() => {
+    const states = sk2List
+      .map((p) => participantStateById.get(p.kru_id))
+      .filter((s): s is AllocatorParticipantState => Boolean(s));
+    return computeSKComposition(states);
+  }, [sk2List, participantStateById]);
+
   // Live fairness & zero-duplicate verification summary
   const fairnessSummary = useMemo(() => {
     if (plan.participants.length === 0) {
@@ -365,7 +388,25 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
   const handleAutoBalance = () => {
     setParticipants((prev) => autoBalanceSK(prev));
     setHasUnsavedChanges(true);
-    setNotice('SK I dan SK II diseimbangkan.');
+    setNotice('SK I & SK II diseimbangkan (jumlah, gender L/P, dan baru/lama).');
+  };
+
+  const handleCycleGender = (kruId: string) => {
+    setParticipants((prev) => {
+      const target = prev.find((p) => p.kru_id === kruId);
+      const next = target?.jenis_kelamin === 'L' ? 'P' : target?.jenis_kelamin === 'P' ? undefined : 'L';
+      return updateParticipantGender(prev, kruId, next);
+    });
+    setHasUnsavedChanges(true);
+  };
+
+  const handleToggleTenure = (kruId: string) => {
+    setParticipants((prev) => {
+      const target = prev.find((p) => p.kru_id === kruId);
+      const next = target?.status_kru === 'lama' ? 'baru' : 'lama';
+      return updateParticipantTenure(prev, kruId, next);
+    });
+    setHasUnsavedChanges(true);
   };
 
   const handleAdjustOverride = (productId: string, delta: number) => {
@@ -611,9 +652,9 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
 
       {/* Warning if manual swap introduces forbidden pair */}
       {plan.forbiddenWarnings.length > 0 && (
-        <div className="px-4 sm:px-5 py-2.5 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+        <div className="px-4 sm:px-5 py-2.5 bg-[#fcf6e8] border-b border-[#9a6700]/20 flex flex-wrap items-center justify-between gap-2 text-xs text-[#704b00]">
           <div className="flex items-center gap-2">
-            <AlertTriangle size={14} className="text-amber-600 shrink-0" />
+            <AlertTriangle size={14} className="text-[#9a6700] shrink-0" />
             <span>
               Pasangan tugas berat terdeteksi: <strong>{plan.forbiddenWarnings.join(', ')}</strong>.
             </span>
@@ -743,12 +784,15 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                     title={plan.isMergedSingleSK ? '1 SK Aktif (Auto-Merge)' : 'Station Kerja I (SK I)'}
                     subtitle={
                       plan.isMergedSingleSK
-                        ? '≤ 4 peserta digabung 1 SK. Teh, Sambal Bawang & Sambal Daun Jeruk tetap wajib.'
-                        : dayActive === 'Day I'
-                        ? 'Fokus: Nasi Putih, Sup Sayur, Gorengan & Rakitan'
-                        : 'Fokus: Nasi Putih, Sambal Matah, All Crew & Minuman'
+                        ? `≤ 4 peserta digabung 1 SK · ${formatSKCompositionLabel(sk1Composition)}`
+                        : `${formatSKCompositionLabel(sk1Composition)} · ${
+                            dayActive === 'Day I'
+                              ? 'Nasi Putih, Sup Sayur, Gorengan & Rakitan'
+                              : 'Nasi Putih, Sambal Matah, All Crew & Minuman'
+                          }`
                     }
                     participants={sk1List}
+                    stateById={participantStateById}
                     dayActive={dayActive}
                     day1SessionFilter={day1SessionFilter}
                     isMerged={plan.isMergedSingleSK}
@@ -761,12 +805,13 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                   {!plan.isMergedSingleSK && (
                     <StationTable
                       title="Station Kerja II (SK II)"
-                      subtitle={
+                      subtitle={`${formatSKCompositionLabel(sk2Composition)} · ${
                         dayActive === 'Day I'
-                          ? 'Fokus: Teh Racikan, Sambal Bawang, Gorengan & Rakitan'
-                          : 'Fokus: Teh Racikan, Sambal Daun Jeruk, All Crew & Minuman'
-                      }
+                          ? 'Teh Racikan, Sambal Bawang, Gorengan & Rakitan'
+                          : 'Teh Racikan, Sambal Daun Jeruk, All Crew & Minuman'
+                      }`}
                       participants={sk2List}
+                      stateById={participantStateById}
                       dayActive={dayActive}
                       day1SessionFilter={day1SessionFilter}
                       isMerged={false}
@@ -805,6 +850,8 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                       <tr className="border-b border-black/8 text-[11px] font-semibold text-[#5c534c] bg-white">
                         <th className="py-2.5 px-4 sm:px-5">Nama Kru</th>
                         <th className="py-2.5 px-3">Outlet</th>
+                        <th className="py-2.5 px-2 text-center">L/P</th>
+                        <th className="py-2.5 px-2 text-center">Kru</th>
                         <th className="py-2.5 px-3 text-center">Kehadiran</th>
                         <th className="py-2.5 px-4 sm:px-5 text-right">Station</th>
                       </tr>
@@ -818,14 +865,44 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                           <td className="py-2.5 px-3 text-[#5c534c] whitespace-nowrap">
                             {p.kode_outlet}
                           </td>
+                          <td className="py-2.5 px-2 text-center">
+                            <button
+                              type="button"
+                              onClick={() => handleCycleGender(p.kru_id)}
+                              title="Klik untuk ganti gender (L / P / belum diisi)"
+                              className={`min-w-[30px] h-7 px-2 rounded-md text-[11px] font-semibold border cursor-pointer transition-colors ${
+                                p.jenis_kelamin === 'L'
+                                  ? 'bg-[#f4eee6] text-[#1f1a17] border-black/12'
+                                  : p.jenis_kelamin === 'P'
+                                  ? 'bg-[#faeeee] text-[#7a2426] border-[#7a2426]/20'
+                                  : 'bg-white text-[#837971] border-black/8 hover:bg-[#faf6f1]'
+                              }`}
+                            >
+                              {p.jenis_kelamin || '–'}
+                            </button>
+                          </td>
+                          <td className="py-2.5 px-2 text-center">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleTenure(p.kru_id)}
+                              title="Klik untuk ubah status Kru Baru / Lama"
+                              className={`h-7 px-2 rounded-md text-[11px] font-semibold border cursor-pointer transition-colors ${
+                                p.status_kru === 'lama'
+                                  ? 'bg-[#fcf6e8] text-[#9a6700] border-[#9a6700]/20'
+                                  : 'bg-white text-[#1f1a17] border-black/10 hover:bg-[#faf6f1]'
+                              }`}
+                            >
+                              {p.status_kru === 'lama' ? 'Lama' : 'Baru'}
+                            </button>
+                          </td>
                           <td className="py-2.5 px-3 text-center">
                             <button
                               type="button"
                               onClick={() => handleTogglePresence(p.kru_id)}
                               className={`h-7 px-2.5 rounded-md text-[11px] font-semibold border cursor-pointer ${
                                 p.hadir
-                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                  : 'bg-rose-50 text-rose-700 border-rose-200'
+                                  ? 'bg-[#ecf5f1] text-[#1e6b52] border-[#1e6b52]/20'
+                                  : 'bg-[#faeeee] text-[#7a2426] border-[#7a2426]/20'
                               }`}
                             >
                               {p.hadir ? 'Hadir' : 'Absen'}
@@ -995,7 +1072,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                     </thead>
                     <tbody className="divide-y divide-black/6">
                       {activeFryerTimeline.map((s) => (
-                        <tr key={s.order} className={s.isCritical ? 'bg-red-50/30' : 'bg-white'}>
+                        <tr key={s.order} className={s.isCritical ? 'bg-[#faeeee]/45' : 'bg-white'}>
                           <td className="py-2.5 px-4 sm:px-5 font-mono font-bold text-[#3d3d3d]">{s.order}</td>
                           <td className="py-2.5 px-3 font-semibold text-[#1f1a17]">{s.title}</td>
                           <td className="py-2.5 px-3 text-[#3d3d3d] whitespace-nowrap">{s.tempOrZone}</td>
@@ -1088,6 +1165,7 @@ interface StationTableProps {
   title: string;
   subtitle: string;
   participants: ParticipantAllocationResult[];
+  stateById: Map<string, AllocatorParticipantState>;
   dayActive: AllocatorDay;
   day1SessionFilter: 'ALL' | 'BAG1' | 'BAG2';
   isMerged: boolean;
@@ -1104,6 +1182,7 @@ const StationTable: React.FC<StationTableProps> = ({
   title,
   subtitle,
   participants,
+  stateById,
   dayActive,
   day1SessionFilter,
   isMerged,
@@ -1135,6 +1214,7 @@ const StationTable: React.FC<StationTableProps> = ({
           </thead>
           <tbody className="divide-y divide-black/8">
             {participants.map((p) => {
+              const meta = stateById.get(p.kru_id);
               const allItems: AssignedTaskItem[] =
                 dayActive === 'Day I'
                   ? [...p.day1Bag1, ...p.day1Bag2]
@@ -1152,11 +1232,15 @@ const StationTable: React.FC<StationTableProps> = ({
                   {/* Crew Identity & Progress */}
                   <td className="py-3.5 px-4 sm:px-5">
                     <div className="font-bold text-sm text-[#1f1a17] leading-snug">{p.nama_kru}</div>
-                    <div className="text-[11px] text-[#5c534c] mt-0.5">{p.kode_outlet}</div>
+                    <div className="text-[11px] text-[#5c534c] mt-0.5">
+                      {p.kode_outlet}
+                      {meta?.jenis_kelamin ? ` · ${meta.jenis_kelamin}` : ''}
+                      {meta?.status_kru ? ` · ${meta.status_kru === 'lama' ? 'Lama' : 'Baru'}` : ''}
+                    </div>
                     <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-mono tabular-nums text-[#5c534c]">
                       <span>{activeMinutes} mnt</span>
                       {!isSimulationMode && queue.length > 0 && (
-                        <span className={gradedCount === queue.length ? 'text-emerald-700 font-semibold' : 'text-[#5c534c]'}>
+                        <span className={gradedCount === queue.length ? 'text-[#1e6b52] font-semibold' : 'text-[#5c534c]'}>
                           {gradedCount}/{queue.length} dinilai
                         </span>
                       )}

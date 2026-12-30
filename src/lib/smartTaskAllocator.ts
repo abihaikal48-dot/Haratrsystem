@@ -4,6 +4,7 @@
  */
 
 import type {
+  GenderKru,
   OnboardingBatch,
   OnboardingTaskAllocationSnapshot,
 } from '../types';
@@ -610,9 +611,20 @@ export const DAY2_SK2_MANDATORY = [
 export interface AllocatorParticipantState {
   kru_id: string;
   nama_kru: string;
+  jenis_kelamin?: GenderKru;
+  status_kru?: 'baru' | 'lama';
   kode_outlet: string;
   hadir: boolean;
   sk: StationSK;
+}
+
+export interface SKComposition {
+  total: number;
+  L: number;
+  P: number;
+  belumGender: number;
+  baru: number;
+  lama: number;
 }
 
 export interface AssignedTaskItem {
@@ -693,9 +705,15 @@ export function buildInitialParticipantStates(batch: OnboardingBatch | null): Al
   );
   const raw: AllocatorParticipantState[] = (batch.peserta || []).map((p, idx) => {
     const snap = snapMap.get(p.kru_id);
+    const derivedTenure: 'baru' | 'lama' =
+      p.tipe === 'Retraining Karyawan Lama' || (snap?.tipe_peserta === 'Retraining Karyawan Lama')
+        ? 'lama'
+        : 'baru';
     return {
       kru_id: p.kru_id,
       nama_kru: p.nama_kru,
+      jenis_kelamin: p.jenis_kelamin || snap?.jenis_kelamin,
+      status_kru: derivedTenure,
       kode_outlet: p.kode_outlet || '-',
       hadir: snap ? snap.hadir : true,
       sk: snap ? snap.sk : idx % 2 === 0 ? 'SK I' : 'SK II',
@@ -705,8 +723,46 @@ export function buildInitialParticipantStates(batch: OnboardingBatch | null): Al
 }
 
 /**
- * Auto-Balance SK: splits present participants between SK I and SK II with max diff 1.
- * Example: 10=5:5, 9=5:4, 8=4:4, 7=4:3, 6=3:3, 5=3:2.
+ * Compute live headcount, gender (L/P), and tenure (baru/lama) composition for a group.
+ */
+export function computeSKComposition(participants: Array<Pick<AllocatorParticipantState, 'jenis_kelamin' | 'status_kru'>>): SKComposition {
+  let L = 0;
+  let P = 0;
+  let belumGender = 0;
+  let baru = 0;
+  let lama = 0;
+  participants.forEach((p) => {
+    if (p.jenis_kelamin === 'L') L += 1;
+    else if (p.jenis_kelamin === 'P') P += 1;
+    else belumGender += 1;
+
+    if (p.status_kru === 'lama') lama += 1;
+    else baru += 1;
+  });
+  return { total: participants.length, L, P, belumGender, baru, lama };
+}
+
+export function formatSKCompositionLabel(comp: SKComposition): string {
+  const parts: string[] = [`${comp.total} org`];
+  if (comp.L > 0 || comp.P > 0) {
+    parts.push(`${comp.L}L ${comp.P}P${comp.belumGender > 0 ? ` ${comp.belumGender}?` : ''}`);
+  }
+  if (comp.baru > 0 && comp.lama > 0) {
+    parts.push(`${comp.baru} Baru · ${comp.lama} Lama`);
+  } else if (comp.lama > 0) {
+    parts.push(`${comp.lama} Lama`);
+  } else if (comp.baru > 0 && comp.total > 0) {
+    parts.push(`${comp.baru} Baru`);
+  }
+  return parts.join(' · ');
+}
+
+/**
+ * Auto-Balance SK (Stratified):
+ * Splits present participants between SK I and SK II while balancing:
+ *   1. Headcount (max diff 1: 10=5:5, 9=5:4, 8=4:4, 7=4:3, 6=3:3, 5=3:2)
+ *   2. Gender L/P (max diff 1 whenever possible)
+ *   3. Tenure Baru/Lama (max diff 1 whenever possible)
  * If <= 4 present, places all present into SK I (Auto-Merge 1 SK).
  */
 export function autoBalanceSK(participants: AllocatorParticipantState[]): AllocatorParticipantState[] {
@@ -717,11 +773,72 @@ export function autoBalanceSK(participants: AllocatorParticipantState[]): Alloca
   const presentCount = presentIndices.length;
   const merge = presentCount <= 4;
   const sk1Target = merge ? presentCount : Math.ceil(presentCount / 2);
+  const sk2Target = presentCount - sk1Target;
 
   const next = participants.map((p) => ({ ...p }));
-  presentIndices.forEach((pIdx, rank) => {
-    next[pIdx].sk = rank < sk1Target ? 'SK I' : 'SK II';
+  if (merge) {
+    presentIndices.forEach((pIdx) => {
+      next[pIdx].sk = 'SK I';
+    });
+    return next;
+  }
+
+  // Group into strata by (tenure, gender) so each stratum alternates cleanly across SK I & SK II
+  const stratumKey = (p: AllocatorParticipantState) => {
+    const t = p.status_kru === 'lama' ? 1 : 0; // Baru first
+    const g = p.jenis_kelamin === 'L' ? 0 : p.jenis_kelamin === 'P' ? 1 : 2;
+    return t * 3 + g;
+  };
+
+  const orderedIndices = [...presentIndices].sort((a, b) => {
+    const sa = stratumKey(next[a]);
+    const sb = stratumKey(next[b]);
+    if (sa !== sb) return sa - sb;
+    return a - b;
   });
+
+  const stats: Record<StationSK, { total: number; L: number; P: number; U: number; baru: number; lama: number }> = {
+    'SK I': { total: 0, L: 0, P: 0, U: 0, baru: 0, lama: 0 },
+    'SK II': { total: 0, L: 0, P: 0, U: 0, baru: 0, lama: 0 },
+  };
+
+  const bump = (sk: StationSK, p: AllocatorParticipantState) => {
+    stats[sk].total += 1;
+    if (p.jenis_kelamin === 'L') stats[sk].L += 1;
+    else if (p.jenis_kelamin === 'P') stats[sk].P += 1;
+    else stats[sk].U += 1;
+    if (p.status_kru === 'lama') stats[sk].lama += 1;
+    else stats[sk].baru += 1;
+  };
+
+  const pickCost = (sk: StationSK, p: AllocatorParticipantState) => {
+    const s = stats[sk];
+    const sameGender = p.jenis_kelamin === 'L' ? s.L : p.jenis_kelamin === 'P' ? s.P : s.U;
+    const sameTenure = p.status_kru === 'lama' ? s.lama : s.baru;
+    // Prioritize keeping exact gender & tenure balance first, then total headcount
+    return sameGender * 10 + sameTenure * 10 + s.total * 2;
+  };
+
+  orderedIndices.forEach((pIdx) => {
+    const p = next[pIdx];
+    const can1 = stats['SK I'].total < sk1Target;
+    const can2 = stats['SK II'].total < sk2Target;
+    let chosen: StationSK = 'SK I';
+    if (can1 && !can2) {
+      chosen = 'SK I';
+    } else if (!can1 && can2) {
+      chosen = 'SK II';
+    } else {
+      const c1 = pickCost('SK I', p);
+      const c2 = pickCost('SK II', p);
+      if (c1 < c2) chosen = 'SK I';
+      else if (c2 < c1) chosen = 'SK II';
+      else chosen = stats['SK I'].total <= stats['SK II'].total ? 'SK I' : 'SK II';
+    }
+    p.sk = chosen;
+    bump(chosen, p);
+  });
+
   return next;
 }
 
@@ -739,6 +856,22 @@ export function swapParticipantSK(
   return participants.map((p) =>
     p.kru_id === kruId ? { ...p, sk: p.sk === 'SK I' ? 'SK II' : 'SK I' } : p
   );
+}
+
+export function updateParticipantGender(
+  participants: AllocatorParticipantState[],
+  kruId: string,
+  gender: GenderKru | undefined
+): AllocatorParticipantState[] {
+  return participants.map((p) => (p.kru_id === kruId ? { ...p, jenis_kelamin: gender } : p));
+}
+
+export function updateParticipantTenure(
+  participants: AllocatorParticipantState[],
+  kruId: string,
+  tenure: 'baru' | 'lama'
+): AllocatorParticipantState[] {
+  return participants.map((p) => (p.kru_id === kruId ? { ...p, status_kru: tenure } : p));
 }
 
 /**
@@ -1565,6 +1698,8 @@ export function buildAllocationSnapshot(params: {
       return {
         kru_id: s.kru_id,
         nama_kru: s.nama_kru,
+        jenis_kelamin: s.jenis_kelamin,
+        tipe_peserta: s.status_kru === 'lama' ? 'Retraining Karyawan Lama' : 'Karyawan Baru (1-45 Hari)',
         kode_outlet: s.kode_outlet,
         hadir: s.hadir,
         sk: s.sk,

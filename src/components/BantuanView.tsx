@@ -282,8 +282,8 @@ export const BantuanView: React.FC = () => {
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div className="p-4 rounded-xl bg-blue-50/50 border border-blue-100 space-y-2">
-              <div className="font-bold text-blue-950">Portal Ujian Kru Mandiri (Tanpa Login)</div>
+            <div className="p-4 rounded-xl bg-[#faf6f1] border border-black/8 space-y-2">
+              <div className="font-bold text-[#1f1a17]">Portal Ujian Kru Mandiri (Tanpa Login)</div>
               <ol className="list-decimal pl-4 space-y-1.5 text-[#3d3d3d] leading-relaxed">
                 <li>Buka halaman Login lalu klik <strong>Portal Ujian Kru Mandiri</strong> di kanan atas.</li>
                 <li>Pilih <strong>Outlet</strong> penempatan, masukkan <strong>Nama Lengkap Kru</strong>, dan pilih <strong>Divisi</strong>.</li>

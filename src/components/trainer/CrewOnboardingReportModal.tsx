@@ -188,7 +188,7 @@ export const CrewOnboardingReportModal: React.FC<CrewOnboardingReportModalProps>
                 <span className="text-[11px] text-[#5c534c] block">Knowledge SOP (20%)</span>
                 <span className="text-base font-bold font-mono tabular-nums text-[#1f1a17] mt-0.5 block">{avgKnowledge}</span>
                 <div className="w-full bg-[#f4eee6] h-1.5 rounded-full mt-1.5 overflow-hidden">
-                  <div className="bg-purple-600 h-full" style={{ width: `${Math.min(100, avgKnowledge)}%` }} />
+                  <div className="bg-[#3c342f] h-full" style={{ width: `${Math.min(100, avgKnowledge)}%` }} />
                 </div>
               </div>
             </div>

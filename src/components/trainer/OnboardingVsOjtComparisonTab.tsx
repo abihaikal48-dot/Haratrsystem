@@ -764,8 +764,8 @@ export const OnboardingVsOjtComparisonTab: React.FC<OnboardingVsOjtComparisonTab
                           onClick={() => onJumpToUjiLisan(r.namaKru, r.outletCode)}
                           className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                             r.lisanPersen === null
-                              ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                              : 'bg-[#f4eee6] hover:bg-blue-50 text-[#3d3d3d] hover:text-blue-800'
+                              ? 'bg-[#7a2426] hover:bg-[#631c1e] text-white'
+                              : 'bg-[#f4eee6] hover:bg-[#faeeee] text-[#3d3d3d] hover:text-[#7a2426]'
                           }`}
                           title="Isi atau perbarui Uji Lisan kru ini"
                         >

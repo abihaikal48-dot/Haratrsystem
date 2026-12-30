@@ -424,7 +424,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
                         <div className="font-bold text-[#1f1a17] flex items-center gap-1.5">
                           <span>{item.nama_kru}</span>
                           {item.kru_id?.startsWith('manual-') && (
-                            <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                            <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-[#f4eee6] text-[#5c534c] border border-black/8">
                               Manual
                             </span>
                           )}
@@ -444,7 +444,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
                         <div className="flex items-center gap-1.5 mt-0.5">
                           <span className={`px-1.5 py-0.5 rounded text-[11px] font-bold border ${
                             isDay1
-                              ? 'bg-blue-50 text-blue-700 border-blue-200'
+                              ? 'bg-[#f4eee6] text-[#1f1a17] border-black/10'
                               : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           }`}>
                             {isDay1 ? 'Day 1' : 'Day 2'}
@@ -589,7 +589,7 @@ export const OnboardingActivityLogView: React.FC<OnboardingActivityLogViewProps>
             <div className="p-5 border-b border-black/8 flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-[#7a2426] border border-red-200">
+                  <span className="text-[11px] font-semibold text-[#7a2426]">
                     AUDIT TRAIL RESMI HARA
                   </span>
                   <span className="text-xs text-[#5c534c]">ID: {detailItem.id}</span>

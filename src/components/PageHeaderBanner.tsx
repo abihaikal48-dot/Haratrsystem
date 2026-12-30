@@ -117,53 +117,43 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
     );
   }
 
+  const hasTabs = Boolean(tabs && tabs.length > 0 && onSelectTab);
+
+  if (!hasTabs && !rightElement) {
+    return null;
+  }
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-1">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-white border border-black/8 text-[#7a2426] flex items-center justify-center shrink-0 mt-0.5">
-            {icon}
-          </div>
-          <div className="space-y-0.5 min-w-0">
-            <div className="text-[11px] font-semibold text-[#837971]">
-              {kickerLabel}
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#1f1a17] tracking-tight leading-snug text-balance">
-              {title}
-            </h1>
-            {description && (
-              <p className="text-xs sm:text-sm text-[#5c534c] max-w-3xl leading-relaxed">
-                {description}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {rightElement && (
-          <div className="flex items-center gap-2 shrink-0 self-start lg:self-end">
-            {rightElement}
-          </div>
-        )}
-      </div>
-
-      {tabs && tabs.length > 0 && onSelectTab ? (
-        <div className="border-b border-black/8 overflow-x-auto">
+    <div
+      className={
+        hasTabs
+          ? 'border-b border-black/8 flex flex-col lg:flex-row lg:items-end justify-between gap-2'
+          : 'flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-black/8'
+      }
+    >
+      {hasTabs ? (
+        <div className="overflow-x-auto min-w-0 flex-1">
           <div className="flex items-center gap-1 min-w-max">
-            {tabs.map((tab) => {
+            {tabs!.map((tab) => {
               const active = activeTab === tab.id;
               const Icon = tab.icon;
               return (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => onSelectTab(tab.id)}
-                  className={`relative flex items-center gap-2 min-h-[40px] px-3.5 py-2.5 text-xs sm:text-[13px] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  onClick={() => onSelectTab!(tab.id)}
+                  className={`relative flex items-center gap-2 min-h-[40px] px-3.5 py-2 text-xs sm:text-[13px] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'text-[#7a2426] font-semibold'
                       : 'text-[#5c534c] hover:text-[#1f1a17] font-medium'
                   }`}
                 >
-                  {Icon && <Icon size={15} className={active ? 'text-[#7a2426]' : 'text-[#837971]'} />}
+                  {Icon && (
+                    <Icon
+                      size={14}
+                      className={active ? 'text-[#7a2426]' : 'text-[#837971]'}
+                    />
+                  )}
                   <span>{tab.label}</span>
                   {tab.count !== undefined && (
                     <span
@@ -193,7 +183,15 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
           </div>
         </div>
       ) : (
-        <div className="border-b border-black/8" />
+        <p className="text-xs sm:text-[13px] text-[#5c534c] leading-relaxed min-w-0 flex-1">
+          {description || title}
+        </p>
+      )}
+
+      {rightElement && (
+        <div className="flex items-center gap-2 shrink-0 pb-1.5 lg:pb-1">
+          {rightElement}
+        </div>
       )}
     </div>
   );

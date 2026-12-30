@@ -533,8 +533,8 @@ export const ModernDashboardCharts: React.FC<ModernDashboardChartsProps> = ({
                 </span>
               )}
               {(domain === 'semua' || domain === 'training') && (
-                <span className="inline-flex items-center gap-1.5 text-blue-700">
-                  <span className="w-2.5 h-2.5 rounded-full bg-blue-600" /> Training Ujian Kru
+                <span className="inline-flex items-center gap-1.5 text-[#3c342f]">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#3c342f]" /> Training Ujian Kru
                 </span>
               )}
             </div>

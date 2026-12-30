@@ -390,9 +390,9 @@ export const OfficialRaporKruView: React.FC<OfficialRaporKruProps> = ({
                     <div className="text-[10px] text-slate-500 font-bold uppercase">UJI LISAN HACCP (15%)</div>
                     <div className="text-2xl font-black text-slate-900 mt-1">{report.skor_lisan_haccp || 80}</div>
                     <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2 overflow-hidden">
-                      <div className="bg-blue-600 h-full" style={{ width: `${report.skor_lisan_haccp || 80}%` }} />
+                      <div className="bg-[#3c342f] h-full" style={{ width: `${report.skor_lisan_haccp || 80}%` }} />
                     </div>
-                    <div className="text-[10px] text-blue-700 font-bold mt-1.5">Pemahaman CCP & Why</div>
+                    <div className="text-[10px] text-[#5c534c] font-semibold mt-1.5">Pemahaman CCP &amp; Why</div>
                   </div>
 
                   {/* Sikap & Budaya HARA */}

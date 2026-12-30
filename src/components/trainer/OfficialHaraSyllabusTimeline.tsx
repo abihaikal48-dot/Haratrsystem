@@ -224,7 +224,7 @@ export const OfficialHaraSyllabusTimeline: React.FC = () => {
                   <span className="font-mono font-bold text-xs px-2 py-0.5 rounded bg-[#f4eee6] text-[#1f1f1f] border border-black/8">
                     {item.hari_range} ({item.durasi_hari} Hari)
                   </span>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#f4eee6] text-[#5c534c] border border-black/8">
                     Dept: {item.departemen}
                   </span>
                 </div>

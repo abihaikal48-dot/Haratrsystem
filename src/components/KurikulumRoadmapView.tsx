@@ -13,7 +13,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { db } from '../lib/storage';
 import {
   OnboardingBatch, OnboardingParticipant, OnboardingSessionDef,
-  Kru, Outlet, Division, PenilaianPraktik
+  Kru, Outlet, Division, PenilaianPraktik, GenderKru
 } from '../types';
 import {
   MASTER_KURIKULUM_3HARI,
@@ -67,6 +67,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
   const [manualOutlet, setManualOutlet] = useState('');
   const [manualDivisi, setManualDivisi] = useState<Division>('Kitchen');
   const [manualTipe, setManualTipe] = useState<'Karyawan Baru (1-45 Hari)' | 'Retraining Karyawan Lama'>('Karyawan Baru (1-45 Hari)');
+  const [manualGender, setManualGender] = useState<GenderKru | ''>('');
   const [selectedSessionDetail, setSelectedSessionDetail] = useState<OnboardingSessionDef | null>(null);
   const [evaluationModalParticipant, setEvaluationModalParticipant] = useState<{
     batch: OnboardingBatch;
@@ -202,6 +203,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
     const newParticipant: OnboardingParticipant = {
       kru_id: `kru-m-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       nama_kru: cleanNama,
+      jenis_kelamin: manualGender || undefined,
       kode_outlet: displayOutletName,
       divisi: manualDivisi || 'Kitchen',
       tipe: manualTipe,
@@ -221,6 +223,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
       const newKruRow: Kru = {
         id: newParticipant.kru_id,
         nama_kru: cleanNama,
+        jenis_kelamin: manualGender || undefined,
         divisi: manualDivisi || 'Kitchen',
         kode_outlet: canonicalOutletCode,
         tanggal_masuk: new Date().toISOString().split('T')[0],
@@ -241,6 +244,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
     setManualParticipantModalOpen(false);
     setManualNama('');
     setManualOutlet('');
+    setManualGender('');
   };
 
   // Handle Edit Batch Submit
@@ -278,6 +282,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
     const newParticipant: OnboardingParticipant = {
       kru_id: kru.id,
       nama_kru: kru.nama_kru,
+      jenis_kelamin: kru.jenis_kelamin,
       kode_outlet: kru.kode_outlet,
       divisi: kru.divisi,
       tipe: cls.tipe,
@@ -335,6 +340,28 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
       }),
     };
     db.saveOnboardingBatch(updatedBatch);
+  };
+
+  // Toggle Gender L/P directly from Batch & sync to Master Kru
+  const handleCycleParticipantGender = (kruId: string) => {
+    if (!activeBatch) return;
+    const target = activeBatch.peserta.find((p) => p.kru_id === kruId);
+    if (!target) return;
+    const nextGender: GenderKru | undefined =
+      target.jenis_kelamin === 'L' ? 'P' : target.jenis_kelamin === 'P' ? undefined : 'L';
+    const updatedBatch: OnboardingBatch = {
+      ...activeBatch,
+      peserta: activeBatch.peserta.map((p) =>
+        p.kru_id === kruId ? { ...p, jenis_kelamin: nextGender } : p
+      ),
+    };
+    db.saveOnboardingBatch(updatedBatch);
+    const master = db.getTable<Kru>('kru');
+    if (master.some((k) => k.id === kruId)) {
+      db.updateRow<Kru>('kru', kruId, { jenis_kelamin: nextGender });
+      setKruList(db.getTable<Kru>('kru').filter((k) => k.status_aktif === 'Aktif'));
+    }
+    setBatches(db.getOnboardingBatches());
   };
 
   // Save Evaluation Scores
@@ -649,6 +676,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                     <thead>
                       <tr className="border-b border-black/8 bg-[#faf6f1] text-[#5c534c] font-semibold text-xs">
                         <th className="py-3 px-3">Nama Kru & Divisi</th>
+                        <th className="py-3 px-2 text-center">L/P</th>
                         <th className="py-3 px-3">Kategori Pelatihan</th>
                         <th className="py-3 px-3">Masa Kerja</th>
                         <th className="py-3 px-3 text-center">Absensi (10 Sesi)</th>
@@ -665,13 +693,29 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                           <tr key={`${p.kru_id}-${pIdx}`} className="hover:bg-[#faf6f1] transition-colors">
                             <td className="py-3 px-3">
                               <div className="font-bold text-[#1f1a17]">{p.nama_kru}</div>
-                              <div className="text-[11px] text-[#5c534c]">{p.divisi} • {p.kode_outlet}</div>
+                              <div className="text-[11px] text-[#5c534c]">{p.divisi} · {p.kode_outlet}</div>
+                            </td>
+                            <td className="py-3 px-2 text-center">
+                              <button
+                                type="button"
+                                onClick={() => handleCycleParticipantGender(p.kru_id)}
+                                title="Klik untuk ganti gender (L / P / belum diisi)"
+                                className={`min-w-[30px] h-7 px-2 rounded-md border text-[11px] font-semibold cursor-pointer transition-colors ${
+                                  p.jenis_kelamin === 'L'
+                                    ? 'bg-[#f4eee6] text-[#1f1a17] border-black/12'
+                                    : p.jenis_kelamin === 'P'
+                                    ? 'bg-[#faeeee] text-[#7a2426] border-[#7a2426]/20'
+                                    : 'bg-white text-[#837971] border-black/8 hover:bg-[#faf6f1]'
+                                }`}
+                              >
+                                {p.jenis_kelamin || '–'}
+                              </button>
                             </td>
                             <td className="py-3 px-3">
                               <span className={`text-[11px] font-semibold ${
                                 p.tipe.includes('Baru')
-                                  ? 'text-sky-700'
-                                  : 'text-amber-700'
+                                  ? 'text-[#1f1a17]'
+                                  : 'text-[#9a6700]'
                               }`}>
                                 {p.tipe}
                               </span>
@@ -853,7 +897,7 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                       <div className="flex items-center justify-between mb-2">
                         <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
                           k.wajibOnboarding
-                            ? 'bg-blue-50 text-blue-800 border-blue-200'
+                            ? 'bg-[#f4eee6] text-[#1f1a17] border-black/10'
                             : 'bg-amber-50 text-amber-800 border-amber-200'
                         }`}>
                           {k.statusBadge}
@@ -1369,17 +1413,32 @@ export const KurikulumRoadmapView: React.FC<KurikulumRoadmapViewProps> = ({
                   />
                 </div>
               </div>
-              <div>
-                <label className="block font-bold text-[#5c534c] mb-1">Tipe Status:</label>
-                <HaraSelect
-                  value={manualTipe}
-                  onChange={(val) => setManualTipe(val as any)}
-                  options={[
-                    { value: 'Karyawan Baru (1-45 Hari)', label: 'Karyawan Baru (1-45 Hari)' },
-                    { value: 'Retraining Karyawan Lama', label: 'Retraining Karyawan Lama' },
-                  ]}
-                  size="sm"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-[#5c534c] mb-1">Tipe Status:</label>
+                  <HaraSelect
+                    value={manualTipe}
+                    onChange={(val) => setManualTipe(val as any)}
+                    options={[
+                      { value: 'Karyawan Baru (1-45 Hari)', label: 'Karyawan Baru (1-45 Hari)' },
+                      { value: 'Retraining Karyawan Lama', label: 'Retraining Karyawan Lama' },
+                    ]}
+                    size="sm"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#5c534c] mb-1">Jenis Kelamin (opsional):</label>
+                  <HaraSelect
+                    value={manualGender}
+                    onChange={(val) => setManualGender((val as GenderKru | '') || '')}
+                    options={[
+                      { value: '', label: 'Belum diisi' },
+                      { value: 'L', label: 'Laki-laki (L)' },
+                      { value: 'P', label: 'Perempuan (P)' },
+                    ]}
+                    size="sm"
+                  />
+                </div>
               </div>
               <div className="pt-3 border-t border-black/8 flex justify-end gap-2">
                 <button

@@ -576,12 +576,12 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
           { key: 'H-H', title: 'Top Star Performer', subtitle: 'Potensi Tinggi, Kinerja Tinggi', rec: 'Promosi Shift Leader / Calon Store Manager.', bg: 'bg-emerald-100/70 border-emerald-300 text-emerald-950 font-bold' },
           
           { key: 'M-L', title: 'Inconsistent Crew', subtitle: 'Potensi Sedang, Kinerja Rendah', rec: 'Evaluasi kesesuaian stasiun kerja & drill SOP.', bg: 'bg-rose-50/60 border-rose-200 text-rose-900' },
-          { key: 'M-M', title: 'Core Contributor', subtitle: 'Potensi Sedang, Kinerja Sedang', rec: 'Pertahankan stabilitas & berikan refreshment berkala.', bg: 'bg-blue-50/60 border-blue-200 text-blue-900' },
+          { key: 'M-M', title: 'Core Contributor', subtitle: 'Potensi Sedang, Kinerja Sedang', rec: 'Pertahankan stabilitas & berikan refreshment berkala.', bg: 'bg-[#faf6f1] border-black/10 text-[#1f1a17]' },
           { key: 'M-H', title: 'High Professional', subtitle: 'Potensi Sedang, Kinerja Tinggi', rec: 'Jadikan mentor teknis penepungan & kasir di outlet.', bg: 'bg-emerald-50/60 border-emerald-200 text-emerald-900' },
 
           { key: 'L-L', title: 'Remedial Risk', subtitle: 'Potensi Rendah, Kinerja Rendah', rec: 'Karantina remedial 14 hari; re-evaluasi kelayakan.', bg: 'bg-red-100/70 border-red-300 text-red-950' },
           { key: 'L-M', title: 'Effective Specialist', subtitle: 'Potensi Rendah, Kinerja Sedang', rec: 'Pertahankan pada peran spesifik tanpa rotasi berlebih.', bg: 'bg-[#faf6f1] border-black/8 text-[#1f1f1f]' },
-          { key: 'L-H', title: 'Solid Workhorse', subtitle: 'Potensi Rendah, Kinerja Tinggi', rec: 'Apresiasi kedisiplinan kerja; jaga motivasi harian.', bg: 'bg-blue-50/60 border-blue-200 text-blue-900' },
+          { key: 'L-H', title: 'Solid Workhorse', subtitle: 'Potensi Rendah, Kinerja Tinggi', rec: 'Apresiasi kedisiplinan kerja; jaga motivasi harian.', bg: 'bg-[#f4eee6] border-black/10 text-[#1f1a17]' },
         ];
 
         return (
@@ -857,7 +857,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                                 e.stopPropagation();
                                 onNavigateToExam?.('teori', item.namaKru);
                               }}
-                              className="font-black text-xs text-blue-900 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded-lg border border-blue-200 cursor-pointer transition-colors"
+                              className="font-semibold text-xs text-[#1f1a17] bg-[#f4eee6] hover:bg-[#ebe2d7] px-2 py-0.5 rounded-lg border border-black/10 cursor-pointer transition-colors"
                               title="Lihat / Uji Teori SOP Kru"
                             >
                               {item.skorKnowledge ?? item.skorTeori ?? '-'}
@@ -1094,7 +1094,7 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
                     <span className="font-black text-[#1f1a17]">{selectedCrewDrawer.skorKnowledge ?? selectedCrewDrawer.skorTeori ?? '-'}</span>
                   </div>
                   <div className="h-1.5 bg-[#eae2d6] rounded-full overflow-hidden">
-                    <div className="h-full bg-blue-600 rounded-full" style={{ width: `${selectedCrewDrawer.skorKnowledge || 75}%` }} />
+                    <div className="h-full bg-[#3c342f] rounded-full" style={{ width: `${selectedCrewDrawer.skorKnowledge || 75}%` }} />
                   </div>
                   <div className="text-[11px] text-[#5c534c] flex justify-between">
                     <span>Ujian Teori Bank Soal: {selectedCrewDrawer.skorTeori ?? '-'}</span>
@@ -1279,12 +1279,12 @@ export const KompetensiView: React.FC<KompetensiViewProps> = ({
             {/* Checklist Matrix 3 Pillars */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               {/* Pilar 1 */}
-              <div className="p-4 bg-blue-50/50 rounded-2xl border border-blue-200 space-y-3">
-                <div className="flex items-center gap-2 font-black text-blue-900">
-                  <BookOpen size={16} className="text-blue-700" />
-                  <span>PILAR 1: KNOWLEDGE (30%)</span>
+              <div className="p-4 bg-[#faf6f1] rounded-2xl border border-black/8 space-y-3">
+                <div className="flex items-center gap-2 font-bold text-[#1f1a17]">
+                  <BookOpen size={16} className="text-[#7a2426]" />
+                  <span>Pilar 1: Knowledge (30%)</span>
                 </div>
-                <p className="text-[11px] text-blue-950 leading-relaxed">
+                <p className="text-[11px] text-[#5c534c] leading-relaxed">
                   Mengukur seberapa jauh personil <strong>tahu dan paham</strong> standar operasional baku.
                 </p>
                 <ul className="space-y-2 text-[11px] text-[#3d3d3d]">

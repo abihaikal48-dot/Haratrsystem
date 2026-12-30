@@ -87,7 +87,7 @@ const normalizeOutletKey = (val: string | undefined, outlets: Outlet[]): string 
 
 const TONE_BADGE_CLASS: Record<'success' | 'info' | 'warning' | 'danger' | 'neutral', string> = {
   success: 'bg-emerald-50 text-[#047857] border-emerald-200',
-  info: 'bg-blue-50 text-[#1d4ed8] border-blue-200',
+  info: 'bg-[#f4eee6] text-[#1f1a17] border-black/10',
   warning: 'bg-amber-50 text-[#b45309] border-amber-200',
   danger: 'bg-red-50 text-[#dc2626] border-red-200',
   neutral: 'bg-black/5 text-black/70 border-black/10',

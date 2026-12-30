@@ -114,6 +114,132 @@ const INITIAL_OUTLETS: Outlet[] = OUTLET_GEO_CATALOG.map((geo) => ({
 
 const INITIAL_KRU: Kru[] = [
   {
+    id: 'kru-ob-1229-01',
+    nama_kru: 'Muhammad Munif Ali',
+    jenis_kelamin: 'L',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-WNS07',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Jl Wonosari',
+    tanggal_masuk: '2026-12-29',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 29-30 Des 2026 - Penempatan: Jl Wonosari',
+    created_at: '2026-12-29T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1229-02',
+    nama_kru: "Annisa Amelia Safi'i",
+    jenis_kelamin: 'P',
+    jabatan: 'Crew Pooling KP',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-MOBILE',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Pooling KP',
+    tanggal_masuk: '2026-12-29',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 29-30 Des 2026 - Penempatan: Pooling KP',
+    created_at: '2026-12-29T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1229-03',
+    nama_kru: 'Ahmad Faizal Musodiq',
+    jenis_kelamin: 'L',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-WTS02',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Wates Sutijab',
+    tanggal_masuk: '2026-12-29',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 29-30 Des 2026 - Penempatan: Wates Sutijab',
+    created_at: '2026-12-29T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1229-05',
+    nama_kru: 'Randy Dwi Saputra',
+    jenis_kelamin: 'L',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-JKL13',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Jakal 13',
+    tanggal_masuk: '2026-12-29',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 29-30 Des 2026 - Penempatan: Jakal 13',
+    created_at: '2026-12-29T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1229-06',
+    nama_kru: 'Muhammad Rinduwan',
+    jenis_kelamin: 'L',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-KDS01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Kadisoka',
+    tanggal_masuk: '2026-12-29',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 29-30 Des 2026 - Penempatan: Kadisoka',
+    created_at: '2026-12-29T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1229-07',
+    nama_kru: 'Salsabila Lutfiana Shahieza',
+    jenis_kelamin: 'P',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-MYG01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Mayungan',
+    tanggal_masuk: '2026-12-29',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 29-30 Des 2026 - Penempatan: Mayungan',
+    created_at: '2026-12-29T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1229-08',
+    nama_kru: 'Ikhsan Nur Fajri',
+    jenis_kelamin: 'L',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-GRB01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Grabag',
+    tanggal_masuk: '2026-12-29',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 29-30 Des 2026 - Penempatan: Grabag',
+    created_at: '2026-12-29T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1229-09',
+    nama_kru: 'Syahrul Ayub Satrio',
+    jenis_kelamin: 'L',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-WTK01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Wates Kemiri',
+    tanggal_masuk: '2026-12-29',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 29-30 Des 2026 - Penempatan: Wates Kemiri',
+    created_at: '2026-12-29T08:00:00.000Z',
+  },
+  {
+    id: 'kru-ob-1229-10',
+    nama_kru: 'Imam Al Ghafiqy',
+    jenis_kelamin: 'L',
+    jabatan: 'Crew',
+    divisi: 'Kitchen',
+    kode_outlet: 'HC-PDW01',
+    lokasi_tc: 'Kantor Lempongsari',
+    outlet_penempatan: 'Pandowoharjo',
+    tanggal_masuk: '2026-12-29',
+    status_aktif: 'Aktif',
+    catatan: 'Batch Onboarding TC 29-30 Des 2026 - Penempatan: Pandowoharjo',
+    created_at: '2026-12-29T08:00:00.000Z',
+  },
+  {
     id: 'kru-ob-1208-01',
     nama_kru: 'Wahyu Andrea Vany',
     jabatan: 'Crew',
@@ -3301,6 +3427,83 @@ class StorageDatabase {
           localStorage.setItem('hara_onboarding_selected_batch_id', 'batch-ob-2026-12-08');
         }
         localStorage.setItem(batchDec08Flag, 'done');
+      }
+
+      // Additive one-time seed migration for Batch 29-30 Desember 2026 (9 peserta + gender L/P)
+      const batchDec29Flag = 'hara_seed_batch_2026_12_29_v1';
+      if (!localStorage.getItem(batchDec29Flag)) {
+        const seedKruDec29 = INITIAL_KRU.filter((k) => k.id.startsWith('kru-ob-1229-'));
+        const curKruRaw = localStorage.getItem(STORAGE_KEYS.KRU);
+        try {
+          const curKru: Kru[] = curKruRaw ? JSON.parse(curKruRaw) : [];
+          if (Array.isArray(curKru)) {
+            const mergedKru = [...curKru];
+            seedKruDec29.forEach((sk) => {
+              const exists = mergedKru.some(
+                (ck) =>
+                  ck &&
+                  (ck.id === sk.id ||
+                    (ck.nama_kru || '').toLowerCase().trim() === sk.nama_kru.toLowerCase().trim())
+              );
+              if (!exists) mergedKru.unshift(sk);
+            });
+            localStorage.setItem(STORAGE_KEYS.KRU, JSON.stringify(mergedKru));
+          }
+        } catch {
+          // keep existing storage intact if parse fails
+        }
+
+        const seedBatchDec29 = INITIAL_ONBOARDING_BATCHES.find((b) => b.id === 'batch-ob-2026-12-29');
+        if (seedBatchDec29) {
+          const curBatchesRaw = localStorage.getItem(STORAGE_KEYS.ONBOARDING_BATCHES);
+          try {
+            const curBatches: OnboardingBatch[] = curBatchesRaw ? JSON.parse(curBatchesRaw) : [];
+            if (Array.isArray(curBatches)) {
+              const idx = curBatches.findIndex(
+                (b) => b.id === seedBatchDec29.id || b.nomor_batch === seedBatchDec29.nomor_batch
+              );
+              if (idx < 0) {
+                curBatches.unshift(seedBatchDec29);
+                localStorage.setItem(STORAGE_KEYS.ONBOARDING_BATCHES, JSON.stringify(curBatches));
+              }
+            }
+          } catch {
+            // keep existing storage intact if parse fails
+          }
+        }
+
+        localStorage.setItem('hara_onboarding_selected_batch_id', 'batch-ob-2026-12-29');
+        localStorage.setItem(batchDec29Flag, 'done');
+      }
+
+      // Additive one-time migration to attach handwritten Day II snapshot (+ Jamur Enoki & Kentang Goreng)
+      const batchDec29Day2Flag = 'hara_seed_batch_2026_12_29_day2_v1';
+      if (!localStorage.getItem(batchDec29Day2Flag)) {
+        const seedBatchDec29 = INITIAL_ONBOARDING_BATCHES.find((b) => b.id === 'batch-ob-2026-12-29');
+        if (seedBatchDec29?.task_allocation_snapshot) {
+          const curBatchesRaw = localStorage.getItem(STORAGE_KEYS.ONBOARDING_BATCHES);
+          try {
+            const curBatches: OnboardingBatch[] = curBatchesRaw ? JSON.parse(curBatchesRaw) : [];
+            if (Array.isArray(curBatches)) {
+              const idx = curBatches.findIndex(
+                (b) => b.id === seedBatchDec29.id || b.nomor_batch === seedBatchDec29.nomor_batch
+              );
+              if (idx >= 0) {
+                curBatches[idx] = {
+                  ...curBatches[idx],
+                  task_allocation_snapshot: seedBatchDec29.task_allocation_snapshot,
+                };
+              } else {
+                curBatches.unshift(seedBatchDec29);
+              }
+              localStorage.setItem(STORAGE_KEYS.ONBOARDING_BATCHES, JSON.stringify(curBatches));
+            }
+          } catch {
+            // keep existing storage intact if parse fails
+          }
+        }
+        localStorage.setItem('hara_onboarding_selected_batch_id', 'batch-ob-2026-12-29');
+        localStorage.setItem(batchDec29Day2Flag, 'done');
       }
 
       // Sanitize active assessment sessions draft in localStorage if it contains "Ridha"

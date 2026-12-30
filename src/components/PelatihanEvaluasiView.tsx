@@ -615,7 +615,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
                 { id: 'Kitchen', label: 'Kitchen', count: sopList.filter((s) => s.divisi === 'Kitchen').length, color: 'bg-[#7a2426] text-white' },
                 { id: 'Kasir', label: 'Kasir', count: sopList.filter((s) => s.divisi === 'Kasir').length, color: 'bg-emerald-700 text-white' },
                 { id: 'Geprek', label: 'Geprek', count: sopList.filter((s) => s.divisi === 'Geprek').length, color: 'bg-amber-700 text-white' },
-                { id: 'Helper', label: 'Helper', count: sopList.filter((s) => s.divisi === 'Helper').length, color: 'bg-blue-700 text-white' },
+                { id: 'Helper', label: 'Helper', count: sopList.filter((s) => s.divisi === 'Helper').length, color: 'bg-[#3c342f] text-white' },
               ].map((tab) => {
                 const isActive = filterDivision === tab.id;
                 return (
@@ -699,7 +699,7 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                               : sop.divisi === 'Geprek'
                               ? 'bg-amber-50 text-amber-800 border-amber-200'
-                              : 'bg-blue-50 text-blue-800 border-blue-200'
+                              : 'bg-[#f4eee6] text-[#1f1a17] border-black/10'
                           }`}
                         >
                           {sop.divisi}
@@ -1041,9 +1041,9 @@ export const PelatihanEvaluasiView: React.FC<PelatihanEvaluasiViewProps> = ({
 
               {/* Alat & Bahan */}
               {viewingSop.alat_bahan && (
-                <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-200/70 space-y-1 text-blue-950">
-                  <h4 className="font-black text-blue-900 text-xs flex items-center gap-1.5">
-                    <Wrench size={14} className="text-blue-800" />
+                <div className="p-3 bg-[#faf6f1] rounded-xl border border-black/8 space-y-1 text-[#1f1a17]">
+                  <h4 className="font-bold text-[#1f1a17] text-xs flex items-center gap-1.5">
+                    <Wrench size={14} className="text-[#7a2426]" />
                     <span>Alat & Bahan yang Dibutuhkan:</span>
                   </h4>
                   <p className="leading-relaxed">{viewingSop.alat_bahan}</p>

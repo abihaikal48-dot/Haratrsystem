@@ -250,7 +250,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
       <div className="bg-white border border-black/8 rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7a2426]">
               <CalendarCheck className="w-3 h-3" />
               <span>SOP STANDARISASI OJT 30 HARI & EVALUASI GATE</span>
             </div>
@@ -284,7 +284,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
         {/* Explainability Banner Box: Where does the monitoring score come from? */}
         <div className="mt-5 p-4 rounded-xl bg-[#faf6f1] border border-black/8 text-xs text-[#3d3d3d] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 shrink-0 mt-0.5">
+            <div className="p-2 rounded-lg bg-[#f4eee6] text-[#7a2426] border border-black/8 shrink-0 mt-0.5">
               <HelpCircle className="w-4 h-4" />
             </div>
             <div>
@@ -609,7 +609,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                       {g4 ? (
                         <button
                           onClick={() => handleOpenGateEval(item, 'GATE_4_DAY_30')}
-                          className="inline-flex flex-col items-center px-2 py-0.5 rounded text-[11px] font-mono bg-blue-50 text-blue-700 border border-blue-200 font-bold"
+                          className="inline-flex flex-col items-center px-2 py-0.5 rounded text-[11px] font-mono tabular-nums bg-[#f4eee6] text-[#1f1a17] border border-black/8 font-semibold"
                         >
                           <span>{g4.skor_akhir}</span>
                           <span className="text-[11px] uppercase">LULUS</span>
@@ -632,7 +632,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                           : item.status_keseluruhan === 'Kritis / Remedial'
                           ? 'bg-red-50 text-red-800 border border-red-300 font-semibold'
                           : item.status_keseluruhan === 'Lulus Bersertifikat'
-                          ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                          ? 'bg-[#f4eee6] text-[#1f1a17] border-black/10'
                           : 'bg-amber-50 text-amber-800 border border-amber-200'
                       }`}>
                         {item.status_keseluruhan}
@@ -1016,7 +1016,7 @@ export const CrewTrainingMonitoringView: React.FC<CrewTrainingMonitoringViewProp
                   <div className="p-3.5 rounded-xl border border-black/8 bg-white space-y-1">
                     <div className="flex justify-between items-center font-bold text-[#1f1a17]">
                       <span>Pilar 1: Checklist Tugas SOP Harian</span>
-                      <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-mono text-[11px]">Bobot 25%</span>
+                      <span className="text-[#5c534c] font-mono tabular-nums text-[11px]">Bobot 25%</span>
                     </div>
                     <p className="text-[11px] text-[#5c534c]">
                       <strong>Asal Data:</strong> Checklist harian 30 hari OJT stasiun kerja yang diverifikasi paraf mentor/trainer.

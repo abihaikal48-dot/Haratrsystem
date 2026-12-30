@@ -260,4 +260,40 @@ describe('Smart Onboarding Station & Task Allocator', () => {
       });
     });
   });
+
+  it('balances gender (L/P) and kru baru/lama evenly across SK I and SK II', () => {
+    const mixed: AllocatorParticipantState[] = [
+      { kru_id: '1', nama_kru: 'A', jenis_kelamin: 'L', status_kru: 'baru', kode_outlet: 'O1', hadir: true, sk: 'SK I' },
+      { kru_id: '2', nama_kru: 'B', jenis_kelamin: 'L', status_kru: 'baru', kode_outlet: 'O2', hadir: true, sk: 'SK I' },
+      { kru_id: '3', nama_kru: 'C', jenis_kelamin: 'L', status_kru: 'lama', kode_outlet: 'O3', hadir: true, sk: 'SK I' },
+      { kru_id: '4', nama_kru: 'D', jenis_kelamin: 'L', status_kru: 'lama', kode_outlet: 'O4', hadir: true, sk: 'SK I' },
+      { kru_id: '5', nama_kru: 'E', jenis_kelamin: 'P', status_kru: 'baru', kode_outlet: 'O5', hadir: true, sk: 'SK II' },
+      { kru_id: '6', nama_kru: 'F', jenis_kelamin: 'P', status_kru: 'baru', kode_outlet: 'O6', hadir: true, sk: 'SK II' },
+      { kru_id: '7', nama_kru: 'G', jenis_kelamin: 'P', status_kru: 'lama', kode_outlet: 'O7', hadir: true, sk: 'SK II' },
+      { kru_id: '8', nama_kru: 'H', jenis_kelamin: 'P', status_kru: 'lama', kode_outlet: 'O8', hadir: true, sk: 'SK II' },
+    ];
+    const balanced = autoBalanceSK(mixed);
+    const sk1 = balanced.filter((p) => p.sk === 'SK I');
+    const sk2 = balanced.filter((p) => p.sk === 'SK II');
+    expect(sk1.length).toBe(4);
+    expect(sk2.length).toBe(4);
+    expect(sk1.filter((p) => p.jenis_kelamin === 'L').length).toBe(2);
+    expect(sk1.filter((p) => p.jenis_kelamin === 'P').length).toBe(2);
+    expect(sk1.filter((p) => p.status_kru === 'baru').length).toBe(2);
+    expect(sk1.filter((p) => p.status_kru === 'lama').length).toBe(2);
+
+    // Odd total (9 participants: 5L 4P, 5 Baru 4 Lama) -> diff <= 1 on every dimension
+    const oddMixed: AllocatorParticipantState[] = [
+      ...mixed,
+      { kru_id: '9', nama_kru: 'I', jenis_kelamin: 'L', status_kru: 'baru', kode_outlet: 'O9', hadir: true, sk: 'SK I' },
+    ];
+    const oddBalanced = autoBalanceSK(oddMixed);
+    const o1 = oddBalanced.filter((p) => p.sk === 'SK I');
+    const o2 = oddBalanced.filter((p) => p.sk === 'SK II');
+    expect(Math.abs(o1.length - o2.length)).toBeLessThanOrEqual(1);
+    expect(Math.abs(o1.filter((p) => p.jenis_kelamin === 'L').length - o2.filter((p) => p.jenis_kelamin === 'L').length)).toBeLessThanOrEqual(1);
+    expect(Math.abs(o1.filter((p) => p.jenis_kelamin === 'P').length - o2.filter((p) => p.jenis_kelamin === 'P').length)).toBeLessThanOrEqual(1);
+    expect(Math.abs(o1.filter((p) => p.status_kru === 'baru').length - o2.filter((p) => p.status_kru === 'baru').length)).toBeLessThanOrEqual(1);
+    expect(Math.abs(o1.filter((p) => p.status_kru === 'lama').length - o2.filter((p) => p.status_kru === 'lama').length)).toBeLessThanOrEqual(1);
+  });
 });

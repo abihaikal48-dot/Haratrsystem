@@ -821,7 +821,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
         <div className="space-y-4">
           <div className="p-4 bg-[#faf6f1] rounded-2xl border border-black/8 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-purple-700 text-white rounded-xl shadow-xs">
+              <div className="p-2 bg-[#f4eee6] text-[#7a2426] border border-black/8 rounded-xl">
                 <Search size={18} />
               </div>
               <div className="space-y-0.5">
@@ -836,7 +836,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
 
             <button
               onClick={handleOpenAdd}
-              className="btn-primary-enterprise !bg-purple-700 hover:!bg-purple-800 !py-1.5 !px-3 text-xs flex items-center gap-1.5 shrink-0 font-bold"
+              className="btn-primary-enterprise !bg-[#7a2426] hover:!bg-[#631c1e] !py-1.5 !px-3 text-xs flex items-center gap-1.5 shrink-0 font-semibold"
             >
               <Plus size={14} />
               <span>Input Temuan TNA</span>
@@ -920,11 +920,11 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                       <p className="text-[#1f1a17] font-medium leading-relaxed">{tna.deskripsi_gap}</p>
                     </div>
 
-                    <div className="p-2.5 bg-purple-50/50 rounded-xl border border-purple-200">
-                      <div className="text-[11px] font-bold text-purple-800 mb-0.5">
+                    <div className="p-2.5 bg-[#faf6f1] rounded-xl border border-black/8">
+                      <div className="text-[11px] font-semibold text-[#7a2426] mb-0.5">
                         Rencana Tindak Lanjut Pelatihan:
                       </div>
-                      <p className="text-purple-950 font-medium leading-relaxed">
+                      <p className="text-[#1f1a17] font-medium leading-relaxed">
                         {tna.rencana_tindak_lanjut}
                       </p>
                     </div>
@@ -942,7 +942,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
         <div className="space-y-4">
           <div className="p-4 bg-[#faf6f1] rounded-2xl border border-black/8 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-blue-700 text-white rounded-xl shadow-xs">
+              <div className="p-2 bg-[#f4eee6] text-[#7a2426] border border-black/8 rounded-xl">
                 <Calendar size={18} />
               </div>
               <div className="space-y-0.5">
@@ -957,7 +957,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
 
             <button
               onClick={handleOpenAdd}
-              className="btn-primary-enterprise !bg-blue-700 hover:!bg-blue-800 !py-1.5 !px-3 text-xs flex items-center gap-1.5 shrink-0 font-bold"
+              className="btn-primary-enterprise !bg-[#7a2426] hover:!bg-[#631c1e] !py-1.5 !px-3 text-xs flex items-center gap-1.5 shrink-0 font-semibold"
             >
               <Plus size={14} />
               <span>Jadwalkan Training Baru</span>
@@ -974,8 +974,8 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-blue-900 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200 flex items-center gap-1">
-                        <Calendar size={12} className="text-blue-700" />
+                      <span className="text-[11px] font-semibold text-[#5c534c] flex items-center gap-1">
+                        <Calendar size={12} className="text-[#7a2426]" />
                         <span>{item.tanggal_pelaksanaan} ({item.durasi})</span>
                       </span>
                       <span
@@ -1198,8 +1198,8 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                       <p className="text-[#1f1f1f] leading-relaxed">{kel.tindakan_diambil}</p>
                     </div>
 
-                    <div className="p-2.5 bg-blue-50/50 rounded-xl border border-blue-100 space-y-1">
-                      <div className="text-[11px] font-bold text-blue-900">
+                    <div className="p-2.5 bg-[#faf6f1] rounded-xl border border-black/8 space-y-1">
+                      <div className="text-[11px] font-semibold text-[#7a2426]">
                         Tindak Lanjut Pelatihan SOP:
                       </div>
                       <p className="text-[#1f1f1f] leading-relaxed">
@@ -1235,7 +1235,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
         <div className="space-y-4">
           <div className="p-4 bg-[#faf6f1] rounded-2xl border border-black/8 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-indigo-700 text-white rounded-xl shadow-xs">
+              <div className="p-2 bg-[#f4eee6] text-[#7a2426] border border-black/8 rounded-xl">
                 <Award size={18} />
               </div>
               <div className="space-y-0.5">
@@ -1250,7 +1250,7 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
 
             <button
               onClick={handleOpenAdd}
-              className="btn-primary-enterprise !bg-indigo-700 hover:!bg-indigo-800 !py-1.5 !px-3 text-xs flex items-center gap-1.5 shrink-0 font-bold"
+              className="btn-primary-enterprise !bg-[#7a2426] hover:!bg-[#631c1e] !py-1.5 !px-3 text-xs flex items-center gap-1.5 shrink-0 font-semibold"
             >
               <Plus size={14} />
               <span>Daftarkan Kandidat Promosi</span>
@@ -1279,13 +1279,13 @@ export const OperasionalLapanganView: React.FC<OperasionalLapanganViewProps> = (
                         </div>
                       </div>
 
-                      <span className="badge-enterprise text-[11px] bg-indigo-50 text-indigo-800 border-indigo-200 font-bold">
+                      <span className="text-[11px] text-[#5c534c] font-semibold">
                         Target: {talent.target_waktu_siap}
                       </span>
                     </div>
 
-                    <div className="p-2.5 bg-indigo-50/50 rounded-xl border border-indigo-100 space-y-1">
-                      <div className="text-[11px] font-bold text-indigo-900">
+                    <div className="p-2.5 bg-[#faf6f1] rounded-xl border border-black/8 space-y-1">
+                      <div className="text-[11px] font-semibold text-[#7a2426]">
                         Target Posisi: {talent.target_posisi}
                       </div>
                       <div className="text-[11px] text-[#3d3d3d]">
