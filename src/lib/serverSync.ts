@@ -13,6 +13,7 @@ import {
   flushOfflineQueueWithSender,
   getOfflineQueueCount,
 } from './offlineQueue';
+import { buildDec29Day2SnapshotForBatch } from '../data/onboardingCurriculumData';
 
 let isSyncing = false;
 let isFlushingQueue = false;
@@ -229,7 +230,93 @@ export async function initClientDataFromServer(options?: {
           }
 
           const localTable = db.getTable<any>(tableKey);
-          const safeRemoteTable = db.mergeWithRecentLocalProtection(tableKey, remoteTable);
+          let safeRemoteTable = db.mergeWithRecentLocalProtection(tableKey, remoteTable);
+
+          // Supabase's onboarding_batches schema omits task_allocation_snapshot — preserve local/cached snapshots
+          // and apply the one-time handwritten Day II snapshot to matching Dec 29 batches (e.g. OB-HARA/2026/B010).
+          if (tableKey === 'onboarding_batches') {
+            const localById = new Map<string, any>(
+              localTable.filter((b: any) => b?.id).map((b: any) => [String(b.id), b])
+            );
+            let snapCache: Record<string, any> = {};
+            let appliedIds: Record<string, boolean> = {};
+            try {
+              const scRaw = localStorage.getItem('hara_task_allocation_snapshots_v1');
+              if (scRaw) snapCache = JSON.parse(scRaw) || {};
+              const apRaw = localStorage.getItem('hara_seed_dec29_applied_ids_v2');
+              if (apRaw) appliedIds = JSON.parse(apRaw) || {};
+            } catch {
+              snapCache = {};
+              appliedIds = {};
+            }
+            let snapCacheDirty = false;
+            let appliedDirty = false;
+
+            safeRemoteTable = safeRemoteTable.map((rb: any) => {
+              if (!rb || !rb.id) return rb;
+              const id = String(rb.id);
+              const lb = localById.get(id);
+              const localSnap = lb?.task_allocation_snapshot || snapCache[id];
+              const remoteSnap = rb.task_allocation_snapshot;
+              let nextBatch = rb;
+
+              if (localSnap && (!remoteSnap || String(localSnap.updated_at || '') > String(remoteSnap.updated_at || ''))) {
+                nextBatch = { ...nextBatch, task_allocation_snapshot: localSnap };
+              }
+
+              // Hydrate gender on matching peserta when remote record lacks it
+              if (Array.isArray(lb?.peserta) && Array.isArray(nextBatch.peserta)) {
+                const genderById = new Map<string, string>();
+                lb.peserta.forEach((lp: any) => {
+                  if (lp?.kru_id && lp?.jenis_kelamin) genderById.set(String(lp.kru_id), lp.jenis_kelamin);
+                });
+                if (genderById.size > 0) {
+                  nextBatch = {
+                    ...nextBatch,
+                    peserta: nextBatch.peserta.map((rp: any) =>
+                      rp && !rp.jenis_kelamin && genderById.has(String(rp.kru_id))
+                        ? { ...rp, jenis_kelamin: genderById.get(String(rp.kru_id)) }
+                        : rp
+                    ),
+                  };
+                }
+              }
+
+              // One-time handwritten Day II hydration for live Dec 29 batch if not yet applied
+              if (!nextBatch.task_allocation_snapshot && !appliedIds[id]) {
+                const built = buildDec29Day2SnapshotForBatch(nextBatch);
+                if (built) {
+                  nextBatch = {
+                    ...nextBatch,
+                    peserta: built.patchedPeserta,
+                    task_allocation_snapshot: built.snapshot,
+                  };
+                  snapCache[id] = built.snapshot;
+                  appliedIds[id] = true;
+                  snapCacheDirty = true;
+                  appliedDirty = true;
+                }
+              }
+
+              return nextBatch;
+            });
+
+            if (snapCacheDirty) {
+              try {
+                localStorage.setItem('hara_task_allocation_snapshots_v1', JSON.stringify(snapCache));
+              } catch {
+                // ignore quota
+              }
+            }
+            if (appliedDirty) {
+              try {
+                localStorage.setItem('hara_seed_dec29_applied_ids_v2', JSON.stringify(appliedIds));
+              } catch {
+                // ignore quota
+              }
+            }
+          }
+
           if (json.supabaseConnected) {
             // Saat Supabase live terhubung, jadikan data cloud sebagai sumber otoritatif namun tetap lindungi rekaman lokal baru (<90 dtk)
             const localStr = JSON.stringify(localTable);

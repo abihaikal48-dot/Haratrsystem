@@ -43,6 +43,8 @@ import {
   formatAllocationForWhatsApp,
   resolveSopProductName,
   buildSopQueueForParticipant,
+  snapshotHasExplicitTasksForDay,
+  applySnapshotTasksToPlan,
 } from '../../lib/smartTaskAllocator';
 import { exportSmartTaskAllocatorPdf } from '../../lib/smartTaskAllocatorPdf';
 import { BatchSearchDropdown } from '../ui/BatchSearchDropdown';
@@ -107,7 +109,9 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
   const [copiedWA, setCopiedWA] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [useSavedSnapshotTasks, setUseSavedSnapshotTasks] = useState(false);
   const [day1SessionFilter, setDay1SessionFilter] = useState<'ALL' | 'BAG1' | 'BAG2'>('ALL');
+  const prevBatchIdRef = React.useRef<string | null>(null);
 
   // Keep practice records synced when returning from Penilaian Praktik or localStorage updates
   useEffect(() => {
@@ -121,8 +125,12 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
     };
   }, [activeBatch?.id]);
 
-  // Sync allocator state when active batch changes
+  // Sync allocator state when active batch changes or its saved snapshot updates from sync/migration
   useEffect(() => {
+    const batchChanged = prevBatchIdRef.current !== (activeBatch?.id ?? null);
+    if (!batchChanged && hasUnsavedChanges) return;
+    prevBatchIdRef.current = activeBatch?.id ?? null;
+
     setIsSimulationMode(false);
     if (!activeBatch) {
       setParticipants([]);
@@ -130,11 +138,13 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
       setManualOverrides({});
       setEquipmentCapacity({ ...DEFAULT_EQUIPMENT_CAPACITY });
       setHasUnsavedChanges(false);
+      setUseSavedSnapshotTasks(false);
       return;
     }
     const snap = activeBatch.task_allocation_snapshot;
+    const nextDay: AllocatorDay = snap?.day_active || 'Day I';
     setParticipants(buildInitialParticipantStates(activeBatch));
-    setDayActive(snap?.day_active || 'Day I');
+    setDayActive(nextDay);
     setFull18Day1Bag2(!!snap?.full_18_day1_bag2);
     setManualOverrides(snap?.manual_overrides ? { ...snap.manual_overrides } : {});
     setEquipmentCapacity(
@@ -142,8 +152,9 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
         ? { ...DEFAULT_EQUIPMENT_CAPACITY, ...snap.equipment_capacity }
         : { ...DEFAULT_EQUIPMENT_CAPACITY }
     );
+    setUseSavedSnapshotTasks(snapshotHasExplicitTasksForDay(snap, nextDay));
     setHasUnsavedChanges(false);
-  }, [activeBatch?.id]);
+  }, [activeBatch?.id, activeBatch?.task_allocation_snapshot?.updated_at]);
 
   useEffect(() => {
     if (!notice) return;
@@ -151,7 +162,7 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
     return () => clearTimeout(t);
   }, [notice]);
 
-  const plan = useMemo(
+  const rawPlan = useMemo(
     () =>
       allocateOnboardingTasks({
         participants,
@@ -161,6 +172,13 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
       }),
     [participants, full18Day1Bag2, manualOverrides, equipmentCapacity]
   );
+
+  const plan = useMemo(() => {
+    if (!isSimulationMode && useSavedSnapshotTasks && activeBatch?.task_allocation_snapshot) {
+      return applySnapshotTasksToPlan(rawPlan, activeBatch.task_allocation_snapshot, dayActive);
+    }
+    return rawPlan;
+  }, [rawPlan, isSimulationMode, useSavedSnapshotTasks, activeBatch?.task_allocation_snapshot, dayActive]);
 
   const baselinePlan = useMemo(
     () =>
@@ -377,16 +395,19 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
 
   const handleTogglePresence = (kruId: string) => {
     setParticipants((prev) => toggleParticipantPresence(prev, kruId));
+    setUseSavedSnapshotTasks(false);
     setHasUnsavedChanges(true);
   };
 
   const handleSwapSK = (kruId: string) => {
     setParticipants((prev) => swapParticipantSK(prev, kruId));
+    setUseSavedSnapshotTasks(false);
     setHasUnsavedChanges(true);
   };
 
   const handleAutoBalance = () => {
     setParticipants((prev) => autoBalanceSK(prev));
+    setUseSavedSnapshotTasks(false);
     setHasUnsavedChanges(true);
     setNotice('SK I & SK II diseimbangkan (jumlah, gender L/P, dan baru/lama).');
   };
@@ -415,12 +436,14 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
       ...prev,
       [productId]: Math.max(0, current + delta),
     }));
+    setUseSavedSnapshotTasks(false);
     setHasUnsavedChanges(true);
   };
 
   const handleResetAutoScale = () => {
     setManualOverrides({});
     setFull18Day1Bag2(false);
+    setUseSavedSnapshotTasks(false);
     setHasUnsavedChanges(true);
     setNotice('Porsi dikembalikan ke perhitungan otomatis.');
   };
@@ -500,7 +523,12 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                 <button
                   key={d}
                   type="button"
-                  onClick={() => setDayActive(d)}
+                  onClick={() => {
+                    setDayActive(d);
+                    if (!hasUnsavedChanges && !isSimulationMode) {
+                      setUseSavedSnapshotTasks(snapshotHasExplicitTasksForDay(activeBatch?.task_allocation_snapshot, d));
+                    }
+                  }}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                     dayActive === d
                       ? 'bg-white text-[#1f1a17] shadow-2xs border border-black/8'
@@ -581,7 +609,11 @@ export const SmartTaskAllocatorView: React.FC<SmartTaskAllocatorViewProps> = ({
                   Minuman: <strong className="text-[#1f1a17] font-mono tabular-nums">{plan.day2DrinksTotal} gelas</strong>
                 </>
               )}
-              {hasManualOverrides && <span className="text-amber-700 ml-1">(Manual)</span>}
+              {!isSimulationMode && useSavedSnapshotTasks && snapshotHasExplicitTasksForDay(activeBatch?.task_allocation_snapshot, dayActive) ? (
+                <span className="text-[#7a2426] font-medium ml-1">(Sesuai Lembar Tersimpan)</span>
+              ) : (
+                hasManualOverrides && <span className="text-amber-700 ml-1">(Manual)</span>
+              )}
             </span>
             {plan.presentCount > 0 && dayActive === 'Day I' && (
               <>

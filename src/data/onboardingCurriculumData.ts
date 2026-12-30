@@ -1,4 +1,4 @@
-import { OnboardingSessionDef, OnboardingBatch, Kru } from '../types';
+import { OnboardingSessionDef, OnboardingBatch, OnboardingTaskAllocationSnapshot, Kru } from '../types';
 
 /**
  * MASTER KURIKULUM RESMI ONBOARDING & RETRAINING 3 HARI
@@ -2257,3 +2257,201 @@ export const INITIAL_ONBOARDING_BATCHES: OnboardingBatch[] = [
     ],
   },
 ];
+
+const DEC29_HANDWRITTEN_DAY2_ASSIGNMENTS: Array<{
+  matchTokens: string[];
+  jenis_kelamin: 'L' | 'P';
+  sk: 'SK I' | 'SK II';
+  active_minutes_day2: number;
+  day2_tasks: string[];
+  balancer_note: string;
+}> = [
+  // SK I (5 peserta: Rinduwan, Ikhsan, Syahrul, Munif Ali, Salsabila)
+  {
+    matchTokens: ['rinduwan'],
+    jenis_kelamin: 'L',
+    sk: 'SK I',
+    active_minutes_day2: 18.5,
+    day2_tasks: ['Goreng Jamur', 'Kentang', 'Nasi 4 Cup (Day 2)', 'Sucok', 'Orange 1 Porsi'],
+    balancer_note: 'All Crew: Jamur Enoki + Kentang · Sesi I: Nasi · Sesi II: Sucok + Orange',
+  },
+  {
+    matchTokens: ['ikhsan'],
+    jenis_kelamin: 'L',
+    sk: 'SK I',
+    active_minutes_day2: 22.5,
+    day2_tasks: ['Goreng Jamur', 'Kentang', 'Menggoreng Ayam', 'Milkshake', 'Orange 1 Porsi'],
+    balancer_note: 'All Crew: Jamur Enoki + Kentang · Sesi I: Ayam · Sesi II: Milkshake Coklat (MC) + Orange',
+  },
+  {
+    matchTokens: ['syahrul'],
+    jenis_kelamin: 'L',
+    sk: 'SK I',
+    active_minutes_day2: 25,
+    day2_tasks: ['Goreng Jamur', 'Kentang', 'Goreng Kulit', 'Milkshake'],
+    balancer_note: 'All Crew: Jamur Enoki + Kentang · Sesi I: Kulit · Sesi II: Milkshake Strawberry (MS)',
+  },
+  {
+    matchTokens: ['munif'],
+    jenis_kelamin: 'L',
+    sk: 'SK I',
+    active_minutes_day2: 25,
+    day2_tasks: ['Goreng Jamur', 'Kentang', 'Goreng Kulit', 'Milkshake'],
+    balancer_note: 'All Crew: Jamur Enoki + Kentang · Sesi I: Kulit · Sesi II: Milkshake Vanilla (MV)',
+  },
+  {
+    matchTokens: ['salsabila'],
+    jenis_kelamin: 'P',
+    sk: 'SK I',
+    active_minutes_day2: 32,
+    day2_tasks: ['Goreng Jamur', 'Kentang', 'Sambal Matah', 'Milkshake'],
+    balancer_note: 'All Crew: Jamur Enoki + Kentang · Sesi I: Sambal Matah · Sesi II: Milkshake Vanilla (MV)',
+  },
+  // SK II (4 peserta: Randy Dwi, Imam, Faizal, Annisa)
+  {
+    matchTokens: ['randy dwi', 'randy'],
+    jenis_kelamin: 'L',
+    sk: 'SK II',
+    active_minutes_day2: 23.5,
+    day2_tasks: ['Goreng Jamur', 'Kentang', 'Teh (8lt)', 'Sucok', 'Orange 1 Porsi'],
+    balancer_note: 'All Crew: Jamur Enoki + Kentang · Sesi I: Teh · Sesi II: Sucok + Orange',
+  },
+  {
+    matchTokens: ['imam al', 'ghafiqy', 'imam'],
+    jenis_kelamin: 'L',
+    sk: 'SK II',
+    active_minutes_day2: 22.5,
+    day2_tasks: ['Goreng Jamur', 'Kentang', 'Menggoreng Ayam', 'Milkshake', 'Orange 1 Porsi'],
+    balancer_note: 'All Crew: Jamur Enoki + Kentang · Sesi I: Ayam · Sesi II: Milkshake Coklat (MC) + Orange',
+  },
+  {
+    matchTokens: ['faizal'],
+    jenis_kelamin: 'L',
+    sk: 'SK II',
+    active_minutes_day2: 25,
+    day2_tasks: ['Goreng Jamur', 'Kentang', 'Goreng Kulit', 'Milkshake'],
+    balancer_note: 'All Crew: Jamur Enoki + Kentang · Sesi I: Kulit · Sesi II: Milkshake Strawberry (MS)',
+  },
+  {
+    matchTokens: ['annisa amelia', 'annisa'],
+    jenis_kelamin: 'P',
+    sk: 'SK II',
+    active_minutes_day2: 27,
+    day2_tasks: ['Goreng Jamur', 'Kentang', 'Sambal Daun Jeruk', 'Milkshake'],
+    balancer_note: 'All Crew: Jamur Enoki + Kentang · Sesi I: Sambal Daun Jeruk · Sesi II: Milkshake Vanilla (MV)',
+  },
+];
+
+export function isDec29OnboardingBatch(batch: OnboardingBatch | null | undefined): boolean {
+  if (!batch) return false;
+  return (
+    batch.id === 'batch-ob-2026-12-29' ||
+    batch.id === 'batch-1798595970279' ||
+    batch.nomor_batch === 'OB-HARA/2026/B12-03' ||
+    batch.nomor_batch === 'OB-HARA/2026/B010' ||
+    batch.tanggal_mulai === '2026-12-29'
+  );
+}
+
+/**
+ * Builds the exact handwritten Day II snapshot (+ Jamur Enoki & Kentang Goreng)
+ * mapped to the target batch's real participant IDs, names, and outlet codes.
+ */
+export function buildDec29Day2SnapshotForBatch(
+  batch: OnboardingBatch
+): { snapshot: OnboardingTaskAllocationSnapshot; patchedPeserta: OnboardingBatch['peserta'] } | null {
+  if (!isDec29OnboardingBatch(batch) || !Array.isArray(batch.peserta) || batch.peserta.length === 0) {
+    return null;
+  }
+
+  let matchedCount = 0;
+  const usedRules = new Set<number>();
+  const patchedPeserta = batch.peserta.map((p) => {
+    const normName = (p.nama_kru || '').toLowerCase().trim();
+    const ruleIdx = DEC29_HANDWRITTEN_DAY2_ASSIGNMENTS.findIndex(
+      (r, idx) => !usedRules.has(idx) && r.matchTokens.some((tok) => normName.includes(tok))
+    );
+    if (ruleIdx < 0) return p;
+    const rule = DEC29_HANDWRITTEN_DAY2_ASSIGNMENTS[ruleIdx];
+    return {
+      ...p,
+      jenis_kelamin: p.jenis_kelamin || rule.jenis_kelamin,
+    };
+  });
+
+  const snapshotParticipants = batch.peserta.map((p) => {
+    const normName = (p.nama_kru || '').toLowerCase().trim();
+    const ruleIdx = DEC29_HANDWRITTEN_DAY2_ASSIGNMENTS.findIndex(
+      (r, idx) => !usedRules.has(idx) && r.matchTokens.some((tok) => normName.includes(tok))
+    );
+    if (ruleIdx >= 0) {
+      usedRules.add(ruleIdx);
+      matchedCount += 1;
+      const rule = DEC29_HANDWRITTEN_DAY2_ASSIGNMENTS[ruleIdx];
+      return {
+        kru_id: p.kru_id,
+        nama_kru: p.nama_kru,
+        jenis_kelamin: p.jenis_kelamin || rule.jenis_kelamin,
+        tipe_peserta: p.tipe || 'Karyawan Baru (1-45 Hari)',
+        kode_outlet: p.kode_outlet || '-',
+        hadir: true,
+        sk: rule.sk,
+        active_minutes_day1: 0,
+        active_minutes_day2: rule.active_minutes_day2,
+        day1_tasks: [] as string[],
+        day2_tasks: [...rule.day2_tasks],
+        balancer_note: rule.balancer_note,
+      };
+    }
+    return {
+      kru_id: p.kru_id,
+      nama_kru: p.nama_kru,
+      jenis_kelamin: p.jenis_kelamin,
+      tipe_peserta: p.tipe || 'Karyawan Baru (1-45 Hari)',
+      kode_outlet: p.kode_outlet || '-',
+      hadir: true,
+      sk: 'SK I' as const,
+      active_minutes_day1: 0,
+      active_minutes_day2: 0,
+      day1_tasks: [] as string[],
+      day2_tasks: [] as string[],
+    };
+  });
+
+  if (matchedCount < 5) return null;
+
+  const sk1Count = snapshotParticipants.filter((p) => p.hadir && p.sk === 'SK I').length;
+  const sk2Count = snapshotParticipants.filter((p) => p.hadir && p.sk === 'SK II').length;
+
+  return {
+    patchedPeserta,
+    snapshot: {
+      updated_at: '2026-12-30T02:20:00.000Z',
+      day_active: 'Day II',
+      is_merged_single_sk: false,
+      present_count: snapshotParticipants.filter((p) => p.hadir).length,
+      total_count: snapshotParticipants.length,
+      ratio_label: `${sk1Count} : ${sk2Count}`,
+      full_18_day1_bag2: false,
+      manual_overrides: {
+        jamur_enoki: matchedCount,
+        kentang_goreng: matchedCount,
+        ms_vanilla: 3,
+        ms_strawberry: 2,
+        ms_coklat: 2,
+        susu_coklat: 2,
+        orange_ice: 4,
+      },
+      equipment_capacity: {
+        deep_fryer: 2,
+        kompor_dua_tungku: 2,
+        rice_cooker_gas: 1,
+        meja_preparasi: 2,
+        wastafel: 4,
+        blender: 1,
+      },
+      participants: snapshotParticipants,
+    },
+  };
+}
+

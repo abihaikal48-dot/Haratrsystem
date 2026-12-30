@@ -1870,6 +1870,285 @@ export function resolveSopProductNameFromLabel(taskLabel: string): string | null
   return null;
 }
 
+const SOP_NAME_TO_ALLOCATOR_ID: Record<string, string> = {
+  // Day I Bag. I
+  'nasi 4 cup': 'nasi_putih_d1',
+  'nasi putih': 'nasi_putih_d1',
+  'teh (4lt)': 'teh_racikan_d1',
+  'teh racikan': 'teh_racikan_d1',
+  'sop sayur': 'sup_sayur_d1',
+  'sup sayur': 'sup_sayur_d1',
+  'sambal bawang': 'sambal_bawang_d1',
+  'goreng ayam': 'ayam_krispi_d1',
+  'ayam krispi': 'ayam_krispi_d1',
+  'goreng ayam utuh': 'ayam_utuh_d1',
+  'ayam utuh': 'ayam_utuh_d1',
+  'goreng terong': 'terong_krispi_d1',
+  'terong krispi': 'terong_krispi_d1',
+  'spinach': 'spinach_d1',
+  'scrembel': 'scramble_egg_d1',
+  'scramble egg': 'scramble_egg_d1',
+  'indomie geprek': 'indomie_d1',
+  'indomie': 'indomie_d1',
+  // Day I Bag. II
+  'geprek ori': 'geprek_ori',
+  'nashville': 'hot_nashville',
+  'hot nashville': 'hot_nashville',
+  'krisbar ori': 'krisbar_ori',
+  'krisbar geprek': 'krisbar_geprek',
+  'geprek keju parut': 'geprek_keju_parut',
+  'geprek moza': 'geprek_mozarella',
+  'geprek mozarella': 'geprek_mozarella',
+  'krispi mentai': 'mentai_krispi',
+  'geprek mentai': 'geprek_mentai',
+  'krispi ayoli': 'ayoli_krispi',
+  'geprek ayoli': 'geprek_ayoli',
+  'nasi goreng telur': 'nasgor_ori',
+  'nasgor ori': 'nasgor_ori',
+  'nasgor geprek': 'nasgor_geprek',
+  // Day II All Crew
+  'goreng jamur': 'jamur_enoki',
+  'jamur enoki': 'jamur_enoki',
+  'jamur enoki krispi': 'jamur_enoki',
+  'enoki': 'jamur_enoki',
+  'kentang': 'kentang_goreng',
+  'kentang goreng': 'kentang_goreng',
+  // Day II Utama
+  'nasi 4 cup (day 2)': 'nasi_putih_d2',
+  'teh (8lt)': 'teh_racikan_d2',
+  'menggoreng ayam': 'ayam_krispi_d2',
+  'goreng kulit': 'kulit_krispi_d2',
+  'kulit krispi': 'kulit_krispi_d2',
+  'sambal matah': 'sambal_matah_d2',
+  'sambal daun jeruk': 'sambal_daun_jeruk_d2',
+  // Day II Minuman
+  'ms vanilla': 'ms_vanilla',
+  'milkshake vanilla': 'ms_vanilla',
+  'ms strawberry': 'ms_strawberry',
+  'milkshake strawberry': 'ms_strawberry',
+  'ms coklat': 'ms_coklat',
+  'milkshake coklat': 'ms_coklat',
+  'sucok': 'susu_coklat',
+  'susu coklat': 'susu_coklat',
+  'orange 1 porsi': 'orange_ice',
+  'orange ice': 'orange_ice',
+  'orange': 'orange_ice',
+};
+
+export function resolveAllocatorProductIdFromLabel(
+  taskLabel: string,
+  day: AllocatorDay,
+  balancerNote?: string
+): { productId: string; qty: number } | null {
+  const raw = (taskLabel || '').trim();
+  if (!raw) return null;
+  const qtyMatch = raw.match(/[×x]\s*(\d+)\s*$/i);
+  const qty = qtyMatch ? Math.max(1, parseInt(qtyMatch[1], 10) || 1) : 1;
+  const clean = raw.replace(/\s*[×x]\s*\d+\s*$/i, '').trim().toLowerCase();
+
+  // Generic "Milkshake" uses balancerNote flavor hint (MC/MS/MV)
+  if (clean === 'milkshake') {
+    const note = (balancerNote || '').toLowerCase();
+    if (note.includes('(mc)') || note.includes('milkshake coklat')) {
+      return { productId: 'ms_coklat', qty };
+    }
+    if (note.includes('(ms)') || note.includes('milkshake strawberry')) {
+      return { productId: 'ms_strawberry', qty };
+    }
+    return { productId: 'ms_vanilla', qty };
+  }
+
+  // Day-aware disambiguation for generic names that exist on both days
+  if (day === 'Day II') {
+    if (clean === 'nasi putih' || clean === 'nasi' || clean === 'nasi 4 cup') {
+      return { productId: 'nasi_putih_d2', qty };
+    }
+    if (clean === 'teh racikan' || clean === 'teh') {
+      return { productId: 'teh_racikan_d2', qty };
+    }
+    if (clean === 'ayam krispi' || clean === 'ayam' || clean === 'goreng ayam') {
+      return { productId: 'ayam_krispi_d2', qty };
+    }
+    if (clean === 'kulit') {
+      return { productId: 'kulit_krispi_d2', qty };
+    }
+  }
+
+  const mapped = SOP_NAME_TO_ALLOCATOR_ID[clean];
+  if (mapped && PRODUCT_BY_ID[mapped]) {
+    return { productId: mapped, qty };
+  }
+
+  const prodMatch = SOP_ALLOCATOR_PRODUCTS.find(
+    (p) =>
+      p.day === day &&
+      (p.name.toLowerCase() === clean || p.shortName.toLowerCase() === clean)
+  );
+  if (prodMatch) {
+    return { productId: prodMatch.id, qty };
+  }
+
+  return null;
+}
+
+/**
+ * Checks whether a saved snapshot contains explicit task labels for the given day.
+ */
+export function snapshotHasExplicitTasksForDay(
+  snapshot: OnboardingTaskAllocationSnapshot | null | undefined,
+  day: AllocatorDay
+): boolean {
+  if (!snapshot || !Array.isArray(snapshot.participants) || snapshot.participants.length === 0) {
+    return false;
+  }
+  return snapshot.participants.some((p) =>
+    p.hadir &&
+    Array.isArray(day === 'Day I' ? p.day1_tasks : p.day2_tasks) &&
+    (day === 'Day I' ? p.day1_tasks : p.day2_tasks).length > 0
+  );
+}
+
+/**
+ * Overlays saved snapshot tasks (e.g. handwritten Day II assignments) verbatim onto an AllocationPlanResult
+ * so the SmartTaskAllocator UI displays the exact assigned tasks per crew member instead of re-randomizing them.
+ */
+export function applySnapshotTasksToPlan(
+  basePlan: AllocationPlanResult,
+  snapshot: OnboardingTaskAllocationSnapshot | null | undefined,
+  day: AllocatorDay
+): AllocationPlanResult {
+  if (!snapshotHasExplicitTasksForDay(snapshot, day) || !snapshot) {
+    return basePlan;
+  }
+
+  const byId = new Map(snapshot.participants.map((p) => [p.kru_id, p]));
+  const byNormName = new Map(
+    snapshot.participants.map((p) => [(p.nama_kru || '').trim().toLowerCase(), p])
+  );
+
+  let appliedCount = 0;
+  const participants = basePlan.participants.map((p) => {
+    const entry =
+      byId.get(p.kru_id) || byNormName.get((p.nama_kru || '').trim().toLowerCase());
+    if (!entry) return p;
+
+    const labels = day === 'Day I' ? entry.day1_tasks : entry.day2_tasks;
+    if (!Array.isArray(labels) || labels.length === 0) return p;
+
+    appliedCount += 1;
+    const next: ParticipantAllocationResult = {
+      ...p,
+      day1Bag1: day === 'Day I' ? [] : p.day1Bag1,
+      day1Bag2: day === 'Day I' ? [] : p.day1Bag2,
+      day2AllCrew: day === 'Day II' ? [] : p.day2AllCrew,
+      day2Main: day === 'Day II' ? [] : p.day2Main,
+      day2Drinks: day === 'Day II' ? [] : p.day2Drinks,
+      blenderUsesDay2: day === 'Day II' ? 0 : p.blenderUsesDay2,
+      balancerNotes: entry.balancer_note ? [entry.balancer_note] : p.balancerNotes,
+    };
+
+    labels.forEach((lbl) => {
+      const resolved = resolveAllocatorProductIdFromLabel(lbl, day, entry.balancer_note);
+      if (!resolved) return;
+      const item = makeAssignedItem(resolved.productId, resolved.qty);
+      const meta = PRODUCT_BY_ID[resolved.productId];
+      if (!meta) return;
+
+      if (day === 'Day I') {
+        if (meta.section === 'Day I Bag. I') next.day1Bag1.push(item);
+        else next.day1Bag2.push(item);
+      } else {
+        if (meta.section === 'Day II All Crew') next.day2AllCrew.push(item);
+        else if (meta.section === 'Day II Utama') next.day2Main.push(item);
+        else if (meta.section === 'Day II Minuman') {
+          next.day2Drinks.push(item);
+          if (meta.flavorWave) next.blenderUsesDay2 += resolved.qty;
+        }
+      }
+    });
+
+    if (day === 'Day I') {
+      next.activeMinutesDay1 = sumActiveMinutesDay1(next);
+    } else {
+      next.activeMinutesDay2 = sumActiveMinutesDay2(next);
+    }
+    return next;
+  });
+
+  if (appliedCount === 0) return basePlan;
+
+  const quantities = { ...basePlan.quantities };
+  if (day === 'Day II') {
+    const countedIds = [
+      'jamur_enoki',
+      'kentang_goreng',
+      'nasi_putih_d2',
+      'teh_racikan_d2',
+      'ayam_krispi_d2',
+      'kulit_krispi_d2',
+      'sambal_matah_d2',
+      'sambal_daun_jeruk_d2',
+      ...DAY2_DRINK_IDS,
+    ];
+    countedIds.forEach((id) => {
+      quantities[id] = 0;
+    });
+    participants.forEach((p) => {
+      [...p.day2AllCrew, ...p.day2Main, ...p.day2Drinks].forEach((t) => {
+        quantities[t.productId] = (quantities[t.productId] || 0) + t.qty;
+      });
+    });
+  } else {
+    const countedIds = [...DAY1_BAG2_IDS];
+    countedIds.forEach((id) => {
+      quantities[id] = 0;
+    });
+    participants.forEach((p) => {
+      p.day1Bag2.forEach((t) => {
+        quantities[t.productId] = (quantities[t.productId] || 0) + t.qty;
+      });
+    });
+  }
+
+  const day2DrinksTotal = DAY2_DRINK_IDS.reduce((s, id) => s + (quantities[id] || 0), 0);
+  const day1Bag2Total = DAY1_BAG2_IDS.reduce((s, id) => s + (quantities[id] || 0), 0);
+
+  const buildWave = (
+    wave: 1 | 2 | 3,
+    flavor: 'Vanilla' | 'Strawberry' | 'Coklat',
+    rizeAfterLabel: string | null
+  ): BlenderWaveEntry => {
+    const productId =
+      flavor === 'Vanilla' ? 'ms_vanilla' : flavor === 'Strawberry' ? 'ms_strawberry' : 'ms_coklat';
+    const assignments: { nama_kru: string; sk: StationSK; qty: number }[] = [];
+    participants.forEach((p) => {
+      const match = p.day2Drinks.find((d) => d.productId === productId);
+      if (match) {
+        assignments.push({ nama_kru: p.nama_kru, sk: p.effectiveSK, qty: match.qty });
+      }
+    });
+    return { wave, flavor, rizeAfterLabel, assignments };
+  };
+
+  const blenderWaves: BlenderWaveEntry[] =
+    day === 'Day II'
+      ? [
+          buildWave(1, 'Vanilla', 'Bilas 1×'),
+          buildWave(2, 'Strawberry', 'Bilas 1×'),
+          buildWave(3, 'Coklat', null),
+        ]
+      : basePlan.blenderWaves;
+
+  return {
+    ...basePlan,
+    participants,
+    quantities,
+    day1Bag2Total,
+    day2DrinksTotal,
+    blenderWaves,
+  };
+}
+
 export function buildSopQueueForParticipant(
   participant: ParticipantAllocationResult,
   day: AllocatorDay

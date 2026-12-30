@@ -14,7 +14,7 @@ import {
 import { OFFICIAL_HARA_SOP_DATABASE } from './sopData';
 import { OFFICIAL_HARA_BANK_SOAL } from './soalData';
 import { INITIAL_ONBOARDING_PROGRESS } from './curriculumData';
-import { INITIAL_ONBOARDING_BATCHES } from '../data/onboardingCurriculumData';
+import { INITIAL_ONBOARDING_BATCHES, buildDec29Day2SnapshotForBatch } from '../data/onboardingCurriculumData';
 import {
   OFFICIAL_HARA_AUDIT_BANTUL,
   OFFICIAL_HARA_CREW_REPORTS,
@@ -3477,32 +3477,37 @@ class StorageDatabase {
       }
 
       // Additive one-time migration to attach handwritten Day II snapshot (+ Jamur Enoki & Kentang Goreng)
-      const batchDec29Day2Flag = 'hara_seed_batch_2026_12_29_day2_v1';
+      // to both the seed batch (batch-ob-2026-12-29) and any live Dec 29 batch (e.g. OB-HARA/2026/B010)
+      const batchDec29Day2Flag = 'hara_seed_batch_2026_12_29_day2_v2';
       if (!localStorage.getItem(batchDec29Day2Flag)) {
-        const seedBatchDec29 = INITIAL_ONBOARDING_BATCHES.find((b) => b.id === 'batch-ob-2026-12-29');
-        if (seedBatchDec29?.task_allocation_snapshot) {
-          const curBatchesRaw = localStorage.getItem(STORAGE_KEYS.ONBOARDING_BATCHES);
-          try {
-            const curBatches: OnboardingBatch[] = curBatchesRaw ? JSON.parse(curBatchesRaw) : [];
-            if (Array.isArray(curBatches)) {
-              const idx = curBatches.findIndex(
-                (b) => b.id === seedBatchDec29.id || b.nomor_batch === seedBatchDec29.nomor_batch
-              );
-              if (idx >= 0) {
-                curBatches[idx] = {
-                  ...curBatches[idx],
-                  task_allocation_snapshot: seedBatchDec29.task_allocation_snapshot,
+        const curBatchesRaw = localStorage.getItem(STORAGE_KEYS.ONBOARDING_BATCHES);
+        try {
+          const curBatches: OnboardingBatch[] = curBatchesRaw ? JSON.parse(curBatchesRaw) : [];
+          if (Array.isArray(curBatches)) {
+            let changed = false;
+            const snapCacheRaw = localStorage.getItem('hara_task_allocation_snapshots_v1');
+            const snapCache: Record<string, any> = snapCacheRaw ? JSON.parse(snapCacheRaw) : {};
+
+            for (let i = 0; i < curBatches.length; i++) {
+              const built = buildDec29Day2SnapshotForBatch(curBatches[i]);
+              if (built) {
+                curBatches[i] = {
+                  ...curBatches[i],
+                  peserta: built.patchedPeserta,
+                  task_allocation_snapshot: built.snapshot,
                 };
-              } else {
-                curBatches.unshift(seedBatchDec29);
+                snapCache[curBatches[i].id] = built.snapshot;
+                changed = true;
               }
-              localStorage.setItem(STORAGE_KEYS.ONBOARDING_BATCHES, JSON.stringify(curBatches));
             }
-          } catch {
-            // keep existing storage intact if parse fails
+            if (changed) {
+              localStorage.setItem(STORAGE_KEYS.ONBOARDING_BATCHES, JSON.stringify(curBatches));
+              localStorage.setItem('hara_task_allocation_snapshots_v1', JSON.stringify(snapCache));
+            }
           }
+        } catch {
+          // keep existing storage intact if parse fails
         }
-        localStorage.setItem('hara_onboarding_selected_batch_id', 'batch-ob-2026-12-29');
         localStorage.setItem(batchDec29Day2Flag, 'done');
       }
 
@@ -4822,10 +4827,25 @@ class StorageDatabase {
       }
       return [];
     }
-    return raw.map(b => ({
-      ...b,
-      peserta: Array.isArray(b?.peserta) ? b.peserta : [],
-    }));
+    let snapCache: Record<string, any> = {};
+    try {
+      const snapRaw = localStorage.getItem('hara_task_allocation_snapshots_v1');
+      if (snapRaw) snapCache = JSON.parse(snapRaw) || {};
+    } catch {
+      snapCache = {};
+    }
+    return raw.map(b => {
+      const cachedSnap = b?.id ? snapCache[b.id] : undefined;
+      let resolvedSnap = b.task_allocation_snapshot;
+      if (cachedSnap && (!resolvedSnap || String(cachedSnap.updated_at || '') > String(resolvedSnap.updated_at || ''))) {
+        resolvedSnap = cachedSnap;
+      }
+      return {
+        ...b,
+        peserta: Array.isArray(b?.peserta) ? b.peserta : [],
+        ...(resolvedSnap ? { task_allocation_snapshot: resolvedSnap } : {}),
+      };
+    });
   }
 
   public saveOnboardingBatch(batch: OnboardingBatch): void {
@@ -4838,6 +4858,16 @@ class StorageDatabase {
       list.unshift(batch);
     }
     this.set(STORAGE_KEYS.ONBOARDING_BATCHES, list);
+    if (batch.id && batch.task_allocation_snapshot) {
+      try {
+        const snapRaw = localStorage.getItem('hara_task_allocation_snapshots_v1');
+        const snapCache: Record<string, any> = snapRaw ? JSON.parse(snapRaw) || {} : {};
+        snapCache[batch.id] = batch.task_allocation_snapshot;
+        localStorage.setItem('hara_task_allocation_snapshots_v1', JSON.stringify(snapCache));
+      } catch {
+        // ignore quota errors
+      }
+    }
     this.addLog('UBAH', 'Onboarding 3 Hari', `Batch ${batch.nomor_batch} (${batch.nama_batch}) disimpan dengan ${batch.peserta.length} peserta.`);
 
     // Supabase auto-sync
